@@ -907,6 +907,10 @@ redo_start:
         case '\'':
             if (in_warn_or_error)
                 goto _default;
+            /* C23 digit separator, but not in u8'x' */
+            if (c == '\'' && IS_C23 && isnum(p[-1]) && p[-2] != 'u'
+                && (isidnum_table[p[1] - CH_EOF] & (IS_ID|IS_NUM)))
+                goto _default;
             tok_flags &= ~TOK_FLAG_BOL;
             p = parse_pp_string(p, c, NULL);
             break;
@@ -929,7 +933,8 @@ redo_start:
                 next_nomacro();
                 p = file->buf_ptr;
                 if (a == 0 && 
-                    (tok == TOK_ELSE || tok == TOK_ELIF || tok == TOK_ENDIF))
+                    (tok == TOK_ELSE || tok == TOK_ELIF || tok == TOK_ENDIF
+                     || tok == TOK_ELIFDEF || tok == TOK_ELIFNDEF))
                     goto the_end;
                 if (tok == TOK_IF || tok == TOK_IFDEF || tok == TOK_IFNDEF)
                     a++;
@@ -1483,7 +1488,7 @@ static int expr_preprocess(TCCState *s1)
             goto c_number;
         } else {
             /* if undefined macro, replace with zero */
-            c = 0;
+            c = IS_C23 && tok == TOK_C23_true;
         c_number:
             tok = TOK_CLLONG; /* type intmax_t */
             tokc.i = c;
@@ -1866,6 +1871,8 @@ ST_FUNC void preprocess(int is_bof)
         c = (s1->ifdef_stack_ptr[-1] ^= 3);
         goto test_else;
     case TOK_ELIF:
+    case TOK_ELIFDEF:
+    case TOK_ELIFNDEF:
         if (s1->ifdef_stack_ptr == s1->ifdef_stack)
             tcc_error("#elif without matching #if");
         c = s1->ifdef_stack_ptr[-1];
@@ -1875,6 +1882,17 @@ ST_FUNC void preprocess(int is_bof)
         if (c == 1) {
             skip_to_eol(0);
             c = 0;
+        } else if (tok != TOK_ELIF) {
+            c = tok == TOK_ELIFNDEF;
+            next_nomacro();
+            if (tok < TOK_IDENT)
+                tcc_error("invalid argument for '#elif%sdef'", c ? "n" : "");
+            if (define_find(tok)
+                || tok == TOK___HAS_INCLUDE
+                || tok == TOK___HAS_INCLUDE_NEXT)
+                c ^= 1;
+            next_nomacro();
+            s1->ifdef_stack_ptr[-1] = c;
         } else {
             c = expr_preprocess(s1);
             s1->ifdef_stack_ptr[-1] = c;
@@ -2246,6 +2264,15 @@ static void parse_number(const char *p)
     char *q;
     unsigned int bn[BN_SIZE];
     long double d;
+    char buf[STRING_MAX_SIZE];
+
+    if (strchr(p, '\'')) {
+        /* remove C23 digit separators */
+        for (q = buf; (*q = *p++) != 0; )
+            if (*q != '\'' && ++q == buf + sizeof buf)
+                tcc_error("number too long");
+        p = buf;
+    }
 
     /* number */
     q = token_buf;
@@ -2730,6 +2757,13 @@ maybe_newline:
         cstr_reset(&tokcstr);
         for(;;) {
             cstr_ccat(&tokcstr, t);
+            /* C23 digit separator */
+            if (c == '\'' && IS_C23 && !(parse_flags & PARSE_FLAG_ASM_FILE)
+                && (isidnum_table[p[1] - CH_EOF] & (IS_ID|IS_NUM))) {
+                cstr_ccat(&tokcstr, c);
+                t = c;
+                PEEKC(c, p);
+            }
             if (!((isidnum_table[c - CH_EOF] & (IS_ID|IS_NUM))
                   || c == '.'
                   || ((c == '+' || c == '-')
@@ -3456,6 +3490,24 @@ static int macro_subst(
 }
 
 /* return next token with macro substitution */
+/* return the keyword for C23 names, but not while preprocessing */
+static int c23_keyword(int t)
+{
+    if (IS_C23 && !(parse_flags & PARSE_FLAG_LINEFEED))
+        switch (t) {
+        case TOK_C23_bool: return TOK_BOOL;
+        case TOK_C23_true: return TOK_TRUE;
+        case TOK_C23_false: return TOK_FALSE;
+        case TOK_C23_alignas: return TOK_ALIGNAS;
+        case TOK_C23_alignof: return TOK_ALIGNOF3;
+        case TOK_C23_static_assert: return TOK_STATIC_ASSERT;
+        case TOK_C23_thread_local: return TOK_THREAD_LOCAL;
+        }
+    return t;
+}
+
+#define IS_C23_KEYWORD(t) ((t) >= TOK_C23_bool && (t) <= TOK_C23_thread_local)
+
 ST_FUNC void next(void)
 {
     int t;
@@ -3482,6 +3534,8 @@ redo:
                 if (!(parse_flags & PARSE_FLAG_ACCEPT_STRAYS))
                     tcc_error("stray '\\' in program");
             }
+            if (IS_C23_KEYWORD(t))
+                t = c23_keyword(t);
         }
         tok = t;
         return;
@@ -3499,6 +3553,8 @@ redo:
             begin_macro(&tokstr_buf, 0);
             goto redo;
         }
+        if (IS_C23_KEYWORD(t))
+            tok = c23_keyword(t);
         return;
     }
 

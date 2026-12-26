@@ -43,6 +43,8 @@
 
      DEF(TOK_GENERIC, "_Generic")
      DEF(TOK_STATIC_ASSERT, "_Static_assert")
+     DEF(TOK_TRUE, "__tcc_true") /* C23 true */
+     DEF(TOK_FALSE, "__tcc_false") /* C23 false */
 
      DEF(TOK_VOID, "void")
      DEF(TOK_CHAR, "char")
@@ -80,6 +82,8 @@
      DEF(TOK_IFDEF, "ifdef")
      DEF(TOK_IFNDEF, "ifndef")
      DEF(TOK_ELIF, "elif")
+     DEF(TOK_ELIFDEF, "elifdef")
+     DEF(TOK_ELIFNDEF, "elifndef")
      DEF(TOK_ENDIF, "endif")
      DEF(TOK_DEFINED, "defined")
      DEF(TOK_UNDEF, "undef")
@@ -96,6 +100,15 @@
      DEF(TOK___COUNTER__, "__COUNTER__")
      DEF(TOK___HAS_INCLUDE, "__has_include")
      DEF(TOK___HAS_INCLUDE_NEXT, "__has_include_next")
+
+/* C23 keywords, replaced in next() with -std=c23, otherwise identifiers */
+     DEF(TOK_C23_bool, "bool")
+     DEF(TOK_C23_true, "true")
+     DEF(TOK_C23_false, "false")
+     DEF(TOK_C23_alignas, "alignas")
+     DEF(TOK_C23_alignof, "alignof")
+     DEF(TOK_C23_static_assert, "static_assert")
+     DEF(TOK_C23_thread_local, "thread_local")
 
 /* special identifiers */
      DEF(TOK___FUNC__, "__func__")

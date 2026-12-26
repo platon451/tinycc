@@ -1,0 +1,35 @@
+1 2 1
+bool bool
+1000000 65535 5
+102.5 1'0 107
+5 5 10
+void
+1
+8 32 64 1
+add int 1 -2147483648
+add int 0 2147483647
+add unsigned 1 4294967295
+add unsigned 0 1
+add long long 1 9223372036854775807
+add long long 0 9223372036854775807
+add signed char 0 127
+add signed char 1 -128
+sub unsigned long long 1 -1
+sub long long 1 -9223372036854775808
+sub long long 0 9223372036854775807
+sub int 0 -2
+mul long long 1 -9223372036854775808
+mul long long 0 -9223372036854775808
+mul unsigned long long 0 -1
+mul unsigned long long 1 0
+mul short 0 -32768
+mul short 1 -32768
+side 1
+7 4 64
+3 3 16
+4 32 0 5
+6 64 1 0
+0 8 64
+64 128 64 0
+2199023255552 1
+15 1

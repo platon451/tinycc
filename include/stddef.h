@@ -12,6 +12,10 @@ typedef __SIZE_TYPE__ uintptr_t;
 typedef union { long long __ll; long double __ld; } max_align_t;
 #endif
 
+#if __STDC_VERSION__ >= 202311L
+#define unreachable() __builtin_unreachable()
+#endif
+
 #ifndef NULL
 #define NULL ((void*)0)
 #endif

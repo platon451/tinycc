@@ -684,7 +684,7 @@ struct TCCState {
     unsigned char option_pthread; /* -pthread option */
     unsigned char enable_new_dtags; /* -Wl,--enable-new-dtags */
     unsigned char pie; /* -pie */
-    unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, ... */
+    unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, 201710, 202311 */
 
     /* C language options */
     unsigned char char_is_unsigned;
@@ -1139,6 +1139,9 @@ enum tcc_token {
 
 /* keywords: tok >= TOK_IDENT && tok < TOK_UIDENT */
 #define TOK_UIDENT TOK_DEFINE
+
+/* compiling for C23 or later (files with USING_GLOBALS) */
+#define IS_C23 (tcc_state->cversion >= 202311)
 
 /* ------------ libtcc.c ------------ */
 

@@ -4708,8 +4708,8 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
 		    tcc_error("invalid type");
             }
         } else
-            /* if no parameters, then old type prototype */
-            l = FUNC_OLD;
+            /* if no parameters, then old type prototype, in C23 same as (void) */
+            l = IS_C23 ? FUNC_NEW : FUNC_OLD;
         skip(')');
         /* A function return value has the unqualified version of its
            declared type. */
@@ -5224,6 +5224,12 @@ ST_FUNC void unary(void)
        better here */
  tok_next:
     switch(tok) {
+    case TOK_TRUE:
+    case TOK_FALSE:
+        vpushi(tok == TOK_TRUE);
+        vtop->type.t = VT_BOOL;
+        next();
+        break;
     case TOK_EXTENSION:
         next();
         goto tok_next;
@@ -8529,10 +8535,10 @@ static int decl(int l)
                 type.t &= ~VT_EXTERN;
                 sym = external_sym(v, &type, 0, &ad);
 
-                /* reject abstract declarators in function definition
+                /* reject abstract declarators in function definition before C23,
                    make old-style float params double */
                 for (sa = sym->type.ref; (sa = sa->next) != NULL;) {
-                    if (!(sa->v & ~SYM_FIELD))
+                    if (!(sa->v & ~SYM_FIELD) && !IS_C23)
                         expect("identifier");
                     if (sa->type.t == VT_FLOAT
                         && sym->type.ref->f.func_type == FUNC_OLD) {

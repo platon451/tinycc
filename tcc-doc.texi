@@ -478,7 +478,10 @@ is provided to trigger a stack trace with a message on demand.
 
 @item -std=version
 Define @code{__STDC_VERSION__} to @code{201112} if @option{version} is
-c11 or gnu11; @code{199901} otherwise.
+c11 or gnu11, @code{201710} for c17 or gnu17, @code{202311} for c23 or gnu23;
+@code{199901} otherwise.  With c23, the words @code{bool}, @code{true},
+@code{false}, @code{alignas}, @code{alignof}, @code{static_assert} and
+@code{thread_local} are keywords.  C23 is only partly supported.
 
 @item -x[c|a|b|n]
 Specify content of next input file: respectively C, assembly, binary, or none.

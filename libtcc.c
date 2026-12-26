@@ -867,7 +867,7 @@ LIBTCCAPI TCCState *tcc_new(void)
     s->tcc_ext = 1;
     s->nocommon = 1;
     s->dollars_in_identifiers = 1; /*on by default like in gcc/clang*/
-    s->cversion = 199901; /* default unless -std=c11 is supplied */
+    s->cversion = 199901; /* default unless -std=c11 etc. is supplied */
     s->warn_implicit_function_declaration = 1;
     s->warn_discarded_qualifiers = 1;
     s->ms_extensions = 1;
@@ -1931,8 +1931,16 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             s->pie = 0;
             break;
         case TCC_OPTION_std:
-            if (strcmp(optarg, "=c11") == 0 || strcmp(optarg, "=gnu11") == 0)
-                s->cversion = 201112;
+            if (strstart("=gnu", &optarg) || strstart("=c", &optarg)) {
+                if (!strcmp(optarg, "11") || !strcmp(optarg, "1x"))
+                    s->cversion = 201112;
+                else if (!strcmp(optarg, "17") || !strcmp(optarg, "18"))
+                    s->cversion = 201710;
+                else if (!strcmp(optarg, "23") || !strcmp(optarg, "2x"))
+                    s->cversion = 202311;
+                else
+                    s->cversion = 199901;
+            }
             break;
         case TCC_OPTION_shared:
             x = TCC_OUTPUT_DLL;

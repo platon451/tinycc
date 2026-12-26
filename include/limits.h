@@ -1,3 +1,4 @@
+#ifdef _WIN32
 /**
  * This file has no copyright assigned and is placed in the Public Domain.
  * This file is part of the w64 mingw-runtime package.
@@ -113,4 +114,33 @@
 #define STREAM_MAX 20
 #define TZNAME_MAX 10
 #endif
+#endif
+
+#else /* !_WIN32 */
+
+#include_next <limits.h>
+
+#endif
+
+#if __STDC_VERSION__ >= 202311L && !defined CHAR_WIDTH
+#define __STDC_VERSION_LIMITS_H__ 202311L
+#define BOOL_WIDTH 1
+#define CHAR_WIDTH 8
+#define SCHAR_WIDTH 8
+#define UCHAR_WIDTH 8
+#define SHRT_WIDTH 16
+#define USHRT_WIDTH 16
+#define INT_WIDTH 32
+#define UINT_WIDTH 32
+#define LONG_WIDTH (__SIZEOF_LONG__ * 8)
+#define ULONG_WIDTH (__SIZEOF_LONG__ * 8)
+#define LLONG_WIDTH 64
+#define ULLONG_WIDTH 64
+#endif
+
+#if __STDC_VERSION__ >= 202311L && !defined BOOL_MAX
+#define BOOL_MAX 1
+#endif
+#if __STDC_VERSION__ >= 202311L && !defined BOOL_WIDTH
+#define BOOL_WIDTH 1
 #endif
