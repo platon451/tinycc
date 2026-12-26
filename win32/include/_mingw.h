@@ -34,9 +34,9 @@
 #define _HAVE_INT64
 
 #define __cdecl
-#define __declspec(x) __attribute__((x))
+#define __declspec(x) __attribute((x))
 #define __unaligned
-#define __fastcall __attribute__((fastcall))
+#define __fastcall __attribute((fastcall))
 
 #define __MSVCRT__ 1
 #undef _MSVCRT_
@@ -53,8 +53,8 @@
 #define _CRTIMP extern
 #define __CRT_INLINE static __inline__
 
-#define _CRT_ALIGN(x) __attribute__((aligned(x)))
-#define DECLSPEC_ALIGN(x) __attribute__((aligned(x)))
+#define _CRT_ALIGN(x) __attribute((aligned(x)))
+#define DECLSPEC_ALIGN(x) __attribute((aligned(x)))
 #define _CRT_PACKING 8
 #define __CRT_UNALIGNED
 #define _CONST_RETURN
@@ -75,7 +75,7 @@
 #define _M_X64 100 /* Visual Studio */
 #define _M_AMD64 100 /* Visual Studio */
 #else
-#define __stdcall __attribute__((__stdcall__))
+#define __stdcall __attribute((__stdcall__))
 #define _X86_ 1
 #define _M_IX86 300 /* Visual Studio */
 #ifndef __MINGW_USE_VC2005_COMPAT /* time became 64, but not timeval.tv_sec */

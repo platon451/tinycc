@@ -79,7 +79,7 @@
     #endif
 
 #if defined _WIN32
-    #define __declspec(x) __attribute__((x))
+    #define __declspec(x) __attribute((x))
     #define __cdecl
 
 #elif defined __APPLE__
