@@ -89,8 +89,6 @@ static const struct {
 
 #if defined TCC_TARGET_ARM64
 #define	DWARF_MIN_INSTR_LEN			4
-#elif defined TCC_TARGET_ARM
-#define	DWARF_MIN_INSTR_LEN			2
 #else
 #define	DWARF_MIN_INSTR_LEN			1
 #endif
@@ -132,11 +130,7 @@ static const unsigned char dwarf_abbrev_init[] = {
           DW_AT_name, DW_FORM_line_strp,
           DW_AT_comp_dir, DW_FORM_line_strp,
           DW_AT_low_pc, DW_FORM_addr,
-#if PTR_SIZE == 4
-          DW_AT_high_pc, DW_FORM_data4,
-#else
           DW_AT_high_pc, DW_FORM_data8,
-#endif
           DW_AT_stmt_list, DW_FORM_sec_offset,
           0, 0,
     DWARF_ABBREV_BASE_TYPE, DW_TAG_base_type, 0,
@@ -252,11 +246,7 @@ static const unsigned char dwarf_abbrev_init[] = {
           DW_AT_decl_line, DW_FORM_udata,
           DW_AT_type, DW_FORM_ref4,
           DW_AT_low_pc, DW_FORM_addr,
-#if PTR_SIZE == 4
-          DW_AT_high_pc, DW_FORM_data4,
-#else
           DW_AT_high_pc, DW_FORM_data8,
-#endif
           DW_AT_sibling, DW_FORM_ref4,
 	  DW_AT_frame_base, DW_FORM_exprloc,
           0, 0,
@@ -266,29 +256,17 @@ static const unsigned char dwarf_abbrev_init[] = {
           DW_AT_decl_line, DW_FORM_udata,
           DW_AT_type, DW_FORM_ref4,
           DW_AT_low_pc, DW_FORM_addr,
-#if PTR_SIZE == 4
-          DW_AT_high_pc, DW_FORM_data4,
-#else
           DW_AT_high_pc, DW_FORM_data8,
-#endif
           DW_AT_sibling, DW_FORM_ref4,
 	  DW_AT_frame_base, DW_FORM_exprloc,
           0, 0,
     DWARF_ABBREV_LEXICAL_BLOCK, DW_TAG_lexical_block, 1,
           DW_AT_low_pc, DW_FORM_addr,
-#if PTR_SIZE == 4
-          DW_AT_high_pc, DW_FORM_data4,
-#else
           DW_AT_high_pc, DW_FORM_data8,
-#endif
           0, 0,
     DWARF_ABBREV_LEXICAL_EMPTY_BLOCK, DW_TAG_lexical_block, 0,
           DW_AT_low_pc, DW_FORM_addr,
-#if PTR_SIZE == 4
-          DW_AT_high_pc, DW_FORM_data4,
-#else
           DW_AT_high_pc, DW_FORM_data8,
-#endif
           0, 0,
     DWARF_ABBREV_SUBROUTINE_TYPE, DW_TAG_subroutine_type, 1,
           DW_AT_type, DW_FORM_ref4,
@@ -836,18 +814,7 @@ ST_FUNC void tcc_eh_frame_start(TCCState *s1)
     dwarf_data1(eh_frame_section, 'z'); // Augmentation String
     dwarf_data1(eh_frame_section, 'R');
     dwarf_data1(eh_frame_section, 0);
-#if defined TCC_TARGET_I386
-    dwarf_uleb128(eh_frame_section, 1); // code_alignment_factor
-    dwarf_sleb128(eh_frame_section, -4); // data_alignment_factor
-    dwarf_uleb128(eh_frame_section, 8); // return address column
-    dwarf_uleb128(eh_frame_section, 1); // Augmentation len
-    dwarf_data1(eh_frame_section, FDE_ENCODING);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa);
-    dwarf_uleb128(eh_frame_section, 4); // r4 (esp)
-    dwarf_uleb128(eh_frame_section, 4); // ofs 4
-    dwarf_data1(eh_frame_section, DW_CFA_offset + 8); // r8 (eip)
-    dwarf_uleb128(eh_frame_section, 1); // cfa-4
-#elif defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
     dwarf_uleb128(eh_frame_section, 1); // code_alignment_factor
     dwarf_sleb128(eh_frame_section, -8); // data_alignment_factor
     dwarf_uleb128(eh_frame_section, 16); // return address column
@@ -858,17 +825,6 @@ ST_FUNC void tcc_eh_frame_start(TCCState *s1)
     dwarf_uleb128(eh_frame_section, 8); // ofs 8
     dwarf_data1(eh_frame_section, DW_CFA_offset + 16); // r16 (rip)
     dwarf_uleb128(eh_frame_section, 1); // cfa-8
-#elif defined TCC_TARGET_ARM
-    /* TODO: arm must be compiled with: -funwind-tables */
-    /* arm also uses .ARM.extab and .ARM.exidx sections */
-    dwarf_uleb128(eh_frame_section, 2); // code_alignment_factor
-    dwarf_sleb128(eh_frame_section, -4); // data_alignment_factor
-    dwarf_uleb128(eh_frame_section, 14); // return address column
-    dwarf_uleb128(eh_frame_section, 1); // Augmentation len
-    dwarf_data1(eh_frame_section, FDE_ENCODING);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa);
-    dwarf_uleb128(eh_frame_section, 13); // r13 (sp)
-    dwarf_uleb128(eh_frame_section, 0); // ofs 0
 #elif defined TCC_TARGET_ARM64
     dwarf_uleb128(eh_frame_section, 4); // code_alignment_factor
     dwarf_sleb128(eh_frame_section, -8); // data_alignment_factor
@@ -897,33 +853,14 @@ static void tcc_debug_frame_end(TCCState *s1, int size)
     dwarf_data4(eh_frame_section, 0); // length
     dwarf_data4(eh_frame_section,
 		fde_start - s1->eh_start + 4); // CIE Pointer
-#if defined TCC_TARGET_I386
-    dwarf_reloca(eh_frame_section, eh_section_sym, R_386_PC32, func_ind, 4);
-#elif defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
     dwarf_reloca(eh_frame_section, eh_section_sym, R_X86_64_PC32, func_ind, 4);
-#elif defined TCC_TARGET_ARM
-    dwarf_reloca(eh_frame_section, eh_section_sym, R_ARM_REL32, func_ind, 4);
 #elif defined TCC_TARGET_ARM64
     dwarf_reloca(eh_frame_section, eh_section_sym, R_AARCH64_PREL32, func_ind, 4);
 #endif
     dwarf_data4(eh_frame_section, size); // PC Range
     dwarf_data1(eh_frame_section, 0); // Augmentation Length
-#if defined TCC_TARGET_I386
-    dwarf_data1(eh_frame_section, DW_CFA_advance_loc + 1);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa_offset);
-    dwarf_uleb128(eh_frame_section, 8);
-    dwarf_data1(eh_frame_section, DW_CFA_offset + 5); // r5 (ebp)
-    dwarf_uleb128(eh_frame_section, 2); // cfa-8
-    dwarf_data1(eh_frame_section, DW_CFA_advance_loc + 2);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa_register);
-    dwarf_uleb128(eh_frame_section, 5); // r5 (ebp)
-    dwarf_data1(eh_frame_section, DW_CFA_advance_loc4);
-    dwarf_data4(eh_frame_section, size - 5);
-    dwarf_data1(eh_frame_section, DW_CFA_restore + 5); // r5 (ebp)
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa);
-    dwarf_uleb128(eh_frame_section, 4); // r4 (esp)
-    dwarf_uleb128(eh_frame_section, 4); // ofs 4
-#elif defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
     dwarf_data1(eh_frame_section, DW_CFA_advance_loc + 1);
     dwarf_data1(eh_frame_section, DW_CFA_def_cfa_offset);
     dwarf_uleb128(eh_frame_section, 16);
@@ -937,19 +874,6 @@ static void tcc_debug_frame_end(TCCState *s1, int size)
     dwarf_data1(eh_frame_section, DW_CFA_def_cfa);
     dwarf_uleb128(eh_frame_section, 7); // r7 (rsp)
     dwarf_uleb128(eh_frame_section, 8); // ofs 8
-#elif defined TCC_TARGET_ARM
-    /* TODO */
-    dwarf_data1(eh_frame_section, DW_CFA_advance_loc + 2);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa_offset);
-    dwarf_uleb128(eh_frame_section, 8);
-    dwarf_data1(eh_frame_section, DW_CFA_offset + 14); // r14 (lr)
-    dwarf_uleb128(eh_frame_section, 1);
-    dwarf_data1(eh_frame_section, DW_CFA_offset + 11); // r11 (fp)
-    dwarf_uleb128(eh_frame_section, 2);
-    dwarf_data1(eh_frame_section, DW_CFA_advance_loc4);
-    dwarf_data4(eh_frame_section, size / 2 - 5);
-    dwarf_data1(eh_frame_section, DW_CFA_def_cfa_register);
-    dwarf_uleb128(eh_frame_section, 11); // r11 (fp)
 #elif defined TCC_TARGET_ARM64
     dwarf_data1(eh_frame_section, DW_CFA_advance_loc + 1);
     dwarf_data1(eh_frame_section, DW_CFA_def_cfa_offset);
@@ -1183,11 +1107,7 @@ ST_FUNC void tcc_debug_start(TCCState *s1)
             dwarf_line_strp(dwarf_info_section, buf);
             dwarf_reloca(dwarf_info_section, section_sym, R_DATA_PTR,
                          dwarf_info.text_start, PTR_SIZE);
-#if PTR_SIZE == 4
-            dwarf_data4(dwarf_info_section, 0); // high pc
-#else
             dwarf_data8(dwarf_info_section, 0); // high pc
-#endif
             dwarf_reloca(dwarf_info_section, dwarf_sym.line, R_DATA_32DW,
                          dwarf_line_section->data_offset, 4); // stmt_list
 
@@ -1299,26 +1219,15 @@ ST_FUNC void tcc_debug_end(TCCState *s1)
 	dwarf_data2(dwarf_aranges_section, 2); // version
 	dwarf_reloca(dwarf_aranges_section, dwarf_sym.info, R_DATA_32DW,
 		     dwarf_info.start, 4); // dwarf_info
-#if PTR_SIZE == 4
-	dwarf_data1(dwarf_aranges_section, 4); // address size
-#else
 	dwarf_data1(dwarf_aranges_section, 8); // address size
-#endif
 	dwarf_data1(dwarf_aranges_section, 0); // segment selector size
 	dwarf_data4(dwarf_aranges_section, 0); // padding
 	dwarf_reloca(dwarf_aranges_section, section_sym, R_DATA_PTR,
 		     dwarf_info.text_start, PTR_SIZE);
-#if PTR_SIZE == 4
-	dwarf_data4(dwarf_aranges_section,
-		    text_size - dwarf_info.text_start); // End
-	dwarf_data4(dwarf_aranges_section, 0); // End list
-	dwarf_data4(dwarf_aranges_section, 0); // End list
-#else
 	dwarf_data8(dwarf_aranges_section,
 		    text_size - dwarf_info.text_start); // End
 	dwarf_data8(dwarf_aranges_section, 0); // End list
 	dwarf_data8(dwarf_aranges_section, 0); // End list
-#endif
 	ptr = dwarf_aranges_section->data + start_aranges;
 	write32le(ptr, dwarf_aranges_section->data_offset - start_aranges - 4);
 
@@ -2203,11 +2112,7 @@ static void tcc_debug_finish (TCCState *s1, struct _debug_info *cur)
 		        dwarf_reloca(dwarf_info_section, section_sym, R_DATA_PTR,
 		                     s->value, PTR_SIZE);
 		    } else {
-#if PTR_SIZE == 4
-                        dwarf_data4(dwarf_info_section, s->value);
-#else
                         dwarf_data8(dwarf_info_section, s->value);
-#endif
 		    }
 		}
 		else {
@@ -2224,11 +2129,7 @@ static void tcc_debug_finish (TCCState *s1, struct _debug_info *cur)
 			           : DWARF_ABBREV_LEXICAL_EMPTY_BLOCK);
             dwarf_reloca(dwarf_info_section, section_sym, R_DATA_PTR,
                          func_ind + cur->start, PTR_SIZE);
-#if PTR_SIZE == 4
-            dwarf_data4(dwarf_info_section, cur->end - cur->start);
-#else
             dwarf_data8(dwarf_info_section, cur->end - cur->start);
-#endif
             tcc_debug_finish (s1, cur->child);
 	    if (cur->child)
                 dwarf_data1(dwarf_info_section, 0);
@@ -2370,20 +2271,12 @@ ST_FUNC void tcc_debug_funcend(TCCState *s1, int size)
         dwarf_data4(dwarf_info_section, n_debug_info - dwarf_info.start);
         dwarf_reloca(dwarf_info_section, section_sym, R_DATA_PTR, func_ind,
                      PTR_SIZE);
-#if PTR_SIZE == 4
-        dwarf_data4(dwarf_info_section, size); // high_pc
-#else
         dwarf_data8(dwarf_info_section, size); // high_pc
-#endif
         func_sib = dwarf_info_section->data_offset;
         dwarf_data4(dwarf_info_section, 0); // sibling
         dwarf_data1(dwarf_info_section, 1);
-#if defined(TCC_TARGET_I386)
-        dwarf_data1(dwarf_info_section, DW_OP_reg5); // ebp
-#elif defined(TCC_TARGET_X86_64)
+#if defined(TCC_TARGET_X86_64)
         dwarf_data1(dwarf_info_section, DW_OP_reg6); // rbp
-#elif defined TCC_TARGET_ARM
-        dwarf_data1(dwarf_info_section, DW_OP_reg13); // sp
 #elif defined TCC_TARGET_ARM64
         dwarf_data1(dwarf_info_section, DW_OP_reg29); // reg 29
 #else
@@ -2428,11 +2321,7 @@ ST_FUNC void tcc_debug_extern_sym(TCCState *s1, Sym *sym, int sh_num, int sym_bi
 	dwarf_data1(dwarf_info_section, DW_OP_addr);
 	greloca(dwarf_info_section, sym, dwarf_info_section->data_offset,
 		R_DATA_PTR, 0);
-#if PTR_SIZE == 4
-	dwarf_data4(dwarf_info_section, 0);
-#else
 	dwarf_data8(dwarf_info_section, 0);
-#endif
     }
     else
     {
@@ -2559,14 +2448,7 @@ ST_FUNC void tcc_tcov_block_begin(TCCState *s1)
         sv.r2 = VT_CONST;
         sv.c.i = 0;
         sv.sym = &label;
-#if defined TCC_TARGET_I386 || defined TCC_TARGET_X86_64 || \
-    defined TCC_TARGET_ARM || defined TCC_TARGET_ARM64
         gen_increment_tcov (&sv);
-#else
-        vpushv(&sv);
-        inc(0, TOK_INC);
-        vpop();
-#endif
         tcov_data.offset = (unsigned char *)ptr - tcov_section->data;
         tcov_data.ind = ind;
     }

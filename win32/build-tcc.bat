@@ -44,7 +44,7 @@ echo   -i tccdir            install tcc into tccdir
 echo   -b bindir            but install tcc.exe and libtcc.dll into bindir
 echo   -d                   create tcc-doc.html too (needs makeinfo)
 echo   -clean               delete all previously produced files and directories
-echo   supported targets    i386 x86_64 arm64
+echo   supported targets    x86_64
 exit /B 1
 
 @rem ------------------------------------------------------
@@ -90,12 +90,8 @@ echo on
 
 :p1
 if not _%TX%_==__ set T=%TX%&&set TX=%TX%-win32-
-if _%T%_%PROCESSOR_ARCHITECTURE%_==__x86_ set T=i386
-if _%T%_%PROCESSOR_ARCHITECTURE%_==__ARM64_ set T=arm64
 if _%T%_==__ set T=x86_64
-if %T%==i386 set D=-DTCC_TARGET_PE -DTCC_TARGET_I386
 if %T%==x86_64 set D=-DTCC_TARGET_PE -DTCC_TARGET_X86_64
-if %T%==arm64 set D=-DTCC_TARGET_PE -DTCC_TARGET_ARM64
 if "%D%"=="" echo %SELF%: error: unknown target '%T%'&&exit /B 1
 
 @if (%CC:~0,3%)==(gcc) set CC=%CC% -s -static
@@ -183,9 +179,7 @@ for %%f in (include examples libtcc doc) do @xcopy>nul /s/i/q/y %%f %TCCDIR%\%%f
 exit /B %ERRORLEVEL%
 
 :make_lib
-@set LIBTCC1=libtcc1
-@if _%1_==_arm64_ set LIBTCC1=lib-arm64
-.\%1tcc -B. -c ../lib/%LIBTCC1%.c
+.\%1tcc -B. -c ../lib/libtcc1.c
 .\%1tcc -B. -c lib/crt1.c
 .\%1tcc -B. -c lib/crt1w.c
 .\%1tcc -B. -c lib/wincrt1.c
@@ -199,7 +193,7 @@ exit /B %ERRORLEVEL%
 .\%1tcc -B. -c ../lib/stdatomic.c
 .\%1tcc -B. -c ../lib/atomic.S
 .\%1tcc -B. -c ../lib/builtin.c
-.\%1tcc -ar lib/%1libtcc1.a %LIBTCC1%.o crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o chkstk.o alloca.o alloca-bt.o stdatomic.o atomic.o builtin.o
+.\%1tcc -ar lib/%1libtcc1.a libtcc1.o crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o chkstk.o alloca.o alloca-bt.o stdatomic.o atomic.o builtin.o
 .\%1tcc -B. -c ../lib/bcheck.c -o lib/%1bcheck.o -bt -I..
 .\%1tcc -B. -c ../lib/bt-exe.c -o lib/%1bt-exe.o
 .\%1tcc -B. -c ../lib/bt-log.c -o lib/%1bt-log.o

@@ -35,7 +35,7 @@ ifdef CONFIG_WIN32
    LDFLAGS += -s
   endif
  endif
- NATIVE_TARGET = $(if $(findstring arm64,$(ARCH)),arm64-win32,$(ARCH)-win$(if $(findstring arm,$(ARCH)),ce,32))
+ NATIVE_TARGET = $(ARCH)-win32
 else
  CFG = -unx
  LIBS+=-lm
@@ -96,27 +96,10 @@ CFLAGS_P = $(CFLAGS) -pg -static -DCONFIG_TCC_STATIC -DTCC_PROFILE
 LIBS_P = $(LIBS)
 LDFLAGS_P = $(LDFLAGS)
 
-DEF-i386           = -DTCC_TARGET_I386
-DEF-i386-win32     = -DTCC_TARGET_I386 -DTCC_TARGET_PE
-DEF-i386-OpenBSD   = $(DEF-i386) -DTARGETOS_OpenBSD
 DEF-x86_64         = -DTCC_TARGET_X86_64
 DEF-x86_64-win32   = -DTCC_TARGET_X86_64 -DTCC_TARGET_PE
 DEF-x86_64-osx     = -DTCC_TARGET_X86_64 -DTCC_TARGET_MACHO
-DEF-arm-fpa        = -DTCC_TARGET_ARM
-DEF-arm-fpa-ld     = -DTCC_TARGET_ARM -DLDOUBLE_SIZE=12
-DEF-arm-vfp        = -DTCC_TARGET_ARM -DTCC_ARM_VFP
-DEF-arm-eabi       = -DTCC_TARGET_ARM -DTCC_ARM_VFP -DTCC_ARM_EABI
-DEF-arm-eabihf     = $(DEF-arm-eabi) -DTCC_ARM_HARDFLOAT
-DEF-arm            = $(DEF-arm-eabihf)
-DEF-arm-NetBSD     = $(DEF-arm-eabihf) -DTARGETOS_NetBSD
-DEF-arm-wince      = $(DEF-arm-eabihf) -DTCC_TARGET_PE
-DEF-arm64          = -DTCC_TARGET_ARM64
-DEF-arm64-osx      = $(DEF-arm64) -DTCC_TARGET_MACHO
-DEF-arm64-FreeBSD  = $(DEF-arm64) -DTARGETOS_FreeBSD
-DEF-arm64-NetBSD   = $(DEF-arm64) -DTARGETOS_NetBSD
-DEF-arm64-OpenBSD  = $(DEF-arm64) -DTARGETOS_OpenBSD
-DEF-arm64-win32    = $(DEF-arm64) -DTCC_TARGET_PE
-DEF-c67            = -DTCC_TARGET_C67 -w # disable warnigs
+DEF-arm64-osx      = -DTCC_TARGET_ARM64 -DTCC_TARGET_MACHO
 DEF-x86_64-FreeBSD = $(DEF-x86_64) -DTARGETOS_FreeBSD
 DEF-x86_64-NetBSD  = $(DEF-x86_64) -DTARGETOS_NetBSD
 DEF-x86_64-OpenBSD = $(DEF-x86_64) -DTARGETOS_OpenBSD
@@ -132,12 +115,10 @@ TCCDOCS = tcc.1 tcc-doc.html tcc-doc.info
 all: $(PROGS) $(TCCLIBS) $(TCCDOCS)
 
 # cross compiler targets to build
-TCC_X = i386 x86_64 i386-win32 x86_64-win32 x86_64-osx arm arm64 arm64-win32 arm-wince c67
-TCC_X += arm64-osx
-# TCC_X += arm-fpa arm-fpa-ld arm-vfp arm-eabi
+TCC_X = x86_64 x86_64-win32 x86_64-osx arm64-osx
 
 # cross libtcc1.a targets to build
-LIBTCC1_X = $(filter-out c67,$(TCC_X))
+LIBTCC1_X = $(TCC_X)
 
 PROGS_CROSS = $(foreach X,$(TCC_X),$X-tcc$(EXESUF))
 LIBTCC1_CROSS = $(foreach X,$(LIBTCC1_X),$X-libtcc1.a)
@@ -166,10 +147,7 @@ ifneq ($(CONFIG_WIN32),yes)
 DEF-win = -DCONFIG_TCCDIR="\"$(tccdir)/win32\""
 endif
 # some default config for cross compilers
-TRIPLET-i386 = i686-linux-gnu
 TRIPLET-x86_64 = x86_64-linux-gnu
-TRIPLET-arm = arm-linux-gnueabihf
-TRIPLET-arm64 = aarch64-linux-gnu
 ifneq ($(TRIPLET-$T),)
 # assume support files in "/usr/<triplet>"
 ROOT-$T = /usr/$(TRIPLET-$T)
@@ -198,22 +176,10 @@ DEFINES += -I$(TOP)
 
 CORE_FILES = tcc.c tcctools.c libtcc.c tccpp.c tccgen.c tccdbg.c tccelf.c tccasm.c tccrun.c
 CORE_FILES += tcc.h config.h libtcc.h tcctok.h
-i386_FILES = $(CORE_FILES) i386-gen.c i386-link.c i386-asm.c i386-asm.h i386-tok.h
-i386-win32_FILES = $(i386_FILES) tccpe.c
-x86_64_FILES = $(CORE_FILES) x86_64-gen.c x86_64-link.c i386-asm.c x86_64-asm.h
+x86_64_FILES = $(CORE_FILES) x86_64-gen.c x86_64-link.c i386-asm.c x86_64-asm.h i386-tok.h
 x86_64-win32_FILES = $(x86_64_FILES) tccpe.c
 x86_64-osx_FILES = $(x86_64_FILES) tccmacho.c
-arm_FILES = $(CORE_FILES) arm-gen.c arm-link.c arm-asm.c arm-tok.h
-arm-wince_FILES = $(arm_FILES) tccpe.c
-arm-fpa_FILES     = $(arm_FILES)
-arm-fpa-ld_FILES  = $(arm_FILES)
-arm-vfp_FILES     = $(arm_FILES)
-arm-eabi_FILES    = $(arm_FILES)
-arm-eabihf_FILES  = $(arm_FILES)
-arm64_FILES = $(CORE_FILES) arm64-gen.c arm64-link.c arm64-asm.c arm64-tok.h
-arm64-osx_FILES = $(arm64_FILES) tccmacho.c
-arm64-win32_FILES = $(arm64_FILES) tccpe.c
-c67_FILES = $(CORE_FILES) c67-gen.c c67-link.c tcccoff.c
+arm64-osx_FILES = $(CORE_FILES) arm64-gen.c arm64-link.c arm64-asm.c arm64-tok.h tccmacho.c
 
 TCCDEFS_H$(subst yes,,$(CONFIG_predefs)) = tccdefs_.h
 
@@ -269,7 +235,7 @@ tcc$(EXESUF): tcc.o $(LIBTCC)
 
 # Cross Tiny C Compilers
 # (the TCCDEFS_H dependency is only necessary for parallel makes,
-# ala 'make -j x86_64-tcc i386-tcc tcc', which would create multiple
+# ala 'make -j x86_64-tcc x86_64-osx-tcc tcc', which would create multiple
 # c2str.exe and tccdefs_.h files in parallel, leading to access errors.
 # This forces it to be made only once.  Make normally tracks multiple paths
 # to the same goals and only remakes it once, but that doesn't work over
@@ -359,7 +325,7 @@ INSTALL = install -m 644
 INSTALLBIN = install -m 755 $(STRIP_$(CONFIG_strip))
 STRIP_yes = -s
 
-LIBTCC1_W = $(filter %-win32-libtcc1.a %-wince-libtcc1.a,$(LIBTCC1_CROSS))
+LIBTCC1_W = $(filter %-win32-libtcc1.a,$(LIBTCC1_CROSS))
 LIBTCC1_U = $(filter-out $(LIBTCC1_W),$(wildcard *-libtcc1.a))
 IB = $(if $1,$(IM) mkdir -p $2 && $(INSTALLBIN) $1 $2)
 IBw = $(call IB,$(wildcard $1),$2)
@@ -520,14 +486,14 @@ help:
 	@echo "   The makefile includes a file 'config-extra.mak' if it is present."
 	@echo "   This file may contain some custom configuration.  For example to"
 	@echo "   configure the search paths for a cross-compiler, assuming the"
-	@echo "   support files in /usr/i686-linux-gnu:"
-	@echo "      ROOT-i386 = /usr/i686-linux-gnu"
-	@echo "      CRT-i386  = {R}/lib"
-	@echo "      LIB-i386  = {B}:{R}/lib"
-	@echo "      INC-i386  = {B}/include:{R}/include (*)"
-	@echo "      DEF-i386  += -D__linux__"
+	@echo "   support files in /usr/x86_64-linux-gnu:"
+	@echo "      ROOT-x86_64 = /usr/x86_64-linux-gnu"
+	@echo "      CRT-x86_64  = {R}/lib"
+	@echo "      LIB-x86_64  = {B}:{R}/lib"
+	@echo "      INC-x86_64  = {B}/include:{R}/include (*)"
+	@echo "      DEF-x86_64  += -D__linux__"
 	@echo "   Or also, for the cross platform files in /usr/<triplet>"
-	@echo "      TRIPLET-i386 = i686-linux-gnu"
+	@echo "      TRIPLET-x86_64 = x86_64-linux-gnu"
 	@echo "   (*) tcc replaces {B} by 'tccdir' and {R} by 'CONFIG_SYSROOT'"
 
 # --------------------------------------------------------------------------

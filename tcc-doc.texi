@@ -65,21 +65,17 @@ generation (@pxref{Libtcc}).
 
 TCC supports the following target and platform combinations:
 
-@multitable @columnfractions .15 .10 .12 .11 .11 .09
-@item @strong{OS} @tab @strong{i386} @tab @strong{x86-64} @tab @strong{ARM} @tab @strong{ARM64} @tab @strong{C67}
-@item Linux     @tab yes @tab yes @tab yes   @tab yes @tab yes
-@item macOS     @tab     @tab yes @tab       @tab yes @tab
-@item Windows   @tab yes @tab yes @tab WinCE @tab yes @tab
-@item Android   @tab yes @tab yes @tab yes   @tab yes @tab
-@item FreeBSD   @tab     @tab yes @tab       @tab yes @tab
-@item NetBSD    @tab     @tab yes @tab yes   @tab yes @tab
-@item OpenBSD   @tab yes @tab yes @tab       @tab yes @tab
-@item DragonFly @tab     @tab yes @tab       @tab     @tab
+@multitable @columnfractions .15 .12 .11
+@item @strong{OS} @tab @strong{x86-64} @tab @strong{ARM64}
+@item Linux     @tab yes @tab
+@item macOS     @tab yes @tab yes
+@item Windows   @tab yes @tab
+@item Android   @tab yes @tab
+@item FreeBSD   @tab yes @tab
+@item NetBSD    @tab yes @tab
+@item OpenBSD   @tab yes @tab
+@item DragonFly @tab yes @tab
 @end multitable
-
-The TMS320C67xx (C67) target is a cross compiler for the digital signal
-processors of that family. It outputs COFF instead of ELF and has neither
-@file{libtcc1.a} nor bound checking.
 
 For usage on Windows, see also @url{tcc-win32.txt}.
 
@@ -402,12 +398,10 @@ create the new ELF dynamic tag DT_RUNPATH instead of the old legacy DT_RPATH.
 @item -Wl,--oformat=fmt
 Use @var{fmt} as output format. The supported output formats are:
 @table @code
-@item elf32-i386
+@item elf64-x86-64
 ELF output format (default)
 @item binary
 Binary image (only for executable output)
-@item coff
-COFF output format (only for executable output for TMS320C67xx target)
 @end table
 
 @item -Wl,--export-all-symbols
@@ -415,7 +409,7 @@ COFF output format (only for executable output for TMS320C67xx target)
 Export global symbols to the dynamic linker. It is useful when a library
 opened with @code{dlopen()} needs to access executable symbols.
 
-@item -Wl,-subsystem=console/gui/wince/...
+@item -Wl,-subsystem=console/gui/...
 Set type for PE (Windows) executables.
 
 @item -Wl,-[Ttext=# | section-alignment=# | file-alignment=# | image-base=# | stack=#]
@@ -423,8 +417,7 @@ Modify executable layout.
 
 @item -Wl,-(no-|disable-)[dynamicbase | nxcompat | high-entropy-va | tsaware]
 Set or clear PE (Windows) executable header hardening flags.  The
-@option{-Wl,-high-entropy-va} option is supported on x86-64 and ARM64 PE
-targets and implies @option{-Wl,-dynamicbase}.  Clearing dynamicbase also
+@option{-Wl,-high-entropy-va} option implies @option{-Wl,-dynamicbase}.  Clearing dynamicbase also
 clears high-entropy-va.  When @option{-Wl,-dynamicbase} is used for an
 executable, TCC also enables base relocation emission for Windows ASLR.
 
@@ -519,14 +512,11 @@ With @option{-run}/@option{-E}: auto-define 'test_...' macros
 Use an algorithm for bitfield alignment consistent with MSVC. Default is
 gcc's algorithm.
 
-@item -mfloat-abi (ARM only)
-Select the float ABI. Possible values: @code{softfp} and @code{hard}
-
 @item -mno-sse
 Do not use sse registers on x86_64
 
-@item -m32, -m64
-Pass command line to the i386/x86_64 cross compiler.
+@item -m64
+Accepted for compatibility, @option{-m32} is an error.
 
 @end table
 
@@ -812,14 +802,6 @@ parameter, a pointer to a type compatible with the variable, and return
   @item @code{cdecl}: use standard C calling convention (default).
 
   @item @code{stdcall}: use Pascal-like calling convention.
-
-  @item @code{fastcall}: use fastcall calling convention (i386 only).
-
-  @item @code{thiscall}: use C++-style thiscall calling convention (i386 only).
-
-  @item @code{regparm(n)}: use fast i386 calling convention. @var{n} must be
-between 1 and 3. The first @var{n} function parameters are respectively put in
-registers @code{%eax}, @code{%edx} and @code{%ecx}.
 
   @item @code{__mode__(mode)}: specify the data type size mode for integer
 variables or typedefs (supported modes: @code{__QI__}, @code{__HI__},
@@ -1164,7 +1146,7 @@ supported:
 @section X86 Assembler
 @cindex assembler
 
-All i386 opcodes are supported.  Most common x86_64 opcodes are
+Most common x86_64 opcodes are
 supported, including MMX and a subset of the SSE instruction set; SSE2
 support is limited to a couple of instructions.  Only AT&T syntax is
 supported (source then destination operand order).  If no size suffix is
@@ -1179,12 +1161,11 @@ registers (@code{%r8}--@code{%r15}), and instructions such as
 @code{mfence}, @code{sfence}, and @code{endbr64} (Control-Flow
 Enforcement).
 
-@section ARM and ARM64 Assemblers
+@section ARM64 Assembler
 @cindex assembler
 
-TCC also includes assemblers for the ARM (32-bit) and ARM64 (AArch64)
-targets.  These handle the same @file{.S} and @file{.s} file
-extensions and support the same inline assembly mechanism as the x86
+TCC also includes an assembler for the ARM64 (AArch64) target.  It
+handles the same @file{.S} and @file{.s} file extensions and supports the same inline assembly mechanism as the x86
 assemblers.
 
 @node linker
@@ -1239,12 +1220,10 @@ libraries (@code{.so}).
 
 @section PE file generation
 @cindex PE
-@cindex PE-i386
 @cindex PE32+
 
 TCC for Windows supports the native Win32 executable file format
-(PE-i386).  It generates PE32 (i386) and PE32+ (x86-64) executables,
-as well as DLL files.  TCC also supports PE with ARM64 machine type,
+(PE32+ for x86-64).  It generates executables as well as DLL files,
 including @code{.pdata} unwind information for structured exception
 handling.
 
@@ -1269,9 +1248,8 @@ libraries are accepted, the slice matching the target being selected.
 
 Mach-O output uses dyld chained fixups on both x86-64 and ARM64.
 
-@section Binary and COFF output
+@section Binary output
 @cindex binary output
-@cindex COFF
 
 In addition to the platform-native container formats, TCC supports:
 
@@ -1281,9 +1259,6 @@ Raw binary output with no container headers.  Selected via
 @code{-Wl,--oformat=binary} (@pxref{Invoke}).  Useful for bootloaders,
 kernels, and embedded targets.  Only valid for executable output.
 
-@item COFF
-The TMS320C67xx (C67) target outputs COFF executables. Object files are
-always written as ELF.
 @end table
 
 @section GNU Linker Scripts
@@ -1432,8 +1407,7 @@ checking from usercode (see below).
 
 Notes:
 @itemize
-@item Available for all targets and platforms supported by TCC, except
-the TMS320C67xx target. The checking code is only built for the native
+@item Available for all targets and platforms supported by TCC. The checking code is only built for the native
 compiler, and can be left out with @option{--config-bcheck=no} at
 configure time.
 @item The generated code is slower and bigger.
@@ -1763,9 +1737,7 @@ the expression level. No intermediate representation of expression is
 kept except the current values stored in the @emph{value stack}.
 
 Each target declares the registers the code generator may use in
-@code{reg_classes[]}, and @code{NB_REGS} gives their number: five on
-i386 (@code{eax}, @code{ecx}, @code{edx}, @code{ebx}, which is only
-usable when @code{USE_EBX} is set, and the top of the x87 stack), 25 on
+@code{reg_classes[]}, and @code{NB_REGS} gives their number: 25 on
 x86-64, 28 on arm64. When more registers are needed, one register is
 spilled into a new temporary variable on the stack.
 
@@ -1909,7 +1881,7 @@ given register.
 
 @subsection CPU dependent code generation
 @cindex CPU dependent
-See the @file{i386-gen.c} file to have an example.
+See the @file{x86_64-gen.c} file to have an example.
 
 @table @code
 

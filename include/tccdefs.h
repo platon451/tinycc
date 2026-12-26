@@ -105,9 +105,6 @@
     #define __GNUC_PATCHLEVEL__ 0
     #define _Pragma(x)
     #define __ELF__ 1
-#if defined __aarch64__
-    #define _LOCORE /* avoids usage of __asm */
-#endif
 
 #elif defined __OpenBSD__
     #define __GNUC__ 4
@@ -184,9 +181,6 @@
     struct __uint128__ { char x[16]; } __attribute((__aligned__(16)));
     #define __int128_t struct __uint128__
     #define __uint128_t struct __uint128__
-#ifdef __aarch64__
-    #define __u128 struct __uint128__ /* used in struct 'fpsimd_context' */
-#endif
 
     /* __builtin_va_list */
 #if defined __x86_64__
@@ -215,34 +209,10 @@
         ? **(t **)((ap += 8) - 8) : *(t  *)((ap += 8) - 8))
 #endif
 
-#elif defined __arm__
-    typedef char *__builtin_va_list;
-    #define _tcc_alignof(type) ((int)&((struct {char c;type x;} *)0)->x)
-    #define _tcc_align(addr,type) (((unsigned)addr + _tcc_alignof(type) - 1) \
-                                  & ~(_tcc_alignof(type) - 1))
-    #define __builtin_va_start(ap,last) (ap = ((char *)&(last)) + ((sizeof(last)+3)&~3))
-    #define __builtin_va_arg(ap,type) (ap = (void *) ((_tcc_align(ap,type)+sizeof(type)+3) \
-                           &~3), *(type *)(ap - ((sizeof(type)+3)&~3)))
-
 #elif defined __aarch64__
-#if defined _WIN32
-    typedef char *__builtin_va_list;
-#elif defined __APPLE__
     typedef struct {
         void *__stack;
     } __builtin_va_list;
-
-#else
-    typedef struct {
-        void *__stack, *__gr_top, *__vr_top;
-        int   __gr_offs, __vr_offs;
-    } __builtin_va_list;
-
-#endif
-#else /* __i386__ */
-    typedef char *__builtin_va_list;
-    #define __builtin_va_start(ap,last) (ap = ((char *)&(last)) + ((sizeof(last)+3)&~3))
-    #define __builtin_va_arg(ap,t) (*(t*)((ap+=(sizeof(t)+3)&~3)-((sizeof(t)+3)&~3)))
 
 #endif
     #define __builtin_va_end(ap) (void)(ap)
@@ -286,13 +256,6 @@
     __BOTH(char*, strchr, (const char*, int))
     __BOTH(char*, strrchr, (const char*, int))
     __BOTH(char*, strdup, (const char*))
-#if defined __ARM_EABI__
-    __BOUND(void*,__aeabi_memcpy,(void*,const void*,__SIZE_TYPE__))
-    __BOUND(void*,__aeabi_memmove,(void*,const void*,__SIZE_TYPE__))
-    __BOUND(void*,__aeabi_memmove4,(void*,const void*,__SIZE_TYPE__))
-    __BOUND(void*,__aeabi_memmove8,(void*,const void*,__SIZE_TYPE__))
-    __BOUND(void*,__aeabi_memset,(void*,int,__SIZE_TYPE__))
-#endif
 
 #if defined __linux__ || defined __APPLE__ // HAVE MALLOC_REDIR
     #define __MAYBE_REDIR __BUILTIN

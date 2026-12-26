@@ -29,7 +29,6 @@
 #include <sys/stat.h> /* chmod() */
 #endif
 
-#if defined TCC_TARGET_X86_64
 # define REL_TYPE_DIRECT R_X86_64_64
 # define R_XXX_THUNKFIX R_X86_64_PC32
 # define R_XXX_RELATIVE R_X86_64_RELATIVE
@@ -43,59 +42,9 @@
 # define DLLCHARACTERISTICS 0
 # define OS_VER 0x0400
 
-#elif defined TCC_TARGET_ARM
-# define REL_TYPE_DIRECT R_ARM_ABS32
-# define R_XXX_THUNKFIX R_ARM_ABS32
-# define R_XXX_RELATIVE R_ARM_RELATIVE
-# define R_XXX_FUNCCALL R_ARM_PC24
-# define R_XXX_FUNCCALL2 R_ARM_ABS32
-# define RSRC_RELTYPE 7 /* ??? (not tested) */
-# define IMAGE_FILE_MACHINE 0x01C0
-# define CHARACTERISTICS_EXE 0x010F
-# define CHARACTERISTICS_DLL 0x230F
-# define IMAGE_BASE_EXE 0x00100000
-# define IMAGE_BASE_DLL 0x10000000
-# define DLLCHARACTERISTICS 0
-# define OS_VER 0x0400
-
-#elif defined TCC_TARGET_ARM64
-# define REL_TYPE_DIRECT R_AARCH64_ABS64
-# define R_XXX_THUNKFIX R_AARCH64_ABS64
-# define R_XXX_RELATIVE R_AARCH64_RELATIVE
-# define R_XXX_FUNCCALL R_AARCH64_CALL26
-# define RSRC_RELTYPE 3
-# define IMAGE_FILE_MACHINE 0xAA64
-# define CHARACTERISTICS_EXE 0x0022
-# define CHARACTERISTICS_DLL 0x2022
-# define IMAGE_BASE_EXE 0x140000000ULL
-# define IMAGE_BASE_DLL 0x180000000ULL
-# define OS_VER 0x0602
-# define DLLCHARACTERISTICS 0x8160
-
-#elif defined TCC_TARGET_I386
-# define REL_TYPE_DIRECT R_386_32
-# define R_XXX_THUNKFIX R_386_32
-# define R_XXX_RELATIVE R_386_RELATIVE
-# define R_XXX_FUNCCALL R_386_PC32
-# define RSRC_RELTYPE 7 /* DIR32NB */
-# define IMAGE_FILE_MACHINE 0x014C
-# define CHARACTERISTICS_EXE 0x030F
-# define CHARACTERISTICS_DLL 0x230E
-# define IMAGE_BASE_EXE 0x00400000
-# define IMAGE_BASE_DLL 0x10000000
-# define OS_VER 0x0400
-# define DLLCHARACTERISTICS 0
-#endif
-
-#if PTR_SIZE == 8
 # define ADDR3264 ULONGLONG
 # define PE_MAGIC 0x020B
 # define PE_IMAGE_REL IMAGE_REL_BASED_DIR64
-#else
-# define ADDR3264 DWORD
-# define PE_MAGIC 0x010B
-# define PE_IMAGE_REL IMAGE_REL_BASED_HIGHLOW
-#endif
 
 #ifndef IMAGE_NT_SIGNATURE
 /* cross compiler: windows.h was not included */
@@ -161,9 +110,6 @@ typedef struct _IMAGE_OPTIONAL_HEADER {
     DWORD   SizeOfUninitializedData;
     DWORD   AddressOfEntryPoint;
     DWORD   BaseOfCode;
-#if PTR_SIZE == 4
-    DWORD   BaseOfData;
-#endif
     /* NT additional fields. */
     ADDR3264 ImageBase;
     DWORD   SectionAlignment;
@@ -313,15 +259,7 @@ struct pe_header
     BYTE dosstub[0x40];
     DWORD nt_sig;
     IMAGE_FILE_HEADER filehdr;
-#if PTR_SIZE == 8
     IMAGE_OPTIONAL_HEADER64 opthdr;
-#else
-#ifdef _WIN64
-    IMAGE_OPTIONAL_HEADER32 opthdr;
-#else
-    IMAGE_OPTIONAL_HEADER opthdr;
-#endif
-#endif
 };
 
 struct pe_reloc_header {
@@ -663,9 +601,6 @@ static int pe_write(struct pe_info *pe)
     0x00000000, /*DWORD   SizeOfUninitializedData; */
     0x00000000, /*DWORD   AddressOfEntryPoint; */
     0x00000000, /*DWORD   BaseOfCode; */
-#if PTR_SIZE == 4
-    0x00000000, /*DWORD   BaseOfData; */
-#endif
     /* NT additional fields. */
     0x00000000,	/*ADDR3264   ImageBase; */
     0x00001000, /*DWORD   SectionAlignment; */
@@ -740,10 +675,6 @@ static int pe_write(struct pe_info *pe)
                 break;
 
             case sec_data:
-#if PTR_SIZE == 4
-                if (!pe_header.opthdr.BaseOfData)
-                    pe_header.opthdr.BaseOfData = addr;
-#endif
                 break;
 
             case sec_bss:
@@ -1465,29 +1396,11 @@ static int pe_check_symbols(struct pe_info *pe)
                     is->thk_offset = offset;
 
                     /* add the 'jmp IAT[x]' instruction */
-#ifdef TCC_TARGET_ARM
-                    p = section_ptr_add(text_section, 8+4); // room for code and address
-                    write32le(p + 0, 0xE59FC000); // arm code ldr ip, [pc] ; PC+8+0 = 0001xxxx
-                    write32le(p + 4, 0xE59CF000); // arm code ldr pc, [ip]
-                    put_elf_reloc(symtab_section, text_section,
-                        offset + 8, R_XXX_THUNKFIX, is->iat_index); // offset to IAT position
-#elif defined(TCC_TARGET_ARM64)
-                    p = section_ptr_add(text_section, 24);
-                    write32le(p + 0, 0x58000090); /* ldr x16, [pc, #16] */
-                    write32le(p + 4, 0xf9400210); /* ldr x16, [x16] */
-                    write32le(p + 8, 0xd61f0200); /* br x16 */
-                    write32le(p + 12, 0xd503201f); /* nop for alignment */
-                    put_elf_reloc(symtab_section, text_section,
-                        offset + 16, R_XXX_THUNKFIX, is->iat_index);
-#else
                     p = section_ptr_add(text_section, 8);
                     write16le(p, 0x25FF);
-#ifdef TCC_TARGET_X86_64
                     write32le(p + 2, (DWORD)-4);
-#endif
                     put_elf_reloc(symtab_section, text_section, 
                         offset + 2, R_XXX_THUNKFIX, is->iat_index);
-#endif
                 }
                 /* tcc_realloc might have altered sym's address */
                 sym = (ElfW(Sym) *)symtab_section->data + sym_index;
@@ -1943,7 +1856,6 @@ PUB_FUNC int tcc_get_dllexports(const char *filename, char **pp)
 }
 
 /* ------------------------------------------------------------- */
-#ifdef TCC_TARGET_X86_64
 static unsigned pe_add_unwind_info(TCCState *s1)
 {
     if (NULL == s1->uw_pdata) {
@@ -2004,88 +1916,8 @@ ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
         put_elf_reloc(symtab_section, pd, o, R_XXX_RELATIVE, s1->uw_sym);
 }
 
-#elif defined(TCC_TARGET_ARM64)
-/* ARM64 unwind codes:
-   save_fplr_x: 10iiiiii  - stp x29,lr,[sp,#-(i+1)*8]!
-   set_fp:      11100001  - mov x29,sp
-   alloc_s:     000iiiii  - sub sp,sp,#i*16 (up to 496 bytes)
-   alloc_m:     11000iii xxxxxxxx - sub sp,sp,#X*16 (up to 32KB)
-   end:         11100100  - end of unwind codes
-*/
-static Section *pe_add_unwind_info(TCCState *s1)
-{
-    Section *s;
-
-    if (NULL == s1->uw_pdata) {
-        s1->uw_pdata = find_section(s1, ".pdata");
-        s1->uw_pdata->sh_addralign = 4;
-    }
-    s = find_section(s1, ".xdata");
-    s->sh_addralign = 4;
-    if (0 == s1->uw_sym)
-        s1->uw_sym = put_elf_sym(symtab_section, 0, 0, 0, 0,
-                                  text_section->sh_num, ".uw_text_base");
-    if (0 == s1->uw_xsym)
-        s1->uw_xsym = put_elf_sym(symtab_section, 0, 0, 0, 0,
-                                  s->sh_num, ".uw_base");
-    return s;
-}
-
-ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
-{
-    TCCState *s1 = tcc_state;
-    Section *pd, *xd;
-    unsigned o, d, code_bytes, func_len;
-    unsigned char *q;
-    uint32_t header;
-    struct /* _RUNTIME_FUNCTION */ {
-        DWORD BeginAddress;
-        DWORD UnwindData;
-    } *p;
-
-    int epilog;
-
-    xd = pe_add_unwind_info(s1);
-    pd = s1->uw_pdata;
-
-    func_len = (end - start) >> 2;
-    code_bytes = 0;
-    epilog = code_bytes;
-    code_bytes += 3; /* set_fp, save_fplr_x, end */
-    code_bytes = (code_bytes + 3) & ~3;
-
-    section_ptr_add(xd, -xd->data_offset & 3);
-    d = xd->data_offset;
-    q = section_ptr_add(xd, 4 + code_bytes);
-
-    /* Full ARM64 xdata header: E=1 with one epilog and no exception handler. */
-    header = (func_len & 0x3ffff)
-        | 1 << 21
-        | (epilog & 0x1F) << 22
-        | (code_bytes >> 2) << 27
-        ;
-    write32le(q, header);
-    q += 4;
-    *q++ = 0xE1; /* set_fp */
-    *q++ = 0x9B; /* save_fplr_x: stp x29,lr,[sp,#-224]! */
-    *q++ = 0xE4; /* end */
-    while ((unsigned)(q - (xd->data + d + 4)) < code_bytes)
-        *q++ = 0xE3; /* nop padding */
-
-    o = pd->data_offset;
-    p = section_ptr_add(pd, sizeof *p);
-    p->BeginAddress = start;
-    p->UnwindData = d;
-    put_elf_reloc(symtab_section, pd, o, R_XXX_RELATIVE, s1->uw_sym);
-    put_elf_reloc(symtab_section, pd, o + 4, R_XXX_RELATIVE, s1->uw_xsym);
-}
-#endif
 /* ------------------------------------------------------------- */
-#if defined(TCC_TARGET_X86_64) || defined(TCC_TARGET_ARM64)
 #define PE_STDSYM(n,s) n
-#else
-#define PE_STDSYM(n,s) "_" n s
-#endif
 
 static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
 {
@@ -2177,7 +2009,6 @@ static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
 ST_FUNC int pe_setsubsy(TCCState *s1, const char *arg)
 {
     static const struct subsy { const char* p; int v; } x[] = {
-#if defined(TCC_TARGET_I386) || defined(TCC_TARGET_X86_64) || defined(TCC_TARGET_ARM64)
         { "native", 1 },
         { "gui", 2 },
         { "windows", 2 },
@@ -2187,9 +2018,6 @@ ST_FUNC int pe_setsubsy(TCCState *s1, const char *arg)
         { "efiboot", 11 },
         { "efiruntime", 12 },
         { "efirom", 13 },
-#elif defined(TCC_TARGET_ARM)
-        { "wince", 9 },
-#endif
         { 0, -1 }};
     const struct subsy *y;
     for (y = x;; ++y) {
@@ -2211,15 +2039,10 @@ static void pe_set_options(TCCState * s1, struct pe_info *pe)
         pe->imagebase = IMAGE_BASE_EXE;
     }
 
-#if defined(TCC_TARGET_ARM)
-    /* we use "console" subsystem by default */
-    pe->subsystem = 9;
-#else
     if (PE_DLL == pe->type || PE_GUI == pe->type)
         pe->subsystem = 2;
     else
         pe->subsystem = 3;
-#endif
     /* Allow override via -Wl,-subsystem=... option */
     if (s1->pe_subsystem != 0)
         pe->subsystem = s1->pe_subsystem;
@@ -2282,9 +2105,7 @@ ST_FUNC int pe_output_file(TCCState *s1, const char *filename)
         pe.thunk = data_section;
         pe_build_imports(&pe);
         s1->run_main = pe.start_symbol;
-#if defined(TCC_TARGET_X86_64) || defined(TCC_TARGET_ARM64)
         s1->uw_pdata = find_section(s1, ".pdata");
-#endif
 #endif
     }
 done:

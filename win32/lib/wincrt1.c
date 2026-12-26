@@ -48,9 +48,7 @@ static int go_winmain(TCHAR *arg1)
         szCmd = _tcsdup(__T(""));
     else if (szCmd > p && szCmd[-1] == __T('"'))
         --szCmd;
-#if defined __i386__ || defined __x86_64__
     _controlfp(0x10000, 0x30000);
-#endif
     run_ctors(__argc, __targv, _tenviron);
     retval = _tWinMain(GetModuleHandle(NULL), NULL, szCmd, fShow);
     run_dtors();

@@ -390,7 +390,7 @@ redo:
 
             align = s->sh_addralign;
             if (++n == 1) {
-#if defined TCC_TARGET_I386 || defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
                 /* To avoid that x86 processors would reload cached instructions
                    each time when data is written in the near, we need to make
                    sure that code and data do not share the same 64 byte unit */
@@ -490,16 +490,10 @@ static int protect_pages(void *ptr, unsigned long length, int mode)
     if (mprotect(ptr, length, protect[mode]))
         return -1;
 #endif
-/* XXX: BSD sometimes dump core with bad system call */
-#if (defined TCC_TARGET_ARM && !TARGETOS_BSD) \
-    || defined TCC_TARGET_ARM64
+#ifdef TCC_TARGET_ARM64
     if (mode == 0 || mode == 3) {
-#ifdef _WIN32
-        FlushInstructionCache(GetCurrentProcess(), ptr, length);
-#else
         void __clear_cache(void *beginning, void *end);
         __clear_cache(ptr, (char *)ptr + length);
-#endif
     }
 #endif
     return 0;
@@ -731,10 +725,8 @@ static addr_t rt_printline (rt_context *rc, addr_t wanted_pc, bt_info *bi)
             if (sym->n_strx == 0) /* end of function */
                 goto rel_pc;
         abs_pc:
-#if PTR_SIZE == 8
             /* Stab_Sym.n_value is only 32bits */
             pc += rc->prog_base;
-#endif
             goto check_pc;
         rel_pc:
             pc += func_addr;
@@ -1013,11 +1005,7 @@ check_pc:
 		    case DW_LNE_end_sequence:
 		        break;
 		    case DW_LNE_set_address:
-#if PTR_SIZE == 4
-		        pc = dwarf_read_4(cp, end);
-#else
 		        pc = dwarf_read_8(cp, end);
-#endif
 #if defined TCC_TARGET_MACHO
 			pc += rc->prog_base;
 #endif
@@ -1225,41 +1213,10 @@ static int rt_error(rt_frame *f, const char *fmt, ...)
 /* translate from ucontext_t* to internal rt_context * */
 static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
 {
-#if defined _WIN64 && defined __aarch64__
-    rc->ip = uc->Pc;      /* Program Counter */
-    rc->fp = uc->Fp;      /* Frame Pointer (X29) */
-    rc->sp = uc->Sp;      /* Stack Pointer (X30 is LR, but SP is separate) */
-#elif defined _WIN64
+#if defined _WIN64
     rc->ip = uc->Rip;
     rc->fp = uc->Rbp;
     rc->sp = uc->Rsp;
-#elif defined _WIN32
-    rc->ip = uc->Eip;
-    rc->fp = uc->Ebp;
-    rc->sp = uc->Esp;
-#elif defined __i386__
-# if defined(__APPLE__)
-    rc->ip = uc->uc_mcontext->__ss.__eip;
-    rc->fp = uc->uc_mcontext->__ss.__ebp;
-# elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__DragonFly__)
-    rc->ip = uc->uc_mcontext.mc_eip;
-    rc->fp = uc->uc_mcontext.mc_ebp;
-# elif defined(__dietlibc__)
-    rc->ip = uc->uc_mcontext.eip;
-    rc->fp = uc->uc_mcontext.ebp;
-# elif defined(__NetBSD__)
-    rc->ip = uc->uc_mcontext.__gregs[_REG_EIP];
-    rc->fp = uc->uc_mcontext.__gregs[_REG_EBP];
-# elif defined(__OpenBSD__)
-    rc->ip = uc->sc_eip;
-    rc->fp = uc->sc_ebp;
-# elif !defined REG_EIP && defined EIP /* fix for glibc 2.1 */
-    rc->ip = uc->uc_mcontext.gregs[EIP];
-    rc->fp = uc->uc_mcontext.gregs[EBP];
-# else
-    rc->ip = uc->uc_mcontext.gregs[REG_EIP];
-    rc->fp = uc->uc_mcontext.gregs[REG_EBP];
-# endif
 #elif defined(__x86_64__)
 # if defined(__APPLE__)
     rc->ip = uc->uc_mcontext->__ss.__rip;
@@ -1277,35 +1234,11 @@ static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
     rc->ip = uc->uc_mcontext.gregs[REG_RIP];
     rc->fp = uc->uc_mcontext.gregs[REG_RBP];
 # endif
-#elif defined(__arm__) && defined(__NetBSD__)
-    rc->ip = uc->uc_mcontext.__gregs[_REG_PC];
-    rc->fp = uc->uc_mcontext.__gregs[_REG_FP];
-#elif defined(__arm__) && defined(__OpenBSD__)
-    rc->ip = uc->sc_pc;
-    rc->fp = uc->sc_r11;
-#elif defined(__arm__) && defined(__FreeBSD__)
-    rc->ip = uc->uc_mcontext.__gregs[_REG_PC];
-    rc->fp = uc->uc_mcontext.__gregs[_REG_FP];
-#elif defined(__arm__)
-    rc->ip = uc->uc_mcontext.arm_pc;
-    rc->fp = uc->uc_mcontext.arm_fp;
-#elif defined(__aarch64__) && defined(__APPLE__)
+#elif defined(__aarch64__)
     // see:
     // /Library/Developer/CommandLineTools/SDKs/MacOSX11.1.sdk/usr/include/mach/arm/_structs.h
     rc->ip = uc->uc_mcontext->__ss.__pc;
     rc->fp = uc->uc_mcontext->__ss.__fp;
-#elif defined(__aarch64__) && defined(__FreeBSD__)
-    rc->ip = uc->uc_mcontext.mc_gpregs.gp_elr; /* aka REG_PC */
-    rc->fp = uc->uc_mcontext.mc_gpregs.gp_x[29];
-#elif defined(__aarch64__) && defined(__NetBSD__)
-    rc->ip = uc->uc_mcontext.__gregs[_REG_PC];
-    rc->fp = uc->uc_mcontext.__gregs[_REG_FP];
-#elif defined(__aarch64__) && defined(__OpenBSD__)
-    rc->ip = uc->sc_elr;
-    rc->fp = uc->sc_x[29];
-#elif defined(__aarch64__)
-    rc->ip = uc->uc_mcontext.pc;
-    rc->fp = uc->uc_mcontext.regs[29];
 #endif
 }
 
@@ -1433,7 +1366,7 @@ static void set_exception_handler(void)
 
 /* ------------------------------------------------------------- */
 /* return the PC at frame level 'level'. Return negative if not found */
-#if defined(__i386__) || defined(__x86_64__)
+#if defined(__x86_64__)
 static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
 {
     if (level == 0) {
@@ -1454,25 +1387,6 @@ static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
 }
 
 /* XXX: only supports linux/bsd */
-#elif defined(__arm__) && !defined(_WIN32)
-static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
-{
-    if (level == 0) {
-        *paddr = rc->ip;
-    } else {
-        addr_t fp = rc->fp;
-        while (1) {
-            if (fp < 0x1000)
-                return -1;
-            if (0 == --level)
-                break;
-            fp = ((addr_t *)fp)[0];
-        }
-        *paddr = ((addr_t *)fp)[2];
-    }
-    return 0;
-}
-
 #elif defined(__aarch64__)
 static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
 {

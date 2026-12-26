@@ -35,7 +35,7 @@ Run the uninstalled compiler from the build directory with explicit paths:
 ./tcc -B. -I./include -run file.c
 ```
 
-Cross compilers: `make cross-arm64` builds `arm64-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
+Cross compilers: `make cross-x86_64-win32` builds `x86_64-win32-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
 
 ### Adding a test
 
@@ -49,10 +49,12 @@ The "Developer's guide" chapter of `tcc-doc.texi` documents the lexer, type enco
 
 `nocode_wanted` in `tccgen.c` suppresses output while parsing continues (unevaluated operands, dead code, outside functions). Any new code generation path must respect it.
 
+Supported targets: x86_64 (Linux, Windows, macOS, BSD) and arm64 (macOS only). Other targets of upstream TinyCC were removed.
+
 **Backends** are per CPU:
 - `*-gen.c`: instruction selection and calling convention (`load`, `store`, `gfunc_call`, `gfunc_prolog`, `gen_opi`, ...)
 - `*-link.c`: relocations and PLT/GOT
-- `*-asm.c`: the CPU part of the assembler; `tccasm.c` is the generic part. x86_64 shares `i386-asm.c`.
+- `*-asm.c`: the CPU part of the assembler; `tccasm.c` is the generic part. `i386-asm.c` is the x86_64 one.
 
 `tcc.h` includes the `-gen.c`/`-link.c` files (and some `-asm.c`) with `TARGET_DEFS_ONLY` defined to get target constants, so each has a definitions section at the top and code below it. The target is fixed at compile time by `TCC_TARGET_*` macros: each cross compiler is a separate binary.
 

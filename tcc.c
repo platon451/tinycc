@@ -79,9 +79,6 @@ static const char help[] =
     "  -M[M]D       generate make dependency file [ignore system files]\n"
     "  -M[M]        as above but no other output\n"
     "  -MF file     specify dependency file name\n"
-#if defined(TCC_TARGET_I386) || defined(TCC_TARGET_X86_64)
-    "  -m32/64      defer to i386/x86_64 cross compiler\n"
-#endif
     "Tools:\n"
     "  create library  : tcc -ar [crstvx] lib [files]\n"
 #ifdef TCC_TARGET_PE
@@ -129,9 +126,6 @@ static const char help2[] =
     "  test-coverage                 create code coverage code\n"
     "-m... target specific options:\n"
     "  ms-bitfields                  use MSVC bitfield layout\n"
-#ifdef TCC_TARGET_ARM
-    "  float-abi                     hard/softfp on arm\n"
-#endif
 #ifdef TCC_TARGET_X86_64
     "  no-sse                        disable floats on x86_64\n"
 #endif
@@ -175,20 +169,8 @@ static const char version[] =
     " "TCC_GITHASH
 #endif
     " ("
-#ifdef TCC_TARGET_I386
-        "i386"
-#elif defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
         "x86_64"
-#elif defined TCC_TARGET_C67
-        "C67"
-#elif defined TCC_TARGET_ARM
-        "ARM"
-# ifdef TCC_ARM_EABI
-        " eabi"
-#  ifdef TCC_ARM_HARDFLOAT
-        "hf"
-#  endif
-# endif
 #elif defined TCC_TARGET_ARM64
         "AArch64"
 #endif
@@ -308,8 +290,6 @@ redo:
                 goto help2;
         } else if (opt == OPT_HELP2) {
             help2: fputs(help2, stdout);
-        } else if (opt == OPT_M32 || opt == OPT_M64) {
-            ret = tcc_tool_cross(argv, opt);
         } else if (s->verbose)
             printf("%s", version);
 

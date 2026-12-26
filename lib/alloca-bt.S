@@ -8,49 +8,7 @@
 #endif
 
 /* ---------------------------------------------- */
-#if defined __i386__
-
-.globl _(__bound_alloca)
-_(__bound_alloca):
-    pop     %edx
-    pop     %eax
-    mov     %eax, %ecx
-    test    %eax,%eax
-    jz      p6
-    add     $3 + 1,%eax
-    and     $-4,%eax
-
-#ifdef _WIN32
-p4:
-    cmp     $4096,%eax
-    jb      p5
-    test    %eax,-4096(%esp)
-    sub     $4096,%esp
-    sub     $4096,%eax
-    jmp p4
-
-p5:
-#endif
-
-    sub     %eax,%esp
-    mov     %esp,%eax
-
-    push    %edx
-    push    %eax
-    push    %ecx
-    push    %eax
-    call    _(__bound_new_region)
-    add     $8, %esp
-    pop     %eax
-    pop     %edx
-
-p6:
-    push    %edx
-    push    %edx
-    ret
-
-/* ---------------------------------------------- */
-#elif defined __x86_64__
+#if defined __x86_64__
 
 .globl _(__bound_alloca)
 _(__bound_alloca):
@@ -91,22 +49,6 @@ p3:
     push    %rdx
     ret
 #endif
-
-/* ---------------------------------------------- */
-#elif defined __arm__
-
-.globl _(__bound_alloca)
-_(__bound_alloca):
-    mov r1, r0
-    add r0, r0, #1
-    rsb sp, r0, sp
-    bic sp, sp, #7
-    mov r0, sp
-    push { lr }
-    bl _(__bound_new_region)
-    pop { lr }
-    mov r0, sp
-    mov pc, lr
 
 /* ---------------------------------------------- */
 #elif defined __aarch64__ || defined __arm64__

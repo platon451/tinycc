@@ -47,7 +47,6 @@ gcc_minor=0
 cc_name="gcc"
 ar_set=
 cpu=
-cpuver=
 dwarf=
 targetos=
 build_cross=
@@ -266,9 +265,7 @@ case $buildos in
   Windows_NT|MINGW*|MSYS*|CYGWIN*)
     buildos="WIN32"
     case "$MSYSTEM" in
-      MINGW32) cpu_sys=i386 ;;
       MINGW64) cpu_sys=x86_64 ;;
-      CLANGARM64|MINGW_ARM64) cpu_sys=arm64 ;;
     esac
   ;;
   Linux)
@@ -300,59 +297,22 @@ then
 fi
 
 case "$cpu" in
-  x86|i386|i486|i586|i686|i86pc|BePC|i686-AT386)
-    cpu="i386"
-  ;;
   x86_64|amd64|x86-64)
     cpu="x86_64"
   ;;
-  evbarm)
-    case "`uname -p`" in
-      aarch64|arm64)
-        cpu="arm64"
-        ;;
-      earmv*)
-        cpu="arm"
-        ;;
-    esac
-  ;;
-  aarch64|arm64|evbarm)
+  aarch64|arm64)
     cpu="arm64"
-  ;;
-  arm*)
-    case "$cpu" in
-      arm|armv4l)
-	cpuver=4
-      ;;
-      armv5tel|armv5tejl)
-	cpuver=5
-      ;;
-      armv6j|armv6l)
-	cpuver=6
-      ;;
-      armv7|armv7a|armv7l)
-	cpuver=7
-      ;;
-    esac
-    cpu="arm"
-  ;;
-  alpha)
-    cpu="alpha"
-  ;;
-  "Power Macintosh"|ppc|ppc64)
-    cpu="ppc"
-  ;;
-  mips)
-    cpu="mips"
-  ;;
-  s390)
-    cpu="s390"
   ;;
   *)
     echo "Unsupported CPU"
     exit 1
   ;;
 esac
+
+if test "$cpu" = "arm64" && test "$targetos" != "Darwin"; then
+  echo "arm64 is supported on macOS only"
+  exit 1
+fi
 
 case $targetos in
   Darwin)
@@ -391,13 +351,10 @@ case $targetos in
     fi
     default prefix "${sysroot}"
     confvars_set Android new_dtags rpath=no dwarf=4
-    test "${cpu}" != "i386" && confvars_set pie
+    confvars_set pie
     default_conf "static=no"
     case "$cpu" in
-      arm) default triplet "arm-linux-androideabi"; cpuver=7 ;;
-      arm64) default triplet "aarch64-linux-android" ;;
       x86_64) default triplet "x86_64-linux-android" ;;
-      i386) default triplet "i686-linux-android" ;;
     esac
     test "${cpu%64}" != "${cpu}" && S="64" || S=""
     default tcc_sysincludepaths "{B}/include:{R}/include:{R}/include/${triplet}"
@@ -475,7 +432,7 @@ if test -z "$build_cross"; then
         fi
       fi
       if test -z "$triplet"; then
-        case $cpu in x86_64|arm64)
+        case $cpu in x86_64)
           if test -f "/usr/lib64/crti.o" ; then
             default tcc_libpaths "{B}:/usr/lib64"
             default tcc_crtprefix "/usr/lib64"
@@ -504,27 +461,6 @@ fi
 
 if test "$bigendian" = "yes" ; then
   confvars_set BIGENDIAN
-fi
-
-if test "$cpu" = "arm"; then
-  if test "${triplet%eabihf}" != "$triplet" ; then
-    confvars_set arm_eabihf arm_vfp
-  elif test "${triplet%eabi}" != "$triplet" ; then
-    confvars_set arm_eabi arm_vfp
-  elif test -z "$build_cross"; then
-    if test "${_triplet%eabihf}" != "$_triplet" ; then
-      confvars_set arm_eabihf arm_vfp
-    elif test "${_triplet%eabi}" != "$_triplet" ; then
-      confvars_set arm_eabi arm_vfp
-    elif grep -s -q "^Features.* \(vfp\|iwmmxt\) " /proc/cpuinfo ; then
-      confvars_set arm_vfp
-    fi
-  fi
-  if test -z "$build_cross"; then
-    if grep -s -q "^Features.* \(idiv\)" /proc/cpuinfo ; then
-      confvars_set arm_idiv
-    fi
-  fi
 fi
 
 # a final configuration tuning
@@ -640,8 +576,7 @@ cat >$TMPH <<EOF
 #define GCC_MAJOR $gcc_major
 #define GCC_MINOR $gcc_minor
 
-#if !(TCC_TARGET_I386 || TCC_TARGET_X86_64 || TCC_TARGET_ARM\
- || TCC_TARGET_ARM64 || TCC_TARGET_C67)
+#if !(TCC_TARGET_X86_64 || TCC_TARGET_ARM64)
 EOF
 
 predefs=1
@@ -654,16 +589,8 @@ for v in $cpu $confvars ; do
   echo "$R" >> config.mak
   case "$R" in
     # CPU
-    CONFIG_i386=yes)        print_num TCC_TARGET_I386 1 ;;
     CONFIG_x86_64=yes)      print_num TCC_TARGET_X86_64 1 ;;
     CONFIG_arm64=yes)       print_num TCC_TARGET_ARM64 1 ;;
-    CONFIG_arm=yes)         print_num TCC_TARGET_ARM 1
-                            print_num CONFIG_TCC_CPUVER "$cpuver" ;;
-    CONFIG_arm_eabihf=yes)  print_num TCC_ARM_EABI 1
-                            print_num TCC_ARM_HARDFLOAT 1 ;;
-    CONFIG_arm_eabi=yes)    print_num TCC_ARM_EABI 1 ;;
-    CONFIG_arm_vfp=yes)     print_num TCC_ARM_VFP 1 ;;
-    CONFIG_arm_idiv=yes)    print_num __ARM_FEATURE_IDIV 1 ;;
     # OS
     CONFIG_WIN32=yes)       print_num TCC_TARGET_PE 1 ;;
     CONFIG_OSX=yes)         print_num TCC_TARGET_MACHO 1 ;;
@@ -686,7 +613,6 @@ for v in $cpu $confvars ; do
       ;;
     CONFIG_musl=yes)        print_num CONFIG_TCC_MUSL 1
       case "$cpu" in
-        arm64)      default tcc_elfinterp "/lib/ld-musl-aarch64.so.1";;
         *)          default tcc_elfinterp "/lib/ld-musl-${cpu}.so.1";;
       esac
       ;;

@@ -53,11 +53,7 @@
   /* an __attribute__ macro is defined in the system headers */
   #undef __attribute__ 
 #endif
-#ifdef __i386__
-#define FASTCALL __attribute__((regparm(3)))
-#else
 #define FASTCALL
-#endif
 
 #ifdef _WIN32
 # define DLL_EXPORT __declspec(dllexport)
@@ -161,7 +157,7 @@ static pthread_spinlock_t bounds_spin;
 #define HAVE_SIGNAL            (1)
 #define HAVE_SIGACTION         (1)
 #define HAVE_FORK              (1)
-#if 0 /* !defined(__APPLE__) && defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__)) */
+#if 0 /* !defined(__APPLE__) && defined(__GNUC__) && (defined(__x86_64__)) */
 /* TLS never supported with -run */
 #define HAVE_TLS_FUNC          (0)
 #define HAVE_TLS_VAR           (1)
@@ -304,19 +300,6 @@ DLL_EXPORT char *__bound_strncat(char *dest, const char *src, size_t n);
 DLL_EXPORT char *__bound_strchr(const char *string, int ch);
 DLL_EXPORT char *__bound_strrchr(const char *string, int ch);
 DLL_EXPORT char *__bound_strdup(const char *s);
-
-#if defined(__arm__) && defined(__ARM_EABI__)
-DLL_EXPORT void *__bound___aeabi_memcpy(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__bound___aeabi_memmove(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__bound___aeabi_memmove4(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__bound___aeabi_memmove8(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__bound___aeabi_memset(void *dst, int c, size_t size);
-DLL_EXPORT void *__aeabi_memcpy(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__aeabi_memmove(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__aeabi_memmove4(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__aeabi_memmove8(void *dst, const void *src, size_t size);
-DLL_EXPORT void *__aeabi_memset(void *dst, int c, size_t size);
-#endif
 
 #if MALLOC_REDIR
 #define BOUND_MALLOC(a)          malloc_redir(a)
@@ -762,13 +745,7 @@ void __bound_new_region(void *p, size_t size)
     last = NULL;
     cur = alloca_list;
     while (cur) {
-#if defined(__i386__) || (defined(__arm__) && !defined(__ARM_EABI__))
-        int align = 4;
-#elif defined(__arm__)
-        int align = 8;
-#else
         int align = 16;
-#endif
         void *cure = (void *)((char *)cur->p + ((cur->size + align) & -align));
         void *pe = (void *)((char *)p + ((size + align) & -align));
         if (cur->fp == fp && ((cur->p <= p && cure > p) ||
@@ -1793,59 +1770,6 @@ void *__bound_memset(void *s, int c, size_t n)
     __bound_check(s, n, "memset");
     return memset(s, c, n);
 }
-
-#if defined(__arm__) && defined(__ARM_EABI__)
-void *__bound___aeabi_memcpy(void *dest, const void *src, size_t n)
-{
-    dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
-            __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
-    INCR_COUNT(bound_mempcy_count);
-    __bound_check(dest, n, "memcpy dest");
-    __bound_check(src, n, "memcpy src");
-    if (check_overlap(dest, n, src, n, "memcpy"))
-        return dest;
-    return __aeabi_memcpy(dest, src, n);
-}
-
-void *__bound___aeabi_memmove(void *dest, const void *src, size_t n)
-{
-    dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
-            __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
-    INCR_COUNT(bound_memmove_count);
-    __bound_check(dest, n, "memmove dest");
-    __bound_check(src, n, "memmove src");
-    return __aeabi_memmove(dest, src, n);
-}
-
-void *__bound___aeabi_memmove4(void *dest, const void *src, size_t n)
-{
-    dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
-            __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
-    INCR_COUNT(bound_memmove_count);
-    __bound_check(dest, n, "memmove dest");
-    __bound_check(src, n, "memmove src");
-    return __aeabi_memmove4(dest, src, n);
-}
-
-void *__bound___aeabi_memmove8(void *dest, const void *src, size_t n)
-{
-    dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
-            __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
-    INCR_COUNT(bound_memmove_count);
-    __bound_check(dest, n, "memmove dest");
-    __bound_check(src, n, "memmove src");
-    return __aeabi_memmove8(dest, src, n);
-}
-
-void *__bound___aeabi_memset(void *s, int c, size_t n)
-{
-    dprintf(stderr, "%s, %s(): %p, %d, 0x%lx\n",
-            __FILE__, __FUNCTION__, s, c, (unsigned long)n);
-    INCR_COUNT(bound_memset_count);
-    __bound_check(s, n, "memset");
-    return __aeabi_memset(s, c, n);
-}
-#endif
 
 int __bound_strlen(const char *s)
 {

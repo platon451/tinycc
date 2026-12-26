@@ -9,13 +9,7 @@ TESTS = $(patsubst %.c,%.test,\
 
 # some tests do not pass on all platforms, remove them for now
 SKIP = 34_array_assignment.test # array assignment is not in C standard
-ifeq (-$(CONFIG_arm_eabi)-$(CONFIG_arm_vfp)-,-yes--)
- SKIP += 22_floating_point.test
-endif
-ifeq (,$(filter i386,$(ARCH)))
- SKIP += 98_al_ax_extend.test 99_fastcall.test
-endif
-ifeq (,$(filter i386 x86_64,$(ARCH)))
+ifeq (,$(filter x86_64,$(ARCH)))
  SKIP += 85_asm-outside-function.test # x86 asm
  SKIP += 127_asm_goto.test    # hardcodes x86 asm
 endif
@@ -60,9 +54,6 @@ endif
 ifeq ($(shell command -v nm),)
  SKIP += 159_eh_frame_dwarf.test
 endif
-ifeq (-$(CONFIG_WIN32)-$(CONFIG_i386)$(CONFIG_arm)-,--yes-)
- SKIP += 95_bitfields%.test # type_align is different on 32bit-non-windows
-endif
 ifeq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 106_versym.test # No pthread support
  SKIP += 114_bound_signal.test # No pthread support
@@ -83,23 +74,14 @@ endif
 ifeq ($(CONFIG_pie),yes)
  SKIP += 148_linker_symbols.test # PIE executables do not use copy relocations
 endif
-ifeq (-$(ARCH)-,-arm-)
- SKIP += 144_tls.test 146_tls_extern.test # doesn't work currently
-endif
 ifneq (-$(ARCH)-,-arm64-)
  SKIP += 138_arm64_encoding.test
  SKIP += 139_arm64_errors.test
  SKIP += 140_arm64_extasm.test
 endif
-ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
- SKIP += 145_winarm64_interlocked.test
-endif
 ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 164_declspec_thread.test # PE only
  SKIP += 166_win32_time.test
-endif
-ifeq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
- SKIP += 165_math_c99.test # rint() uses x87 asm
 endif
 
 # Some tests might need arguments

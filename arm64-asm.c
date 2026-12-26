@@ -869,11 +869,7 @@ static int arm64_memory_is_pair_suitable(const SValue *sv)
 
 static int arm64_int_reg_is_allocatable(int reg)
 {
-#ifdef TCC_TARGET_PE
-    return reg >= TREG_X0 && reg <= TREG_X17;
-#else
     return reg >= TREG_X0 && reg <= TREG_X30;
-#endif
 }
 
 static int arm64_memory_needs_address_reg(const SValue *sv)

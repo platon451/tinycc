@@ -2,7 +2,7 @@
 /*
  *  TCC - Tiny C Compiler
  *
- *  tcctools.c - extra tools and and -m32/64 support
+ *  tcctools.c - extra tools
  *
  */
 
@@ -483,93 +483,6 @@ the_end:
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-/* re-execute the i386/x86_64 cross-compilers with tcc -m32/-m64: */
-
-#if !defined TCC_TARGET_I386 && !defined TCC_TARGET_X86_64
-
-ST_FUNC int tcc_tool_cross(char **argv, int option)
-{
-    fprintf(stderr, "tcc -m%d not implemented\n", option);
-    return 1;
-}
-
-#else
-#ifdef _WIN32
-#include <process.h>
-
-/* - Empty argument or with space/tab (not newline) requires quoting.
- * - Double-quotes at the value require '\'-escape, regardless of quoting.
- * - Consecutive (or 1) backslashes at the value all need '\'-escape only if
- *   followed by [escaped] double quote, else taken literally, e.g. <x\\y\>
- *   remains literal without quoting or esc, but <x\\"y\> becomes <x\\\\\"y\>.
- * - This "before double quote" rule applies also before delimiting quoting,
- *   e.g. <x\y \"z\> becomes <"x\y \\\"z\\"> (quoting required because space).
- *
- * https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments
- */
-static char *quote_win32(const char *s)
-{
-    char *o, *r = tcc_malloc(2 * strlen(s) + 3);   /* max-esc, quotes, \0 */
-    int cbs = 0, quoted = !*s;  /* consecutive backslashes before current */
-
-    for (o = r; *s; *o++ = *s++) {
-        quoted |= *s == ' ' || *s == '\t';
-        if (*s == '\\' || *s == '"')
-            *o++ = '\\';
-        else
-            o -= cbs;  /* undo cbs escapes, if any (not followed by DQ) */
-        cbs = *s == '\\' ? cbs + 1 : 0;
-    }
-    if (quoted) {
-        memmove(r + 1, r, o++ - r);
-        *r = *o++ = '"';
-    } else {
-        o -= cbs;
-    }
-
-    *o = 0;
-    return r; /* don't bother with realloc(r, o-r+1) */
-}
-
-static int execvp_win32(const char *prog, char **argv)
-{
-    int ret; char **p;
-    /* replace all " by \" */
-    for (p = argv; *p; ++p)
-        *p = quote_win32(*p);
-    ret = _spawnvp(P_NOWAIT, prog, (const char *const*)argv);
-    if (-1 == ret)
-        return ret;
-    _cwait(&ret, ret, WAIT_CHILD);
-    exit(ret);
-}
-#define execvp execvp_win32
-#endif /* _WIN32 */
-
-ST_FUNC int tcc_tool_cross(char **argv, int target)
-{
-    char program[4096];
-    char *a0 = argv[0];
-    int prefix = tcc_basename(a0) - a0;
-
-    snprintf(program, sizeof program,
-        "%.*s%s"
-#ifdef TCC_TARGET_PE
-        "-win32"
-#endif
-        "-tcc"
-#ifdef _WIN32
-        ".exe"
-#endif
-        , prefix, a0, target == 64 ? "x86_64" : "i386");
-
-    if (strcmp(a0, program))
-        execvp(argv[0] = program, argv);
-    fprintf(stderr, "tcc: could not run '%s'\n", program);
-    return 1;
-}
-
-#endif /* TCC_TARGET_I386 && TCC_TARGET_X86_64 */
 /* -------------------------------------------------------------- */
 /* enable commandline wildcard expansion (tcc -o x.exe *.c) */
 

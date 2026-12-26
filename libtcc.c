@@ -29,22 +29,10 @@
 #include "tccasm.c"
 #include "tccelf.c"
 #include "tccrun.c"
-#ifdef TCC_TARGET_I386
-#include "i386-gen.c"
-#include "i386-link.c"
-#include "i386-asm.c"
-#elif defined(TCC_TARGET_ARM)
-#include "arm-gen.c"
-#include "arm-link.c"
-#include "arm-asm.c"
-#elif defined(TCC_TARGET_ARM64)
+#if defined(TCC_TARGET_ARM64)
 #include "arm64-gen.c"
 #include "arm64-link.c"
 #include "arm64-asm.c"
-#elif defined(TCC_TARGET_C67)
-#include "c67-gen.c"
-#include "c67-link.c"
-#include "tcccoff.c"
 #elif defined(TCC_TARGET_X86_64)
 #include "x86_64-gen.c"
 #include "x86_64-link.c"
@@ -888,18 +876,9 @@ LIBTCCAPI TCCState *tcc_new(void)
 #ifdef CHAR_IS_UNSIGNED
     s->char_is_unsigned = 1;
 #endif
-#ifdef TCC_TARGET_I386
-    s->seg_size = 32;
-#endif
     /* enable this if you want symbols with leading underscore on windows: */
 #if defined TCC_TARGET_MACHO /* || defined TCC_TARGET_PE */
     s->leading_underscore = 1;
-#endif
-#ifdef TCC_ARM_HARDFLOAT
-    s->float_abi = ARM_HARD_FLOAT;
-#endif
-#if defined TCC_TARGET_ARM64 && defined TCC_TARGET_PE
-    s->pe_dll_characteristics = 0x8160;
 #endif
 #ifdef CONFIG_NEW_DTAGS
     s->enable_new_dtags = 1;
@@ -1151,11 +1130,6 @@ static int tcc_add_binary(TCCState *s1, int flags, const char *filename, int fd)
         break;
 #endif
 
-#ifdef TCC_TARGET_COFF
-    case AFF_BINTYPE_C67:
-        ret = tcc_load_coff(s1, fd);
-        break;
-#endif
     }
 
     close(fd);
@@ -1458,18 +1432,12 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
         } else if (link_option(&o, "oformat=")) {
 #if defined TCC_TARGET_PE
             if (0 == strncmp("pe-", o.arg, 3))
-#elif PTR_SIZE == 8
-            if (0 == strncmp("elf64-", o.arg, 6))
 #else
-            if (0 == strncmp("elf32-", o.arg, 6))
+            if (0 == strncmp("elf64-", o.arg, 6))
 #endif
                 s->output_format = TCC_OUTPUT_FORMAT_ELF;
             else if (0==strcmp("binary", o.arg))
                 s->output_format = TCC_OUTPUT_FORMAT_BINARY;
-#if defined TCC_TARGET_COFF
-            else if (0==strcmp("coff", o.arg))
-                s->output_format = TCC_OUTPUT_FORMAT_COFF;
-#endif
             else
                 goto err;
         } else if (link_option(&o, "export-all-symbols|export-dynamic|E")) {
@@ -1581,7 +1549,6 @@ enum {
     TCC_OPTION_Wp,
     TCC_OPTION_W,
     TCC_OPTION_O,
-    TCC_OPTION_mfloat_abi,
     TCC_OPTION_m,
     TCC_OPTION_f,
     TCC_OPTION_isystem,
@@ -1667,9 +1634,6 @@ static const TCCOption tcc_options[] = {
     { "Wp,", TCC_OPTION_Wp, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "W", TCC_OPTION_W, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "O", TCC_OPTION_O, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
-#ifdef TCC_TARGET_ARM
-    { "mfloat-abi", TCC_OPTION_mfloat_abi, TCC_OPTION_HAS_ARG },
-#endif
     { "m", TCC_OPTION_m, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "f", TCC_OPTION_f, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "isystem", TCC_OPTION_isystem, TCC_OPTION_HAS_ARG },
@@ -1781,14 +1745,8 @@ static int set_flag(TCCState *s, const FlagDef *flags, const char *name)
 
 static const char dumpmachine_str[] =
 /* this is a best guess, please refine as necessary */
-#ifdef TCC_TARGET_I386
-    "i386-pc"
-#elif defined TCC_TARGET_X86_64
+#if defined TCC_TARGET_X86_64
     "x86_64-pc"
-#elif defined TCC_TARGET_C67
-    "c67"
-#elif defined TCC_TARGET_ARM
-    "arm"
 #elif defined TCC_TARGET_ARM64
     "aarch64"
 #endif
@@ -2053,23 +2011,12 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             if (set_flag(s, options_f, optarg) < 0)
                 goto unsupported_option;
             break;
-#ifdef TCC_TARGET_ARM
-        case TCC_OPTION_mfloat_abi:
-            /* tcc doesn't support soft float yet */
-            if (!strcmp(optarg, "softfp")) {
-                s->float_abi = ARM_SOFTFP_FLOAT;
-            } else if (!strcmp(optarg, "hard"))
-                s->float_abi = ARM_HARD_FLOAT;
-            else
-                return tcc_error_noabort("unsupported float abi '%s'", optarg);
-            continue;
-#endif
         case TCC_OPTION_m:
             if (set_flag(s, options_m, optarg) < 0) {
-                if (x = atoi(optarg), x != 32 && x != 64)
+                if (0 == strcmp(optarg, "32"))
+                    return tcc_error_noabort("-m32 is not supported");
+                if (strcmp(optarg, "64"))
                     goto unsupported_option;
-                if (PTR_SIZE != x/8)
-                    return x;
                 continue;
             }
             break;

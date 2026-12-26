@@ -8,36 +8,7 @@
 #endif
 
 /* ---------------------------------------------- */
-#if defined __i386__
-
-.globl _(alloca), _(__alloca)
-_(alloca):
-_(__alloca):
-    pop     %edx
-    pop     %eax
-    add     $3,%eax
-    and     $-4,%eax
-    jz      p3
-
-#ifdef _WIN32
-p1:
-    cmp     $4096,%eax
-    jb      p2
-    test    %eax,-4096(%esp)
-    sub     $4096,%esp
-    sub     $4096,%eax
-    jmp     p1
-p2:
-#endif
-    sub     %eax,%esp
-    mov     %esp,%eax
-p3:
-    push    %edx
-    push    %edx
-    ret
-
-/* ---------------------------------------------- */
-#elif defined __x86_64__
+#if defined __x86_64__
 
 .globl _(alloca)
 _(alloca):
@@ -66,16 +37,6 @@ p2:
 p3:
     push    %rdx
     ret
-
-/* ---------------------------------------------- */
-#elif defined __arm__
-
-.globl _(alloca)
-_(alloca):
-    rsb sp, r0, sp
-    bic sp, sp, #7
-    mov r0, sp
-    mov pc, lr
 
 /* ---------------------------------------------- */
 #elif defined __aarch64__ || defined __arm64__

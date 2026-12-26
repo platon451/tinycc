@@ -31,10 +31,6 @@
    to setup our own crt code.  We're not using lazy linking, so even function
    calls are resolved at startup.  */
 
-#if !defined TCC_TARGET_X86_64 && !defined TCC_TARGET_ARM64
-#error Platform not supported
-#endif
-
 /* XXX: this file uses tcc_error() to the effect of exit(1) */
 #undef _tcc_error
 

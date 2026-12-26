@@ -8,11 +8,8 @@
 
 /* replace native host macros by compile-time versions */
 const char *platform_macros[] = {
-    "__i386__",             "TCC_TARGET_I386",
     "__x86_64__",           "TCC_TARGET_X86_64",
     "_WIN32",               "TCC_TARGET_PE",
-    "__arm__",              "TCC_TARGET_ARM",
-    "__ARM_EABI__",         "TCC_ARM_EABI",
     "__aarch64__",          "TCC_TARGET_ARM64",
     "__APPLE__",            "TCC_TARGET_MACHO",
     "__FreeBSD__",          "TARGETOS_FreeBSD",
@@ -178,12 +175,8 @@ int _CRT_glob = 0;
 #endif
 
 /* Define architecture */
-#if defined(__i386__) || defined _M_IX86
-# define TRIPLET_ARCH "i386"
-#elif defined(__x86_64__) || defined _M_AMD64
+#if defined(__x86_64__) || defined _M_AMD64
 # define TRIPLET_ARCH "x86_64"
-#elif defined(__arm__)
-# define TRIPLET_ARCH "arm"
 #elif defined(__aarch64__)
 # define TRIPLET_ARCH "aarch64"
 #else
@@ -214,15 +207,7 @@ int _CRT_glob = 0;
 #endif
 
 /* Define calling convention and ABI */
-#if defined (__ARM_EABI__)
-# if defined (__ARM_PCS_VFP)
-#  define TRIPLET_ABI ABI_PREFIX"eabihf"
-# else
-#  define TRIPLET_ABI ABI_PREFIX"eabi"
-# endif
-#else
-# define TRIPLET_ABI ABI_PREFIX
-#endif
+#define TRIPLET_ABI ABI_PREFIX
 
 #if defined _WIN32
 # define TRIPLET TRIPLET_ARCH "-" TRIPLET_OS

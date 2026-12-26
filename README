@@ -7,7 +7,7 @@ Features:
 - SMALL! You can compile and execute C code everywhere, for example on
   rescue disks.
 
-- FAST! tcc generates machine code for i386, x86_64, arm and aarch64.
+- FAST! tcc generates machine code for x86_64, and for arm64 on macOS.
   Compiles and links about 10 times faster than 'gcc -O0'.
 
 - UNLIMITED! Any C dynamic library can be used directly. TCC is

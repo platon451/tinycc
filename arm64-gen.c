@@ -38,10 +38,6 @@
 
 #define MAX_ALIGN 16
 
-#if !defined(TCC_TARGET_MACHO) && !defined(TCC_TARGET_PE)
-#define CHAR_IS_UNSIGNED
-#endif
-
 /* define if return values need to be extended explicitely
    at caller side (for interfacing with non-TCC compilers) */
 #define PROMOTE_RET
@@ -54,9 +50,7 @@
 
 ST_DATA const char * const target_machine_defs =
     "__aarch64__\0"
-#if defined(TCC_TARGET_MACHO)
     "__arm64__\0"
-#endif
     "__AARCH64EL__\0"
     ;
 
@@ -296,7 +290,6 @@ static void arm64_spoff(int reg, uint64_t off)
 
 static uint64_t arm64_check_offset(int sz_, uint64_t off)
 {
-#ifndef TCC_TARGET_PE
     uint32_t sz = sz_;
     uint64_t scaled_mask = 0xffful << sz;
     if (!(off & ~scaled_mask) || (off < 256 || -off <= 256))
@@ -305,7 +298,6 @@ static uint64_t arm64_check_offset(int sz_, uint64_t off)
         return scaled_mask;
     if (off & 0x1fful)
         return 0x1fful;
-#endif
     return 0;
 }
 
@@ -471,22 +463,11 @@ static void arm64_reloca(Sym *sym, int reloc_type, uint64_t addend)
 static void arm64_sym(int r, Sym *sym, addr_t addend)
 {
     if (sym->type.t & VT_TLS) {
-#ifdef TCC_TARGET_PE
-        Sym *s2 = external_global_sym(TOK___tls_index, &int_type);
-        int r2 = get_reg(RC_R(16));
-        arm64_sym(30, s2, 0);
-        o(0xb94003de); // ldr w30, [x30]
-        o(0xf9402e40 | r2); // ldr r2, [x18, #88]
-        o(0x8b1e0c1e | r2 << 5); // add x30, r2, x30, lsl #3
-        o(0xf94003c0 | r); // ldr xr, [x30]
-#else
         o(0xd53bd040 | r); /* mrs xr, tpidr_el0 */
-#endif
         arm64_reloca(sym, R_AARCH64_TLSLE_ADD_TPREL_HI12, addend);
         o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_SH(1) | ARM64_RN(r) | ARM64_RD(r)); /* add xr, xr, #0, lsl #12 */
         arm64_reloca(sym, R_AARCH64_TLSLE_ADD_TPREL_LO12, addend);
         o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_RN(r) | ARM64_RD(r)); /* add xr, xr, #0 */
-#ifndef TCC_TARGET_PE /* no elf-style GOT on Windows */
     } else if (!(sym->type.t & VT_STATIC)) {
         arm64_reloca(sym, R_AARCH64_ADR_GOT_PAGE, 0);
         o(ARM64_ADRP | r); /* adrp xr, #sym */
@@ -505,7 +486,6 @@ static void arm64_sym(int r, Sym *sym, addr_t addend)
                 o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_SH(1)
                     | ARM64_RN(r) | r | (addend & 0xfff) << 10);
         }
-#endif
     } else {
         arm64_reloca(sym, R_AARCH64_ADR_PREL_PG_HI21, addend);
         o(ARM64_ADRP | r); /* adrp xr, #sym */
@@ -685,7 +665,7 @@ static void arm64_gen_bl_or_b(int b)
     }
 }
 
-#if defined CONFIG_TCC_BCHECK || defined TCC_TARGET_PE
+#if defined CONFIG_TCC_BCHECK
 static void gen_static_call(int v)
 {
     Sym *sym = external_helper_sym(v);
@@ -826,19 +806,11 @@ static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned l
         else
             size = type_size(type[i], &align);
 
-#if defined(TCC_TARGET_MACHO)
         if (variadic && i == variadic) {
             nx = 8;
             nv = 8;
 	}
 
-#elif defined(TCC_TARGET_PE)
-        if (variadic && i >= variadic) {
-            hfa = 0;
-            if (is_float(bt))
-                bt = VT_INT, size = align = 8;
-        }
-#endif
         if (hfa)
             // B.2
             ;
@@ -996,14 +968,6 @@ static void arm64_sub_sp(uint64_t diff)
 {
     if (!diff)
         return;
-#ifdef TCC_TARGET_PE
-    if (diff >= 4096) {
-        arm64_movimm(15, diff >> 4);
-        gen_static_call(TOK___chkstk);
-        o(0xcb2f73ff); // sub sp,sp,x15,lsl #4
-        return;
-    }
-#endif
     if (!(diff >> 24)) {
         if (diff & 0xffful)
             o(ARM64_SUB_IMM | ARM64_SF(1) | 0           | ARM64_RN(31) | ARM64_RD(31) | ARM64_IMM12(diff & 0xfff));
@@ -1054,9 +1018,6 @@ ST_FUNC void gfunc_call(int nb_args)
         t[nb_args - i] = &vtop[-i].type;
 
     stack = arm64_pcs(
-#ifdef TCC_TARGET_PE
-        old_style ? /* all args like varargs in K&R style */ -1 :
-#endif
         var_nb_arg, nb_args + 1, t, a);
 
     // Allocate space for structs replaced by pointer:
@@ -1223,15 +1184,6 @@ static int arm64_func_sub_sp_offset;
 static unsigned arm64_func_start_offset;
 #define ARM64_FUNC_STACK_SETUP_SLOTS 6
 
-#ifdef TCC_TARGET_PE
-static unsigned long arm64_pe_param_off(unsigned long a)
-{
-    return a < 16 ? 160 + a / 2 * 8 :
-           a < 32 ? 16 + (a - 16) / 2 * 16 :
-           224 + ((a - 32) >> 1 << 1);
-}
-#endif
-
 ST_FUNC void gfunc_prolog(Sym *func_sym)
 {
     CType *func_type = &func_sym->type;
@@ -1251,34 +1203,12 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
     for (sym = func_type->ref; sym; sym = sym->next)
         ++n;
 
-#ifdef TCC_TARGET_PE
-    n += variadic;
-#endif
-
     t = tcc_malloc(n * sizeof(*t));
     a = tcc_malloc(n * sizeof(*a));
     for (sym = func_type->ref; sym; sym = sym->next)
         t[i++] = &sym->type;
 
-#ifdef TCC_TARGET_PE
-    if (variadic)
-        t[i] = &int_type;
-#endif
-
     arm64_func_va_list_stack = arm64_pcs(var_nb_arg, n, t, a);
-
-#ifdef TCC_TARGET_PE
-    if (variadic)
-        arm64_func_va_list_stack = arm64_pe_param_off(a[n - 1]);
-#endif
-
-#if !defined(TCC_TARGET_MACHO)
-    if (variadic) {
-        use_x8 = 1;
-        last_int = 4;
-        last_float = 4;
-    }
-#endif
 
     if (a && a[0] == 1)
         use_x8 = 1;
@@ -1366,14 +1296,6 @@ ST_FUNC void gen_va_start(void)
     --vtop; // we don't need the "arg"
     r = intr(gv_addr(RC_INT));
 
-#ifdef TCC_TARGET_PE
-    if (arm64_func_va_list_stack) {
-        arm64_movimm(30, arm64_func_va_list_stack);
-        o(0x8b1e03be); // add x30,x29,x30
-    } else
-        o(0x910283be); // add x30,x29,#160
-    o(0xf900001e | r << 5); // str x30,[x(r)]
-#else
     if (arm64_func_va_list_stack) {
         //xx could use add (immediate) here
         arm64_movimm(30, arm64_func_va_list_stack + 224);
@@ -1383,26 +1305,6 @@ ST_FUNC void gen_va_start(void)
         o(0x910383be); // add x30,x29,#224
     o(0xf900001e | r << 5); // str x30,[x(r)]
 
-#if !defined(TCC_TARGET_MACHO)
-    if (arm64_func_va_list_gr_offs) {
-        if (arm64_func_va_list_stack)
-            o(0x910383be); // add x30,x29,#224
-        o(0xf900041e | r << 5); // str x30,[x(r),#8]
-    }
-
-    if (arm64_func_va_list_vr_offs) {
-        o(0x910243be); // add x30,x29,#144
-        o(0xf900081e | r << 5); // str x30,[x(r),#16]
-    }
-
-    arm64_movimm(30, arm64_func_va_list_gr_offs);
-    o(0xb900181e | r << 5); // str w30,[x(r),#24]
-
-    arm64_movimm(30, arm64_func_va_list_vr_offs);
-    o(0xb9001c1e | r << 5); // str w30,[x(r),#28]
-#endif
-#endif
-
     --vtop;
 }
 
@@ -1411,36 +1313,6 @@ ST_FUNC void gen_va_arg(CType *t)
     int align, size = type_size(t, &align);
     uint32_t r0, r1;
 
-#ifdef TCC_TARGET_PE
-    int indirect = 0, slot = (size + 7) & -8;
-
-    if (size > 16)
-        indirect = 1, slot = 8;
-
-    r0 = intr(gv_addr(RC_INT));
-    r1 = get_reg(RC_INT);
-    vtop[0].r = r1 | VT_LVAL;
-    r1 = intr(r1);
-
-    o(ARM64_LDR_X | ARM64_RN(r0) | r1); // ldr x(r1),[x(r0)] // ap
-    if (slot) {
-        if (slot == 16) {
-            o(0x910363be); // add x30,x29,#216
-            o(0xeb1e003f | r1 << 5); // cmp x(r1),x30
-            o(0x54000041); // b.ne .+8
-            o(0x910383a0 | r1 | 29 << 5); // add x(r1),x29,#224
-        }
-        if (align == 16) {
-            o(0x91003c00 | r1 | r1 << 5); // add x(r1),x(r1),#15
-            o(0x927cec00 | r1 | r1 << 5); // and x(r1),x(r1),#-16
-        }
-        o(0x9100001e | r1 << 5 | slot << 10); // add x30,x(r1),#(slot)
-        o(0xf900001e | r0 << 5); // str x30,[x(r0)] // ap += slot
-    }
-    if (indirect)
-        o(ARM64_LDR_X | ARM64_RN(r1) | r1); // ldr x(r1),[x(r1)]
-
-#else /* !PE */
     unsigned fsize = size, hfa = 1;
 
     if (!is_float(t->t))
@@ -1454,17 +1326,6 @@ ST_FUNC void gen_va_arg(CType *t)
     if (!hfa) {
         uint32_t n = size > 16 ? 8 : (size + 7) & -8;
 
-#if !defined(TCC_TARGET_MACHO)
-        o(0xb940181e | r0 << 5); // ldr w30,[x(r0),#24] // __gr_offs
-        if (align == 16) {
-            assert(0); // this path untested but needed for __uint128_t
-            o(0x11003fde); // add w30,w30,#15
-            o(0x121c6fde); // and w30,w30,#-16
-        }
-        o(0x310003c0 | r1 | n << 10); // adds w(r1),w30,#(n)
-        o(0x540000ad); // b.le .+20
-#endif
-
         o(ARM64_LDR_X | ARM64_RN(r0) | r1); // ldr x(r1),[x(r0)] // __stack
         if (align == 16) {
             o(0x91003c00 | r1 | r1 << 5); // add x(r1),x(r1),#15
@@ -1473,25 +1334,11 @@ ST_FUNC void gen_va_arg(CType *t)
         o(0x9100001e | r1 << 5 | n << 10); // add x30,x(r1),#(n)
         o(0xf900001e | r0 << 5); // str x30,[x(r0)] // __stack
 
-#if !defined(TCC_TARGET_MACHO)
-        o(ARM64_B | 4); // b .+16
-        o(0xb9001800 | r1 | r0 << 5); // str w(r1),[x(r0),#24] // __gr_offs
-        o(0xf9400400 | r1 | r0 << 5); // ldr x(r1),[x(r0),#8] // __gr_top
-        o(0x8b3ec000 | r1 | r1 << 5); // add x(r1),x(r1),w30,sxtw
-#endif
-
         if (size > 16)
             o(ARM64_LDR_X | ARM64_RN(r1) | r1); // ldr x(r1),[x(r1)]
     }
     else {
         uint32_t ssz = (size + 7) & -(uint32_t)8;
-#if !defined(TCC_TARGET_MACHO)
-        uint32_t rsz = hfa << 4;
-        uint32_t b1, b2;
-        o(0xb9401c1e | r0 << 5); // ldr w30,[x(r0),#28] // __vr_offs
-        o(0x310003c0 | r1 | rsz << 10); // adds w(r1),w30,#(rsz)
-        b1 = ind; o(0x5400000d); // b.le lab1
-#endif
         o(ARM64_LDR_X | ARM64_RN(r0) | r1); // ldr x(r1),[x(r0)] // __stack
         if (fsize == 16) {
             o(0x91003c00 | r1 | r1 << 5); // add x(r1),x(r1),#15
@@ -1499,33 +1346,7 @@ ST_FUNC void gen_va_arg(CType *t)
         }
         o(0x9100001e | r1 << 5 | ssz << 10); // add x30,x(r1),#(ssz)
         o(0xf900001e | r0 << 5); // str x30,[x(r0)] // __stack
-#if !defined(TCC_TARGET_MACHO)
-        b2 = ind; o(ARM64_B); // b lab2
-        // lab1:
-        write32le(cur_text_section->data + b1, 0x5400000d | (ind - b1) << 3);
-        o(0xb9001c00 | r1 | r0 << 5); // str w(r1),[x(r0),#28] // __vr_offs
-        o(0xf9400800 | r1 | r0 << 5); // ldr x(r1),[x(r0),#16] // __vr_top
-        if (hfa == 1 || fsize == 16)
-            o(0x8b3ec000 | r1 | r1 << 5); // add x(r1),x(r1),w30,sxtw
-        else {
-            // We need to change the layout of this HFA.
-            // Get some space on the stack using global variable "loc":
-            loc = (loc - size) & -(uint32_t)align;
-            o(0x8b3ec000 | 30 | r1 << 5); // add x30,x(r1),w30,sxtw
-            arm64_movimm(r1, loc);
-            o(0x8b0003a0 | r1 | r1 << 16); // add x(r1),x29,x(r1)
-            o(0x4c402bdc | (uint32_t)fsize << 7 |
-              (uint32_t)(hfa == 2) << 15 |
-              (uint32_t)(hfa == 3) << 14); // ld1 {v28.(4s|2d),...},[x30]
-            o(0x0d00801c | r1 << 5 | (fsize == 8) << 10 |
-              (uint32_t)(hfa != 2) << 13 |
-              (uint32_t)(hfa != 3) << 21); // st(hfa) {v28.(s|d),...}[0],[x(r1)]
-        }
-        // lab2:
-        write32le(cur_text_section->data + b2, ARM64_B | ((ind - b2) >> 2));
-#endif
     }
-#endif /* not pe */
 }
 
 ST_FUNC int gfunc_sret(CType *vt, int variadic, CType *ret,
@@ -1605,9 +1426,6 @@ ST_FUNC void gfunc_epilog(void)
 
     o(0xd65f03c0); // ret
 
-#ifdef TCC_TARGET_PE
-    pe_add_unwind_data(arm64_func_start_offset, ind, -loc);
-#endif
 }
 
 ST_FUNC void gen_fill_nops(int bytes)

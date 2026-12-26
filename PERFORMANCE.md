@@ -118,7 +118,7 @@ In order of value for execution time:
    identical output, but gained only 3% here. File opening is usually slower on
    Windows, so measure there before deciding. Small.
 5. **Compare and branch on arm64 (`arm64_gen_opil()`, `gjmp_cond()`).**
-   Emits `cmp; cset; cbnz; b` where `cmp; b.cond` would do, as i386/x86_64 already
+   Emits `cmp; cset; cbnz; b` where `cmp; b.cond` would do, as x86_64 already
    do using `VT_CMP`. Medium, arm64 only.
 6. **Loop layout (`block()` in `tccgen.c`), all platforms.** A `for` loop executes
    three jumps per iteration, because the increment is emitted before the body.
@@ -128,13 +128,10 @@ In order of value for execution time:
 
 ## Per platform
 
-- **x86_64, i386:** already use flags directly for branches. Loads the right operand
+- **x86_64:** already use flags directly for branches. Loads the right operand
   into a register before `cmp`/`add` instead of using a memory operand.
 - **arm64:** see 5. Every function reserves a 224 byte frame and has 5 `nop`s
   in the prolog of a small function.
-- **arm:** only code size was compared (380 bytes for a sample that
-  takes 322 on x86_64, 247 on i386 and 504 on arm64). Needs hardware or an
-  emulator for timing.
 - **Windows:** not timed. Item 4 is the first thing to measure.
 - **macOS:** linking an executable costs about 12 ms on top of compiling a trivial
   file; part of that is starting the external `codesign`.

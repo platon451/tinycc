@@ -37,7 +37,7 @@ endif
 ifeq (-$(CONFIG_arm_eabi)-$(CONFIG_arm_vfp)-,-yes--)
  TESTS := $(filter-out test3 test1b,$(TESTS))
 endif
-ifeq (,$(filter i386 x86_64,$(ARCH)))
+ifeq (,$(filter x86_64,$(ARCH)))
  TESTS := $(filter-out asm-c-connect-test,$(TESTS))
 endif
 ifeq ($(OS),Windows_NT) # for libtcc_test to find libtcc.dll
@@ -45,17 +45,6 @@ ifeq ($(OS),Windows_NT) # for libtcc_test to find libtcc.dll
 endif
 ifdef CONFIG_OSX
 LIBS += $(LINK_LIBTCC)
-endif
-ifeq ($(ARCH),arm)
-# tcctest refers to the alignment of functions, and with thumb mode
-# the low bit of code addresses selects the mode, so the "alignment"
-# of functions via bit masking comes out as 1.  Just disable thumb.
-test.ref: CFLAGS+=-marm
-endif
-ifeq ($(ARCH)$(CONFIG_WIN32),i386)
-# tcctest.c:get_asm_string uses a construct that is checked too strictly
-# by GCC in 32bit mode when PIC is enabled.
-test.ref: CFLAGS+=-fno-PIC -fno-PIE -Wl,-z,notext
 endif
 ifeq ($(CC_NAME),msvc)
 test.ref abitest : CC = gcc
@@ -235,16 +224,11 @@ asmtest.ref: asmtest.S
 	$(CC) -Wa,-W -Wa,-mx86-used-note=no -o asmtest.ref.o -c asmtest.S
 	objdump -D asmtest.ref.o > asmtest.ref
 
-ifeq ($(ARCH),arm)
-asmtest asmtest2:
-	TCC="${TCC}" ./arm-asm-testsuite.sh
-else
 asmtest asmtest2: asmtest.ref
 	@echo ------------ $@ ------------
 	$(TCC) $(MAYBE_RUN_TCC) -c asmtest.S
 	objdump -D asmtest.o > asmtest.out
 	@if diff -u --ignore-matching-lines="file format" asmtest.ref asmtest.out ; then echo "ASM Auto Test OK"; fi
-endif
 
 # test assembler with tcc compiled by itself
 asmtest2: MAYBE_RUN_TCC = $(RUN_TCC)
@@ -291,36 +275,23 @@ asm-c-connect-test: asm-c-connect$(EXESUF) asm-c-connect-sep$(EXESUF)
 	@diff -u asm-c-connect.out1 asm-c-connect.out2 || (echo "error"; exit 1)
 
 # quick sanity check for cross-compilers
-cross-test : tcctest.c examples/ex3.c
+cross-test : tcctest.c
 	@echo ------------ $@ ------------
 	$(foreach T,$(CROSS-TGTS),$(call CROSS-COMPILE,$T))
 
 CROSS-TGTS = \
- i386 \
- i386-win32 \
- i386-OpenBSD \
  x86_64 \
  x86_64-win32 \
  x86_64-osx \
  x86_64-FreeBSD \
  x86_64-NetBSD \
  x86_64-OpenBSD \
- arm-fpa \
- arm-eabihf \
- arm-NetBSD \
- arm-wince \
- arm64 \
- arm64-win32 \
- arm64-osx \
- arm64-FreeBSD \
- arm64-NetBSD \
- arm64-OpenBSD \
- c67
+ arm64-osx
 
 define CROSS-COMPILE
  @echo " . $(1)"
  $(TCC) $(DEF-$1) -DTCC_CROSS_TEST -run $(TOPSRC)/tcc.c \
-    -c $(if $(findstring c67,$1),$(filter %/ex3.c,$^),$<) -w $(TCCFLAGS)
+    -c $< -w $(TCCFLAGS)
 
 endef
 

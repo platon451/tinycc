@@ -247,23 +247,8 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         case R_AARCH64_ADR_PREL_PG_HI21: {
             uint64_t off = (val >> 12) - (addr >> 12);
-#ifdef TCC_TARGET_PE
-            /* Weak undefined symbols resolve to address 0 on PE. ADRP cannot
-               encode that from the default 64-bit image base, so materialize
-               zero directly and let the paired ADD handle any low addend. */
-            if ((off + ((uint64_t)1 << 20)) >> 21) {
-                ElfW(Sym) *sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-                if (sym->st_shndx == SHN_UNDEF
-                    && ELFW(ST_BIND)(sym->st_info) == STB_WEAK) {
-                    write32le(ptr, 0xd2800000 | (read32le(ptr) & 0x1f));
-                    return;
-                }
-                tcc_error_noabort("R_AARCH64_ADR_PREL_PG_HI21 relocation failed");
-            }
-#else
             if ((off + ((uint64_t)1 << 20)) >> 21)
                 tcc_error_noabort("R_AARCH64_ADR_PREL_PG_HI21 relocation failed");
-#endif
             write32le(ptr, ((read32le(ptr) & 0x9f00001f) |
                             (off & 0x1ffffc) << 3 | (off & 3) << 29));
             return;
@@ -322,14 +307,6 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
 		    (char *) symtab_section->link->data + sym->st_name);
 #endif
             if (((val - addr) + ((uint64_t)1 << 27)) & ~(uint64_t)0xffffffc) {
-#ifdef TCC_TARGET_PE
-                ElfW(Sym) *sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-                if (sym->st_shndx == SHN_UNDEF
-                    && ELFW(ST_BIND)(sym->st_info) == STB_WEAK) {
-                    write32le(ptr, ARM64_NOP); /* nop */
-                    return;
-                }
-#endif
                 name = (char *)symtab_section->link->data +
                     ((ElfW(Sym) *)symtab_section->data)[sym_index].st_name;
                 tcc_error_noabort("R_AARCH64_(JUMP|CALL)26 relocation failed"
@@ -371,12 +348,8 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         case R_AARCH64_TLSLE_ADD_TPREL_HI12:
         case R_AARCH64_TLSLE_ADD_TPREL_LO12: {
-#if TCC_TARGET_PE
-            int64_t tp_offset = val - s1->tls_start;
-#else
             /* glibc arm64: tp points to tcbhead_t (DTV), TLS data starts after it */
             int64_t tp_offset = val - s1->tls_start + 16;
-#endif
             int64_t imm;
             if (tp_offset < 0 || tp_offset > 0xffffff)
                 tcc_error_noabort("R_AARCH64_TLSLE_ADD_TPREL relocation failed");
@@ -388,9 +361,6 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         }
         case R_AARCH64_RELATIVE:
-#ifdef TCC_TARGET_PE
-            add32le(ptr, val - s1->pe_imagebase);
-#endif
             /* do nothing */
             return;
         default:

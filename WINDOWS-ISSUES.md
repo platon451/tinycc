@@ -1,6 +1,6 @@
 # Windows issues in tcc
 
-State of 2026-12-26, based on mob `f2486b0e`. "Confirmed" means reproduced with
+State of 2026-12-26, based on mob `f2486b0e`. Only x86_64 is supported since then. "Confirmed" means reproduced with
 the win32 cross compilers (compile and link only, not run on Windows).
 
 ## Fixed
@@ -21,12 +21,10 @@ Small:
 - [ ] `#include <winnt.h>` without `windows.h` fails: `winnt.h:156: ';' expected
   (got 'WCHAR')`. Not checked whether other compilers accept this.
   [#65287](https://savannah.nongnu.org/bugs/?65287)
-- [ ] ASLR/DEP flags are off by default on i386 and x86_64 (on for arm64).
+- [ ] ASLR/DEP flags are off by default.
   Workaround: `-Wl,-dynamicbase -Wl,-nxcompat`. Changing the default needs
   testing on Windows.
 
-- [ ] arm64: `rint`, `lrint`, `llrint`, `nearbyint` and `trunc` (with variants) do
-  not compile, they use x87 assembler in `win32/include/tcc/tcc_libm.h`.
 - [ ] `lldiv` is missing (noted in `tcc_libm.h`, not checked).
 
 Medium:

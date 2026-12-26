@@ -55,10 +55,7 @@ void _tstart(void)
     __set_app_type(_CONSOLE_APP);
 
     // Set default FP precision to 53 bits (8-byte double)
-    // _MCW_PC (Precision control) is not supported on ARM
-#if defined __i386__ || defined __x86_64__
     _controlfp(_PC_53, _MCW_PC);
-#endif
 
     __tgetmainargs( &__argc, &__targv, &_tenviron, _dowildcard, &start_info);
     run_ctors(__argc, __targv, _tenviron);
@@ -75,7 +72,7 @@ __attribute__((weak)) extern int __run_on_exit();
 int _runtmain(int argc, /* as tcc passed in */ char **argv)
 {
     int ret;
-#if defined UNICODE || defined __aarch64__
+#if defined UNICODE
     _startupinfo start_info = {0};
     __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info);
 #endif
@@ -89,9 +86,7 @@ int _runtmain(int argc, /* as tcc passed in */ char **argv)
     __argc = argc;
     __targv = argv;
 #endif
-#if defined __i386__ || defined __x86_64__
     _controlfp(_PC_53, _MCW_PC);
-#endif
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
     fflush(stdout);
