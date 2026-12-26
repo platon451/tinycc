@@ -1,0 +1,11 @@
+kernel32.dll 1
+user32.dll 1
+gdi32.dll 1
+counter 4000 inits 1
+addr 1 time 1
+description 1 tcc
+file 5 5 1 1 1
+image 1
+snapshot 1
+memory 1 1 1 1
+dll dirs 1
