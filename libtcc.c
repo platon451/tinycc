@@ -2019,7 +2019,9 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             break;
         case TCC_OPTION_Wp:
             if (argv[0]) /* not with tcc_set_options() */
-                insert_args(s, &argv, &argc, --optind, optarg, ',');
+                /* keep "-MD,file" in one piece */
+                insert_args(s, &argv, &argc, --optind, optarg,
+                            strstr(optarg, "MD,") ? 1 : ',');
             break;
         case TCC_OPTION_E:
             x = TCC_OUTPUT_PREPROCESS;

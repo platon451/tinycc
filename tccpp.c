@@ -3970,6 +3970,8 @@ static const char * const target_os_defs =
 #ifdef TCC_TARGET_PE
     "_WIN32\0"
     "_WIN64\0"
+    "__MINGW32__\0"
+    "__MINGW64__\0"
 #else
 # if defined TCC_TARGET_MACHO
     "__APPLE__\0"
