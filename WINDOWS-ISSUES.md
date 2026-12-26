@@ -34,9 +34,9 @@ Small:
 Medium:
 
 - [ ] Missing headers: `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
-  `ole2.h`, `tlhelp32.h`, `psapi.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`,
-  `dbghelp.h`, `winhttp.h`, `wininet.h`.
-- [ ] Only kernel32, user32, gdi32, msvcrt and ws2_32 have `.def` files.
+  `ole2.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`, `dbghelp.h`, `winhttp.h`,
+  `wininet.h`.
+- [ ] Not every system DLL has a `.def` file.
   Workaround: `tcc -impdef some.dll`.
 - [ ] PDB output needs the external tool `cv2pdb`.
 
@@ -55,8 +55,6 @@ All platforms, but also affecting Windows:
 
 Only the titles were read; some may already be fixed.
 
-- [ ] [#61879](https://savannah.nongnu.org/bugs/?61879) Error when manipulating
-  doubles in stack win64 (look at this first: possibly wrong results)
 - [ ] [#66926](https://savannah.nongnu.org/bugs/?66926) `tcc -run` assumes the
   dynamic library is located in the current directory on Windows
 - [ ] [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC
@@ -67,6 +65,9 @@ Only the titles were read; some may already be fixed.
 
 ## Not reproducible
 
+- [#61879](https://savannah.nongnu.org/bugs/?61879) Error when manipulating doubles
+  in stack win64: only the title could be read. Doubles as stack arguments, variadic
+  arguments and structs work (test `185_double_stack`).
 - [#66596](https://savannah.nongnu.org/bugs/?66596) struct CONTEXT is missing Eax:
   compiles on i386 now.
 
