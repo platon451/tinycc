@@ -11,6 +11,11 @@
 #include <bcrypt.h>
 #include <psapi.h>
 #include <tlhelp32.h>
+#include <wincrypt.h>
+#include <winsvc.h>
+#include <mmsystem.h>
+#include <winhttp.h>
+#include <dbghelp.h>
 #include <ntsecapi.h>
 #include <ntdef.h>
 #define SECURITY_WIN32

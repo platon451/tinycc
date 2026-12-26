@@ -20,37 +20,29 @@ the win32 cross compilers (compile and link only, not run on Windows).
   (`dynamicbase`, `high-entropy-va`, `nxcompat`, `tsaware`). `-g` writes DWARF.
 - The address of an undefined weak symbol was not NULL if the image was relocated, or
   its base address above 2 GB. Test: `169_win32_image`.
-
 - `opendir`, `readdir`, `closedir` and `rewinddir` did not link, nor did
   `_ftelli64`. Test `186_win32_dirent`. `unistd.h` declares `getpid` now.
 - A program which does `#define __attribute__(x)` silently lost `__declspec`,
   e.g. `dllimport`. Test `184_win32_setjmp`.
 - SQLite 3.50.4 with its shell compiles and links (not run).
   [#64766](https://savannah.nongnu.org/bugs/?64766)
-
 - `-Wl,--start-group` was not supported. Test `187_link_group`.
 - `ntdef.h` (small, our own), `ntsecapi.h`, `security.h`, `winioctl.h` and
   `secur32.def` were missing.
-
 - `tcc -run` did not search the `-L` directories for a DLL named in a `.def`
   file. Test `188_run_dll`. Probably
   [#66926](https://savannah.nongnu.org/bugs/?66926), whose text was not readable.
+- `lldiv` did not link. Test `186_win32_dirent`.
+
+- `wincrypt.h`, `winsvc.h`, `mmsystem.h`, `winhttp.h`, `dbghelp.h` and the import
+  lists for `crypt32`, `dbghelp`, `winhttp` and `winmm` were missing.
 
 ## Confirmed
 
-Small:
-
-- [ ] `#include <winnt.h>` without `windows.h` fails: `winnt.h:156: ';' expected
-  (got 'WCHAR')`. Not checked whether other compilers accept this.
-  [#65287](https://savannah.nongnu.org/bugs/?65287)
-
-- [ ] `lldiv` is missing (noted in `tcc_libm.h`, not checked).
-
 Medium:
 
-- [ ] Missing headers: `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
-  `ole2.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`, `dbghelp.h`, `winhttp.h`,
-  `wininet.h`.
+- [ ] `wininet.h` is missing; it does not go together with `winhttp.h` when the
+  headers are generated.
 - [ ] Not every system DLL has a `.def` file.
   Workaround: `tcc -impdef some.dll`.
 - [ ] PDB output needs the external tool `cv2pdb`.
@@ -87,6 +79,11 @@ Only the titles were read; some may already be fixed.
 
 ## Decided against
 
+- `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h` and `ole2.h`: with the COM and
+  shell headers the Windows headers grow from 2 to 6 MB.
+- `#include <winnt.h>` without `windows.h` fails: not a tcc bug. In mingw-w64 too,
+  `winnt.h` uses `CONST`, which only `minwindef.h` defines.
+  [#65287](https://savannah.nongnu.org/bugs/?65287)
 - [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC:
   ignored, the text of the report was not readable.
 - `ucrtbase.dll` instead of `msvcrt.dll`: tcc keeps using `msvcrt`. 303 of the 1317

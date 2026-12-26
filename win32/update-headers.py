@@ -13,10 +13,11 @@ import os, re, shutil, subprocess, sys, tempfile
 
 ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
-    ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip'''.split()
+    ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip
+    wincrypt winsvc mmsystem winhttp dbghelp'''.split()
 
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
-    userenv version ws2_32'''.split()
+    userenv version ws2_32 crypt32 dbghelp winhttp winmm'''.split()
 
 # in mingw's lists, but not in Windows
 MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',

@@ -80,6 +80,10 @@ int main(void)
     SYSTEM_INFO si;
     MODULEINFO mi;
 
+    check("crypt32");
+    check("dbghelp");
+    check("winhttp");
+    check("winmm");
     check("advapi32");
     check("bcrypt");
     check("gdi32");
