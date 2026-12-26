@@ -26,7 +26,11 @@ static void test(const char *opts, int lng, const char *line)
     for (p = strtok(buf, " "); p; p = strtok(NULL, " "))
         argv[argc++] = p;
     argv[argc] = NULL;
+#ifdef __APPLE__
     optind = 1;
+#else
+    optind = 0; /* start again */
+#endif
     opterr = flag = 0;
     while ((c = lng ? getopt_long(argc, argv, opts, longopts, NULL)
                     : getopt(argc, argv, opts)) != -1) {

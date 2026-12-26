@@ -5,6 +5,7 @@
 
 char *optarg;
 int optind = 1, opterr = 1, optopt;
+static char *p; /* rest of '-abc' */
 
 static int error(char **argv, const char *msg, const char *name, int len)
 {
@@ -15,7 +16,6 @@ static int error(char **argv, const char *msg, const char *name, int len)
 
 static int parse(char **argv, const char *opts, const struct option *lo, int *index)
 {
-    static char *p; /* rest of '-abc' */
     char *a = argv[optind], *arg;
     const char *s;
     int colon = *opts == ':', c, n, i, m, found, has_arg;
@@ -90,7 +90,7 @@ int getopt_long(int argc, char *const *av, const char *opts,
     if (mode == '+' || mode == '-')
         ++opts;
     if (!optind)
-        optind = 1;
+        optind = 1, p = NULL;
     optarg = NULL;
     first = opt = optind;
     a = argv[optind];
