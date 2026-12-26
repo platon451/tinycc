@@ -41,6 +41,9 @@
 # define IMAGE_BASE_EXE 0x140000000ULL
 # define IMAGE_BASE_DLL 0x180000000ULL
 # define OS_VER 0x0A00 /* Windows 10 */
+/* Windows refuses to start images with subsystem version 6.3 or higher as we
+   write them, probably because of the missing load config directory */
+# define SUBSYS_VER 0x0602
 
 # define ADDR3264 ULONGLONG
 # define PE_MAGIC 0x020B
@@ -609,8 +612,8 @@ static int pe_write(struct pe_info *pe)
     OS_VER & 255, /*WORD    MinorOperatingSystemVersion; */
     0x0000, /*WORD    MajorImageVersion; */
     0x0000, /*WORD    MinorImageVersion; */
-    OS_VER >> 8, /*WORD    MajorSubsystemVersion; */
-    OS_VER & 255, /*WORD    MinorSubsystemVersion; */
+    SUBSYS_VER >> 8, /*WORD    MajorSubsystemVersion; */
+    SUBSYS_VER & 255, /*WORD    MinorSubsystemVersion; */
     0x00000000, /*DWORD   Win32VersionValue; */
     0x00000000, /*DWORD   SizeOfImage; */
     0x00000200, /*DWORD   SizeOfHeaders; */
