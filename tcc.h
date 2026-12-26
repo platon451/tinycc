@@ -448,7 +448,8 @@ struct SymAttr {
     dllimport   : 1,
     addrtaken   : 1,
     nodebug     : 1,
-    xxxx        : 2; /* not used */
+    constexpr_  : 1, /* C23 constexpr, value is in sym->next->enum_val */
+    xxxx        : 1; /* not used */
 };
 
 /* function attributes or temporary attributes for parsing */
@@ -614,6 +615,8 @@ typedef struct AttributeDef {
     char attr_mode; /* __attribute__((__mode__(...))) */
     char new_section; /* section is new */
     char attr_thread; /* __declspec(thread) */
+    char attr_auto; /* C23 auto, type is taken from the initializer */
+    char attr_constexpr; /* C23 constexpr */
 } AttributeDef;
 
 /* inline functions */

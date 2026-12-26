@@ -75,6 +75,7 @@ ST_DATA int func_ind; /* function start address */
 static int func_old;
 ST_DATA const char *funcname;
 ST_DATA CType int_type, func_old_type, char_type, char_pointer_type;
+static CType nullptr_type; /* C23, pointer to a special struct */
 static CString initstr;
 
 #if   LONG_SIZE == 4
@@ -373,6 +374,9 @@ ST_FUNC void tccgen_init(TCCState *s1)
         char_type.t |= VT_UNSIGNED;
     char_pointer_type = char_type;
     mk_pointer(&char_pointer_type);
+    nullptr_type.t = VT_STRUCT;
+    nullptr_type.ref = sym_push(SYM_FIELD | SYM_STRUCT, &nullptr_type, 0, -1);
+    mk_pointer(&nullptr_type);
 
     func_old_type.t = VT_FUNC;
     func_old_type.ref = sym_push(SYM_FIELD, &int_type, 0, 0);
@@ -2414,8 +2418,18 @@ static int pointed_size(CType *type)
     return type_size(pointed_type(type), &align);
 }
 
+static inline int is_nullptr_type(CType *type)
+{
+    return (type->t & VT_BTYPE) == VT_PTR
+        && !(type->t & VT_ARRAY)
+        && pointed_type(type)->ref == nullptr_type.ref->type.ref
+        && (pointed_type(type)->t & VT_BTYPE) == VT_STRUCT;
+}
+
 static inline int is_null_pointer(SValue *p)
 {
+    if (is_nullptr_type(&p->type))
+        return 1;
     if ((p->r & (VT_VALMASK | VT_LVAL | VT_SYM | VT_NONCONST)) != VT_CONST)
         return 0;
     return ((p->type.t & VT_BTYPE) == VT_INT && (uint32_t)p->c.i == 0) ||
@@ -2804,6 +2818,9 @@ op_err:
     // Make sure that we have converted to an rvalue:
     if (vtop->r & VT_LVAL)
         gv(RC_TYPE(vtop->type.t));
+    /* the result isn't a constexpr object anymore */
+    if (vtop->r == VT_CONST)
+        vtop->sym = NULL;
 }
 
 #if defined TCC_TARGET_ARM64
@@ -3536,24 +3553,54 @@ ST_FUNC int exact_log2p1(int i)
 /* Parse __attribute__((...)) GNUC extension. */
 static void parse_attribute(AttributeDef *ad)
 {
-    int t, n;
+    int t, n, end;
     char *astr;
     AttributeDef ad_tmp;
     
 redo:
-    if (tok != TOK_ATTRIBUTE1 && tok != TOK_ATTRIBUTE2)
+    if (tok == '[' && IS_C23) {
+        /* C23 attribute [[...]] */
+        next();
+        if (tok != '[') {
+            unget_tok('[');
+            return;
+        }
+        end = ']';
+    } else if (tok == TOK_ATTRIBUTE1 || tok == TOK_ATTRIBUTE2) {
+        next();
+        skip('(');
+        if (tok != '(')
+            expect("'('");
+        end = ')';
+    } else
         return;
     if (NULL == ad) /* skip over / ignore attributes */
         ad = &ad_tmp;
 
     next();
-    skip('(');
-    skip('(');
-    while (tok != ')') {
+    while (tok != end) {
+        if (end == ']' && tok == ',') {
+            next();
+            continue;
+        }
         if (tok < TOK_IDENT)
             expect("attribute name");
         t = tok;
         next();
+        if (end == ']') {
+            if (tok == ':') {
+                /* only the prefix 'gnu::' is known */
+                const char *p = get_tok_str(t, NULL);
+                n = !strcmp(p, "gnu") || !strcmp(p, "__gnu__");
+                next();
+                skip(':');
+                t = tok;
+                next();
+                if (!n)
+                    goto ignore_attribute;
+            } else if (t < TOK_NORETURN1 || t > TOK_NORETURN3)
+                goto ignore_attribute;
+        }
         switch(t) {
 	case TOK_CLEANUP1:
 	case TOK_CLEANUP2:
@@ -3668,6 +3715,7 @@ redo:
             goto skip_param;
         case TOK_NORETURN1:
         case TOK_NORETURN2:
+        case TOK_NORETURN3:
             ad->f.func_noreturn = 1;
             break;
         case TOK_CDECL1:
@@ -3718,6 +3766,7 @@ redo:
             ad->a.dllimport = 1;
             break;
         default:
+        ignore_attribute:
             tcc_warning_c(warn_unsupported)("'%s' attribute ignored", get_tok_str(t, NULL));
             /* skip parameters */
 skip_param:
@@ -3737,8 +3786,8 @@ skip_param:
             break;
         next();
     }
-    skip(')');
-    skip(')');
+    skip(end);
+    skip(end);
     goto redo;
 }
 
@@ -4120,6 +4169,7 @@ do_decl:
                 if (v < TOK_UIDENT)
                     expect("identifier");
                 next();
+                parse_attribute(NULL);
                 if (tok == '=') {
                     next();
 		    ll = expr_const64();
@@ -4188,6 +4238,8 @@ do_decl:
 		    skip(';');
 		    continue;
 		}
+                if (ad1.attr_auto || ad1.attr_constexpr)
+                    tcc_error("invalid use of 'auto' or 'constexpr'");
                 while (1) {
 		    if (flexible)
 		        tcc_error("flexible array member '%s' not at the end of struct",
@@ -4471,8 +4523,15 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
             next();
             typespec_found = 1;
             break;
-        case TOK_REGISTER:
+        case TOK_CONSTEXPR:
+            ad->attr_constexpr = 1;
+            next();
+            break;
         case TOK_AUTO:
+            ad->attr_auto = 1;
+            next();
+            break;
+        case TOK_REGISTER:
         case TOK_RESTRICT1:
         case TOK_RESTRICT2:
         case TOK_RESTRICT3:
@@ -4512,6 +4571,11 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
             next();
             ad->f.func_noreturn = 1;
             break;
+        case '[':
+            parse_attribute(ad);
+            if (tok == '[')
+                goto the_end;
+            continue;
             /* GNUC attribute */
         case TOK_ATTRIBUTE1:
         case TOK_ATTRIBUTE2:
@@ -4581,6 +4645,8 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
         type_found = 1;
     }
 the_end:
+    if (typespec_found || !IS_C23)
+        ad->attr_auto = 0;
     if (ad->attr_thread)
         t |= VT_TLS;
     if ((t & (VT_TLS | VT_TYPEDEF)) == (VT_TLS | VT_TYPEDEF))
@@ -4643,6 +4709,9 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
     TokenString *vla_array_tok = NULL;
     int *vla_array_str = NULL;
 
+    if (tok == '[')
+        parse_attribute(ad);
+
     if (tok == '(') {
         /* function type, or recursive declarator (return if so) */
         next();
@@ -4676,6 +4745,8 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
                 if (l != FUNC_OLD) {
                     if ((pt.t & VT_BTYPE) == VT_VOID && tok == ')')
                         break;
+                    if (ad1.attr_auto || ad1.attr_constexpr)
+                        tcc_error("invalid use of 'auto' or 'constexpr'");
                     type_decl(&pt, &ad1, &n, TYPE_DIRECT | TYPE_ABSTRACT | TYPE_PARAM);
                     if ((pt.t & VT_BTYPE) == VT_VOID)
                         tcc_error("parameter declared as void");
@@ -4894,6 +4965,7 @@ static CType *type_decl(CType *type, AttributeDef *ad, int *v, int td)
 	/* XXX: clarify attribute handling */
 	case TOK_ATTRIBUTE1:
 	case TOK_ATTRIBUTE2:
+	case '[':
 	    parse_attribute(ad);
 	    break;
         }
@@ -5230,6 +5302,12 @@ ST_FUNC void unary(void)
         vtop->type.t = VT_BOOL;
         next();
         break;
+    case TOK_NULLPTR:
+        vpushi(0);
+        vtop->c.i = 0;
+        vtop->type = nullptr_type;
+        next();
+        break;
     case TOK_EXTENSION:
         next();
         goto tok_next;
@@ -5370,6 +5448,15 @@ ST_FUNC void unary(void)
     case '&':
         next();
         unary();
+        if (vtop->r == VT_CONST && vtop->sym && vtop->sym->a.constexpr_) {
+            /* value of a constexpr object, get the object itself */
+            s = vtop->sym;
+            vtop--;
+            vset(&s->type, s->r, s->c);
+            vtop->sym = s;
+            if (s->r & VT_SYM)
+                vtop->c.i = 0;
+        }
         /* functions names must be treated as function pointers,
            except for unary '&' and sizeof. Since we consider that
            functions are not lvalues, we only have to handle it
@@ -5751,6 +5838,16 @@ special_math_val:
 #endif
         } else if (r == VT_CONST && IS_ENUM_VAL(s->type.t)) {
             vtop->c.i = s->enum_val;
+        }
+        if (s->a.constexpr_) {
+            /* use the value, see '&' if the address is needed */
+            vtop->r = VT_CONST;
+            if ((s->type.t & VT_BTYPE) == VT_FLOAT)
+                vtop->c.f = *(float *)&s->next->enum_val;
+            else if ((s->type.t & VT_BTYPE) == VT_DOUBLE)
+                vtop->c.d = *(double *)&s->next->enum_val;
+            else
+                vtop->c.i = s->next->enum_val;
         }
         break;
     }
@@ -6831,6 +6928,11 @@ again:
        invalid code such as f(){"123"4;} */
     if (TOK_HAS_VALUE(t))
         goto expr;
+    if (t == '[') {
+        parse_attribute(NULL);
+        if (tok != t)
+            goto again;
+    }
     next();
 
     if (debug_modes)
@@ -8409,9 +8511,92 @@ static void pe_check_linkage(CType *type, AttributeDef *ad)
 /* 'l' is VT_LOCAL or VT_CONST to define default storage type
    or VT_CMP if parsing old style parameter list
    or VT_JMP if parsing c99 for decl: for (int i = 0, ...) */
+/* handle C23 'auto' and 'constexpr' with the current token after '='.  The
+   initializer is saved, it is parsed first for the type and/or the value.
+   For constexpr return a symbol with the value */
+static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str)
+{
+    Sym *s = NULL;
+    CType type1;
+    int t, brace;
+    int64_t val;
+
+    if (tok != '=')
+        tcc_error("'%s' needs an initializer",
+                  ad->attr_auto ? "auto" : "constexpr");
+    if (!ad->attr_auto && ((type->t & VT_ARRAY)
+                           || (type->t & VT_BTYPE) == VT_STRUCT))
+        return NULL;
+    next();
+    skip_or_save_block(str);
+    unget_tok(0);
+    begin_macro(*str, 1);
+    next();
+    if (ad->attr_auto) {
+        t = type->t & (VT_STORAGE | VT_QUAL);
+        expr_type(&type1, expr_eq);
+        if (type1.t & VT_BITFIELD)
+            type1.t &= ~VT_STRUCT_MASK;
+        convert_parameter_type(&type1);
+        /* unqualified, keep 'enum' */
+        type->t = (type1.t & ~(VT_STORAGE | VT_QUAL)) | t;
+        type->ref = type1.ref;
+        (*str)->need_spc = 0;
+        macro_ptr = (*str)->str;
+        next();
+    }
+    t = type->t & VT_BTYPE;
+    if (ad->attr_constexpr && t != VT_STRUCT) {
+        brace = tok == '{';
+        if (brace)
+            next();
+        nocode_wanted++;
+        expr_eq();
+        if (brace && tok == ',')
+            next();
+        if (brace)
+            skip('}');
+        if (tok != TOK_EOF)
+            expect("';'");
+        if ((vtop->r & (VT_VALMASK | VT_LVAL | VT_SYM)) != VT_CONST
+            || (vtop->type.t & VT_BTYPE) == VT_STRUCT)
+            tcc_error("initializer of constexpr object is not constant");
+        val = vtop->c.i;
+        brace = is_integer_btype(vtop->type.t & VT_BTYPE)
+                && is_integer_btype(t);
+        type1 = *type;
+        type1.t &= ~(VT_STORAGE | VT_QUAL);
+        if (is_float(vtop->type.t) && !is_float(t))
+            tcc_error("constexpr integer initialized with a floating value");
+        gen_assign_cast(&type1);
+        if (brace && val != vtop->c.i)
+            tcc_error("value of constexpr object does not fit its type");
+        if (t == VT_PTR && vtop->c.i != 0)
+            tcc_error("constexpr pointer is not null");
+        if (t != VT_LDOUBLE) {
+            s = sym_push2(local_stack ? &local_stack : &global_stack,
+                          SYM_FIELD, 0, 0);
+            s->enum_val = 0;
+            if (t == VT_FLOAT)
+                *(float *)&s->enum_val = vtop->c.f;
+            else if (t == VT_DOUBLE)
+                *(double *)&s->enum_val = vtop->c.d;
+            else
+                s->enum_val = vtop->c.i;
+        }
+        vpop();
+        nocode_wanted--;
+        macro_ptr = (*str)->str;
+        next();
+    }
+    return s;
+}
+
 static int decl(int l)
 {
     int v, has_init, r, oldint;
+    TokenString *init_str;
+    Sym *const_val;
     CType type, btype;
     Sym *sym, *sa;
     AttributeDef ad, adbase;
@@ -8420,6 +8605,9 @@ static int decl(int l)
     while (1) {
 
         oldint = 0;
+        memset(&ad, 0, sizeof ad);
+        if (tok == '[' && l != VT_CMP)
+            parse_attribute(&ad);
         if (!parse_btype(&btype, &adbase, l == VT_LOCAL)) {
             if (l == VT_JMP)
                 return 0;
@@ -8451,6 +8639,8 @@ static int decl(int l)
             }
         }
 
+        merge_attr(&adbase, &ad);
+
         if (tok == ';') {
             if ((btype.t & VT_BTYPE) == VT_STRUCT
                 && (btype.ref->v & ~SYM_STRUCT) < SYM_FIRST_ANOM)
@@ -8481,6 +8671,23 @@ static int decl(int l)
                 && !(type.t & (VT_STATIC | VT_EXTERN)))
                 tcc_error("'_Thread_local' requires 'static' or 'extern'");
             /*ptype("decl", &type, v);*/
+            init_str = NULL;
+            const_val = NULL;
+            if (ad.attr_auto || ad.attr_constexpr) {
+                if (l == VT_CMP || (type.t & VT_TYPEDEF)
+                    || ((type.t & VT_EXTERN)
+                        && (l != VT_CONST || ad.attr_constexpr))
+                    || (type.t & VT_BTYPE) == VT_FUNC
+                    || (ad.attr_auto && type.ref))
+                    tcc_error("invalid use of '%s'",
+                              ad.attr_auto ? "auto" : "constexpr");
+                const_val = decl_auto_constexpr(&type, &ad, &init_str);
+                if (ad.attr_constexpr) {
+                    parse_btype_qualify(&type, VT_CONSTANT);
+                    if (l == VT_CONST)
+                        type.t |= VT_STATIC;
+                }
+            }
             if ((type.t & VT_BTYPE) == VT_FUNC) {
                 if ((type.t & VT_STATIC) && (l != VT_CONST))
                     tcc_error("function without file scope cannot be static");
@@ -8619,7 +8826,7 @@ static int decl(int l)
                         r |= VT_LVAL;
                     }
 
-                    if (tok == '=')
+                    if (tok == '=' || init_str)
                         has_init = 1;
 
                     if (((type.t & VT_EXTERN) && (!has_init || l != VT_CONST))
@@ -8638,12 +8845,25 @@ static int decl(int l)
                         else
                             r |= VT_LOCAL;
                         type.t &= ~VT_EXTERN;
-                        if (has_init)
+                        if (init_str)
+                            ;
+                        else if (has_init)
                             next();
                         else if (l == VT_CONST && !(type.t & VT_TLS))
                             /* uninitialized global variables may be overridden */
                             type.t |= VT_EXTERN;
                         decl_initializer_alloc(&type, &ad, r, has_init, v, l);
+                        if (init_str) {
+                            if (tok != TOK_EOF)
+                                expect("';'");
+                            end_macro();
+                            next();
+                        }
+                        if (const_val) {
+                            sym = sym_find(v);
+                            sym->a.constexpr_ = 1;
+                            sym->next = const_val;
+                        }
                     }
 
                     if (ad.alias_target && l == VT_CONST) {

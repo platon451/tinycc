@@ -45,6 +45,8 @@
      DEF(TOK_STATIC_ASSERT, "_Static_assert")
      DEF(TOK_TRUE, "__tcc_true") /* C23 true */
      DEF(TOK_FALSE, "__tcc_false") /* C23 false */
+     DEF(TOK_NULLPTR, "__tcc_nullptr") /* C23 nullptr */
+     DEF(TOK_CONSTEXPR, "__tcc_constexpr") /* C23 constexpr */
 
      DEF(TOK_VOID, "void")
      DEF(TOK_CHAR, "char")
@@ -100,6 +102,7 @@
      DEF(TOK___COUNTER__, "__COUNTER__")
      DEF(TOK___HAS_INCLUDE, "__has_include")
      DEF(TOK___HAS_INCLUDE_NEXT, "__has_include_next")
+     DEF(TOK___HAS_C_ATTRIBUTE, "__has_c_attribute")
 
 /* C23 keywords, replaced in next() with -std=c23, otherwise identifiers */
      DEF(TOK_C23_bool, "bool")
@@ -108,6 +111,8 @@
      DEF(TOK_C23_alignas, "alignas")
      DEF(TOK_C23_alignof, "alignof")
      DEF(TOK_C23_static_assert, "static_assert")
+     DEF(TOK_C23_nullptr, "nullptr")
+     DEF(TOK_C23_constexpr, "constexpr")
      DEF(TOK_C23_thread_local, "thread_local")
 
 /* special identifiers */

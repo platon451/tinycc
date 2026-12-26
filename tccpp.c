@@ -1437,6 +1437,47 @@ static int parse_include(TCCState *s1, int do_next, int test)
 }
 
 /* eval an expression for #if/#elif */
+/* names which are valid in #if and also count as defined */
+static int is_has_token(int t)
+{
+    return t == TOK___HAS_INCLUDE
+        || t == TOK___HAS_INCLUDE_NEXT
+        || (t == TOK___HAS_C_ATTRIBUTE && IS_C23);
+}
+
+/* parse '(name)' of __has_c_attribute, return the version of the attribute */
+static int parse_has_c_attribute(void)
+{
+    static const struct { const char *name; int version; } attrs[] = {
+        { "deprecated", 201904 },
+        { "fallthrough", 201904 },
+        { "maybe_unused", 201904 },
+        { "nodiscard", 202003 },
+        { "noreturn", 202202 },
+        { "_Noreturn", 202202 },
+        { "reproducible", 202207 },
+        { "unsequenced", 202207 },
+    };
+    const char *p;
+    int i, len, ret = 0;
+
+    next_nomacro();
+    skip('(');
+    p = get_tok_str(tok, &tokc);
+    len = strlen(p);
+    if (len > 4 && !strncmp(p, "__", 2) && !strcmp(p + len - 2, "__"))
+        p += 2, len -= 4;
+    for (i = 0; i < countof(attrs); i++)
+        if (len == strlen(attrs[i].name) && !strncmp(p, attrs[i].name, len))
+            ret = attrs[i].version;
+    next_nomacro();
+    while (tok == ':' || tok >= TOK_IDENT)
+        ret = 0, next_nomacro(); /* vendor prefix */
+    if (tok != ')')
+        expect("')'");
+    return ret;
+}
+
 static int expr_preprocess(TCCState *s1)
 {
     int c, t;
@@ -1466,9 +1507,7 @@ static int expr_preprocess(TCCState *s1)
             if (s1->run_test)
                 maybe_run_test(s1);
             c = 0;
-            if (define_find(tok)
-                || tok == TOK___HAS_INCLUDE
-                || tok == TOK___HAS_INCLUDE_NEXT)
+            if (define_find(tok) || is_has_token(tok))
                 c = 1;
             if (t == '(') {
                 next();
@@ -1485,6 +1524,9 @@ static int expr_preprocess(TCCState *s1)
             c = parse_include(s1, t - TOK___HAS_INCLUDE, 1);
             if (tok != ')')
                 expect("')'");
+            goto c_number;
+        } else if (tok == TOK___HAS_C_ATTRIBUTE && IS_C23) {
+            c = parse_has_c_attribute();
             goto c_number;
         } else {
             /* if undefined macro, replace with zero */
@@ -1852,9 +1894,7 @@ ST_FUNC void preprocess(int is_bof)
                 file->ifndef_macro = tok;
             }
         }
-        if (define_find(tok)
-            || tok == TOK___HAS_INCLUDE
-            || tok == TOK___HAS_INCLUDE_NEXT)
+        if (define_find(tok) || is_has_token(tok))
             c ^= 1;
         next_nomacro();
     do_if:
@@ -1887,9 +1927,7 @@ ST_FUNC void preprocess(int is_bof)
             next_nomacro();
             if (tok < TOK_IDENT)
                 tcc_error("invalid argument for '#elif%sdef'", c ? "n" : "");
-            if (define_find(tok)
-                || tok == TOK___HAS_INCLUDE
-                || tok == TOK___HAS_INCLUDE_NEXT)
+            if (define_find(tok) || is_has_token(tok))
                 c ^= 1;
             next_nomacro();
             s1->ifdef_stack_ptr[-1] = c;
@@ -3501,6 +3539,8 @@ static int c23_keyword(int t)
         case TOK_C23_alignas: return TOK_ALIGNAS;
         case TOK_C23_alignof: return TOK_ALIGNOF3;
         case TOK_C23_static_assert: return TOK_STATIC_ASSERT;
+        case TOK_C23_nullptr: return TOK_NULLPTR;
+        case TOK_C23_constexpr: return TOK_CONSTEXPR;
         case TOK_C23_thread_local: return TOK_THREAD_LOCAL;
         }
     return t;

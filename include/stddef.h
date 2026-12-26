@@ -14,6 +14,7 @@ typedef union { long long __ll; long double __ld; } max_align_t;
 
 #if __STDC_VERSION__ >= 202311L
 #define unreachable() __builtin_unreachable()
+typedef __typeof__(nullptr) nullptr_t;
 #endif
 
 #ifndef NULL

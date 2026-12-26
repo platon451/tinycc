@@ -202,6 +202,7 @@ endif
 172_win32_random.test: FLAGS += -lbcrypt
 173_c23.test: T1 = ( $(TCC) -std=c23 -run $1 && $(TCC) -run $1 )
 174_win32_api.test: FLAGS += -lsynchronization
+175_c23_decl.test: FLAGS += -std=c23
 170_pie.test: T1 = ( \
 	$(TCC) $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \
