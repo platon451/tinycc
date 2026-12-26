@@ -265,6 +265,7 @@ int __bound_munmap (void *start, size_t size);
 DLL_EXPORT void __bound_siglongjmp(jmp_buf env, int val);
 #endif
 DLL_EXPORT void __bound_new_region(void *p, size_t size);
+DLL_EXPORT void __bound_delete_regions(void *sp);
 DLL_EXPORT void __bound_setjmp(jmp_buf env);
 DLL_EXPORT void __bound_longjmp(jmp_buf env, int val);
 DLL_EXPORT void *__bound_memcpy(void *dst, const void *src, size_t size);
@@ -751,6 +752,41 @@ void __bound_new_region(void *p, size_t size)
     }
     POST_SEM ();
     if (cur) {
+        dprintf(stderr, "%s, %s(): remove alloca/vla %p\n",
+                __FILE__, __FUNCTION__, cur->p);
+        BOUND_FREE (cur);
+    }
+}
+
+/* called when the scope of a VLA is left: delete the VLA and alloca regions of
+   the calling function which are below 'sp', as that memory is used again */
+void __bound_delete_regions(void *sp)
+{
+    size_t fp;
+    alloca_list_type **pp;
+    alloca_list_type *cur;
+    alloca_list_type *del = NULL;
+
+    if (NO_CHECKING_GET())
+        return;
+
+    GET_CALLER_FP (fp);
+    dprintf(stderr, "%s, %s(): %p\n", __FILE__, __FUNCTION__, sp);
+    WAIT_SEM ();
+    pp = &alloca_list;
+    while ((cur = *pp)) {
+        if (cur->fp == fp && cur->p < sp) {
+            *pp = cur->next;
+            tree = splay_delete((size_t)cur->p, tree);
+            cur->next = del;
+            del = cur;
+        } else {
+            pp = &cur->next;
+        }
+    }
+    POST_SEM ();
+    while ((cur = del)) {
+        del = cur->next;
         dprintf(stderr, "%s, %s(): remove alloca/vla %p\n",
                 __FILE__, __FUNCTION__, cur->p);
         BOUND_FREE (cur);

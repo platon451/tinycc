@@ -19,6 +19,7 @@
   REDIR(__bound_local_new) \
   REDIR(__bound_local_delete) \
   REDIR(__bound_new_region) \
+  REDIR(__bound_delete_regions) \
   \
   REDIR(__bound_free) \
   REDIR(__bound_malloc) \

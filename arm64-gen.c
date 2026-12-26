@@ -1034,6 +1034,13 @@ ST_FUNC void gfunc_call(int nb_args)
     stack = arm64_pcs(
         var_nb_arg, nb_args + 1, t, a);
 
+#ifdef CONFIG_TCC_BCHECK
+    /* separate the copies of structs from the last parameter, otherwise their
+       address would be taken for the end of the region of that parameter */
+    if (tcc_state->do_bounds_check)
+        stack += 16;
+#endif
+
     // Allocate space for structs replaced by pointer:
     for (i = nb_args; i; i--)
         if (a[i] & 1) {
@@ -2054,6 +2061,10 @@ ST_FUNC void gen_vla_sp_restore(int addr) {
     uint32_t r = 30;
     arm64_ldrx(0, 3, r, 29, addr);
     o(0x9100001f | r << 5); // mov sp,x(r)
+#if defined(CONFIG_TCC_BCHECK)
+    if (tcc_state->do_bounds_check)
+        gen_static_call(TOK___bound_vla_leave); // preserves x0 etc.
+#endif
 }
 
 ST_FUNC void gen_vla_alloc(CType *type, int align) {

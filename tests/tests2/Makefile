@@ -148,6 +148,7 @@ GEN-ALWAYS =
 ifneq ($(CONFIG_bcheck),no)
 121_struct_return.test: FLAGS += -b
 122_vla_reuse.test: FLAGS += -b
+171_bound_vla_scope.test: FLAGS += -b
 endif
 125_atomic_misc.test: FLAGS += -dt
 124_atomic_counter.test: FLAGS += -pthread

@@ -814,6 +814,12 @@ void gfunc_call(int nb_args)
     save_regs(nb_args);
 
     args_size = (nb_args < REGN ? REGN : nb_args) * PTR_SIZE;
+#ifdef CONFIG_TCC_BCHECK
+    /* separate the copies of structs from the last parameter, otherwise their
+       address would be taken for the end of the region of that parameter */
+    if (tcc_state->do_bounds_check)
+        args_size += 16;
+#endif
     arg = nb_args;
 
     /* for struct arguments, we need to call memcpy and the function
@@ -2257,6 +2263,19 @@ ST_FUNC void gen_vla_sp_save(int addr) {
 /* Restore the SP from a location on the stack */
 ST_FUNC void gen_vla_sp_restore(int addr) {
     gen_modrm64(0x8b, TREG_RSP, VT_LOCAL, NULL, addr);
+#ifdef CONFIG_TCC_BCHECK
+    if (tcc_state->do_bounds_check) {
+        /* registers and flags can be in use here */
+        o(0x50); /* push %rax */
+        o(0xe08948); /* mov %rsp,%rax */
+#ifdef TCC_TARGET_PE
+        /* the "func_scratch" area is below the memory from alloca */
+        o(0x48); func_alloca = oad(0x808d, func_alloca); /* lea NN(%rax),%rax */
+#endif
+        gen_bounds_call(TOK___bound_vla_leave);
+        o(0x58); /* pop %rax */
+    }
+#endif
 }
 
 #ifdef TCC_TARGET_PE
