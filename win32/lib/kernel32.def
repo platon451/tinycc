@@ -352,6 +352,7 @@ GetSystemPowerStatus
 GetSystemTime
 GetSystemTimeAdjustment
 GetSystemTimeAsFileTime
+GetSystemTimePreciseAsFileTime
 GetTapeParameters
 GetTapePosition
 GetTapeStatus
