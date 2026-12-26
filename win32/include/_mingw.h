@@ -164,5 +164,6 @@ typedef struct localeinfo_struct _locale_tstruct,*_locale_t;
 #define __MSABI_LONG(x) x ## l
 #define __MINGW_SELECTANY __declspec(selectany)
 #define __forceinline __inline__
+#define FORCEINLINE static __inline__
 
 #endif /* __MINGW_H */
