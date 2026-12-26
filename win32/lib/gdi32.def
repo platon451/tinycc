@@ -78,7 +78,6 @@ DeleteMetaFile
 DeleteObject
 DescribePixelFormat
 DeviceCapabilitiesExA
-DeviceCapabilitiesExW
 DPtoLP
 DrawEscape
 Ellipse

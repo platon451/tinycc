@@ -18,6 +18,10 @@ ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr shell32 user32
     userenv version ws2_32'''.split()
 
+# in mingw's lists, but not in Windows
+MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',
+    'Wow64Win32ApiEntry'}
+
 UNIFDEF = '''-D_WIN32 -D_WIN64 -D__x86_64__ -D__x86_64 -U__cplusplus
     -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__aarch64__ -U__arm64__ -U_ARM64_
     -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
@@ -103,4 +107,4 @@ for lib in LIBS:
     if os.path.exists(f):
         words.update(open(f).read().split())
     open(f, 'w').write('LIBRARY %s.dll\n\nEXPORTS\n%s\n' % (lib,
-        '\n'.join(sorted(names & words - {'EXPORTS'}, key=str.lower))))
+        '\n'.join(sorted(names & words - MISSING, key=str.lower))))

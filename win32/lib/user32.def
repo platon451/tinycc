@@ -659,7 +659,6 @@ SetInternalWindowPos
 SetKeyboardState
 SetLastErrorEx
 SetLayeredWindowAttributes
-SetLogonNotifyWindow
 SetMenu
 SetMenuContextHelpId
 SetMenuDefaultItem
