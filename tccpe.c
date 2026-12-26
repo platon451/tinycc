@@ -860,6 +860,7 @@ static void pe_build_imports(struct pe_info *pe)
 
     pe_align_section(pe->thunk, 16);
     pe->imp_size = (ndlls + 1) * sizeof(IMAGE_IMPORT_DESCRIPTOR);
+    pe->imp_size = (pe->imp_size + 15) & -16; /* the IAT must be aligned */
     pe->iat_size = (sym_cnt + ndlls) * sizeof(ADDR3264);
     dll_ptr = pe->thunk->data_offset;
     thk_ptr = dll_ptr + pe->imp_size;
@@ -924,6 +925,7 @@ static void pe_build_imports(struct pe_info *pe)
                 if (ordinal) {
                     v = ordinal | (ADDR3264)1 << (sizeof(ADDR3264)*8 - 1);
                 } else {
+                    pe_align_section(pe->thunk, 2);
                     v = pe->thunk->data_offset + rva_base;
                     section_ptr_add(pe->thunk, sizeof(WORD)); /* hint, not used */
                     put_elf_str(pe->thunk, name);

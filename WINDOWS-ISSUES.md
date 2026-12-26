@@ -27,9 +27,6 @@ Small:
 - [ ] `#include <winnt.h>` without `windows.h` fails: `winnt.h:156: ';' expected
   (got 'WCHAR')`. Not checked whether other compilers accept this.
   [#65287](https://savannah.nongnu.org/bugs/?65287)
-- [ ] ASLR/DEP flags are off by default.
-  Workaround: `-Wl,-dynamicbase -Wl,-nxcompat`. Changing the default needs
-  testing on Windows.
 
 - [ ] `lldiv` is missing (noted in `tcc_libm.h`, not checked).
 
