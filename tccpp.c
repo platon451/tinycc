@@ -380,15 +380,40 @@ ST_FUNC void cstr_cat(CString *cstr, const char *str, int len)
     cstr->size = size;
 }
 
-/* add a wide char */
+/* add a wide char, as UTF-16 on windows */
 ST_FUNC void cstr_wccat(CString *cstr, int ch)
 {
     int size;
+    if (sizeof(nwchar_t) == 2 && (unsigned)ch >= 0x10000) {
+        ch -= 0x10000;
+        cstr_wccat(cstr, ((ch >> 10) & 0x3FF) + 0xD800);
+        ch = (ch & 0x3FF) + 0xDC00;
+    }
     size = cstr->size + sizeof(nwchar_t);
     if (size > cstr->size_allocated)
         cstr_realloc(cstr, size);
     *(nwchar_t *)(cstr->data + size - sizeof(nwchar_t)) = ch;
     cstr->size = size;
+}
+
+/* add an UTF-8 string of 'len' bytes as wide chars */
+ST_FUNC void cstr_widen(CString *cstr, const char *str, int len)
+{
+    const uint8_t *p = (const uint8_t *)str, *e = p + len;
+    int c, i, n;
+
+    while (p < e) {
+        c = *p++;
+        n = c < 0xC2 ? 0 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : c < 0xF5 ? 3 : 0;
+        for (i = 0; i < n && p + i < e && (p[i] & 0xC0) == 0x80; i++)
+            ;
+        if (n && i == n) {
+            c &= 0x3F >> n;
+            while (n--)
+                c = c << 6 | (*p++ & 0x3F);
+        }
+        cstr_wccat(cstr, c);
+    }
 }
 
 ST_FUNC void cstr_new(CString *cstr)
@@ -2142,20 +2167,8 @@ static void parse_escape_string(CString *outstr, const uint8_t *buf, int is_long
     add_char_nonext:
         if (!is_long)
             cstr_ccat(outstr, c);
-        else {
-#ifdef TCC_TARGET_PE
-            /* store as UTF-16 */
-            if (c < 0x10000) {
-                cstr_wccat(outstr, c);
-            } else {
-                c -= 0x10000;
-                cstr_wccat(outstr, (c >> 10) + 0xD800);
-                cstr_wccat(outstr, (c & 0x3FF) + 0xDC00);
-            }
-#else
+        else
             cstr_wccat(outstr, c);
-#endif
-        }
     }
     /* add a trailing '\0' */
     if (!is_long)

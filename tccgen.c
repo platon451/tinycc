@@ -5208,6 +5208,44 @@ static void parse_atomic(int atok)
     }
 }
 
+/* return the type of the characters in a string */
+static int str_elem_type(int t)
+{
+    if (t == TOK_STR)
+        return char_type.t;
+#ifdef TCC_TARGET_PE
+    return VT_SHORT | VT_UNSIGNED;
+#else
+    return VT_INT;
+#endif
+}
+
+/* join adjacent strings in 'initstr', return TOK_STR or TOK_LSTR */
+static int parse_adjacent_strings(void)
+{
+    int kind = tok;
+
+    cstr_reset(&initstr);
+    for (;;) {
+        if (kind == TOK_LSTR && tok == TOK_STR)
+            cstr_widen(&initstr, tokc.str.data, tokc.str.size);
+        else
+            cstr_cat(&initstr, tokc.str.data, tokc.str.size);
+        next();
+        if (tok != TOK_STR && tok != TOK_LSTR)
+            return kind;
+        /* remove trailing zero */
+        initstr.size -= kind == TOK_STR ? 1 : sizeof(nwchar_t);
+        if (kind < tok) {
+            CString tmp = initstr;
+            cstr_new(&initstr);
+            cstr_widen(&initstr, tmp.data, tmp.size);
+            cstr_free(&tmp);
+            kind = tok;
+        }
+    }
+}
+
 ST_FUNC void unary(void)
 {
     int n, t, align, size, r;
@@ -5281,17 +5319,10 @@ ST_FUNC void unary(void)
         tokc.str.data = tokcstr.data;
         goto case_TOK_STR;
     case TOK_LSTR:
-#ifdef TCC_TARGET_PE
-        t = VT_SHORT | VT_UNSIGNED;
-#else
-        t = VT_INT;
-#endif
-        goto str_init;
     case TOK_STR:
     case_TOK_STR:
         /* string parsing */
-        t = char_type.t;
-    str_init:
+        t = str_elem_type(tok);
         if (tcc_state->warn_write_strings & WARN_ON)
             t |= VT_CONSTANT;
         type.t = t;
@@ -7700,32 +7731,18 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
 
         /* only parse strings here if correct type (otherwise: handle
            them as ((w)char *) expressions */
-        if ((tok == TOK_LSTR && 
-#ifdef TCC_TARGET_PE
-             (t1->t & VT_BTYPE) == VT_SHORT && (t1->t & VT_UNSIGNED)
-#else
-             (t1->t & VT_BTYPE) == VT_INT
-#endif
-            ) || (tok == TOK_STR && (t1->t & VT_BTYPE) == VT_BYTE)) {
-	    len = 0;
-            cstr_reset(&initstr);
-            if (size1 != (tok == TOK_STR ? 1 : sizeof(nwchar_t)))
-              tcc_error("unhandled string literal merging");
-            while (tok == TOK_STR || tok == TOK_LSTR) {
-                if (initstr.size)
-                  initstr.size -= size1;
-                if (tok == TOK_STR)
-                  len += tokc.str.size;
-                else
-                  len += tokc.str.size / sizeof(nwchar_t);
-                len--;
-                cstr_cat(&initstr, tokc.str.data, tokc.str.size);
-                next();
-            }
-            if (tok != ')' && tok != '}' && tok != ',' && tok != ';'
-                && tok != TOK_EOF) {
+        if ((tok == TOK_STR || tok == TOK_LSTR)
+            && ((t1->t & VT_BTYPE) == VT_BYTE
+                || (t1->t & VT_BTYPE) == (str_elem_type(TOK_LSTR) & VT_BTYPE))) {
+            int kind = parse_adjacent_strings();
+            int t2 = str_elem_type(kind);
+            len = initstr.size / size1 - 1;
+            if ((t1->t & VT_BTYPE) != (t2 & VT_BTYPE)
+                || ((t2 & VT_BTYPE) == VT_SHORT && !(t1->t & VT_UNSIGNED))
+                || (tok != ')' && tok != '}' && tok != ',' && tok != ';'
+                && tok != TOK_EOF)) {
                 /* Not a lone literal but part of a bigger expression.  */
-                unget_tok(size1 == 1 ? TOK_STR : TOK_LSTR);
+                unget_tok(kind);
                 tokc.str.size = initstr.size;
                 tokc.str.data = initstr.data;
                 goto do_init_array;
@@ -7956,6 +7973,10 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
             /* only get strings */
             init_str = tok_str_alloc();
             while (tok == TOK_STR || tok == TOK_LSTR) {
+                /* "a" L"b" is a wide string too */
+                if (tok == TOK_LSTR)
+                    type->ref->type.t = (type->ref->type.t & VT_CONSTANT)
+                        | str_elem_type(tok);
                 tok_str_add_tok(init_str);
                 next();
             }
