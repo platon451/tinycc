@@ -134,6 +134,7 @@ static const char help2[] =
     "-Wl,... linker options:\n"
     "  -nostdlib                     do not search standard library paths\n"
     "  -[no-]whole-archive           load lib(s) fully/only as needed\n"
+    "  -start-group -end-group       repeat lib(s) until all is resolved\n"
     "  -export-all-symbols           same as -rdynamic\n"
     "  -export-dynamic               same as -rdynamic\n"
     "  -image-base= -Ttext=          set base address of executable\n"
@@ -266,7 +267,7 @@ static unsigned getclock_ms(void)
 int main(int argc, char **argv)
 {
     TCCState *s, *s1;
-    int ret, opt, n = 0, t = 0, done;
+    int ret, opt, n = 0, t = 0, done, group, again, sym_offset;
     unsigned start_time = 0, end_time = 0;
     const char *first_file;
     int argc0 = argc;
@@ -346,10 +347,22 @@ redo:
 
     /* compile or add each files or library */
     first_file = NULL;
+    group = -1, again = 0, sym_offset = 0;
     while (0 == ret) {
         struct filespec *f = s->files[n];
         s->filetype = f->type;
-        if (f->type & AFF_TYPE_LIB) {
+        if (f->type & AFF_GROUP) {
+            if (group < 0)
+                group = n;
+            if (group == n)
+                sym_offset = s->symtab->data_offset;
+        }
+        /* a group is repeated for its libraries only */
+        if (again && (f->type & AFF_WHOLE_ARCHIVE
+            || !(f->type & AFF_TYPE_LIB
+                 || !strcmp(tcc_fileextension(f->name), ".a")))) {
+            ;
+        } else if (f->type & AFF_TYPE_LIB) {
             ret = tcc_add_library(s, f->name);
         } else {
             if (1 == s->verbose)
@@ -358,7 +371,15 @@ redo:
                 first_file = f->name;
             ret = tcc_add_file(s, f->name);
         }
-        if (++n == s->nb_files)
+        ++n;
+        if (group >= 0 && (n == s->nb_files || !(s->files[n]->type & AFF_GROUP))) {
+            again = !ret && tcc_new_undef_sym(s, sym_offset);
+            if (again)
+                n = group;
+            else
+                group = -1;
+        }
+        if (n == s->nb_files)
             break;
         if (s->output_type == TCC_OUTPUT_OBJ && !s->option_r)
             break;

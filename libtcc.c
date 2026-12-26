@@ -1425,6 +1425,10 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
             s->section_align = strtoul(o.arg, &end, 16);
         } else if (link_option(&o, "soname=|install_name=")) {
             tcc_set_str(&s->soname, o.arg);
+        } else if (link_option(&o, "start-group|(")) {
+            s->filetype |= AFF_GROUP;
+        } else if (link_option(&o, "end-group|)")) {
+            s->filetype &= ~AFF_GROUP;
         } else if (!!(r = link_option(&o, "?whole-archive"))) {
             SET_OR_CLEAR(s->filetype, AFF_WHOLE_ARCHIVE);
         } else if (link_option(&o, "znodelete")) {

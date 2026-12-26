@@ -1233,6 +1233,7 @@ ST_FUNC int tcc_add_file_internal(TCCState *s1, const char *filename, int flags)
 /* flags: */
 #define AFF_PRINT_ERROR     0x10 /* print error if file not found */
 #define AFF_REFERENCED_DLL  0x20 /* load a referenced dll from another dll */
+#define AFF_GROUP           0x20 /* between --start-group and --end-group */
 #define AFF_TYPE_BIN        0x40 /* file to add is binary */
 #define AFF_WHOLE_ARCHIVE   0x80 /* load all objects from archive */
 /* s->filetype: */
@@ -1251,6 +1252,7 @@ ST_FUNC int tcc_add_file_internal(TCCState *s1, const char *filename, int flags)
 #define FILE_NOT_FOUND -2
 #define FILE_NOT_RECOGNIZED -3 /* unrecognized file type */
 
+PUB_FUNC int tcc_new_undef_sym(TCCState *s1, int sym_offset);
 #ifndef ELF_OBJ_ONLY
 ST_FUNC int tcc_add_crt(TCCState *s, const char *filename);
 #endif

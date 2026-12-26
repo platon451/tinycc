@@ -85,6 +85,12 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 186_win32_dirent.test
 endif
 
+187_link_group.test: T1 = ( \
+    $(TCC) -c -DA $1 -o $*_a.o && $(TCC_LOCAL) -ar rcs $*_a.a $*_a.o && \
+    $(TCC) -c -DB $1 -o $*_b.o && $(TCC_LOCAL) -ar rcs $*_b.a $*_b.o && \
+    $(TCC) $1 -Wl,--start-group $*_b.a $*_a.a -Wl,--end-group -o $*.exe && \
+    ./$*.exe && rm -f $*_a.* $*_b.* $*.exe )
+
 # Some tests might need arguments
 ARGS =
 31_args.test : ARGS = arg1 arg2 arg3 arg4 arg5

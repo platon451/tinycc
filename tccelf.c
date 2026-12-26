@@ -3755,6 +3755,18 @@ ST_FUNC int tcc_load_archive(TCCState *s1, int fd, int alacarte)
     }
 }
 
+/* did static libraries add new undefined symbols? */
+PUB_FUNC int tcc_new_undef_sym(TCCState *s1, int sym_offset)
+{
+    while (sym_offset < s1->symtab->data_offset) {
+        ElfW(Sym) *esym = (void*)(s1->symtab->data + sym_offset);
+        if (esym->st_shndx == SHN_UNDEF)
+            return 1;
+        sym_offset += sizeof (ElfW(Sym));
+    }
+    return 0;
+}
+
 #ifndef ELF_OBJ_ONLY
 /* Set LV[I] to the global index of sym-version (LIB,VERSION).  Maybe resizes
    LV, maybe create a new entry for (LIB,VERSION).  */
@@ -4164,18 +4176,6 @@ static int ld_add_file(TCCState *s1, const char filename[])
     return tcc_add_file_internal(s1, filename, AFF_PRINT_ERROR);
 }
 
-/* did static libraries add new undefined symbols? */
-static int new_undef_sym(TCCState *s1, int sym_offset)
-{
-    while (sym_offset < s1->symtab->data_offset) {
-        ElfW(Sym) *esym = (void*)(s1->symtab->data + sym_offset);
-        if (esym->st_shndx == SHN_UNDEF)
-            return 1;
-        sym_offset += sizeof (ElfW(Sym));
-    }
-    return 0;
-}
-
 static int ld_add_file_list(TCCState *s1, const char *cmd)
 {
     char filename[1024];
@@ -4209,7 +4209,7 @@ repeat:
         if (t == ',')
             t = ld_next(s1, filename, sizeof(filename));
     }
-    if (c == 'G' && ret == 0 && new_undef_sym(s1, sym_offset))
+    if (c == 'G' && ret == 0 && tcc_new_undef_sym(s1, sym_offset))
         goto repeat;
     return ret;
 }

@@ -436,6 +436,9 @@ objects and works even when no object has a @code{.note.GNU-stack} section.
 @item -Wl,-(no-)whole-archive
 Turn on/off linking of all objects in archives.
 
+@item -Wl,--start-group -llib1 -llib2 -Wl,--end-group
+Search the libraries repeatedly until no more symbols can be resolved.
+
 @item -Wl,-version-script=version-scriptfile
 Specify the name of a version script to the linker.
 
