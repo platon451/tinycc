@@ -385,7 +385,8 @@ Put custom search path for dynamic libraries into executable.
 @item -pie
 @itemx -no-pie
 Create a position independent executable, or not (Linux only).  It is loaded at
-a random address.  Object files must be compiled with @option{-fPIE} or
+a random address.  This is the default, unless @command{configure} was used with
+@option{--config-pie=no}.  Object files must be compiled with @option{-fPIE} or
 @option{-fPIC} if another compiler is used.  Ignored with @option{-static}.
 
 @item -Wl,-Ipath
@@ -396,7 +397,7 @@ environment variable @env{LD_SO} if set, or a compiled-in default.
 @item -Wl,--enable-new-dtags
 @itemx -Wl,--disable-new-dtags
 When putting a custom search path for dynamic libraries into the executable,
-create the new ELF dynamic tag DT_RUNPATH instead of the old legacy DT_RPATH.
+create the new ELF dynamic tag DT_RUNPATH (default) instead of the old legacy DT_RPATH.
 
 @item -Wl,--oformat=fmt
 Use @var{fmt} as output format. The supported output formats are:

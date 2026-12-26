@@ -197,6 +197,7 @@ endif
 # check that the DWARF low_pc values are different (RELA addends).
 169_win32_image.test: T1 = ( $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe )
 170_pie.test: T1 = ( \
+	$(TCC) $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -no-pie $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie -g -b $1 -o $*.exe && ./$*.exe && \

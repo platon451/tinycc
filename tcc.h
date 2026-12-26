@@ -212,7 +212,7 @@ extern long double strtold (const char *__nptr, char **__endptr);
 
 /* create position independent executables by default (Linux) */
 #ifndef CONFIG_TCC_PIE
-# define CONFIG_TCC_PIE 0
+# define CONFIG_TCC_PIE 1
 #endif
 
 /* use DT_RUNPATH instead of DT_RPATH */
