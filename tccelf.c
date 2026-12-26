@@ -1386,16 +1386,17 @@ static void relocate_section(TCCState *s1, Section *s, Section *sr)
     /* if the relocation is allocated, we change its symbol table */
     if (sr->sh_flags & SHF_ALLOC) {
         sr->link = s1->dynsym;
-        if (s1->output_type & TCC_OUTPUT_DYN) {
+        if ((s1->output_type & TCC_OUTPUT_DYN)
+            && s->data /* keep R_COPY for bss */) {
             size_t r = (uint8_t*)qrel - sr->data;
             if (sizeof ((Stab_Sym*)0)->n_value < PTR_SIZE
                 && 0 == strcmp(s->name, ".stab"))
                 r = 0; /* cannot apply 64bit relocation to 32bit value */
             sr->data_offset = sr->sh_size = r;
-#ifdef CONFIG_TCC_PIE
-            if (r && (s->sh_flags & SHF_EXECINSTR))
-                tcc_warning("%d relocations to %s", (unsigned)(r / sizeof *qrel), s->name);
-#endif
+            if (r && (s->sh_flags & SHF_EXECINSTR)
+                && s1->output_type != TCC_OUTPUT_DLL)
+                tcc_error_noabort("%d relocations to %s need -no-pie",
+                    (unsigned)(r / sizeof *qrel), s->name);
         }
     }
 #endif
@@ -1970,7 +1971,7 @@ ST_FUNC void tccelf_add_crtbegin(TCCState *s1)
         tcc_add_crt(s1, "crtbegin_dynamic.o");
 #else
     if (s1->output_type != TCC_OUTPUT_DLL)
-        tcc_add_crt(s1, "crt1.o");
+        tcc_add_crt(s1, s1->output_type & TCC_OUTPUT_DYN ? "Scrt1.o" : "crt1.o");
     tcc_add_crt(s1, "crti.o");
 #endif
 }
@@ -2219,7 +2220,7 @@ static void fill_local_got_entries(TCCState *s1)
 
 /* Bind symbols of executable: resolve undefined symbols from exported symbols
    in shared libraries */
-static void bind_exe_dynsyms(TCCState *s1, int is_PIE)
+static void bind_exe_dynsyms(TCCState *s1)
 {
     const char *name;
     int sym_index, index;
@@ -2238,8 +2239,10 @@ static void bind_exe_dynsyms(TCCState *s1, int is_PIE)
             sym_index = find_elf_sym(s1->dynsymtab_section, name);
             esym = &((ElfW(Sym) *)s1->dynsymtab_section->data)[sym_index];
             if (sym_index && esym->st_shndx != SHN_UNDEF) {
-                if (is_PIE)
-                    continue;
+#if TARGETOS_ANDROID
+                if (s1->output_type & TCC_OUTPUT_DYN)
+                    continue; /* no copy relocations */
+#endif
                 type = ELFW(ST_TYPE)(esym->st_info);
                 if ((type == STT_FUNC) || (type == STT_GNU_IFUNC)) {
                     /* Indirect functions shall have STT_FUNC type in executable
@@ -3090,7 +3093,7 @@ static int elf_output_file(TCCState *s1, const char *filename)
 
             got_sym = build_got(s1);
             if (file_type & TCC_OUTPUT_EXE) {
-                bind_exe_dynsyms(s1, file_type & TCC_OUTPUT_DYN);
+                bind_exe_dynsyms(s1);
                 if (s1->nb_errors)
                     goto the_end;
             }

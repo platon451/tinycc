@@ -47,6 +47,7 @@ endif
 ifneq (-$(TARGETOS)-,-Linux-)
  SKIP += 159_eh_frame_dwarf.test
  SKIP += 160_r_eh_frame.test
+ SKIP += 170_pie.test
 endif
 ifeq ($(shell command -v readelf),)
  SKIP += 159_eh_frame_dwarf.test
@@ -195,6 +196,13 @@ endif
 # Link a TCC object with multiple functions using the system linker, and
 # check that the DWARF low_pc values are different (RELA addends).
 169_win32_image.test: T1 = ( $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe )
+170_pie.test: T1 = ( \
+	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \
+	$(TCC) -no-pie $1 -o $*.exe && ./$*.exe && \
+	$(TCC) -pie -g -b $1 -o $*.exe && ./$*.exe && \
+	$(CC) -O1 -fPIE -c $1 -o $*.o && $(TCC) -pie $*.o -o $*.exe && ./$*.exe && \
+	$(CC) -O1 -fno-pie -c $1 -o $*.o && $(TCC) -no-pie $*.o -o $*.exe && ./$*.exe && \
+	rm -f $*.exe $*.o )
 159_eh_frame_dwarf.test: T1 = \
 	$(TCC) -gdwarf -c $1 -o $*.o && \
 	$(CC) -no-pie $*.o -o $*.exe && \

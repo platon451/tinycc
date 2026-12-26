@@ -58,6 +58,7 @@ static const char help[] =
     "  -r           generate (relocatable) object file\n"
     "  -rdynamic    export all global symbols to dynamic linker\n"
     "  -shared      generate a shared library/dll\n"
+    "  -[no-]pie    generate a position independent executable (Linux)\n"
     "  -soname      set name for shared library to be used at runtime\n"
     "  -Wl,-opt[=val]  set linker option (see tcc -hh)\n"
     "Debugger options:\n"

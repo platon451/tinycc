@@ -210,8 +210,14 @@ extern long double strtold (const char *__nptr, char **__endptr);
 # define TCC_USING_DOUBLE_FOR_LDOUBLE 1
 #endif
 
-#ifdef CONFIG_TCC_PIE
-# define CONFIG_TCC_PIC 1
+/* create position independent executables by default (Linux) */
+#ifndef CONFIG_TCC_PIE
+# define CONFIG_TCC_PIE 0
+#endif
+
+/* use DT_RUNPATH instead of DT_RPATH */
+#ifndef CONFIG_NEW_DTAGS
+# define CONFIG_NEW_DTAGS 1
 #endif
 
 /* support using libtcc from threads */
@@ -676,6 +682,7 @@ struct TCCState {
     unsigned char optimize; /* only to #define __OPTIMIZE__ */
     unsigned char option_pthread; /* -pthread option */
     unsigned char enable_new_dtags; /* -Wl,--enable-new-dtags */
+    unsigned char pie; /* -pie */
     unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, ... */
 
     /* C language options */

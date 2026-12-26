@@ -884,9 +884,8 @@ LIBTCCAPI TCCState *tcc_new(void)
 #if defined TCC_TARGET_MACHO /* || defined TCC_TARGET_PE */
     s->leading_underscore = 1;
 #endif
-#ifdef CONFIG_NEW_DTAGS
-    s->enable_new_dtags = 1;
-#endif
+    s->enable_new_dtags = CONFIG_NEW_DTAGS;
+    s->pie = CONFIG_TCC_PIE;
     s->ppfp = stdout;
     /* might be used in error() before preprocess_start() */
     s->include_stack_ptr = s->include_stack;
@@ -947,8 +946,8 @@ LIBTCCAPI void tcc_delete(TCCState *s1)
 
 LIBTCCAPI int tcc_set_output_type(TCCState *s, int output_type)
 {
-#ifdef CONFIG_TCC_PIE
-    if (output_type == TCC_OUTPUT_EXE)
+#ifdef TCC_TARGET_UNIX
+    if (output_type == TCC_OUTPUT_EXE && s->pie && !s->static_link)
         output_type |= TCC_OUTPUT_DYN;
 #endif
     s->output_type = output_type;
@@ -1420,6 +1419,8 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
             tcc_set_str(&s->elfint, o.arg);
         } else if (link_option(&o, "enable-new-dtags")) {
             s->enable_new_dtags = 1;
+        } else if (link_option(&o, "disable-new-dtags")) {
+            s->enable_new_dtags = 0;
         } else if (link_option(&o, "section-alignment=")) {
             s->section_align = strtoul(o.arg, &end, 16);
         } else if (link_option(&o, "soname=|install_name=")) {
@@ -1512,6 +1513,8 @@ enum {
     TCC_OPTION_dumpversion,
     TCC_OPTION_d,
     TCC_OPTION_static,
+    TCC_OPTION_pie,
+    TCC_OPTION_no_pie,
     TCC_OPTION_std,
     TCC_OPTION_shared,
     TCC_OPTION_soname,
@@ -1593,6 +1596,8 @@ static const TCCOption tcc_options[] = {
     { "dumpversion", TCC_OPTION_dumpversion, 0},
     { "d", TCC_OPTION_d, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "static", TCC_OPTION_static, 0 },
+    { "pie", TCC_OPTION_pie, 0 },
+    { "no-pie", TCC_OPTION_no_pie, 0 },
     { "std", TCC_OPTION_std, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "shared", TCC_OPTION_shared, 0 },
     { "soname", TCC_OPTION_soname, TCC_OPTION_HAS_ARG },
@@ -1632,8 +1637,6 @@ static const TCCOption tcc_options[] = {
     { "C", 0, 0 },
     { "-param", 0, TCC_OPTION_HAS_ARG },
     { "pedantic", 0, 0 },
-    { "pie", 0, 0 },
-    { "no-pie", 0, 0 },
     { "pipe", 0, 0 },
     { "s", 0, 0 },
     { "traditional", 0, 0 },
@@ -1920,6 +1923,12 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             break;
         case TCC_OPTION_static:
             s->static_link = 1;
+            break;
+        case TCC_OPTION_pie:
+            s->pie = 1;
+            break;
+        case TCC_OPTION_no_pie:
+            s->pie = 0;
             break;
         case TCC_OPTION_std:
             if (strcmp(optarg, "=c11") == 0 || strcmp(optarg, "=gnu11") == 0)

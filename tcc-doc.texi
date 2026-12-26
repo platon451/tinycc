@@ -382,12 +382,19 @@ specified with @option{-L} and @env{LIBRARY_PATH} are searched.
 @item -Wl,-rpath=path
 Put custom search path for dynamic libraries into executable.
 
+@item -pie
+@itemx -no-pie
+Create a position independent executable, or not (Linux only).  It is loaded at
+a random address.  Object files must be compiled with @option{-fPIE} or
+@option{-fPIC} if another compiler is used.  Ignored with @option{-static}.
+
 @item -Wl,-Ipath
 @item -Wl,--dynamic-linker=path
 Set the ELF interpreter (dynamic linker). This defaults to the value of the
 environment variable @env{LD_SO} if set, or a compiled-in default.
 
 @item -Wl,--enable-new-dtags
+@itemx -Wl,--disable-new-dtags
 When putting a custom search path for dynamic libraries into the executable,
 create the new ELF dynamic tag DT_RUNPATH instead of the old legacy DT_RPATH.
 
@@ -561,7 +568,7 @@ Create a @file{.def} definition file from a DLL.
 @end table
 
 Note: GCC options @option{-fx}, @option{-mx}, @option{-arch}, @option{-C},
-@option{--param}, @option{-pedantic}, @option{-pie}, @option{-no-pie},
+@option{--param}, @option{-pedantic},
 @option{-pipe}, @option{-s}, and @option{-traditional} are ignored.
 @option{-Wunsupported} makes TCC warn about them.
 @c man end
