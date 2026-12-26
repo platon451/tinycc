@@ -25,7 +25,77 @@ Run time of generated code in ms, less is better:
 | division by constants | 20 | 20 | 4 | 20 |
 | 12 case switch | 52 | 21 | 8 | 51 |
 
-## Recommended, best value first
+## Execution time of compiled programs
+
+Realistic kernels, time in ms. `-run` executes the same machine code, differences
+to the executable are placement and noise.
+
+| Kernel | tcc exe | tcc -run | clang -O0 | clang -O2 | tcc / O0 | tcc / O2 |
+|---|---|---|---|---|---|---|
+| matrix multiply | 10.0 | 8.3 | 7.1 | 3.1 | 1.41 | 3.2 |
+| crc32 | 6.1 | 5.5 | 5.3 | 5.9 | 1.16 | 1.0 |
+| quicksort | 3.8 | 3.9 | 4.1 | 2.9 | 0.92 | 1.3 |
+| libc qsort with callback | 4.5 | 4.6 | 4.2 | 3.5 | 1.08 | 1.3 |
+| mandelbrot | 2.6 | 2.5 | 2.8 | 1.0 | 0.90 | 2.6 |
+| sieve | 3.1 | 3.1 | 2.3 | 1.6 | 1.34 | 1.9 |
+| linked list | 0.7 | 0.7 | 0.8 | 0.7 | 0.92 | 1.0 |
+| bytecode interpreter (`switch`) | 3.7 | 3.9 | 1.9 | 1.1 | 1.99 | 3.5 |
+| geometric mean | | | | | 1.17 | 1.8 |
+
+What would help was tested with hand written arm64 versions of the loop tcc
+generates for `for (i = 0; i < n; i++) s += a[i];` (20 runs, changes are cumulative
+except for the last line):
+
+| Version | median ms | range |
+|---|---|---|
+| current code | 31.2 | 29.5 - 31.9 |
+| `cmp; b.cond` | 23.6 | 22.5 - 24.1 |
+| and test at the end of the loop | 59.1 | 19.4 - 59.5 |
+| and indexed addressing | 19.2 | 18.9 - 19.6 |
+| current instructions, but locals in registers | 11.4 | 11.0 - 11.8 |
+
+- Keeping locals in memory is the main cost. Avoiding it gains more than all the
+  other changes together.
+- Moving the test to the end of the loop is not a safe win: fewer instructions, but
+  often twice as slow. The cause was not investigated.
+
+In order of value for execution time:
+
+1. **Jump tables for dense `switch`**, all platforms. See 2 below.
+2. **Direct compare and branch on arm64**: 25% in the loop above. See 5 below.
+3. **Honour the `register` keyword**, all platforms. It is ignored now. A one pass
+   compiler does not know in advance whether the address of a variable is taken, but
+   for `register` variables C forbids that. They could live in callee saved
+   registers, so that the programmer decides for hot loops: up to 2.7x in the loop
+   above. Large: affects prolog/epilog, `setjmp`, inline asm, and unwind data on
+   Windows.
+4. **Better addressing modes and memory operands**, per target: indexed loads
+   on arm64, `add mem,reg` and `cmp mem,reg` on x86. About 20% on arm64.
+
+## `tcc -run`
+
+| Command | ms |
+|---|---|
+| start of the process only (`tcc -v`) | 1.45 |
+| empty program, `-c` / `-run` | 1.69 / 1.76 |
+| hello world with `stdio.h`, `-c` / `-run` | 3.20 / 3.21 |
+| hello world, `-b -run` | 3.60 |
+| hello world, starting the compiled exe | 1.47 |
+| `tcc.c`, `-c` / `-run ... -v` | 19.1 / 19.4 |
+
+- Linking and relocating in memory is only 1 to 2% of the profile. There is nothing
+  to gain in `tccrun.c` here.
+- Startup is dominated by reading system headers: for hello world 47% of the profile
+  is the scanner and 31% is `open()`. So items 1 and 4 below are what matters: 4 for
+  every start, 1 only with `-g` or `-bt`.
+- Scripts can avoid most of it by including `tcclib.h` instead of the system headers:
+  hello world then takes 1.8 instead of 3.2 ms.
+- A cache of compiled scripts could at best save the difference between 3.2 and
+  1.5 ms for small programs, but 17 ms for one like `tcc.c`. Not recommended by
+  default, as it needs dependency tracking for all headers.
+- Linux and Windows load libc symbols or DLL exports differently; not measured.
+
+## All findings, by effort and value for compile and run time
 
 1. **DWARF strings are quadratic (`dwarf_string()` in `tccdbg.c`), all platforms.**
    The hash table has a fixed number of buckets. 4x the functions cost 7x the extra
@@ -49,8 +119,7 @@ Run time of generated code in ms, less is better:
    do using `VT_CMP`. Medium, arm64 only.
 6. **Loop layout (`block()` in `tccgen.c`), all platforms.** A `for` loop executes
    three jumps per iteration, because the increment is emitted before the body.
-   Saving the increment as tokens and replaying it after the body would remove
-   some. Medium.
+   Not recommended now: the hand written test above was often slower.
 7. **Macro expansion (`tok_str_add2()`, `macro_subst*()` in `tccpp.c`).** More than
    half of the profile for macro heavy input, negligible for normal code.
 
