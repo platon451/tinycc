@@ -1,0 +1,71 @@
+# Windows issues in tcc
+
+State of 2026-12-26, based on mob `f2486b0e`. "Confirmed" means reproduced with
+the win32 cross compilers (compile and link only, not run on Windows).
+
+## Fixed
+
+- [x] `__declspec(thread)` was silently ignored, so variables were shared between
+  threads. Fixed in `e31e3019`; test `164_declspec_thread`
+  passes on x86_64, i386 and arm64 Windows CI.
+
+## Confirmed
+
+Small:
+
+- [ ] `erf`, `erfc`, `remainder`, `remquo`, `fma`, `nearbyint` are declared in
+  `win32/include/math.h` but do not link ("unresolved reference").
+  Only the `double` versions were tried.
+- [ ] `GetSystemTimePreciseAsFileTime` is missing from the headers and from
+  `win32/lib/kernel32.def`.
+  [#67419](https://savannah.nongnu.org/bugs/?67419)
+- [ ] `#include <winnt.h>` without `windows.h` fails: `winnt.h:156: ';' expected
+  (got 'WCHAR')`. Not checked whether other compilers accept this.
+  [#65287](https://savannah.nongnu.org/bugs/?65287)
+- [ ] ASLR/DEP flags are off by default on i386 and x86_64 (on for arm64).
+  Workaround: `-Wl,-dynamicbase -Wl,-nxcompat`. Changing the default needs
+  testing on Windows.
+
+Medium:
+
+- [ ] Missing headers: `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
+  `ole2.h`, `tlhelp32.h`, `psapi.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`,
+  `dbghelp.h`, `winhttp.h`, `wininet.h`.
+- [ ] Only kernel32, user32, gdi32, msvcrt and ws2_32 have `.def` files.
+  Workaround: `tcc -impdef some.dll`.
+- [ ] PDB output needs the external tool `cv2pdb`.
+
+Large:
+
+- [ ] COFF objects and libraries from MSVC/MinGW cannot be linked
+  (documented in `win32/tcc-win32.txt`).
+- [ ] No structured exception handling (`__try` / `__except`).
+
+All platforms, but also affecting Windows:
+
+- [ ] `_Complex` is not supported.
+- [ ] No `threads.h` is provided.
+
+## Reported on Savannah, not verified
+
+Only the titles were read; some may already be fixed.
+
+- [ ] [#61879](https://savannah.nongnu.org/bugs/?61879) Error when manipulating
+  doubles in stack win64 (look at this first: possibly wrong results)
+- [ ] [#66926](https://savannah.nongnu.org/bugs/?66926) `tcc -run` assumes the
+  dynamic library is located in the current directory on Windows
+- [ ] [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC
+- [ ] [#64766](https://savannah.nongnu.org/bugs/?64766) fail to parse shell.c from
+  sqlite source code on windows
+- [ ] [#65443](https://savannah.nongnu.org/bugs/?65443) and
+  [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile
+
+## Not reproducible
+
+- [#66596](https://savannah.nongnu.org/bugs/?66596) struct CONTEXT is missing Eax:
+  compiles on i386 now.
+
+## Not covered
+
+- Savannah lists 98 bugs; only the titles of the newest 50 were seen.
+- tinycc-devel: only thread subjects from July to December 2026 were skimmed.
