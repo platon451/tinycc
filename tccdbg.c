@@ -288,12 +288,15 @@ static const unsigned char dwarf_line_opcodes[] = {
 /* ------------------------------------------------------------------------- */
 /* debug state */
 
-#define N_STR_HASH (251)
-
-struct dwarf_str_hash {
-    int len;
-    unsigned long data_offset;
-    struct dwarf_str_hash *next;
+/* hash table for strings in .debug_str and .debug_line_str */
+struct dwarf_str_tab {
+    struct dwarf_str_hash {
+        unsigned long data_offset;
+        unsigned hash;
+        int len;
+        struct dwarf_str_hash *next;
+    } **tab;
+    unsigned size, count; /* size is a power of 2, or 0 */
 };
 
 struct _tccdbg {
@@ -373,8 +376,8 @@ struct _tccdbg {
         int base_type_used[N_DEFAULT_DEBUG];
     } dwarf_info;
 
-    struct dwarf_str_hash *dwarf_str[N_STR_HASH];
-    struct dwarf_str_hash *dwarf_line_str[N_STR_HASH];
+    struct dwarf_str_tab dwarf_str;
+    struct dwarf_str_tab dwarf_line_str;
 
     /* test coverage */
     struct {
@@ -565,18 +568,32 @@ static void dwarf_reloca(Section *s, int sym, int rel, addr_t addend, int size)
         dwarf_data4(s, addend);
 }
 
-static void free_str(struct dwarf_str_hash **str)
+static void free_str(struct dwarf_str_tab *t)
 {
-    int i;
+    struct dwarf_str_hash *p, *next;
+    unsigned i;
 
-    for (i = 0; i < N_STR_HASH; i++) {
-       while (str[i]) {
-           struct dwarf_str_hash *next = str[i]->next;
+    for (i = 0; i < t->size; i++)
+        for (p = t->tab[i]; p; p = next)
+            next = p->next, tcc_free(p);
+    tcc_free(t->tab);
+    memset(t, 0, sizeof *t);
+}
 
-           tcc_free(str[i]);
-           str[i] = next;
-       }
-    }
+static void grow_str(struct dwarf_str_tab *t)
+{
+    unsigned i, size = t->size ? t->size * 2 : 256;
+    struct dwarf_str_hash *p, *next, **pp;
+    struct dwarf_str_hash **tab = tcc_mallocz(size * sizeof *tab);
+
+    for (i = 0; i < t->size; i++)
+        for (p = t->tab[i]; p; p = next) {
+            next = p->next;
+            pp = &tab[p->hash & (size - 1)];
+            p->next = *pp, *pp = p;
+        }
+    tcc_free(t->tab);
+    t->tab = tab, t->size = size;
 }
 
 static unsigned str_hash(const char *s)
@@ -591,48 +608,31 @@ static unsigned str_hash(const char *s)
 static void dwarf_string(Section *s, Section *dw, int sym, const char *str)
 {
     TCCState *s1 = s->s1;
-    int len, hash = str_hash(str) % N_STR_HASH;
-    char *ptr;
-    struct dwarf_str_hash *new_hash;
-    struct dwarf_str_hash **dw_hash =
-	dw == dwarf_str_section ? dwarf_str : dwarf_line_str;
+    int len = strlen(str) + 1;
+    unsigned hash = str_hash(str);
+    struct dwarf_str_tab *t =
+        dw == dwarf_str_section ? &dwarf_str : &dwarf_line_str;
+    struct dwarf_str_hash *p, **pp;
 
-    len = strlen(str) + 1;
-    new_hash = dw_hash[hash];
-    while (new_hash) {
-	if (new_hash->len == len &&
-	    !memcmp(str, dw->data + new_hash->data_offset, len))
-	    break;
-	new_hash = new_hash->next;
-    }
-    if (new_hash == NULL) {
-	unsigned long offset = dw->data_offset;
-
-        new_hash = dw_hash[hash];
-        while (new_hash) {
-	    unsigned long n = new_hash->data_offset + new_hash->len - len;
-
-	    if (new_hash->len > len &&
-	        !memcmp(str, dw->data + n, len)) {
-		offset = n;
-		break;
-	    }
-	    new_hash = new_hash->next;
-        }
-	if (new_hash == NULL) {
-	    ptr = section_ptr_add(dw, len);
-	    memmove(ptr, str, len);
-	}
-	new_hash = (struct dwarf_str_hash *)
-	    tcc_malloc(sizeof(struct dwarf_str_hash));
-	new_hash->len = len;
-	new_hash->data_offset = offset;
-	new_hash->next = dw_hash[hash];
-	dw_hash[hash] = new_hash;
+    if (t->count >= t->size)
+        grow_str(t);
+    pp = &t->tab[hash & (t->size - 1)];
+    for (p = *pp; p; p = p->next)
+        if (p->hash == hash && p->len == len
+            && !memcmp(str, dw->data + p->data_offset, len))
+            break;
+    if (p == NULL) {
+        p = tcc_malloc(sizeof *p);
+        p->data_offset = dw->data_offset;
+        p->hash = hash;
+        p->len = len;
+        p->next = *pp, *pp = p;
+        t->count++;
+        memcpy(section_ptr_add(dw, len), str, len);
     }
     put_elf_reloca(symtab_section, s, s->data_offset, R_DATA_32DW, sym,
-                   PTR_SIZE == 4 ? 0 : new_hash->data_offset);
-    dwarf_data4(s, PTR_SIZE == 4 ? new_hash->data_offset : 0);
+                   PTR_SIZE == 4 ? 0 : p->data_offset);
+    dwarf_data4(s, PTR_SIZE == 4 ? p->data_offset : 0);
 }
 
 static void dwarf_strp(Section *s, const char *str)
@@ -1298,8 +1298,8 @@ ST_FUNC void tcc_debug_end(TCCState *s1)
         put_stabs_r(s1, NULL, N_SO, 0, 0,
                     text_section->data_offset, text_section, section_sym);
     }
-    free_str (dwarf_str);
-    free_str (dwarf_line_str);
+    free_str(&dwarf_str);
+    free_str(&dwarf_line_str);
     tcc_free (debug_forw_hash_global);
     tcc_free (debug_forw_hash_local);
     tcc_free(debug_hash_global);

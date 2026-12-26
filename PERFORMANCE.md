@@ -86,8 +86,8 @@ In order of value for execution time:
 - Linking and relocating in memory is only 1 to 2% of the profile. There is nothing
   to gain in `tccrun.c` here.
 - Startup is dominated by reading system headers: for hello world 47% of the profile
-  is the scanner and 31% is `open()`. So items 1 and 4 below are what matters: 4 for
-  every start, 1 only with `-g` or `-bt`.
+  is the scanner and 31% is `open()`. So item 4 below is what matters, for
+  every start.
 - Scripts can avoid most of it by including `tcclib.h` instead of the system headers:
   hello world then takes 1.8 instead of 3.2 ms.
 - A cache of compiled scripts could at best save the difference between 3.2 and
@@ -97,10 +97,14 @@ In order of value for execution time:
 
 ## All findings, by effort and value for compile and run time
 
-1. **DWARF strings are quadratic (`dwarf_string()` in `tccdbg.c`), all platforms.**
-   The hash table has a fixed number of buckets. 4x the functions cost 7x the extra
-   `-g` time (5.6 -> 41 ms); the function takes 31% of the profile. Fix: grow the
-   table and store the full hash to avoid the `memcmp`. Small, low risk.
+1. **DWARF strings were quadratic: done** (`dwarf_string()` in `tccdbg.c`). The hash
+   table grows now, stores the hashes, and the search for common suffixes is gone (it
+   rarely found any; the object of `tcc.c` grows by 0.1%). Total compile time with
+   40000 functions with distinct names 352 -> 56 ms, 80000 functions 1.7 -> 0.14 s;
+   no change for `tcc.c`. DWARF is the default for `-g` on macOS, but Linux and
+   Windows use stabs unless `-gdwarf` or `configure --dwarf=x` is used. Stabs is not
+   affected. Still superlinear: many struct types, because of the linear search in
+   `tcc_debug_find()` (20000 structs 0.1 s).
 2. **Jump tables for dense `switch`: done** for x86_64 and arm64 (`gcase_table()` in
    `tccgen.c`, `gen_switch_table()` in the backends). Used from 12 cases on. The
    bytecode interpreter went from 4.5 to 2.7 ms on arm64. Compared with
