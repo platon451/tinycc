@@ -49,6 +49,10 @@
     #define __SIZEOF_LONG_LONG__ 8
     #define __LONG_LONG_MAX__ 0x7fffffffffffffffLL
     #define __CHAR_BIT__ 8
+    #define __CHAR16_TYPE__ unsigned short
+    #define __CHAR32_TYPE__ unsigned int
+    #define __STDC_UTF_16__ 1
+    #define __STDC_UTF_32__ 1
     #define __ORDER_LITTLE_ENDIAN__ 1234
     #define __ORDER_BIG_ENDIAN__ 4321
     #define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__

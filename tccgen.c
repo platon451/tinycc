@@ -5393,6 +5393,65 @@ static void parse_atomic(int atok)
     }
 }
 
+/* return the type of the characters in a string */
+static int str_elem_type(int t)
+{
+    switch (t) {
+    case TOK_LSTR:
+#ifdef TCC_TARGET_PE
+        return VT_SHORT | VT_UNSIGNED;
+#else
+        return VT_INT;
+#endif
+    case TOK_U8STR:
+        return IS_C23 ? VT_BYTE | VT_DEFSIGN | VT_UNSIGNED : char_type.t;
+    case TOK_U16STR:
+        return VT_SHORT | VT_UNSIGNED;
+    case TOK_U32STR:
+        return VT_INT | VT_UNSIGNED;
+    default:
+        return char_type.t;
+    }
+}
+
+/* return the common kind of two adjacent strings */
+static int str_common_kind(int t1, int t2)
+{
+    if (t1 == TOK_STR)
+        return t2;
+    if (t2 != TOK_STR && t1 != t2)
+        tcc_error("unsupported concatenation of string literals");
+    return t1;
+}
+
+/* join adjacent strings in 'initstr', return the kind of the result */
+static int parse_adjacent_strings(void)
+{
+    int kind = tok, t, width;
+
+    cstr_reset(&initstr);
+    for (;;) {
+        width = tok_str_width(kind);
+        if (width > 1 && tok == TOK_STR)
+            cstr_widen(&initstr, tokc.str.data, tokc.str.size, width);
+        else
+            cstr_cat(&initstr, tokc.str.data, tokc.str.size);
+        next();
+        if (!TOK_IS_STR(tok))
+            return kind;
+        /* remove trailing zero */
+        initstr.size -= width;
+        t = str_common_kind(kind, tok);
+        if (tok_str_width(t) > width && initstr.size) {
+            CString tmp = initstr;
+            cstr_new(&initstr);
+            cstr_widen(&initstr, tmp.data, tmp.size, tok_str_width(t));
+            cstr_free(&tmp);
+        }
+        kind = t;
+    }
+}
+
 ST_FUNC void unary(void)
 {
     int n, t, align, size, r;
@@ -5424,6 +5483,15 @@ ST_FUNC void unary(void)
     case TOK_EXTENSION:
         next();
         goto tok_next;
+    case TOK_U8CHAR:
+        t = VT_BYTE|VT_DEFSIGN|VT_UNSIGNED;
+        goto push_tokc;
+    case TOK_U16CHAR:
+        t = VT_SHORT|VT_UNSIGNED;
+        goto push_tokc;
+    case TOK_U32CHAR:
+        t = VT_INT|VT_UNSIGNED;
+        goto push_tokc;
     case TOK_LCHAR:
 #ifdef TCC_TARGET_PE
         t = VT_SHORT|VT_UNSIGNED;
@@ -5478,17 +5546,13 @@ ST_FUNC void unary(void)
         tokc.str.data = tokcstr.data;
         goto case_TOK_STR;
     case TOK_LSTR:
-#ifdef TCC_TARGET_PE
-        t = VT_SHORT | VT_UNSIGNED;
-#else
-        t = VT_INT;
-#endif
-        goto str_init;
+    case TOK_U8STR:
+    case TOK_U16STR:
+    case TOK_U32STR:
     case TOK_STR:
     case_TOK_STR:
         /* string parsing */
-        t = char_type.t;
-    str_init:
+        t = str_elem_type(tok);
         if (tcc_state->warn_write_strings & WARN_ON)
             t |= VT_CONSTANT;
         type.t = t;
@@ -7884,7 +7948,7 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
 	/* In case of strings we have special handling for arrays, so
 	   don't consume them as initializer value (which would commit them
 	   to some anonymous symbol).  */
-	tok != TOK_LSTR && tok != TOK_STR && tok != '[' && tok != '.' &&
+	!TOK_IS_STR(tok) && tok != '[' && tok != '.' &&
 	(!(flags & DIF_SIZE_ONLY)
             /* a struct may be initialized from a struct of same type, as in
                     struct {int x,y;} a = {1,2}, b = {3,4}, c[] = {a,b};
@@ -7902,7 +7966,7 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
 
     if (type->t & VT_ARRAY) {
         no_oblock = 1;
-        if (((flags & DIF_FIRST) && tok != TOK_LSTR && tok != TOK_STR) ||
+        if (((flags & DIF_FIRST) && !TOK_IS_STR(tok)) ||
             tok == '{') {
             skip('{');
             no_oblock = 0;
@@ -7915,32 +7979,18 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
 
         /* only parse strings here if correct type (otherwise: handle
            them as ((w)char *) expressions */
-        if ((tok == TOK_LSTR && 
-#ifdef TCC_TARGET_PE
-             (t1->t & VT_BTYPE) == VT_SHORT && (t1->t & VT_UNSIGNED)
-#else
-             (t1->t & VT_BTYPE) == VT_INT
-#endif
-            ) || (tok == TOK_STR && (t1->t & VT_BTYPE) == VT_BYTE)) {
-	    len = 0;
-            cstr_reset(&initstr);
-            if (size1 != (tok == TOK_STR ? 1 : sizeof(nwchar_t)))
-              tcc_error("unhandled string literal merging");
-            while (tok == TOK_STR || tok == TOK_LSTR) {
-                if (initstr.size)
-                  initstr.size -= size1;
-                if (tok == TOK_STR)
-                  len += tokc.str.size;
-                else
-                  len += tokc.str.size / sizeof(nwchar_t);
-                len--;
-                cstr_cat(&initstr, tokc.str.data, tokc.str.size);
-                next();
-            }
-            if (tok != ')' && tok != '}' && tok != ',' && tok != ';'
-                && tok != TOK_EOF) {
+        if (TOK_IS_STR(tok) && ((t1->t & VT_BTYPE) == VT_BYTE
+                                || (t1->t & VT_BTYPE) == VT_SHORT
+                                || (t1->t & VT_BTYPE) == VT_INT)) {
+            int kind = parse_adjacent_strings();
+            int t2 = str_elem_type(kind);
+            len = initstr.size / tok_str_width(kind) - 1;
+            if ((t1->t & VT_BTYPE) != (t2 & VT_BTYPE)
+                || ((t2 & VT_BTYPE) == VT_SHORT && !(t1->t & VT_UNSIGNED))
+                || (tok != ')' && tok != '}' && tok != ',' && tok != ';'
+                && tok != TOK_EOF)) {
                 /* Not a lone literal but part of a bigger expression.  */
-                unget_tok(size1 == 1 ? TOK_STR : TOK_LSTR);
+                unget_tok(kind);
                 tokc.str.size = initstr.size;
                 tokc.str.data = initstr.data;
                 goto do_init_array;
@@ -7974,8 +8024,10 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
                           ch = 0;
                         } else if (size1 == 1)
                           ch = ((unsigned char *)initstr.data)[i];
+                        else if (size1 == 2)
+                          ch = ((unsigned short *)initstr.data)[i];
                         else
-                          ch = ((nwchar_t *)initstr.data)[i];
+                          ch = ((int *)initstr.data)[i];
                         vpushi(ch);
                         init_putv(p, t1, c + i * size1);
                     }
@@ -8077,7 +8129,7 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
 	    /* This should happen only when we haven't parsed
 	       the init element above for fear of committing a
 	       string constant to memory too early.  */
-	    if (tok != TOK_STR && tok != TOK_LSTR)
+	    if (!TOK_IS_STR(tok))
 	      expect("string constant");
 	    parse_init_elem(!p->sec ? EXPR_ANY : EXPR_CONST);
 	}
@@ -8169,11 +8221,16 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
             goto err_size;
         if (has_init == 2) {
             /* only get strings */
+            int kind = tok;
             init_str = tok_str_alloc();
-            while (tok == TOK_STR || tok == TOK_LSTR) {
+            while (TOK_IS_STR(tok)) {
+                kind = str_common_kind(kind, tok);
                 tok_str_add_tok(init_str);
                 next();
             }
+            /* "a" L"b" is a wide string too */
+            type->ref->type.t = (type->ref->type.t & VT_CONSTANT)
+                | str_elem_type(kind);
             tok_str_add(init_str, TOK_EOF);
         } else
             skip_or_save_block(&init_str);
@@ -8340,7 +8397,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
     }
 
     if (type->t & VT_VLA) {
-        int a;
+        int a, vla_addr;
 
         if (has_init) {
             /* C23 allows only '{}' */
@@ -8366,6 +8423,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
 
         vpush_type_size(type, &a);
         gen_vla_alloc(type, a);
+        vla_addr = addr;
 #if defined TCC_TARGET_PE && defined TCC_TARGET_X86_64
         /* on _WIN64, because of the function args scratch area, the
            result of alloca differs from RSP and is returned in RAX.  */
@@ -8376,7 +8434,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
         cur_scope->vla.num++;
         if (has_init) {
             vpush_helper_func(TOK_memset);
-            vset(&char_pointer_type, VT_LOCAL | VT_LVAL, addr);
+            vset(&char_pointer_type, VT_LOCAL | VT_LVAL, vla_addr);
             vpushi(0);
             vpush_type_size(type, &a);
             gfunc_call(3);

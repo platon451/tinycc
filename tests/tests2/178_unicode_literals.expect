@@ -1,0 +1,24 @@
+g16 2: 67 e4 d83d de00 0
+g32 4: 67 e4 1f600 0
+g8 1: 67 c3 a4 f0 9f 98 80 0
+gu8 1: 75 63 0
+fixed 2: 61 62 63 0 0 0
+nonul 2: 61 62 63
+st.a 2: 61 62 0 0
+st.b 4: 63 64 0
+mix 2: 20ac 20ac 20ac 0
+l16 2: e9 41 ffff 0
+l32 4: 20ac 1f600 0
+l8 1: c3 a9 ff 0
+u"x" "y" 2: 78 79 0
+"x" U"y" 4: 78 79 0
+u8"" 1: 0
+u"" 2: 0
+116 114 39
+4 98 99 5 233 122
+unsigned short, unsigned, unsigned short *, unsigned *
+int, char *
+unsigned char, unsigned char *, 255
+20ac 1f600 ffff 1f600
+u"a\n" U'b' macro
+10 b

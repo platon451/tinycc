@@ -380,15 +380,61 @@ ST_FUNC void cstr_cat(CString *cstr, const char *str, int len)
     cstr->size = size;
 }
 
-/* add a wide char */
-ST_FUNC void cstr_wccat(CString *cstr, int ch)
+/* add a wide char as UTF-16 or UTF-32, depending on 'width' (2 or 4) */
+ST_FUNC void cstr_wccat(CString *cstr, int ch, int width)
 {
     int size;
-    size = cstr->size + sizeof(nwchar_t);
+    if (width == 2 && (unsigned)ch >= 0x10000) {
+        ch -= 0x10000;
+        cstr_wccat(cstr, ((ch >> 10) & 0x3FF) + 0xD800, width);
+        ch = (ch & 0x3FF) + 0xDC00;
+    }
+    size = cstr->size + width;
     if (size > cstr->size_allocated)
         cstr_realloc(cstr, size);
-    *(nwchar_t *)(cstr->data + size - sizeof(nwchar_t)) = ch;
+    if (width == 2)
+        *(unsigned short *)(cstr->data + size - width) = ch;
+    else
+        *(int *)(cstr->data + size - width) = ch;
     cstr->size = size;
+}
+
+/* add an UTF-8 string of 'len' bytes as wide chars */
+ST_FUNC void cstr_widen(CString *cstr, const char *str, int len, int width)
+{
+    const uint8_t *p = (const uint8_t *)str, *e = p + len;
+    int c, i, n;
+
+    while (p < e) {
+        c = *p++;
+        n = c < 0xC2 ? 0 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : c < 0xF5 ? 3 : 0;
+        for (i = 0; i < n && p + i < e && (p[i] & 0xC0) == 0x80; i++)
+            ;
+        if (n && i == n) {
+            c &= 0x3F >> n;
+            while (n--)
+                c = c << 6 | (*p++ & 0x3F);
+        }
+        cstr_wccat(cstr, c, width);
+    }
+}
+
+/* size of a character for string and character tokens */
+ST_FUNC int tok_str_width(int t)
+{
+    switch (t) {
+    case TOK_LSTR:
+    case TOK_LCHAR:
+        return sizeof(nwchar_t);
+    case TOK_U16STR:
+    case TOK_U16CHAR:
+        return 2;
+    case TOK_U32STR:
+    case TOK_U32CHAR:
+        return 4;
+    default:
+        return 1;
+    }
 }
 
 ST_FUNC void cstr_new(CString *cstr)
@@ -545,7 +591,11 @@ ST_FUNC const char *get_tok_str(int v, CValue *cv)
         sprintf(p, "%llu", (unsigned long long)cv->i);
         break;
     case TOK_LCHAR:
-        cstr_ccat(&cstr_buf, 'L');
+    case TOK_U8CHAR:
+    case TOK_U16CHAR:
+    case TOK_U32CHAR:
+        cstr_cat(&cstr_buf, v == TOK_LCHAR ? "L" : v == TOK_U8CHAR ? "u8"
+                          : v == TOK_U16CHAR ? "u" : "U", -1);
     case TOK_CCHAR:
         cstr_ccat(&cstr_buf, '\'');
         add_char(&cstr_buf, cv->i);
@@ -556,17 +606,24 @@ ST_FUNC const char *get_tok_str(int v, CValue *cv)
     case TOK_PPSTR:
         return (char*)cv->str.data;
     case TOK_LSTR:
-        cstr_ccat(&cstr_buf, 'L');
+    case TOK_U8STR:
+    case TOK_U16STR:
+    case TOK_U32STR:
+        cstr_cat(&cstr_buf, v == TOK_LSTR ? "L" : v == TOK_U8STR ? "u8"
+                          : v == TOK_U16STR ? "u" : "U", -1);
     case TOK_STR:
         cstr_ccat(&cstr_buf, '\"');
-        if (v == TOK_STR) {
+        if (tok_str_width(v) == 1) {
             len = cv->str.size - 1;
             for(i=0;i<len;i++)
                 add_char(&cstr_buf, ((unsigned char *)cv->str.data)[i]);
         } else {
-            len = (cv->str.size / sizeof(nwchar_t)) - 1;
+            int width = tok_str_width(v);
+            len = cv->str.size / width - 1;
             for(i=0;i<len;i++)
-                add_char(&cstr_buf, ((nwchar_t *)cv->str.data)[i]);
+                add_char(&cstr_buf, width == 2
+                    ? ((unsigned short *)cv->str.data)[i]
+                    : ((int *)cv->str.data)[i]);
         }
         cstr_ccat(&cstr_buf, '\"');
         cstr_ccat(&cstr_buf, '\0');
@@ -976,11 +1033,17 @@ static inline int tok_size(const int *p)
     case TOK_CUINT:
     case TOK_CCHAR:
     case TOK_LCHAR:
+    case TOK_U8CHAR:
+    case TOK_U16CHAR:
+    case TOK_U32CHAR:
     case TOK_CFLOAT:
     case TOK_LINENUM:
         return 1 + 1;
     case TOK_STR:
     case TOK_LSTR:
+    case TOK_U8STR:
+    case TOK_U16STR:
+    case TOK_U32STR:
     case TOK_PPNUM:
     case TOK_PPSTR:
         return 1 + 1 + (p[1] + 3) / 4;
@@ -1097,6 +1160,9 @@ static void tok_str_add2(TokenString *s, int t, CValue *cv)
     case TOK_CUINT:
     case TOK_CCHAR:
     case TOK_LCHAR:
+    case TOK_U8CHAR:
+    case TOK_U16CHAR:
+    case TOK_U32CHAR:
     case TOK_CFLOAT:
     case TOK_LINENUM:
 #if LONG_SIZE == 4
@@ -1109,6 +1175,9 @@ static void tok_str_add2(TokenString *s, int t, CValue *cv)
     case TOK_PPSTR:
     case TOK_STR:
     case TOK_LSTR:
+    case TOK_U8STR:
+    case TOK_U16STR:
+    case TOK_U32STR:
         {
             /* Insert the string into the int array. */
             size_t nb_words =
@@ -1180,6 +1249,9 @@ static inline void tok_get(int *t, const int **pp, CValue *cv)
     case TOK_CINT:
     case TOK_CCHAR:
     case TOK_LCHAR:
+    case TOK_U8CHAR:
+    case TOK_U16CHAR:
+    case TOK_U32CHAR:
     case TOK_LINENUM:
         cv->i = *p++;
         break;
@@ -1194,6 +1266,9 @@ static inline void tok_get(int *t, const int **pp, CValue *cv)
 	break;
     case TOK_STR:
     case TOK_LSTR:
+    case TOK_U8STR:
+    case TOK_U16STR:
+    case TOK_U32STR:
     case TOK_PPNUM:
     case TOK_PPSTR:
         cv->str.size = *p++;
@@ -1651,7 +1726,7 @@ static int expr_preprocess(TCCState *s1)
         if (tok < TOK_IDENT) {
             if (tok == TOK_LINEFEED || tok == TOK_EOF)
                 break;
-            if (tok >= TOK_STR && tok <= TOK_CLDOUBLE)
+            if (TOK_IS_STR(tok) || (tok >= TOK_CFLOAT && tok <= TOK_CLDOUBLE))
                 tcc_error("invalid constant in preprocessor expression");
 
         } else if (tok == TOK_DEFINED) {
@@ -2211,7 +2286,8 @@ ST_FUNC void preprocess(int is_bof)
 }
 
 /* evaluate escape codes in a string. */
-static void parse_escape_string(CString *outstr, const uint8_t *buf, int is_long)
+/* 'width' is the size of a character: 1 (UTF-8), 2 (UTF-16) or 4 */
+static void parse_escape_string(CString *outstr, const uint8_t *buf, int width)
 {
     int c, n, i;
     const uint8_t *p;
@@ -2264,7 +2340,7 @@ static void parse_escape_string(CString *outstr, const uint8_t *buf, int is_long
                     n = (unsigned) n * 16 + c;
                     p++;
                 } while (--i);
-		if (is_long) {
+		if (width > 1) {
     add_hex_or_ucn:
                     c = n;
 		    goto add_char_nonext;
@@ -2310,7 +2386,7 @@ static void parse_escape_string(CString *outstr, const uint8_t *buf, int is_long
                     tcc_warning("unknown escape sequence: \'\\x%x\'", c);
                 break;
             }
-        } else if (is_long && c >= 0x80) {
+        } else if (width > 1 && c >= 0x80) {
             /* assume we are processing UTF-8 sequence */
             /* reference: The Unicode Standard, Version 10.0, ch3.9 */
 
@@ -2367,37 +2443,34 @@ static void parse_escape_string(CString *outstr, const uint8_t *buf, int is_long
         }
         p++;
     add_char_nonext:
-        if (!is_long)
+        if (width == 1)
             cstr_ccat(outstr, c);
-        else {
-#ifdef TCC_TARGET_PE
-            /* store as UTF-16 */
-            if (c < 0x10000) {
-                cstr_wccat(outstr, c);
-            } else {
-                c -= 0x10000;
-                cstr_wccat(outstr, (c >> 10) + 0xD800);
-                cstr_wccat(outstr, (c & 0x3FF) + 0xDC00);
-            }
-#else
-            cstr_wccat(outstr, c);
-#endif
-        }
+        else
+            cstr_wccat(outstr, c, width);
     }
     /* add a trailing '\0' */
-    if (!is_long)
+    if (width == 1)
         cstr_ccat(outstr, '\0');
     else
-        cstr_wccat(outstr, '\0');
+        cstr_wccat(outstr, '\0', width);
 }
 
 static void parse_string(const char *s, int len)
 {
     uint8_t buf[1000], *p = buf;
-    int is_long, sep;
+    int width, sep, t = TOK_STR;
 
-    if ((is_long = *s == 'L'))
+    if (*s == 'L')
+        t = TOK_LSTR;
+    else if (*s == 'U')
+        t = TOK_U32STR;
+    else if (*s == 'u')
+        t = s[1] == '8' ? TOK_U8STR : TOK_U16STR;
+    if (t != TOK_STR)
         ++s, --len;
+    if (t == TOK_U8STR)
+        ++s, --len;
+    width = tok_str_width(t);
     sep = *s++;
     len -= 2;
     if (len >= sizeof buf)
@@ -2406,25 +2479,28 @@ static void parse_string(const char *s, int len)
     p[len] = 0;
 
     cstr_reset(&tokcstr);
-    parse_escape_string(&tokcstr, p, is_long);
+    parse_escape_string(&tokcstr, p, width);
     if (p != buf)
         tcc_free(p);
 
     if (sep == '\'') {
-        int char_size, i, n, c;
-        /* XXX: make it portable */
-        if (!is_long)
-            tok = TOK_CCHAR, char_size = 1;
-        else
-            tok = TOK_LCHAR, char_size = sizeof(nwchar_t);
-        n = tokcstr.size / char_size - 1;
+        int i, n, c;
+        tok = t == TOK_STR ? TOK_CCHAR : t == TOK_LSTR ? TOK_LCHAR
+            : t - TOK_U8STR + TOK_U8CHAR;
+        n = tokcstr.size / width - 1;
         if (n < 1)
             tcc_error("empty character constant");
+        if (n > 1 && t >= TOK_U8STR && t <= TOK_U32STR)
+            tcc_error("character constant does not fit in one code unit");
         if (n > 1)
             tcc_warning_c(warn_all)("multi-character character constant");
         for (c = i = 0; i < n; ++i) {
-            if (is_long)
-                c = ((nwchar_t *)tokcstr.data)[i];
+            if (width == 4)
+                c = ((int *)tokcstr.data)[i];
+            else if (width == 2)
+                c = ((unsigned short *)tokcstr.data)[i];
+            else if (t == TOK_U8STR)
+                c = ((unsigned char *)tokcstr.data)[i];
             else
                 c = (c << 8) | ((char *)tokcstr.data)[i];
         }
@@ -2432,10 +2508,7 @@ static void parse_string(const char *s, int len)
     } else {
         tokc.str.size = tokcstr.size;
         tokc.str.data = tokcstr.data;
-        if (!is_long)
-            tok = TOK_STR;
-        else
-            tok = TOK_LSTR;
+        tok = t;
     }
 }
 
@@ -2777,7 +2850,7 @@ static void parse_number(const char *p)
 /* return next token without macro substitution */
 static void next_nomacro(void)
 {
-    int t, c, is_long, len;
+    int t, c, prefix, len;
     TokenSym *ts;
     uint8_t *p, *p1;
     unsigned int h;
@@ -2899,14 +2972,14 @@ maybe_newline:
     case 'i': case 'j': case 'k': case 'l':
     case 'm': case 'n': case 'o': case 'p':
     case 'q': case 'r': case 's': case 't':
-    case 'u': case 'v': case 'w': case 'x':
+              case 'v': case 'w': case 'x':
     case 'y': case 'z': 
     case 'A': case 'B': case 'C': case 'D':
     case 'E': case 'F': case 'G': case 'H':
     case 'I': case 'J': case 'K': 
     case 'M': case 'N': case 'O': case 'P':
     case 'Q': case 'R': case 'S': case 'T':
-    case 'U': case 'V': case 'W': case 'X':
+              case 'V': case 'W': case 'X':
     case 'Y': case 'Z': 
     case '_':
     parse_ident_fast:
@@ -2953,10 +3026,23 @@ maybe_newline:
         if (t == '\'' || t == '\"' || t == '\\') {
             PEEKC(c, p);
             if (c == '\'' || c == '\"') {
-                is_long = 1;
+                p1 = (uint8_t *)"L", prefix = 1;
                 goto str_const;
             }
             *--p = c = 'L';
+        }
+        goto parse_ident_fast;
+    case 'u': case 'U':
+        /* C11: u"", U"", u8"", u'', U'', C23: u8'' */
+        if (tcc_state->cversion >= 201112
+            && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+            len = c == 'u' && p[1] == '8' ? 2 : 1;
+            t = p[len];
+            if (t == '\"' || (t == '\'' && (len == 1 || IS_C23))) {
+                p1 = p, prefix = len;
+                p += len, c = t;
+                goto str_const;
+            }
         }
         goto parse_ident_fast;
 
@@ -3023,11 +3109,11 @@ maybe_newline:
         break;
     case '\'':
     case '\"':
-        is_long = 0;
+        prefix = 0;
     str_const:
         cstr_reset(&tokcstr);
-        if (is_long)
-            cstr_ccat(&tokcstr, 'L');
+        if (prefix)
+            cstr_cat(&tokcstr, (char *)p1, prefix);
         cstr_ccat(&tokcstr, c);
         p = parse_pp_string(p, c, &tokcstr);
         cstr_ccat(&tokcstr, c);

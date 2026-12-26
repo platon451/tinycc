@@ -1108,6 +1108,12 @@ struct filespec {
 #define TOK_ASSIGN_OP(t) ("+-*/%&|^<>"[t - TOK_A_ADD])
 
 /* tokens that carry values (in additional token string space / tokc) --> */
+#define TOK_U8CHAR  0xba /* u8'x' */
+#define TOK_U16CHAR 0xbb /* u'x' */
+#define TOK_U32CHAR 0xbc /* U'x' */
+#define TOK_U8STR   0xbd /* u8"x" */
+#define TOK_U16STR  0xbe /* u"x" */
+#define TOK_U32STR  0xbf /* U"x" */
 #define TOK_CCHAR   0xc0 /* char constant in tokc */
 #define TOK_LCHAR   0xc1
 #define TOK_CINT    0xc2 /* number in tokc */
@@ -1125,7 +1131,8 @@ struct filespec {
 #define TOK_PPSTR   0xce /* preprocessor string */
 #define TOK_LINENUM 0xcf /* line number info */
 
-#define TOK_HAS_VALUE(t) (t >= TOK_CCHAR && t <= TOK_LINENUM)
+#define TOK_HAS_VALUE(t) (t >= TOK_U8CHAR && t <= TOK_LINENUM)
+#define TOK_IS_STR(t) (t == TOK_STR || t == TOK_LSTR || (t >= TOK_U8STR && t <= TOK_U32STR))
 
 #define TOK_EOF       (-1)  /* end of file */
 #define TOK_LINEFEED  10    /* line feed */
@@ -1198,7 +1205,9 @@ ST_FUNC void dynarray_add(void *ptab, int *nb_ptr, void *data);
 ST_FUNC void dynarray_reset(void *pp, int *n);
 ST_INLN void cstr_ccat(CString *cstr, int ch);
 ST_FUNC void cstr_cat(CString *cstr, const char *str, int len);
-ST_FUNC void cstr_wccat(CString *cstr, int ch);
+ST_FUNC void cstr_wccat(CString *cstr, int ch, int width);
+ST_FUNC void cstr_widen(CString *cstr, const char *str, int len, int width);
+ST_FUNC int tok_str_width(int t);
 ST_FUNC void cstr_new(CString *cstr);
 ST_FUNC void cstr_free(CString *cstr);
 ST_FUNC int cstr_printf(CString *cs, const char *fmt, ...) PRINTF_LIKE(2,3);

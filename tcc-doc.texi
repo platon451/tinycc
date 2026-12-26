@@ -479,7 +479,9 @@ is provided to trigger a stack trace with a message on demand.
 @item -std=version
 Define @code{__STDC_VERSION__} to @code{201112} if @option{version} is
 c11 or gnu11, @code{201710} for c17 or gnu17, @code{202311} for c23 or gnu23;
-@code{199901} otherwise.  With c23, the words @code{bool}, @code{true},
+@code{199901} otherwise.  With c11 or newer,
+@code{u}, @code{U} and @code{u8} before a string or character constant select
+UTF-16, UTF-32 and UTF-8.  With c23, the words @code{bool}, @code{true},
 @code{false}, @code{nullptr}, @code{alignas}, @code{alignof},
 @code{static_assert}, @code{constexpr} and @code{thread_local} are keywords,
 and @code{auto} takes the type from the initializer.
