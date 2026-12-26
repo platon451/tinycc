@@ -1,11 +1,13 @@
 /* position independent executables, also from objects of another compiler */
+/* before the headers, since those of glibc may disable __attribute__ */
+extern int undefined_var __attribute__((weak));
+void undefined_func(void) __attribute__((weak));
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 extern char **environ;
-extern int undefined_var __attribute__((weak));
-void undefined_func(void) __attribute__((weak));
 
 static int var = 7;
 static int *ptr = &var;
