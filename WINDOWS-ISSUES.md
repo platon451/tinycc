@@ -28,6 +28,10 @@ the win32 cross compilers (compile and link only, not run on Windows).
 - SQLite 3.50.4 with its shell compiles and links (not run).
   [#64766](https://savannah.nongnu.org/bugs/?64766)
 
+- `-Wl,--start-group` was not supported. Test `187_link_group`.
+- `ntdef.h` (small, our own), `ntsecapi.h`, `security.h`, `winioctl.h` and
+  `secur32.def` were missing.
+
 ## Confirmed
 
 Small:
@@ -40,7 +44,7 @@ Small:
 
 Medium:
 
-- [ ] Missing headers: `ntdef.h`, `ntsecapi.h`, `security.h`, `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
+- [ ] Missing headers: `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
   `ole2.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`, `dbghelp.h`, `winhttp.h`,
   `wininet.h`.
 - [ ] Not every system DLL has a `.def` file.
@@ -67,10 +71,10 @@ Only the titles were read; some may already be fixed.
 - [ ] [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC
 - [ ] [#65443](https://savannah.nongnu.org/bugs/?65443) and
   [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile.
-  The `minimal` build of a fork links with tcc if SChannel, CNG and resources are
-  disabled, `ntdef.h` and `ntsecapi.h` are stubbed, `shellapi.h` and `bcrypt.h`
-  are included by hand (our `windows.h` is always lean), and the libraries are
-  repeated on the command line. Not run.
+  The `minimal` build of a fork builds with tcc (not run) with
+  `CONFIG_EXTRA_LDLIBS="advapi32 shell32 userenv user32 secur32"`,
+  `SKIP_STRIP=y`, resources disabled, and `shellapi.h`, `winioctl.h` and
+  `bcrypt.h` included by hand, because our `windows.h` is always lean.
 
 ## Not reproducible
 

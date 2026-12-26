@@ -11,6 +11,10 @@
 #include <bcrypt.h>
 #include <psapi.h>
 #include <tlhelp32.h>
+#include <ntsecapi.h>
+#include <ntdef.h>
+#define SECURITY_WIN32
+#include <security.h>
 
 #define T(x) printf("%s: %lld\n", #x, (long long)(x))
 
@@ -74,5 +78,7 @@ int main(void)
     T(sizeof(WSAMSG));
     T(sizeof(IMAGE_NT_HEADERS));
     T(sizeof(RM_PROCESS_INFO));
+    T(sizeof(REPARSE_DATA_BUFFER));
+    T(NT_SUCCESS((NTSTATUS)0xc0000001));
     return 0;
 }

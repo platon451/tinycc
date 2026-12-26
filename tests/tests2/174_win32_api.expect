@@ -4,6 +4,7 @@ gdi32 1
 kernel32 1
 mswsock 1
 rstrtmgr 1
+secur32 1
 shell32 1
 user32 1
 userenv 1

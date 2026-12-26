@@ -86,6 +86,7 @@ int main(void)
     check("kernel32");
     check("mswsock");
     check("rstrtmgr");
+    check("secur32");
     check("shell32");
     check("user32");
     check("userenv");

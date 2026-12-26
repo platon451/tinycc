@@ -13,9 +13,9 @@ import os, re, shutil, subprocess, sys, tempfile
 
 ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
-    shellapi tlhelp32 userenv winsafer ws2tcpip'''.split()
+    ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip'''.split()
 
-LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr shell32 user32
+LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
     userenv version ws2_32'''.split()
 
 # in mingw's lists, but not in Windows
@@ -82,7 +82,8 @@ for f, old, new in PATCHES:
 
 # let tcc list the needed files
 r = subprocess.run([win32 + '/../x86_64-win32-tcc', '-vv', '-c', '-', '-o',
-    tmp + '/out.o', '-nostdinc', '-I' + win32 + '/../include',
+    tmp + '/out.o', '-nostdinc',
+    '-DSECURITY_WIN32', '-I' + win32 + '/../include',
     '-I' + win32 + '/include', '-I' + tmp], text=True, capture_output=True,
     input=''.join('#include <%s.h>\n' % h for h in ROOTS))
 if r.returncode:
