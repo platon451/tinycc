@@ -6686,6 +6686,29 @@ static void vla_leave(struct scope *o)
       vla_restore(v->vla.locorig);
 }
 
+/* vtop is used after leaving the scopes up to 'o'.  Load it if it might be
+   in the memory of a VLA, which is free then */
+static void vla_save_value(struct scope *o)
+{
+    struct scope *c = cur_scope;
+    int v = vtop->r & VT_VALMASK, size, align;
+
+    for (; c != o && c; c = c->prev)
+        if (c->vla.num)
+            break;
+    if (c == o || !c || !(vtop->r & VT_LVAL) || v == VT_LOCAL || v == VT_CONST)
+        return;
+    if ((vtop->type.t & VT_BTYPE) == VT_STRUCT) {
+        size = type_size(&vtop->type, &align);
+        loc = (loc - size) & -align;
+        vset(&vtop->type, VT_LOCAL | VT_LVAL, loc);
+        vswap();
+        vstore();
+    } else if ((vtop->type.t & VT_BTYPE) != VT_VOID) {
+        gv(RC_TYPE(vtop->type.t));
+    }
+}
+
 /* ------------------------------------------------------------------------- */
 /* local scopes */
 
@@ -6705,6 +6728,8 @@ static void new_scope(struct scope *o)
 
 static void prev_scope(struct scope *o, int is_expr)
 {
+    if (is_expr)
+        vla_save_value(o->prev);
     vla_leave(o->prev);
 
     if (o->cl.s != o->prev->cl.s)
@@ -6886,6 +6911,8 @@ again:
             tcc_warning("'return' with no value");
             b = 0;
         }
+        if (b)
+            vla_save_value(root_scope);
         leave_scope(root_scope);
         if (b)
             gfunc_return(&func_vt);
