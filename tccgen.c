@@ -2420,10 +2420,8 @@ static int pointed_size(CType *type)
 
 static inline int is_nullptr_type(CType *type)
 {
-    return (type->t & VT_BTYPE) == VT_PTR
-        && !(type->t & VT_ARRAY)
-        && pointed_type(type)->ref == nullptr_type.ref->type.ref
-        && (pointed_type(type)->t & VT_BTYPE) == VT_STRUCT;
+    return (type->t & (VT_BTYPE | VT_ARRAY)) == VT_PTR
+        && pointed_type(type)->ref == nullptr_type.ref->type.ref;
 }
 
 static inline int is_null_pointer(SValue *p)
@@ -2473,76 +2471,28 @@ static int is_compatible_func(CType *type1, CType *type2)
  */
 static int compare_types(CType *type1, CType *type2, int unqualified);
 
-/* pairs of structs which are being compared */
-struct tag_pair {
-    struct tag_pair *prev;
-    Sym *s1, *s2;
-};
-
-/* C23: check if two struct/union/enum with the same tag have the same content */
-static int is_compatible_tag(Sym *s1, Sym *s2)
+/* C23: check if two struct/union have the same content */
+static int struct_depth;
+static int is_compatible_struct(Sym *s1, Sym *s2)
 {
-    static struct tag_pair *pairs;
-    struct tag_pair pair, *p;
-    Sym *f1, *f2;
-    int ret = 0;
-
     if (s1 == s2)
         return 1;
-    if (!IS_C23 || s1->c < 0 || s2->c < 0
-        || (s1->type.t & ~VT_CONSTANT) != (s2->type.t & ~VT_CONSTANT))
+    if (!IS_C23 || s1->c < 0 || s1->c != s2->c || s1->r != s2->r
+        || (s1->type.t ^ s2->type.t) & ~VT_CONSTANT)
         return 0;
-    if (IS_ENUM(s1->type.t)) {
-        /* same enumerators, but maybe in different order */
-        int n = 0;
-        for (f1 = s1->next; f1; f1 = f1->next, n++) {
-            for (f2 = s2->next; f2; f2 = f2->next)
-                if (f1->v == f2->v && f1->enum_val == f2->enum_val)
-                    break;
-            if (!f2)
-                return 0;
-        }
-        for (f2 = s2->next; f2; f2 = f2->next)
-            n--;
-        return n == 0;
-    }
-    if (s1->c != s2->c || s1->r != s2->r)
-        return 0;
-    for (p = pairs; p; p = p->prev)
-        if (p->s1 == s1 && p->s2 == s2)
-            return 1;
-    pair.prev = pairs, pair.s1 = s1, pair.s2 = s2;
-    pairs = &pair;
-    for (f1 = s1->next, f2 = s2->next; f1 && f2; f1 = f1->next, f2 = f2->next) {
-        int anon = (f1->v & ~SYM_FIELD) >= SYM_FIRST_ANOM;
-        if (anon ? (f2->v & ~SYM_FIELD) < SYM_FIRST_ANOM : f1->v != f2->v)
-            break;
-        if (f1->c != f2->c
-            || ((f1->type.t ^ f2->type.t) & (VT_BITFIELD | VT_QUAL))
-            || ((f1->type.t & VT_BITFIELD)
-                && ((f1->type.t ^ f2->type.t) & VT_STRUCT_MASK)))
-            break;
-        if ((f1->type.t & VT_BTYPE) == VT_STRUCT
-            && (f2->type.t & VT_BTYPE) == VT_STRUCT
-            && (f1->type.ref->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM
-            && (f2->type.ref->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM) {
-            /* struct without tag */
-            if (!is_compatible_tag(f1->type.ref, f2->type.ref))
-                break;
-        } else if (!compare_types(&f1->type, &f2->type, 0))
+    if (struct_depth > 3) /* may point to itself */
+        return 1;
+    ++struct_depth;
+    while ((s1 = s1->next, s2 = s2->next, s1 && s2)) {
+        int a1 = (s1->v & ~SYM_FIELD) >= SYM_FIRST_ANOM;
+        int a2 = (s2->v & ~SYM_FIELD) >= SYM_FIRST_ANOM;
+        if ((a1 && a2 ? 0 : s1->v != s2->v) || s1->c != s2->c
+            || (s1->type.t ^ s2->type.t) & (VT_BITFIELD | VT_STRUCT_MASK)
+            || !compare_types(&s1->type, &s2->type, 0))
             break;
     }
-    ret = !f1 && !f2;
-    pairs = pair.prev;
-    return ret;
-}
-
-/* same for types with a possibly different tag */
-static int is_same_tag(Sym *s1, Sym *s2)
-{
-    return s1 == s2
-        || (s1->v == s2->v && (s1->v & ~SYM_STRUCT) < SYM_FIRST_ANOM
-            && is_compatible_tag(s1, s2));
+    --struct_depth;
+    return !s1 && !s2;
 }
 
 static int compare_types(CType *type1, CType *type2, int unqualified)
@@ -2551,7 +2501,7 @@ static int compare_types(CType *type1, CType *type2, int unqualified)
 
     if (IS_ENUM(type1->t)) {
         if (IS_ENUM(type2->t))
-            return is_same_tag(type1->ref, type2->ref);
+            return type1->ref == type2->ref;
         type1 = &type1->ref->type;
     } else if (IS_ENUM(type2->t))
         type2 = &type2->ref->type;
@@ -2589,7 +2539,10 @@ static int compare_types(CType *type1, CType *type2, int unqualified)
         type2 = pointed_type(type2);
         return is_compatible_types(type1, type2);
     } else if (bt1 == VT_STRUCT) {
-        return is_same_tag(type1->ref, type2->ref);
+        int v1 = type1->ref->v & ~SYM_STRUCT, v2 = type2->ref->v & ~SYM_STRUCT;
+        /* without tag only as member of a compatible struct */
+        return (v1 == v2 || (struct_depth && v1 >= SYM_FIRST_ANOM && v2 >= SYM_FIRST_ANOM))
+            && is_compatible_struct(type1->ref, type2->ref);
     } else if (bt1 == VT_FUNC) {
         return is_compatible_func(type1, type2);
     } else {
@@ -4449,7 +4402,7 @@ do_decl:
                     ps = &(*ps)->next;
                 if (ss || *ps || old->type.t != s->type.t)
                     goto redefinition;
-            } else if (!is_compatible_tag(old, s))
+            } else if (!is_compatible_struct(old, s))
         redefinition:
                 tcc_error("redefinition of '%s' with different content",
                           get_tok_str(old->v & ~SYM_STRUCT, NULL));
@@ -8697,7 +8650,6 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
     Sym *s = NULL;
     CType type1;
     int t, brace;
-    int64_t val;
 
     if (tok != '=')
         tcc_error("'%s' needs an initializer",
@@ -8734,23 +8686,11 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
             next();
         if (brace)
             skip('}');
-        if (tok != TOK_EOF)
-            expect("';'");
-        if ((vtop->r & (VT_VALMASK | VT_LVAL | VT_SYM)) != VT_CONST
-            || (vtop->type.t & VT_BTYPE) == VT_STRUCT)
+        if ((vtop->r & (VT_VALMASK | VT_LVAL | VT_SYM)) != VT_CONST)
             tcc_error("initializer of constexpr object is not constant");
-        val = vtop->c.i;
-        brace = is_integer_btype(vtop->type.t & VT_BTYPE)
-                && is_integer_btype(t);
         type1 = *type;
         type1.t &= ~(VT_STORAGE | VT_QUAL);
-        if (is_float(vtop->type.t) && !is_float(t))
-            tcc_error("constexpr integer initialized with a floating value");
         gen_assign_cast(&type1);
-        if (brace && val != vtop->c.i)
-            tcc_error("value of constexpr object does not fit its type");
-        if (t == VT_PTR && vtop->c.i != 0)
-            tcc_error("constexpr pointer is not null");
         if (t != VT_LDOUBLE) {
             s = sym_push2(local_stack ? &local_stack : &global_stack,
                           SYM_FIELD, 0, 0);

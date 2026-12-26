@@ -31,8 +31,12 @@ static int vla(int n)
     return s + (int)(sizeof a / sizeof *a);
 }
 
+typedef struct { int x; } anon1;
+typedef struct { int x; } anon2;
+
 int main(void)
 {
+    anon2 a2 = { 0 };
     PAIR(int) p = make(3, 4), *q = &p;
     printf("%d %d\n", add(p), add(*q));
     {
@@ -53,6 +57,7 @@ int main(void)
         printf("%d %d\n", o.a, (int)sizeof(struct s) == (int)sizeof(int));
     }
     printf("%d %d %d %d\n", A, B, C, FA);
+    printf("%d\n", _Generic(a2, anon1: 1, anon2: 2));
     for (int i = 1; i < 40; i += 13)
         printf("vla %d\n", vla(i));
     return 0;

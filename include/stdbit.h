@@ -34,452 +34,61 @@ static __inline__ unsigned int __stdc_ctz(unsigned long long x, unsigned int w)
     return x ? __stdc_popcount(~x & (x - 1)) : w;
 }
 
-static __inline__ unsigned int stdc_leading_zeros_uc(unsigned char x)
-{
-    return __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_zeros_us(unsigned short x)
-{
-    return __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_zeros_ui(unsigned int x)
-{
-    return __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_zeros_ul(unsigned long x)
-{
-    return __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_zeros_ull(unsigned long long x)
-{
-    return __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-#define stdc_leading_zeros(x) _Generic((x), \
-    unsigned char: stdc_leading_zeros_uc, \
-    unsigned short: stdc_leading_zeros_us, \
-    unsigned int: stdc_leading_zeros_ui, \
-    unsigned long: stdc_leading_zeros_ul, \
-    unsigned long long: stdc_leading_zeros_ull)(x)
-
-static __inline__ unsigned int stdc_leading_ones_uc(unsigned char x)
-{
-    return __stdc_clz((unsigned char)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_ones_us(unsigned short x)
-{
-    return __stdc_clz((unsigned short)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_ones_ui(unsigned int x)
-{
-    return __stdc_clz((unsigned int)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_ones_ul(unsigned long x)
-{
-    return __stdc_clz((unsigned long)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_leading_ones_ull(unsigned long long x)
-{
-    return __stdc_clz((unsigned long long)~x, (unsigned)sizeof x * 8);
-}
-
-#define stdc_leading_ones(x) _Generic((x), \
-    unsigned char: stdc_leading_ones_uc, \
-    unsigned short: stdc_leading_ones_us, \
-    unsigned int: stdc_leading_ones_ui, \
-    unsigned long: stdc_leading_ones_ul, \
-    unsigned long long: stdc_leading_ones_ull)(x)
-
-static __inline__ unsigned int stdc_trailing_zeros_uc(unsigned char x)
-{
-    return __stdc_ctz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_zeros_us(unsigned short x)
-{
-    return __stdc_ctz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_zeros_ui(unsigned int x)
-{
-    return __stdc_ctz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_zeros_ul(unsigned long x)
-{
-    return __stdc_ctz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_zeros_ull(unsigned long long x)
-{
-    return __stdc_ctz(x, (unsigned)sizeof x * 8);
-}
-
-#define stdc_trailing_zeros(x) _Generic((x), \
-    unsigned char: stdc_trailing_zeros_uc, \
-    unsigned short: stdc_trailing_zeros_us, \
-    unsigned int: stdc_trailing_zeros_ui, \
-    unsigned long: stdc_trailing_zeros_ul, \
-    unsigned long long: stdc_trailing_zeros_ull)(x)
-
-static __inline__ unsigned int stdc_trailing_ones_uc(unsigned char x)
-{
-    return __stdc_ctz((unsigned char)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_ones_us(unsigned short x)
-{
-    return __stdc_ctz((unsigned short)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_ones_ui(unsigned int x)
-{
-    return __stdc_ctz((unsigned int)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_ones_ul(unsigned long x)
-{
-    return __stdc_ctz((unsigned long)~x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_trailing_ones_ull(unsigned long long x)
-{
-    return __stdc_ctz((unsigned long long)~x, (unsigned)sizeof x * 8);
-}
-
-#define stdc_trailing_ones(x) _Generic((x), \
-    unsigned char: stdc_trailing_ones_uc, \
-    unsigned short: stdc_trailing_ones_us, \
-    unsigned int: stdc_trailing_ones_ui, \
-    unsigned long: stdc_trailing_ones_ul, \
-    unsigned long long: stdc_trailing_ones_ull)(x)
-
-static __inline__ unsigned int stdc_first_leading_zero_uc(unsigned char x)
-{
-    return (unsigned char)~x ? __stdc_clz((unsigned char)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_zero_us(unsigned short x)
-{
-    return (unsigned short)~x ? __stdc_clz((unsigned short)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_zero_ui(unsigned int x)
-{
-    return (unsigned int)~x ? __stdc_clz((unsigned int)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_zero_ul(unsigned long x)
-{
-    return (unsigned long)~x ? __stdc_clz((unsigned long)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_zero_ull(unsigned long long x)
-{
-    return (unsigned long long)~x ? __stdc_clz((unsigned long long)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-#define stdc_first_leading_zero(x) _Generic((x), \
-    unsigned char: stdc_first_leading_zero_uc, \
-    unsigned short: stdc_first_leading_zero_us, \
-    unsigned int: stdc_first_leading_zero_ui, \
-    unsigned long: stdc_first_leading_zero_ul, \
-    unsigned long long: stdc_first_leading_zero_ull)(x)
-
-static __inline__ unsigned int stdc_first_leading_one_uc(unsigned char x)
-{
-    return x ? __stdc_clz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_one_us(unsigned short x)
-{
-    return x ? __stdc_clz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_one_ui(unsigned int x)
-{
-    return x ? __stdc_clz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_one_ul(unsigned long x)
-{
-    return x ? __stdc_clz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_leading_one_ull(unsigned long long x)
-{
-    return x ? __stdc_clz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-#define stdc_first_leading_one(x) _Generic((x), \
-    unsigned char: stdc_first_leading_one_uc, \
-    unsigned short: stdc_first_leading_one_us, \
-    unsigned int: stdc_first_leading_one_ui, \
-    unsigned long: stdc_first_leading_one_ul, \
-    unsigned long long: stdc_first_leading_one_ull)(x)
-
-static __inline__ unsigned int stdc_first_trailing_zero_uc(unsigned char x)
-{
-    return (unsigned char)~x ? __stdc_ctz((unsigned char)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_zero_us(unsigned short x)
-{
-    return (unsigned short)~x ? __stdc_ctz((unsigned short)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_zero_ui(unsigned int x)
-{
-    return (unsigned int)~x ? __stdc_ctz((unsigned int)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_zero_ul(unsigned long x)
-{
-    return (unsigned long)~x ? __stdc_ctz((unsigned long)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_zero_ull(unsigned long long x)
-{
-    return (unsigned long long)~x ? __stdc_ctz((unsigned long long)~x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-#define stdc_first_trailing_zero(x) _Generic((x), \
-    unsigned char: stdc_first_trailing_zero_uc, \
-    unsigned short: stdc_first_trailing_zero_us, \
-    unsigned int: stdc_first_trailing_zero_ui, \
-    unsigned long: stdc_first_trailing_zero_ul, \
-    unsigned long long: stdc_first_trailing_zero_ull)(x)
-
-static __inline__ unsigned int stdc_first_trailing_one_uc(unsigned char x)
-{
-    return x ? __stdc_ctz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_one_us(unsigned short x)
-{
-    return x ? __stdc_ctz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_one_ui(unsigned int x)
-{
-    return x ? __stdc_ctz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_one_ul(unsigned long x)
-{
-    return x ? __stdc_ctz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-static __inline__ unsigned int stdc_first_trailing_one_ull(unsigned long long x)
-{
-    return x ? __stdc_ctz(x, (unsigned)sizeof x * 8) + 1 : 0;
-}
-
-#define stdc_first_trailing_one(x) _Generic((x), \
-    unsigned char: stdc_first_trailing_one_uc, \
-    unsigned short: stdc_first_trailing_one_us, \
-    unsigned int: stdc_first_trailing_one_ui, \
-    unsigned long: stdc_first_trailing_one_ul, \
-    unsigned long long: stdc_first_trailing_one_ull)(x)
-
-static __inline__ unsigned int stdc_count_zeros_uc(unsigned char x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_zeros_us(unsigned short x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_zeros_ui(unsigned int x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_zeros_ul(unsigned long x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_zeros_ull(unsigned long long x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_popcount(x);
-}
-
-#define stdc_count_zeros(x) _Generic((x), \
-    unsigned char: stdc_count_zeros_uc, \
-    unsigned short: stdc_count_zeros_us, \
-    unsigned int: stdc_count_zeros_ui, \
-    unsigned long: stdc_count_zeros_ul, \
-    unsigned long long: stdc_count_zeros_ull)(x)
-
-static __inline__ unsigned int stdc_count_ones_uc(unsigned char x)
-{
-    return __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_ones_us(unsigned short x)
-{
-    return __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_ones_ui(unsigned int x)
-{
-    return __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_ones_ul(unsigned long x)
-{
-    return __stdc_popcount(x);
-}
-
-static __inline__ unsigned int stdc_count_ones_ull(unsigned long long x)
-{
-    return __stdc_popcount(x);
-}
-
-#define stdc_count_ones(x) _Generic((x), \
-    unsigned char: stdc_count_ones_uc, \
-    unsigned short: stdc_count_ones_us, \
-    unsigned int: stdc_count_ones_ui, \
-    unsigned long: stdc_count_ones_ul, \
-    unsigned long long: stdc_count_ones_ull)(x)
-
-static __inline__ _Bool stdc_has_single_bit_uc(unsigned char x)
-{
-    return x && !(x & (x - 1));
-}
-
-static __inline__ _Bool stdc_has_single_bit_us(unsigned short x)
-{
-    return x && !(x & (x - 1));
-}
-
-static __inline__ _Bool stdc_has_single_bit_ui(unsigned int x)
-{
-    return x && !(x & (x - 1));
-}
-
-static __inline__ _Bool stdc_has_single_bit_ul(unsigned long x)
-{
-    return x && !(x & (x - 1));
-}
-
-static __inline__ _Bool stdc_has_single_bit_ull(unsigned long long x)
-{
-    return x && !(x & (x - 1));
-}
-
-#define stdc_has_single_bit(x) _Generic((x), \
-    unsigned char: stdc_has_single_bit_uc, \
-    unsigned short: stdc_has_single_bit_us, \
-    unsigned int: stdc_has_single_bit_ui, \
-    unsigned long: stdc_has_single_bit_ul, \
-    unsigned long long: stdc_has_single_bit_ull)(x)
-
-static __inline__ unsigned int stdc_bit_width_uc(unsigned char x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_bit_width_us(unsigned short x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_bit_width_ui(unsigned int x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_bit_width_ul(unsigned long x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-static __inline__ unsigned int stdc_bit_width_ull(unsigned long long x)
-{
-    return (unsigned)sizeof x * 8 - __stdc_clz(x, (unsigned)sizeof x * 8);
-}
-
-#define stdc_bit_width(x) _Generic((x), \
-    unsigned char: stdc_bit_width_uc, \
-    unsigned short: stdc_bit_width_us, \
-    unsigned int: stdc_bit_width_ui, \
-    unsigned long: stdc_bit_width_ul, \
-    unsigned long long: stdc_bit_width_ull)(x)
-
-static __inline__ unsigned char stdc_bit_floor_uc(unsigned char x)
-{
-    return x ? (unsigned char)(1ULL << ((unsigned)sizeof x * 8 - 1 - __stdc_clz(x, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned short stdc_bit_floor_us(unsigned short x)
-{
-    return x ? (unsigned short)(1ULL << ((unsigned)sizeof x * 8 - 1 - __stdc_clz(x, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned int stdc_bit_floor_ui(unsigned int x)
-{
-    return x ? (unsigned int)(1ULL << ((unsigned)sizeof x * 8 - 1 - __stdc_clz(x, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned long stdc_bit_floor_ul(unsigned long x)
-{
-    return x ? (unsigned long)(1ULL << ((unsigned)sizeof x * 8 - 1 - __stdc_clz(x, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned long long stdc_bit_floor_ull(unsigned long long x)
-{
-    return x ? (unsigned long long)(1ULL << ((unsigned)sizeof x * 8 - 1 - __stdc_clz(x, (unsigned)sizeof x * 8))) : 0;
-}
-
-#define stdc_bit_floor(x) _Generic((x), \
-    unsigned char: stdc_bit_floor_uc, \
-    unsigned short: stdc_bit_floor_us, \
-    unsigned int: stdc_bit_floor_ui, \
-    unsigned long: stdc_bit_floor_ul, \
-    unsigned long long: stdc_bit_floor_ull)(x)
-
-static __inline__ unsigned char stdc_bit_ceil_uc(unsigned char x)
-{
-    return x <= 1 ? 1 : __stdc_clz(x - 1, (unsigned)sizeof x * 8) ? (unsigned char)(1ULL << ((unsigned)sizeof x * 8 - __stdc_clz(x - 1, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned short stdc_bit_ceil_us(unsigned short x)
-{
-    return x <= 1 ? 1 : __stdc_clz(x - 1, (unsigned)sizeof x * 8) ? (unsigned short)(1ULL << ((unsigned)sizeof x * 8 - __stdc_clz(x - 1, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned int stdc_bit_ceil_ui(unsigned int x)
-{
-    return x <= 1 ? 1 : __stdc_clz(x - 1, (unsigned)sizeof x * 8) ? (unsigned int)(1ULL << ((unsigned)sizeof x * 8 - __stdc_clz(x - 1, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned long stdc_bit_ceil_ul(unsigned long x)
-{
-    return x <= 1 ? 1 : __stdc_clz(x - 1, (unsigned)sizeof x * 8) ? (unsigned long)(1ULL << ((unsigned)sizeof x * 8 - __stdc_clz(x - 1, (unsigned)sizeof x * 8))) : 0;
-}
-
-static __inline__ unsigned long long stdc_bit_ceil_ull(unsigned long long x)
-{
-    return x <= 1 ? 1 : __stdc_clz(x - 1, (unsigned)sizeof x * 8) ? (unsigned long long)(1ULL << ((unsigned)sizeof x * 8 - __stdc_clz(x - 1, (unsigned)sizeof x * 8))) : 0;
-}
-
-#define stdc_bit_ceil(x) _Generic((x), \
-    unsigned char: stdc_bit_ceil_uc, \
-    unsigned short: stdc_bit_ceil_us, \
-    unsigned int: stdc_bit_ceil_ui, \
-    unsigned long: stdc_bit_ceil_ul, \
-    unsigned long long: stdc_bit_ceil_ull)(x)
+/* define a function for each type: __v is the value, __n the inverted value,
+   __w the width of the type */
+#define __STDC_BIT1(f, R, T, expr) \
+static __inline__ R f(T __x) \
+{ \
+    unsigned long long __v = __x, __n = (T)~__x; \
+    unsigned int __w = sizeof(T) * 8; \
+    return expr; \
+}
+#define __STDC_BIT(f, R, expr) \
+    __STDC_BIT1(f##_uc, R(unsigned char), unsigned char, expr) \
+    __STDC_BIT1(f##_us, R(unsigned short), unsigned short, expr) \
+    __STDC_BIT1(f##_ui, R(unsigned int), unsigned int, expr) \
+    __STDC_BIT1(f##_ul, R(unsigned long), unsigned long, expr) \
+    __STDC_BIT1(f##_ull, R(unsigned long long), unsigned long long, expr)
+#define __STDC_UI(T) unsigned int
+#define __STDC_BOOL(T) _Bool
+#define __STDC_SAME(T) T
+
+__STDC_BIT(stdc_leading_zeros, __STDC_UI, __stdc_clz(__v, __w))
+__STDC_BIT(stdc_leading_ones, __STDC_UI, __stdc_clz(__n, __w))
+__STDC_BIT(stdc_trailing_zeros, __STDC_UI, __stdc_ctz(__v, __w))
+__STDC_BIT(stdc_trailing_ones, __STDC_UI, __stdc_ctz(__n, __w))
+__STDC_BIT(stdc_first_leading_zero, __STDC_UI, __n ? __stdc_clz(__n, __w) + 1 : 0)
+__STDC_BIT(stdc_first_leading_one, __STDC_UI, __v ? __stdc_clz(__v, __w) + 1 : 0)
+__STDC_BIT(stdc_first_trailing_zero, __STDC_UI, __n ? __stdc_ctz(__n, __w) + 1 : 0)
+__STDC_BIT(stdc_first_trailing_one, __STDC_UI, __v ? __stdc_ctz(__v, __w) + 1 : 0)
+__STDC_BIT(stdc_count_zeros, __STDC_UI, __stdc_popcount(__n))
+__STDC_BIT(stdc_count_ones, __STDC_UI, __stdc_popcount(__v))
+__STDC_BIT(stdc_has_single_bit, __STDC_BOOL, __stdc_popcount(__v) == 1)
+__STDC_BIT(stdc_bit_width, __STDC_UI, __w - __stdc_clz(__v, __w))
+__STDC_BIT(stdc_bit_floor, __STDC_SAME, __v ? 1ULL << (__w - 1 - __stdc_clz(__v, __w)) : 0)
+__STDC_BIT(stdc_bit_ceil, __STDC_SAME, __v <= 1 ? 1 : __v > 1ULL << (__w - 1) ? 0 \
+    : 1ULL << (__w - __stdc_clz(__v - 1, __w)))
+
+#define __stdc_bit(f, x) _Generic((x), \
+    unsigned char: f##_uc, \
+    unsigned short: f##_us, \
+    unsigned int: f##_ui, \
+    unsigned long: f##_ul, \
+    unsigned long long: f##_ull)(x)
+
+#define stdc_leading_zeros(x) __stdc_bit(stdc_leading_zeros, x)
+#define stdc_leading_ones(x) __stdc_bit(stdc_leading_ones, x)
+#define stdc_trailing_zeros(x) __stdc_bit(stdc_trailing_zeros, x)
+#define stdc_trailing_ones(x) __stdc_bit(stdc_trailing_ones, x)
+#define stdc_first_leading_zero(x) __stdc_bit(stdc_first_leading_zero, x)
+#define stdc_first_leading_one(x) __stdc_bit(stdc_first_leading_one, x)
+#define stdc_first_trailing_zero(x) __stdc_bit(stdc_first_trailing_zero, x)
+#define stdc_first_trailing_one(x) __stdc_bit(stdc_first_trailing_one, x)
+#define stdc_count_zeros(x) __stdc_bit(stdc_count_zeros, x)
+#define stdc_count_ones(x) __stdc_bit(stdc_count_ones, x)
+#define stdc_has_single_bit(x) __stdc_bit(stdc_has_single_bit, x)
+#define stdc_bit_width(x) __stdc_bit(stdc_bit_width, x)
+#define stdc_bit_floor(x) __stdc_bit(stdc_bit_floor, x)
+#define stdc_bit_ceil(x) __stdc_bit(stdc_bit_ceil, x)
 
 #endif /* _STDBIT_H */

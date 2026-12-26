@@ -77,7 +77,7 @@ static const int empty[] = {
 #embed "176_c23_pp.dat" limit(0) if_empty(77, 78) prefix(1,) suffix(,2)
 };
 static const int one =
-#embed "176_c23_pp.dat" __limit__(1)
+#embed "176_c23_pp.dat" limit(1)
 ;
 
 #if __has_embed("176_c23_pp.dat") != __STDC_EMBED_FOUND__

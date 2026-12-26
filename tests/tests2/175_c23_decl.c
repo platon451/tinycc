@@ -23,7 +23,7 @@ typedef int td [[maybe_unused]];
 [[]] int f([[maybe_unused]] int x [[]]) { return x + 1; }
 [[using_nothing]];
 
-#if __has_c_attribute(nodiscard) < 202003 || !__has_c_attribute(__noreturn__)
+#if __has_c_attribute(nodiscard) < 202003 || !__has_c_attribute(noreturn)
 # error __has_c_attribute
 #endif
 #if __has_c_attribute(foo) || __has_c_attribute(gnu::foo)

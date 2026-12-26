@@ -1525,6 +1525,17 @@ static int parse_include(TCCState *s1, int do_next, int test)
 /* eval an expression for #if/#elif */
 static TokenString *embed_str; /* tokens from #embed for next() */
 
+/* append tokens and free them */
+static void embed_add(TokenString *str, TokenString *add)
+{
+    int i;
+    if (add) {
+        for (i = 0; i < add->len; i++)
+            tok_str_add(str, add->str[i]);
+        tok_str_free(add);
+    }
+}
+
 /* get the tokens in '(...)' */
 static TokenString *parse_embed_param(void)
 {
@@ -1533,142 +1544,82 @@ static TokenString *parse_embed_param(void)
 
     if (tok != '(')
         expect("'('");
-    for (;;) {
-        next();
-        if (tok == TOK_LINEFEED || tok == TOK_EOF)
+    while (next(), tok != ')' || level--) {
+        if (tok == TOK_LINEFEED)
             expect("')'");
         if (tok == '(')
             level++;
-        else if (tok == ')' && --level < 0)
-            break;
         tok_str_add_tok(str);
     }
     next();
     return str;
 }
 
-static void embed_add(TokenString *str, TokenString *add)
-{
-    const int *p;
-    int t;
-    CValue cv;
-
-    if (!add)
-        return;
-    tok_str_add(add, 0);
-    for (p = add->str; *p; ) {
-        TOK_GET(&t, &p, &cv);
-        tok_str_add2(str, t, &cv);
-    }
-}
-
 /* parse #embed or, if 'test' is set, the argument of __has_embed */
 static int parse_embed(TCCState *s1, int test)
 {
-    TokenString *param[3] = { NULL, NULL, NULL }, *str;
-    int i, c, t, fd, found, unknown = 0, save_flags = parse_flags;
-    int limit = -1, offset = 0, count = 0, n;
-    unsigned char buf[4096];
-    const char *name;
+    static const char *const names[] = { "prefix", "suffix", "if_empty", "limit" };
+    TokenString *param[4] = { NULL }, *str;
+    int i, c, t, n = 0, limit = -1, found, save_flags = parse_flags;
     CValue cv;
+    FILE *f;
 
     found = parse_include(s1, 0, 2);
     parse_flags = save_flags;
     if (!found && !test)
         tcc_error("file for #embed not found");
-    while (tok != TOK_LINEFEED && tok != TOK_EOF && tok != ')') {
-        if (tok < TOK_IDENT)
-            expect("parameter of #embed");
-        t = tok;
-        next();
-        if (tok == ':') {
-            next();
-            skip(':');
-            t = tok;
-            next();
-            i = 4;
-        } else
-            i = 0;
-        name = get_tok_str(t, NULL);
-        str = tok == '(' ? parse_embed_param() : NULL;
-        if (i == 4 ? !strcmp(name, "offset")
-            : !strcmp(name, "limit") || !strcmp(name, "__limit__")) {
-            if (!str)
-                expect("'('");
-            t = tok;
-            tok_str_add(str, TOK_EOF);
-            begin_macro(str, 1);
-            next();
-            c = expr_const();
-            if (tok != TOK_EOF || c < 0)
-                tcc_error("invalid value for %s of #embed", name);
-            end_macro();
-            tok = t;
-            if (i == 4)
-                offset = c;
-            else
-                limit = c;
+    while (tok != TOK_LINEFEED && tok != ')') {
+        for (i = 0; i < 4 && strcmp(get_tok_str(tok, &tokc), names[i]); i++)
+            ;
+        if (i == 4) {
+            if (!test)
+                tcc_error("unknown parameter of #embed");
+            found = 0;
+            while (tok != '(' && tok != ')' && tok != TOK_LINEFEED)
+                next();
+            if (tok == '(')
+                tok_str_free(parse_embed_param());
             continue;
         }
-        if (i == 0)
-            i = !strcmp(name, "prefix") || !strcmp(name, "__prefix__") ? 1
-              : !strcmp(name, "suffix") || !strcmp(name, "__suffix__") ? 2
-              : !strcmp(name, "if_empty") || !strcmp(name, "__if_empty__") ? 3
-              : 4;
-        if (i < 4 && str) {
-            if (param[i - 1])
-                tok_str_free(param[i - 1]);
-            param[i - 1] = str;
-        } else {
-            unknown = 1;
-            if (!test)
-                tcc_error("unknown parameter '%s' of #embed", name);
-            if (str)
-                tok_str_free(str);
-        }
+        next();
+        param[i] = parse_embed_param();
     }
     if (test && tok != ')')
         expect("')'");
-
-    str = NULL;
-    if (found) {
-        fd = open(embed_path, O_RDONLY | O_BINARY);
-        if (fd < 0)
-            tcc_error("cannot read '%s'", embed_path);
-        if (!test) {
-            str = tok_str_alloc();
-            if (s1->gen_deps)
-                dynarray_add(&s1->target_deps, &s1->nb_target_deps,
-                             tcc_strdup(embed_path));
-        }
-        if (offset)
-            lseek(fd, offset, SEEK_SET);
-        while (limit && (n = read(fd, buf, sizeof buf)) > 0) {
-            for (i = 0; i < n && limit; i++, limit -= limit > 0) {
-                if (str) {
-                    if (count == 0)
-                        embed_add(str, param[0]);
-                    else
-                        tok_str_add(str, ',');
-                    cv.i = buf[i];
-                    tok_str_add2(str, TOK_CINT, &cv);
-                }
-                count = 1;
-            }
-            if (test)
-                break;
-        }
-        close(fd);
-        if (str) {
-            embed_add(str, param[count ? 1 : 2]);
-            tok_str_add(str, 0);
-            embed_str = str;
-        }
+    if (param[3]) {
+        t = tok;
+        tok_str_add(param[3], TOK_EOF);
+        begin_macro(param[3], 1);
+        next();
+        limit = expr_const();
+        end_macro();
+        tok = t;
     }
-    for (i = 0; i < 3; i++)
-        if (param[i])
-            tok_str_free(param[i]);
-    return !found || unknown ? 0 : count ? 1 : 2;
+
+    str = tok_str_alloc();
+    if (found && (f = fopen(embed_path, "rb"))) {
+        for (; n != limit && (c = fgetc(f)) != EOF && !(test && n); n++) {
+            if (n)
+                tok_str_add(str, ',');
+            cv.i = c;
+            tok_str_add2(str, TOK_CINT, &cv);
+        }
+        fclose(f);
+    }
+    if (test) {
+        tok_str_free(str);
+    } else {
+        embed_str = tok_str_alloc();
+        if (n)
+            embed_add(embed_str, param[0]);
+        embed_add(embed_str, str);
+        embed_add(embed_str, param[n ? 1 : 2]);
+        tok_str_add(embed_str, 0);
+        if (s1->gen_deps)
+            dynarray_add(&s1->target_deps, &s1->nb_target_deps,
+                         tcc_strdup(embed_path));
+    }
+    return !found ? 0 : n ? 1 : 2;
 }
 
 /* names which are valid in #if and also count as defined */
@@ -1683,32 +1634,23 @@ static int is_has_token(int t)
 static int parse_has_c_attribute(void)
 {
     static const struct { const char *name; int version; } attrs[] = {
-        { "deprecated", 201904 },
-        { "fallthrough", 201904 },
-        { "maybe_unused", 201904 },
-        { "nodiscard", 202003 },
-        { "noreturn", 202202 },
-        { "_Noreturn", 202202 },
-        { "reproducible", 202207 },
-        { "unsequenced", 202207 },
+        { "deprecated", 201904 }, { "fallthrough", 201904 },
+        { "maybe_unused", 201904 }, { "nodiscard", 202003 },
+        { "noreturn", 202202 }, { "_Noreturn", 202202 },
+        { "reproducible", 202207 }, { "unsequenced", 202207 },
     };
-    const char *p;
-    int i, len, ret = 0;
+    int i, ret = 0;
 
     next_nomacro();
     skip('(');
-    p = get_tok_str(tok, &tokc);
-    len = strlen(p);
-    if (len > 4 && !strncmp(p, "__", 2) && !strcmp(p + len - 2, "__"))
-        p += 2, len -= 4;
     for (i = 0; i < countof(attrs); i++)
-        if (len == strlen(attrs[i].name) && !strncmp(p, attrs[i].name, len))
+        if (!strcmp(get_tok_str(tok, &tokc), attrs[i].name))
             ret = attrs[i].version;
-    next_nomacro();
-    while (tok == ':' || tok >= TOK_IDENT)
-        ret = 0, next_nomacro(); /* vendor prefix */
-    if (tok != ')')
-        expect("')'");
+    while (next_nomacro(), tok != ')') {
+        if (tok == TOK_LINEFEED)
+            expect("')'");
+        ret = 0; /* vendor::name */
+    }
     return ret;
 }
 
@@ -3338,40 +3280,31 @@ static Sym *macro_va_arg(Sym *args)
     return args;
 }
 
-/* handle '(tokens)' after __VA_OPT__, return the substituted tokens or NULL
-   if there are no variable arguments */
+/* return the substituted tokens of __VA_OPT__(tokens) */
 static int *macro_va_opt(Sym **nested_list, const int **pp, Sym *args)
 {
-    const int *p = *pp;
-    int t, level = 0, *ret = NULL;
+    int t, level = 0, *ret;
     CValue cval;
     TokenString str;
 
     tok_str_new(&str);
-    do
-        TOK_GET(&t, &p, &cval);
-    while (t == ' ');
-    if (t != '(')
-        expect("'(' after __VA_OPT__");
-    for (;;) {
-        TOK_GET(&t, &p, &cval);
-        if (t == 0)
-            tcc_error("unterminated __VA_OPT__");
-        if (t == TOK___VA_OPT__)
-            tcc_error("__VA_OPT__ may not appear in a __VA_OPT__");
+    do {
+        TOK_GET(&t, pp, &cval);
         if (t == '(')
             level++;
-        else if (t == ')' && --level < 0)
-            break;
+        else if (t == ')')
+            level--;
+        else if (t == 0 || (level == 0 && t != ' '))
+            tcc_error("'(tokens)' expected after __VA_OPT__");
         tok_str_add2(&str, t, &cval);
-    }
-    tok_str_add(&str, 0);
-    *pp = p;
-    p = macro_arg_expand(nested_list, macro_va_arg(args));
-    while (*p == ' ')
-        ++p;
-    if (*p != TOK_EOF)
-        ret = macro_arg_subst(nested_list, str.str, args);
+    } while (level || t == ' ');
+    str.str[str.len - 1] = 0; /* replace ')' */
+    ret = macro_arg_expand(nested_list, macro_va_arg(args));
+    while (*ret == ' ')
+        ++ret;
+    /* skip '(' */
+    t = *ret == TOK_EOF ? str.len - 1 : str.str[0] == ' ' ? 2 : 1;
+    ret = macro_arg_subst(nested_list, str.str + t, args);
     tok_str_free_str(str.str);
     return ret;
 }
@@ -3380,7 +3313,7 @@ static int *macro_twosharps(const int *ptr0);
 
 static int *macro_arg_subst(Sym **nested_list, const int *macro_str, Sym *args)
 {
-    int t, t0, t1, t2, n;
+    int t, t0, t1, t2, n, *opt;
     const int *st;
     Sym *s;
     CValue cval;
@@ -3405,74 +3338,46 @@ static int *macro_arg_subst(Sym **nested_list, const int *macro_str, Sym *args)
             /* stringize */
             do t = *macro_str++; while (t == ' ');
             s = sym_find2(args, t);
+            opt = NULL;
             if (t == TOK___VA_OPT__ && macro_va_arg(args)) {
-                int *opt = macro_va_opt(nested_list, &macro_str, args), *opt2;
-                /* this uses tokcstr too */
-                opt2 = opt ? macro_twosharps(opt) : NULL;
-                cstr_reset(&tokcstr);
-                cstr_ccat(&tokcstr, '\"');
-                if (opt) {
-                    for (st = opt2, n = 0; *st; ) {
-                        const char *s;
-                        TOK_GET(&t, &st, &cval);
-                        if (t == TOK_PLCHLDR)
-                            continue;
-                        if (t == ' ') {
-                            n = 1;
-                            continue;
-                        }
-                        /* no space at the start and the end */
-                        if (n && tokcstr.size > 1)
-                            cstr_ccat(&tokcstr, ' ');
-                        n = 0;
-                        for (s = get_tok_str(t, &cval); *s; ++s)
-                            if (t == TOK_PPSTR && *s != '\'')
-                                add_char(&tokcstr, *s);
-                            else
-                                cstr_ccat(&tokcstr, *s);
-                    }
-                    tok_str_free_str(opt2);
-                    tok_str_free_str(opt);
-                }
-                cstr_ccat(&tokcstr, '\"');
-                cstr_ccat(&tokcstr, '\0');
-                cval.str.size = tokcstr.size;
-                cval.str.data = tokcstr.data;
-                tok_str_add2(&str, t = TOK_PPSTR, &cval);
-            } else if (s) {
-                cstr_reset(&tokcstr);
-                cstr_ccat(&tokcstr, '\"');
+                int *p = macro_va_opt(nested_list, &macro_str, args);
+                st = opt = macro_twosharps(p);
+                tok_str_free_str(p);
+            } else if (s)
                 st = s->d;
-                while (*st != TOK_EOF) {
-                    const char *s;
-                    TOK_GET(&t, &st, &cval);
-                    s = get_tok_str(t, &cval);
-                    while (*s) {
-                        if (t == TOK_PPSTR && *s != '\'')
-                            add_char(&tokcstr, *s);
-                        else
-                            cstr_ccat(&tokcstr, *s);
-                        ++s;
-                    }
-                }
-                cstr_ccat(&tokcstr, '\"');
-                cstr_ccat(&tokcstr, '\0');
-                //printf("\nstringize: <%s>\n", (char *)tokcstr.data);
-                /* add string */
-                cval.str.size = tokcstr.size;
-                cval.str.data = tokcstr.data;
-                tok_str_add2(&str, TOK_PPSTR, &cval);
-            } else {
+            else
                 expect("macro parameter after '#'");
-            }
-        } else if (t == TOK___VA_OPT__ && macro_va_arg(args)) {
-            int *opt = macro_va_opt(nested_list, &macro_str, args);
-            if (opt && *opt) {
-                for (st = opt; *st; ) {
-                    TOK_GET(&t2, &st, &cval);
-                    tok_str_add2(&str, t2, &cval);
+            cstr_reset(&tokcstr);
+            cstr_ccat(&tokcstr, '\"');
+            while (*st && *st != TOK_EOF) {
+                const char *s;
+                TOK_GET(&t, &st, &cval);
+                if (t == TOK_PLCHLDR || (t == ' ' && tokcstr.size == 1))
+                    continue;
+                s = get_tok_str(t, &cval);
+                while (*s) {
+                    if (t == TOK_PPSTR && *s != '\'')
+                        add_char(&tokcstr, *s);
+                    else
+                        cstr_ccat(&tokcstr, *s);
+                    ++s;
                 }
-            } else {
+            }
+            cstr_ccat(&tokcstr, '\"');
+            cstr_ccat(&tokcstr, '\0');
+            //printf("\nstringize: <%s>\n", (char *)tokcstr.data);
+            /* add string */
+            cval.str.size = tokcstr.size;
+            cval.str.data = tokcstr.data;
+            tok_str_add2(&str, TOK_PPSTR, &cval);
+            tok_str_free_str(opt);
+        } else if (t == TOK___VA_OPT__ && macro_va_arg(args)) {
+            opt = macro_va_opt(nested_list, &macro_str, args);
+            for (st = opt; *st; ) {
+                TOK_GET(&t2, &st, &cval);
+                tok_str_add2(&str, t2, &cval);
+            }
+            if (!*opt) {
                 for (n = 0; macro_str[n] == ' '; )
                     ++n;
                 if (macro_str[n] == TOK_PPJOIN || t1 == TOK_PPJOIN)
