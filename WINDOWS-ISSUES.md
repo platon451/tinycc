@@ -14,6 +14,12 @@ the win32 cross compilers (compile and link only, not run on Windows).
   using it need Windows 8 or later.
   [#67419](https://savannah.nongnu.org/bugs/?67419)
 
+- Old defaults. Executables and DLLs require Windows 10 now (image header version 10.0,
+  `_WIN32_WINNT` 0x0A00), have base addresses above 4 GB, and use ASLR, DEP
+  (`dynamicbase`, `high-entropy-va`, `nxcompat`, `tsaware`). `-g` writes DWARF.
+- The address of an undefined weak symbol was not NULL if the image was relocated, or
+  its base address above 2 GB. Test: `169_win32_image`.
+
 ## Confirmed
 
 Small:

@@ -37,10 +37,10 @@
 # define IMAGE_FILE_MACHINE 0x8664
 # define CHARACTERISTICS_EXE 0x022F
 # define CHARACTERISTICS_DLL 0x222E
-# define IMAGE_BASE_EXE 0x00400000
-# define IMAGE_BASE_DLL 0x10000000
-# define DLLCHARACTERISTICS 0
-# define OS_VER 0x0400
+/* above 4GB, otherwise Windows does not use the full range for ASLR */
+# define IMAGE_BASE_EXE 0x140000000ULL
+# define IMAGE_BASE_DLL 0x180000000ULL
+# define OS_VER 0x0A00 /* Windows 10 */
 
 # define ADDR3264 ULONGLONG
 # define PE_MAGIC 0x020B
@@ -616,7 +616,7 @@ static int pe_write(struct pe_info *pe)
     0x00000200, /*DWORD   SizeOfHeaders; */
     0x00000000, /*DWORD   CheckSum; */
     0x0002, /*WORD    Subsystem; */
-    DLLCHARACTERISTICS, /*WORD    DllCharacteristics; */
+    0, /*WORD    DllCharacteristics; */
     0x00100000, /*ADDR3264 SizeOfStackReserve; */
     0x00001000, /*ADDR3264 SizeOfStackCommit; */
     0x00100000, /*ADDR3264 SizeOfHeapReserve; */
@@ -740,8 +740,11 @@ static int pe_write(struct pe_info *pe)
     pe_header.opthdr.DllCharacteristics = s1->pe_dll_characteristics;
     if (s1->pe_stack_size)
         pe_header.opthdr.SizeOfStackReserve = s1->pe_stack_size;
-    if (PE_DLL == pe->type)
+    if (PE_DLL == pe->type) {
         pe_header.filehdr.Characteristics = CHARACTERISTICS_DLL;
+        pe_header.opthdr.DllCharacteristics
+            &= ~IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE;
+    }
     pe_header.filehdr.Characteristics |= s1->pe_characteristics;
     if (pe->reloc)
         pe_header.filehdr.Characteristics &= ~IMAGE_FILE_RELOCS_STRIPPED;
@@ -1075,8 +1078,10 @@ static void pe_build_reloc (struct pe_info *pe)
             ++ rel;
             if (type != REL_TYPE_DIRECT)
                 continue;
+            n = ((ElfSym *)s1->symtab->data + ELFW(R_SYM)(rel[-1].r_info))->st_shndx;
+            if (n == SHN_UNDEF) /* weak undefined symbols stay NULL */
+                continue;
             if (dwarf) { /* don't runtime-relocate dwarf-to-dwarf */
-                n = ((ElfSym *)s1->symtab->data + ELFW(R_SYM)(rel[-1].r_info))->st_shndx;
                 if (n >= s1->dwlo && n < s1->dwhi)
                     continue;
             }
@@ -2033,7 +2038,6 @@ ST_FUNC int pe_setsubsy(TCCState *s1, const char *arg)
 static void pe_set_options(TCCState * s1, struct pe_info *pe)
 {
     if (PE_DLL == pe->type) {
-        /* XXX: check if is correct for arm-pe target */
         pe->imagebase = IMAGE_BASE_DLL;
     } else {
         pe->imagebase = IMAGE_BASE_EXE;

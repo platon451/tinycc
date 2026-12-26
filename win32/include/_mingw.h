@@ -70,15 +70,10 @@
 
 #ifdef _WIN64
 #define __stdcall
-#if defined(__aarch64__)
-#define _M_ARM64 1
-#define _ARM64_ 1
-#else
 #define _AMD64_ 1
 #define __x86_64 1
 #define _M_X64 100 /* Visual Studio */
 #define _M_AMD64 100 /* Visual Studio */
-#endif
 #else
 #define __stdcall __attribute__((__stdcall__))
 #define _X86_ 1
@@ -156,10 +151,10 @@ typedef struct localeinfo_struct _locale_tstruct,*_locale_t;
 #  define DUMMYSTRUCTNAME
 #endif
 #ifndef WINVER
-# define WINVER 0x0502
+# define WINVER 0x0A00
 #endif
 #ifndef _WIN32_WINNT
-# define _WIN32_WINNT 0x502
+# define _WIN32_WINNT 0x0A00
 #endif
 
 #define __C89_NAMELESS

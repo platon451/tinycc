@@ -872,6 +872,10 @@ LIBTCCAPI TCCState *tcc_new(void)
     s->warn_discarded_qualifiers = 1;
     s->ms_extensions = 1;
     s->unwind_tables = 1;
+#ifdef TCC_TARGET_PE
+    /* dynamicbase, high-entropy-va, nxcompat, tsaware */
+    s->pe_dll_characteristics = 0x8160;
+#endif
 
 #ifdef CHAR_IS_UNSIGNED
     s->char_is_unsigned = 1;

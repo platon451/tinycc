@@ -484,6 +484,12 @@ void load(int r, SValue *sv)
         if (v == VT_CONST) {
             if (fr & VT_SYM) {
 #ifdef TCC_TARGET_PE
+                if (sv->sym->a.weak) {
+                    /* might be NULL, which is not reachable from %rip */
+                    orex(1,r,0, 0xb8 + REG_VALUE(r)); /* movabs $xx, r */
+                    greloca(cur_text_section, sv->sym, ind, R_X86_64_64, fc);
+                    gen_le64(0);
+                } else
                 gen_modrm64(0x8d, r, fr, sv->sym, fc);
 #else
                 if (sv->sym->type.t & VT_TLS) {

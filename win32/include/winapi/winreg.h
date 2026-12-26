@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 #ifndef WINVER
-#define WINVER 0x0502
+#define WINVER 0x0A00
 #endif
 
 #define RRF_RT_REG_NONE 0x00000001

@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 #ifndef WINVER
-#define WINVER 0x0502
+#define WINVER 0x0A00
 #endif
 
 #ifndef NOGDI

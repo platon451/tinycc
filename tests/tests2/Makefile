@@ -76,6 +76,7 @@ endif
 ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 164_declspec_thread.test # PE only
  SKIP += 166_win32_time.test
+ SKIP += 169_win32_image.test
 endif
 
 # Some tests might need arguments
@@ -193,6 +194,7 @@ endif
 
 # Link a TCC object with multiple functions using the system linker, and
 # check that the DWARF low_pc values are different (RELA addends).
+169_win32_image.test: T1 = $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe
 159_eh_frame_dwarf.test: T1 = \
 	$(TCC) -gdwarf -c $1 -o $*.o && \
 	$(CC) -no-pie $*.o -o $*.exe && \

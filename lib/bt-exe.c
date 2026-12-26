@@ -17,8 +17,6 @@ static void bt_init_pe_prog_base(rt_context *p)
     MEMORY_BASIC_INFORMATION mbi;
     addr_t imagebase;
 
-    if (!p->prog_base)
-        return;
     if (!VirtualQuery(p, &mbi, sizeof(mbi)) || !mbi.AllocationBase)
         return;
     imagebase = (addr_t)mbi.AllocationBase - p->prog_base;
