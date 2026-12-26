@@ -47,6 +47,7 @@
      DEF(TOK_FALSE, "__tcc_false") /* C23 false */
      DEF(TOK_NULLPTR, "__tcc_nullptr") /* C23 nullptr */
      DEF(TOK_CONSTEXPR, "__tcc_constexpr") /* C23 constexpr */
+     DEF(TOK_EMBED_DATA, "__tcc_embed_data") /* C23 #embed, see next() */
 
      DEF(TOK_VOID, "void")
      DEF(TOK_CHAR, "char")
@@ -91,6 +92,7 @@
      DEF(TOK_UNDEF, "undef")
      DEF(TOK_ERROR, "error")
      DEF(TOK_WARNING, "warning")
+     DEF(TOK_EMBED, "embed")
      DEF(TOK_LINE, "line")
      DEF(TOK_PRAGMA, "pragma")
      DEF(TOK___LINE__, "__LINE__")
@@ -99,10 +101,12 @@
      DEF(TOK___TIME__, "__TIME__")
      DEF(TOK___FUNCTION__, "__FUNCTION__")
      DEF(TOK___VA_ARGS__, "__VA_ARGS__")
+     DEF(TOK___VA_OPT__, "__VA_OPT__")
      DEF(TOK___COUNTER__, "__COUNTER__")
      DEF(TOK___HAS_INCLUDE, "__has_include")
      DEF(TOK___HAS_INCLUDE_NEXT, "__has_include_next")
      DEF(TOK___HAS_C_ATTRIBUTE, "__has_c_attribute")
+     DEF(TOK___HAS_EMBED, "__has_embed")
 
 /* C23 keywords, replaced in next() with -std=c23, otherwise identifiers */
      DEF(TOK_C23_bool, "bool")

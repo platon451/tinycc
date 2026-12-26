@@ -803,6 +803,7 @@ static int arm64_hfa(CType *type, unsigned *fsize)
     return 0;
 }
 
+/* variadic: number of named arguments, -1 if not variadic */
 static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned long *a)
 {
     int nx = 0; // next integer register
@@ -820,7 +821,7 @@ static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned l
         else
             size = type_size(type[i], &align);
 
-        if (variadic && i == variadic) {
+        if (i == variadic) {
             nx = 8;
             nv = 8;
 	}
@@ -937,7 +938,7 @@ static unsigned long arm64_pcs(int variadic, int n, CType **type, unsigned long 
     if ((type[0]->t & VT_BTYPE) == VT_VOID)
         a[0] = -1;
     else {
-        arm64_pcs_aux(0, 1, type, a);
+        arm64_pcs_aux(-1, 1, type, a);
         assert(a[0] == 0 || a[0] == 1 || a[0] == 16);
     }
 
@@ -1010,7 +1011,7 @@ ST_FUNC void gfunc_call(int nb_args)
     int func_type = vtop[-nb_args].type.ref->f.func_type;
     int variadic = (func_type == FUNC_ELLIPSIS);
     int old_style = (func_type == FUNC_OLD);
-    int var_nb_arg = variadic ? n_func_args(&vtop[-nb_args].type) : 0;
+    int var_nb_arg = variadic ? n_func_args(&vtop[-nb_args].type) : -1;
 
     save_regs(nb_args + 1);
 
@@ -1217,7 +1218,7 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
     int last_int = 0;
     int last_float = 0;
     int variadic = func_sym->type.ref->f.func_type == FUNC_ELLIPSIS;
-    int var_nb_arg = variadic ? n_func_args(&func_sym->type) : 0;
+    int var_nb_arg = variadic ? n_func_args(&func_sym->type) : -1;
 
     func_vc = 144; // offset of where x8 is stored
 
@@ -1381,7 +1382,7 @@ ST_FUNC void gfunc_return(CType *func_type)
     CType *t = func_type;
     unsigned long a;
 
-    arm64_pcs(0, 1, &t, &a);
+    arm64_pcs(-1, 1, &t, &a);
 
     switch (a) {
     case -1:

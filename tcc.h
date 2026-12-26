@@ -1382,6 +1382,9 @@ ST_DATA int global_expr;  /* true if compound literals must be allocated globall
 ST_DATA CType func_vt; /* current function return type (used by return instruction) */
 ST_DATA int func_var; /* true if current function is variadic */
 ST_DATA int func_vc; /* stack address for implicit struct return storage */
+#if defined TCC_TARGET_PE && defined TCC_TARGET_X86_64
+ST_DATA int func_va_start; /* frame offset of the first variable argument */
+#endif
 ST_DATA int func_ind; /* function start address */
 ST_DATA const char *funcname;
 

@@ -730,6 +730,8 @@ static void gen_bounds_epilog(void)
 
 #ifdef TCC_TARGET_PE
 
+ST_DATA int func_va_start; /* frame offset of the first variable argument */
+
 #define REGN 4
 static const uint8_t arg_regs[REGN] = {
     TREG_RCX, TREG_RDX, TREG_R8, TREG_R9
@@ -997,6 +999,7 @@ void gfunc_prolog(Sym *func_sym)
         addr += 8;
         reg_param_index++;
     }
+    func_va_start = addr;
 
     while (reg_param_index < REGN) {
         if (func_var) {

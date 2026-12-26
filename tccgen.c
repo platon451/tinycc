@@ -4726,6 +4726,11 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
 
 	if (tok == ')')
 	  l = 0;
+	else if (tok == TOK_DOTS && IS_C23) {
+	  /* variadic without named parameters */
+	  next();
+	  l = FUNC_ELLIPSIS;
+	}
 	else if (parse_btype(&pt, &ad1, 0))
 	  l = FUNC_NEW;
 	else if (td & (TYPE_DIRECT|TYPE_ABSTRACT)) {
@@ -4739,7 +4744,9 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
         first = NULL;
         plast = &first;
         arg_size = 0;
-        if (l) {
+        if (l == FUNC_ELLIPSIS)
+            ;
+        else if (l) {
             for(;;) {
                 /* read param name and compute offset */
                 if (l != FUNC_OLD) {
@@ -5605,14 +5612,8 @@ ST_FUNC void unary(void)
 #ifdef TCC_TARGET_PE
     case TOK_builtin_va_start:
 	parse_builtin_params(0, "ee");
-        r = vtop->r & VT_VALMASK;
-        if (r == VT_LLOCAL)
-            r = VT_LOCAL;
-        if (r != VT_LOCAL)
-            tcc_error("__builtin_va_start expects a local variable");
-        vtop->r = r;
-	vtop->type = char_pointer_type;
-	vtop->c.i += 8;
+        vpop();
+        vset(&char_pointer_type, VT_LOCAL, func_va_start);
 	vstore();
         break;
 #else
