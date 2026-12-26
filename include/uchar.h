@@ -1,5 +1,8 @@
 #ifdef __linux__
 # include_next <uchar.h>
+# if __STDC_VERSION__ >= 202311L
+typedef unsigned char char8_t; /* missing in glibc before 2.36 */
+# endif
 #elif !defined _INC_UCHAR
 #define _INC_UCHAR
 

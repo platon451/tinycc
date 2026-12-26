@@ -6014,9 +6014,9 @@ special_math_val:
             /* use the value, see '&' if the address is needed */
             vtop->r = VT_CONST;
             if ((s->type.t & VT_BTYPE) == VT_FLOAT)
-                vtop->c.f = *(float *)&s->next->enum_val;
+                memcpy(&vtop->c.f, &s->next->enum_val, sizeof(float));
             else if ((s->type.t & VT_BTYPE) == VT_DOUBLE)
-                vtop->c.d = *(double *)&s->next->enum_val;
+                memcpy(&vtop->c.d, &s->next->enum_val, sizeof(double));
             else
                 vtop->c.i = s->next->enum_val;
         }
@@ -8756,9 +8756,9 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
                           SYM_FIELD, 0, 0);
             s->enum_val = 0;
             if (t == VT_FLOAT)
-                *(float *)&s->enum_val = vtop->c.f;
+                memcpy(&s->enum_val, &vtop->c.f, sizeof(float));
             else if (t == VT_DOUBLE)
-                *(double *)&s->enum_val = vtop->c.d;
+                memcpy(&s->enum_val, &vtop->c.d, sizeof(double));
             else
                 s->enum_val = vtop->c.i;
         }
