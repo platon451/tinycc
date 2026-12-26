@@ -1,0 +1,50 @@
+[test_auto_no_init]
+181_c23_errors.c:3: error: 'auto' needs an initializer
+
+[test_auto_pointer]
+181_c23_errors.c:5: error: invalid use of 'auto'
+
+[test_auto_param]
+181_c23_errors.c:7: error: invalid use of 'auto' or 'constexpr'
+
+[test_constexpr_no_init]
+181_c23_errors.c:9: error: 'constexpr' needs an initializer
+
+[test_constexpr_not_constant]
+181_c23_errors.c:12: error: initializer of constexpr object is not constant
+
+[test_constexpr_assign]
+181_c23_errors.c:15: error: lvalue expected
+
+[test_nullptr_arithmetic]
+181_c23_errors.c:17: error: unknown type size
+
+[test_attribute_syntax]
+181_c23_errors.c:19: error: ']' expected (got 'int')
+
+[test_struct_differs]
+181_c23_errors.c:22: error: redefinition of 's' with different content
+
+[test_enum_differs]
+181_c23_errors.c:25: error: redefinition of 'e' with different content
+
+[test_vla_init]
+181_c23_errors.c:27: error: variable length array cannot be initialized
+
+[test_embed_not_found]
+181_c23_errors.c:30: error: file for #embed not found
+
+[test_va_opt]
+181_c23_errors.c:34: error: '(tokens)' expected after __VA_OPT__
+
+[test_string_prefixes]
+181_c23_errors.c:36: error: unsupported concatenation of string literals
+
+[test_u8_char]
+181_c23_errors.c:38: error: character constant does not fit in one code unit
+
+[test_ucn]
+181_c23_errors.c:40: error: invalid universal character name
+
+[test_bitint_width]
+181_c23_errors.c:42: error: width of _BitInt must be between 1 and 64
