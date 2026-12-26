@@ -69,7 +69,11 @@ Supported targets: x86_64 (Linux, Windows) and arm64 (macOS). Other targets of u
 - `tcc_error()` does not return: it `longjmp`s back to `tcc_compile()`. It is only usable in `USING_GLOBALS` files; elsewhere (linker, output formats, driver) `tcc.h` deliberately breaks it, so use `tcc_error_noabort()` and return an error.
 - Keywords, builtin names and helper function names are tokens declared in `tcctok.h` (and `*-tok.h` for assemblers).
 
-## Coding conventions (from `CodingStyle`)
+## Coding conventions
+
+**Keep all code as simple and short as possible.** Choose the smallest implementation that works, reuse existing functions, and leave out rarely needed features, options and diagnostics. This applies to all code: compiler, headers, runtime library, tests and scripts.
+
+From `CodingStyle`:
 
 - Match the surrounding code; some files indent by 2 spaces, most by 4. Do not reformat code you aren't changing.
 - Use spaces, and remove tabs and trailing whitespace from lines you modify.
