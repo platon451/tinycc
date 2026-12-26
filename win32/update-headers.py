@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Update win32/include/winapi from the mingw-w64 sources.
+"""Update win32/include/winapi and win32/lib/*.def from the mingw-w64 sources.
 
 usage: git clone --depth 1 -b v14.0.0 https://github.com/mingw-w64/mingw-w64
        make cross-x86_64-win32
        win32/update-headers.py mingw-w64
 
 Takes the headers in ROOTS and all they include, without comments, C++ and
-code for other processors.  Needs 'unifdef'.
+code for other processors.  The import lists (LIBS) get the functions declared
+in these headers.  Needs 'unifdef' and 'cc'.
 """
 import os, re, shutil, subprocess, sys, tempfile
 
 ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
     shellapi tlhelp32 userenv winsafer ws2tcpip'''.split()
+
+LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr shell32 user32
+    userenv version ws2_32'''.split()
 
 UNIFDEF = '''-D_WIN32 -D_WIN64 -D__x86_64__ -D__x86_64 -U__cplusplus
     -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__aarch64__ -U__arm64__ -U_ARM64_
@@ -78,9 +82,25 @@ r = subprocess.run([win32 + '/../x86_64-win32-tcc', '-vv', '-c', '-', '-o',
 if r.returncode:
     sys.exit(r.stderr)
 shutil.rmtree(winapi)
+words = set()
 for f in sorted(set(re.findall(r'[-=]> *(%s/.*\.h)' % re.escape(tmp), r.stdout))):
     s = subprocess.run(['unifdef'] + UNIFDEF + [f], capture_output=True).stdout
     out = os.path.join(winapi, os.path.relpath(f, tmp))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, 'w', encoding='latin1', newline='').write(strip(s.decode('latin1')))
+    s = strip(s.decode('latin1'))
+    open(out, 'w', encoding='latin1', newline='').write(s)
+    words.update(re.findall(r'\w+', s))
 shutil.rmtree(tmp)
+
+for lib in LIBS:
+    crt = os.path.join(sys.argv[1], 'mingw-w64-crt')
+    f = os.path.join(crt, 'lib-common', lib + '.def')
+    s = subprocess.run(['cc', '-E', '-P', '-w', '-xc', '-DDEF_X64',
+        '-I' + crt + '/def-include', f if os.path.exists(f) else f + '.in'],
+        text=True, capture_output=True, check=True).stdout
+    names = set(re.findall(r'(?m)^(\w+)(?:@\d+)?\s*$', s))
+    f = os.path.join(win32, 'lib', lib + '.def')
+    if os.path.exists(f):
+        words.update(open(f).read().split())
+    open(f, 'w').write('LIBRARY %s.dll\n\nEXPORTS\n%s\n' % (lib,
+        '\n'.join(sorted(names & words - {'EXPORTS'}, key=str.lower))))

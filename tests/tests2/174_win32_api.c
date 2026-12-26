@@ -5,135 +5,23 @@
 #include <stdio.h>
 #include <string.h>
 
-/* these were added to the .def files, check that they exist */
-static const char kernel32_names[] =
-    "AcquireSRWLockExclusive AcquireSRWLockShared ActivateActCtx "
-    "AddConsoleAliasA AddConsoleAliasW AddDllDirectory "
-    "AddLocalAlternateComputerNameA AddLocalAlternateComputerNameW "
-    "AddRefActCtx AllocateUserPhysicalPages AssignProcessToJobObject "
-    "BindIoCompletionCallback CancelIoEx CancelSynchronousIo "
-    "CancelTimerQueueTimer ChangeTimerQueueTimer CheckNameLegalDOS8Dot3A "
-    "CheckNameLegalDOS8Dot3W CheckRemoteDebuggerPresent "
-    "ConvertFiberToThread ConvertThreadToFiberEx CreateActCtxA "
-    "CreateActCtxW CreateEventExA CreateEventExW CreateFiberEx "
-    "CreateHardLinkA CreateHardLinkW CreateJobObjectA CreateJobObjectW "
-    "CreateMemoryResourceNotification CreateMutexExA CreateMutexExW "
-    "CreateSemaphoreExA CreateSemaphoreExW CreateSymbolicLinkA "
-    "CreateSymbolicLinkW CreateTimerQueue CreateTimerQueueTimer "
-    "CreateWaitableTimerExA CreateWaitableTimerExW DeactivateActCtx "
-    "DebugActiveProcessStop DebugBreakProcess DebugSetProcessKillOnExit "
-    "DecodePointer DecodeSystemPointer DeleteProcThreadAttributeList "
-    "DeleteTimerQueue DeleteTimerQueueEx DeleteTimerQueueTimer "
-    "DeleteVolumeMountPointA DeleteVolumeMountPointW "
-    "DnsHostnameToComputerNameA DnsHostnameToComputerNameW EncodePointer "
-    "EncodeSystemPointer EnumSystemFirmwareTables FindActCtxSectionGuid "
-    "FindActCtxSectionStringA FindActCtxSectionStringW FindFirstStreamW "
-    "FindFirstVolumeA FindFirstVolumeMountPointA "
-    "FindFirstVolumeMountPointW FindFirstVolumeW FindNextStreamW "
-    "FindNextVolumeA FindNextVolumeMountPointA FindNextVolumeMountPointW "
-    "FindNextVolumeW FindVolumeClose FindVolumeMountPointClose FlsAlloc "
-    "FlsFree FlsGetValue FlsSetValue FreeUserPhysicalPages "
-    "GetComputerNameExA GetComputerNameExW GetConsoleAliasA "
-    "GetConsoleAliasesA GetConsoleAliasesLengthA GetConsoleAliasesLengthW "
-    "GetConsoleAliasesW GetConsoleAliasExesA GetConsoleAliasExesLengthA "
-    "GetConsoleAliasExesLengthW GetConsoleAliasExesW GetConsoleAliasW "
-    "GetConsoleDisplayMode GetConsoleFontSize GetConsoleProcessList "
-    "GetConsoleSelectionInfo GetConsoleWindow GetCurrentActCtx "
-    "GetCurrentConsoleFont GetCurrentProcessorNumber "
-    "GetCurrentThreadStackLimits GetDllDirectoryA GetDllDirectoryW "
-    "GetFileInformationByHandleEx GetFileSizeEx GetFinalPathNameByHandleA "
-    "GetFinalPathNameByHandleW GetFirmwareEnvironmentVariableA "
-    "GetFirmwareEnvironmentVariableW GetLargePageMinimum "
-    "GetLogicalProcessorInformation GetNativeSystemInfo GetNLSVersion "
-    "GetNumaAvailableMemoryNode GetNumaHighestNodeNumber "
-    "GetNumaNodeProcessorMask GetNumaProcessorNode GetProcessHandleCount "
-    "GetProcessId GetProcessIdOfThread GetProcessIoCounters "
-    "GetProcessWorkingSetSizeEx GetQueuedCompletionStatusEx "
-    "GetSystemFileCacheSize GetSystemFirmwareTable GetSystemRegistryQuota "
-    "GetSystemTimes GetSystemWindowsDirectoryA GetSystemWindowsDirectoryW "
-    "GetSystemWow64DirectoryA GetSystemWow64DirectoryW "
-    "GetThreadDescription GetThreadId GetThreadIOPendingFlag "
-    "GetTickCount64 GetVolumeNameForVolumeMountPointA "
-    "GetVolumeNameForVolumeMountPointW GetVolumePathNameA "
-    "GetVolumePathNamesForVolumeNameA GetVolumePathNamesForVolumeNameW "
-    "GetVolumePathNameW GlobalMemoryStatusEx HeapQueryInformation "
-    "HeapSetInformation IdnToAscii IdnToNameprepUnicode IdnToUnicode "
-    "InitializeConditionVariable InitializeCriticalSectionEx "
-    "InitializeProcThreadAttributeList InitializeSListHead "
-    "InitializeSRWLock InitOnceBeginInitialize InitOnceComplete "
-    "InitOnceExecuteOnce InitOnceInitialize InterlockedFlushSList "
-    "InterlockedPopEntrySList InterlockedPushEntrySList "
-    "IsNLSDefinedString IsNormalizedString IsProcessInJob IsWow64Process "
-    "K32EmptyWorkingSet K32EnumProcesses K32EnumProcessModules "
-    "K32EnumProcessModulesEx K32GetMappedFileNameA K32GetMappedFileNameW "
-    "K32GetModuleBaseNameA K32GetModuleBaseNameW K32GetModuleFileNameExA "
-    "K32GetModuleFileNameExW K32GetModuleInformation "
-    "K32GetProcessImageFileNameA K32GetProcessImageFileNameW "
-    "K32GetProcessMemoryInfo MapUserPhysicalPages "
-    "MapUserPhysicalPagesScatter Module32FirstW Module32NextW "
-    "MoveFileWithProgressA MoveFileWithProgressW "
-    "NeedCurrentDirectoryForExePathA NeedCurrentDirectoryForExePathW "
-    "NormalizeString OpenJobObjectA OpenJobObjectW Process32FirstW "
-    "Process32NextW ProcessIdToSessionId QueryActCtxW QueryDepthSList "
-    "QueryFullProcessImageNameA QueryFullProcessImageNameW "
-    "QueryInformationJobObject QueryMemoryResourceNotification "
-    "QueryUnbiasedInterruptTime QueueUserWorkItem "
-    "RegisterWaitForSingleObject RegisterWaitForSingleObjectEx "
-    "ReleaseActCtx ReleaseSRWLockExclusive ReleaseSRWLockShared "
-    "RemoveDllDirectory RemoveVectoredContinueHandler "
-    "RemoveVectoredExceptionHandler ReOpenFile ReplaceFileA ReplaceFileW "
-    "RestoreLastError SetComputerNameExA SetComputerNameExW "
-    "SetDefaultDllDirectories SetDllDirectoryA SetDllDirectoryW "
-    "SetEnvironmentStringsA SetEnvironmentStringsW "
-    "SetFileCompletionNotificationModes SetFileInformationByHandle "
-    "SetFileShortNameA SetFileShortNameW SetFileValidData "
-    "SetFirmwareEnvironmentVariableA SetFirmwareEnvironmentVariableW "
-    "SetInformationJobObject SetProcessWorkingSetSizeEx "
-    "SetSystemFileCacheSize SetThreadDescription SetThreadStackGuarantee "
-    "SetTimerQueueTimer SetVolumeMountPointA SetVolumeMountPointW "
-    "SleepConditionVariableCS SleepConditionVariableSRW "
-    "TerminateJobObject TryAcquireSRWLockExclusive "
-    "TryAcquireSRWLockShared TzSpecificLocalTimeToSystemTime "
-    "UnregisterWait UnregisterWaitEx UpdateProcThreadAttribute "
-    "WakeAllConditionVariable WakeConditionVariable "
-    "Wow64DisableWow64FsRedirection Wow64EnableWow64FsRedirection "
-    "WTSGetActiveConsoleSessionId ZombifyActCtx ";
-
-static const char user32_names[] =
-    "BroadcastSystemMessageExA BroadcastSystemMessageExW DefRawInputProc "
-    "DeregisterShellHookWindow DisableProcessWindowsGhosting "
-    "GetAltTabInfoA GetAltTabInfoW GetClassLongPtrA GetClassLongPtrW "
-    "GetLastInputInfo GetLayeredWindowAttributes GetRawInputBuffer "
-    "GetRawInputData GetRawInputDeviceInfoA GetRawInputDeviceInfoW "
-    "GetRawInputDeviceList GetRegisteredRawInputDevices GetWindowRgnBox "
-    "IsGUIThread IsHungAppWindow IsWinEventHookInstalled IsWow64Message "
-    "LockWorkStation PrintWindow PrivateExtractIconsA "
-    "PrivateExtractIconsW RealGetWindowClassA RealGetWindowClassW "
-    "RegisterRawInputDevices RegisterShellHookWindow SetClassLongPtrA "
-    "SetClassLongPtrW SetLayeredWindowAttributes UpdateLayeredWindow "
-    "UpdateLayeredWindowIndirect UserHandleGrantAccess ";
-
-static const char gdi32_names[] =
-    "AddFontMemResourceEx AddFontResourceExA AddFontResourceExW "
-    "CreateFontIndirectExA CreateFontIndirectExW GetCharABCWidthsI "
-    "GetCharWidthI GetDCBrushColor GetDCPenColor "
-    "GetEnhMetaFilePixelFormat GetFontUnicodeRanges GetGlyphIndicesA "
-    "GetGlyphIndicesW GetTextExtentExPointI GetTextExtentPointI "
-    "RemoveFontMemResourceEx RemoveFontResourceExA RemoveFontResourceExW "
-    "SetDCBrushColor SetDCPenColor ";
-
-static void check(const char *dll, const char *p)
+/* check that everything in the .def file exists */
+static void check(const char *lib)
 {
-    char name[100];
-    int n, count = 0;
-    HMODULE m = LoadLibraryA(dll);
-    while (sscanf(p, "%99s%n", name, &n) == 1) {
-        p += n;
+    char name[MAX_PATH];
+    int count = 0;
+    HMODULE m = LoadLibraryA(lib);
+    FILE *f;
+    sprintf(name, "../../win32/lib/%s.def", lib);
+    f = fopen(name, "r");
+    fscanf(f, "LIBRARY %*s EXPORTS");
+    while (fscanf(f, "%259s", name) == 1) {
         if (!GetProcAddress(m, name))
-            printf("%s: missing %s\n", dll, name);
+            printf("%s: missing %s\n", lib, name);
         ++count;
     }
-    printf("%s %d\n", dll, count > 0);
+    fclose(f);
+    printf("%s %d\n", lib, count > 0);
 }
 
 static SRWLOCK lock = SRWLOCK_INIT;
@@ -192,9 +80,17 @@ int main(void)
     SYSTEM_INFO si;
     MODULEINFO mi;
 
-    check("kernel32.dll", kernel32_names);
-    check("user32.dll", user32_names);
-    check("gdi32.dll", gdi32_names);
+    check("advapi32");
+    check("bcrypt");
+    check("gdi32");
+    check("kernel32");
+    check("mswsock");
+    check("rstrtmgr");
+    check("shell32");
+    check("user32");
+    check("userenv");
+    check("version");
+    check("ws2_32");
 
     for (i = 0; i < 4; i++)
         th[i] = CreateThread(NULL, 0, thread, NULL, 0, NULL);

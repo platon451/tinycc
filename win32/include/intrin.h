@@ -2,6 +2,8 @@
 #ifndef __INTRIN_H_
 #define __INTRIN_H_
 
+#include <_mingw.h>
+
 #define __INTERLOCKED(T, S) \
 __CRT_INLINE T _InterlockedExchange##S(T volatile *p, T v) { __atomic_exchange(p, &v, &v, 5); return v; } \
 __CRT_INLINE T _InterlockedExchangeAdd##S(T volatile *p, T v) { return __atomic_fetch_add(p, v, 5); } \

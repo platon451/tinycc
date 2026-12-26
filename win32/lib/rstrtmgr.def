@@ -1,0 +1,14 @@
+LIBRARY rstrtmgr.dll
+
+EXPORTS
+RmAddFilter
+RmCancelCurrentTask
+RmEndSession
+RmGetFilterList
+RmGetList
+RmJoinSession
+RmRegisterResources
+RmRemoveFilter
+RmRestart
+RmShutdown
+RmStartSession

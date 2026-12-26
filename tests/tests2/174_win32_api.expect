@@ -1,6 +1,14 @@
-kernel32.dll 1
-user32.dll 1
-gdi32.dll 1
+advapi32 1
+bcrypt 1
+gdi32 1
+kernel32 1
+mswsock 1
+rstrtmgr 1
+shell32 1
+user32 1
+userenv 1
+version 1
+ws2_32 1
 counter 4000 inits 1
 addr 1 time 1
 description 1 tcc
