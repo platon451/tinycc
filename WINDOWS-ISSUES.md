@@ -8,23 +8,26 @@ the win32 cross compilers (compile and link only, not run on Windows).
 - [x] `__declspec(thread)` was silently ignored, so variables were shared between
   threads. Fixed in `e31e3019`; test `164_declspec_thread`
   passes on x86_64, i386 and arm64 Windows CI.
+- [x] `erf`, `erfc`, `remainder`, `remquo`, `fma`, `nearbyint` (with their `f` and
+  `l` variants), `atan2l` and `copysignl` did not link. Test `165_math_c99`.
+- [x] `GetSystemTimePreciseAsFileTime` was missing. Test `166_win32_time`. Programs
+  using it need Windows 8 or later.
+  [#67419](https://savannah.nongnu.org/bugs/?67419)
 
 ## Confirmed
 
 Small:
 
-- [ ] `erf`, `erfc`, `remainder`, `remquo`, `fma`, `nearbyint` are declared in
-  `win32/include/math.h` but do not link ("unresolved reference").
-  Only the `double` versions were tried.
-- [ ] `GetSystemTimePreciseAsFileTime` is missing from the headers and from
-  `win32/lib/kernel32.def`.
-  [#67419](https://savannah.nongnu.org/bugs/?67419)
 - [ ] `#include <winnt.h>` without `windows.h` fails: `winnt.h:156: ';' expected
   (got 'WCHAR')`. Not checked whether other compilers accept this.
   [#65287](https://savannah.nongnu.org/bugs/?65287)
 - [ ] ASLR/DEP flags are off by default on i386 and x86_64 (on for arm64).
   Workaround: `-Wl,-dynamicbase -Wl,-nxcompat`. Changing the default needs
   testing on Windows.
+
+- [ ] arm64: `rint`, `lrint`, `llrint`, `nearbyint` and `trunc` (with variants) do
+  not compile, they use x87 assembler in `win32/include/tcc/tcc_libm.h`.
+- [ ] `lldiv` is missing (noted in `tcc_libm.h`, not checked).
 
 Medium:
 
