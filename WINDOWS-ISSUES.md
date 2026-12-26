@@ -42,20 +42,6 @@ Medium:
 
 Large:
 
-- [ ] Support `ucrtbase.dll` (Windows 10 and later) as an alternative to `msvcrt.dll`.
-  It has the C99 math functions, `lldiv` and a conforming `printf`. It is not a
-  drop-in replacement: 303 of the 1317 names in `msvcrt.def` are missing, compared
-  with the export list of mingw-w64:
-  - the whole `printf`/`scanf` family, needs wrappers for `__stdio_common_v*`
-  - `_iob`, use `__acrt_iob_func`
-  - startup in `win32/lib/crt1.c`: `__getmainargs`, `__set_app_type`, `_XcptFilter`
-  - `time`, `localtime`, `_stat`, ..., only as `_time64` etc.
-  - `_setjmp`, `atexit`, `_environ`, `_fmode`
-
-  `msvcrt` is hardcoded in `tccpe.c` and should stay the default, as older Windows
-  versions do not have `ucrtbase.dll`. Suggested: an option that selects library,
-  startup code and a header define together.
-
 - [ ] COFF objects and libraries from MSVC/MinGW cannot be linked
   (documented in `win32/tcc-win32.txt`).
 - [ ] No structured exception handling (`__try` / `__except`).
@@ -83,6 +69,12 @@ Only the titles were read; some may already be fixed.
 
 - [#66596](https://savannah.nongnu.org/bugs/?66596) struct CONTEXT is missing Eax:
   compiles on i386 now.
+
+## Decided against
+
+- `ucrtbase.dll` instead of `msvcrt.dll`: tcc keeps using `msvcrt`. 303 of the 1317
+  names in `msvcrt.def` are missing in `ucrtbase`, among them the whole `printf` and
+  `scanf` family, `_iob`, `__getmainargs`, `time` and `_setjmp`.
 
 ## Not covered
 
