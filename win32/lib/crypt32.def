@@ -153,8 +153,6 @@ CryptFreeOIDFunctionAddress
 CryptGetAsyncParam
 CryptGetDefaultOIDDllList
 CryptGetDefaultOIDFunctionAddress
-CryptGetDefaultProviderA
-CryptGetDefaultProviderW
 CryptGetKeyIdentifierProperty
 CryptGetMessageCertificates
 CryptGetMessageSignerCount

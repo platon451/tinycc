@@ -1,7 +1,7 @@
-winmm 1
-winhttp 1
-dbghelp 1
 crypt32 1
+dbghelp 1
+winhttp 1
+winmm 1
 advapi32 1
 bcrypt 1
 gdi32 1
