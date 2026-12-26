@@ -437,13 +437,18 @@ Specify the name of a version script to the linker.
 
 @table @option
 @item -g
-Generate run time stab debug information so that you get clear run time
+Generate run time debug information so that you get clear run time
 error messages: @code{ test.c:68: in function 'test5()': dereferencing
 invalid pointer} instead of the laconic @code{Segmentation
 fault}.
 
+The format is dwarf, version 5 on Linux and Windows and version 4 on macOS.
+
 @item -gdwarf[-x]
-Generate run time dwarf debug information instead of stab debug information.
+Generate run time dwarf debug information with version @var{x} (2 to 5).
+
+@item -gstabs
+Generate run time stab debug information instead of dwarf.
 
 @item -b
 Generate additional support code to check memory allocations and array/pointer
@@ -1706,8 +1711,8 @@ are used when debugging is active and stabs debug information is selected
 @itemx dwarf_str_section
 @itemx dwarf_line_str_section
 are used when debugging is active and dwarf debug information is
-selected, which is the default on macOS and Android and can be enabled
-elsewhere with the @option{--config-dwarf} option of @command{configure}
+selected, which is the default unless @command{configure} was used with
+@option{--config-dwarf=0}
 
 @item tcov_section
 contains the counters used by @option{-ftest-coverage}

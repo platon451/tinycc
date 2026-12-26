@@ -18,16 +18,13 @@
 #include "tcc.h"
 
 /* In order to make life easy for us we are generating Mach-O files which
-   don't make use of some modern features, but which aren't entirely classic
-   either in that they do use some modern features.  We're also only
-   generating 64bit Mach-O files, and only native endian at that.
+   don't make use of some modern features.  We're also only generating 64bit
+   Mach-O files, and only native endian at that.
 
-   In particular we're generating executables that don't make use of
-   DYLD_INFO for dynamic linking info, as that requires us building a
-   trie of exported names.  We're simply using classic symbol tables which
-   are still supported by modern dyld.
+   Dynamic linking info is written as LC_DYLD_CHAINED_FIXUPS and
+   LC_DYLD_EXPORTS_TRIE, which needs macOS 11.
 
-   But we do use LC_MAIN, which is a "modern" feature in order to not have
+   We use LC_MAIN, which is a "modern" feature in order to not have
    to setup our own crt code.  We're not using lazy linking, so even function
    calls are resolved at startup.  */
 
@@ -106,7 +103,6 @@ struct load_command {
 #define LC_SEGMENT_64    0x19
 #define LC_RPATH (0x1c | LC_REQ_DYLD)
 #define LC_REEXPORT_DYLIB (0x1f | LC_REQ_DYLD)
-#define LC_DYLD_INFO_ONLY (0x22|LC_REQ_DYLD)
 #define LC_MAIN (0x28|LC_REQ_DYLD)
 #define LC_SOURCE_VERSION 0x2A
 #define LC_BUILD_VERSION 0x32
@@ -222,7 +218,7 @@ struct dyld_chained_ptr_64_bind
 #define S_REGULAR                       0x0
 #define S_ZEROFILL                      0x1
 #define S_NON_LAZY_SYMBOL_POINTERS      0x6
-#define S_LAZY_SYMBOL_POINTERS          0x7
+
 #define S_SYMBOL_STUBS                  0x8
 #define S_MOD_INIT_FUNC_POINTERS        0x9
 #define S_MOD_TERM_FUNC_POINTERS        0xa
@@ -339,31 +335,9 @@ struct dysymtab_command {
 #define BIND_TYPE_POINTER                                       1
 #define BIND_SPECIAL_DYLIB_FLAT_LOOKUP                          -2
 
-#define REBASE_OPCODE_DONE                                      0x00
-#define REBASE_OPCODE_SET_TYPE_IMM                              0x10
-#define REBASE_OPCODE_SET_SEGMENT_AND_OFFSET_ULEB               0x20
-#define REBASE_OPCODE_DO_REBASE_IMM_TIMES                       0x50
-
-#define REBASE_TYPE_POINTER                                     1
-
 #define EXPORT_SYMBOL_FLAGS_KIND_REGULAR                        0x00
 #define EXPORT_SYMBOL_FLAGS_KIND_ABSOLUTE                       0x02
 #define EXPORT_SYMBOL_FLAGS_WEAK_DEFINITION                     0x04
-
-struct dyld_info_command {
-    uint32_t cmd;             /* LC_DYLD_INFO or LC_DYLD_INFO_ONLY */
-    uint32_t cmdsize;         /* sizeof(struct dyld_info_command) */
-    uint32_t rebase_off;      /* file offset to rebase info  */
-    uint32_t rebase_size;     /* size of rebase info   */
-    uint32_t bind_off;        /* file offset to binding info   */
-    uint32_t bind_size;       /* size of binding info  */
-    uint32_t weak_bind_off;   /* file offset to weak binding info   */
-    uint32_t weak_bind_size;  /* size of weak binding info  */
-    uint32_t lazy_bind_off;   /* file offset to lazy binding info */
-    uint32_t lazy_bind_size;  /* size of lazy binding infs */
-    uint32_t export_off;      /* file offset to lazy binding info */
-    uint32_t export_size;     /* size of lazy binding infs */
-};
 
 #define INDIRECT_SYMBOL_LOCAL   0x80000000
 
@@ -379,7 +353,6 @@ enum skind {
     sk_discard,
     sk_text,
     sk_stubs,
-    sk_stub_helper,
     sk_ro_data,
     sk_uw_info,
     sk_nl_ptr,  // non-lazy pointers, aka GOT
@@ -391,7 +364,6 @@ enum skind {
     sk_debug_line_str,
     sk_stab,
     sk_stab_str,
-    sk_la_ptr,  // lazy pointers
     sk_init,
     sk_fini,
     sk_rw_data,
@@ -432,7 +404,6 @@ struct macho {
     uint32_t ilocal, iextdef, iundef;
     int stubsym, n_got, nr_plt;
     int segment[sk_last];
-#ifdef CONFIG_NEW_MACHO
     Section *chained_fixups;
     int n_bind;
     int n_bind_rebase;
@@ -441,29 +412,6 @@ struct macho {
 	int bind;
 	ElfW_Rel rel;
     } *bind_rebase;
-#else
-    Section *rebase, *binding, *weak_binding, *lazy_binding;
-    Section *stub_helper, *la_symbol_ptr;
-    struct dyld_info_command *dyldinfo;
-    int helpsym, lasym, dyld_private, dyld_stub_binder;
-    int n_lazy_bind;    
-    struct s_lazy_bind {
-        int section;
-        int bind_offset;
-        int la_symbol_offset;
-        ElfW_Rel rel;
-    } *s_lazy_bind;
-    int n_rebase;    
-    struct s_rebase {
-        int section;
-        ElfW_Rel rel;
-    } *s_rebase;
-    int n_bind; 
-    struct bind {
-        int section;
-        ElfW_Rel rel;
-    } *bind;
-#endif
 };
 
 #define SHT_LINKEDIT (SHT_LOOS + 42)
@@ -605,7 +553,6 @@ static void tcc_macho_add_destructor(TCCState *s1)
     add_array (s1, ".init_array", init_sym);
 }
 
-#ifdef CONFIG_NEW_MACHO
 static void bind_rebase_add(struct macho *mo, int bind, int sh_info,
 			    ElfW_Rel *rel, struct sym_attr *attr)
 {
@@ -725,174 +672,6 @@ static void check_relocs(TCCState *s1, struct macho *mo)
     memcpy(pi, goti, mo->n_got * sizeof(*pi));
     tcc_free(goti);
 }
-
-#else
-
-static void check_relocs(TCCState *s1, struct macho *mo)
-{
-    uint8_t *jmp;
-    Section *s;
-    ElfW_Rel *rel, save_rel;
-    ElfW(Sym) *sym;
-    int i, type, gotplt_entry, sym_index, for_code;
-    int bind_offset, la_symbol_offset;
-    uint32_t *pi, *goti;
-    struct sym_attr *attr;
-
-    jmp = section_ptr_add(mo->stub_helper, 24);
-    put_elf_reloc(s1->symtab, mo->stub_helper, 0,
-		  R_AARCH64_ADR_PREL_PG_HI21, mo->dyld_private);
-    write32le(jmp, 0x90000011); // adrp x17, _dyld_private@page
-    put_elf_reloc(s1->symtab, mo->stub_helper, 4,
-		  R_AARCH64_LDST64_ABS_LO12_NC, mo->dyld_private);
-    write32le(jmp + 4, 0x91000231); // add x17,x17,_dyld_private@pageoff
-    write32le(jmp + 8, 0xa9bf47f0); // stp x16/x17, [sp, #-16]!
-    put_elf_reloc(s1->symtab, mo->stub_helper, 12,
-		  R_AARCH64_ADR_GOT_PAGE, mo->dyld_stub_binder);
-    write32le(jmp + 12, 0x90000010); // adrp x16, dyld_stub_binder@page
-    put_elf_reloc(s1->symtab, mo->stub_helper, 16,
-		  R_AARCH64_LD64_GOT_LO12_NC, mo->dyld_stub_binder);
-    write32le(jmp + 16, 0xf9400210); // ldr x16,[x16,dyld_stub_binder@pageoff]
-    write32le(jmp + 20, 0xd61f0200); // br x16
-    
-    goti = NULL;
-    mo->nr_plt = mo->n_got = 0;
-    for (i = 1; i < s1->nb_sections; i++) {
-        s = s1->sections[i];
-        if (s->sh_type != SHT_RELX ||
-	    !strncmp(s1->sections[s->sh_info]->name, ".debug_", 7))
-            continue;
-        for_each_elem(s, 0, rel, ElfW_Rel) {
-	    save_rel = *rel;
-            type = ELFW(R_TYPE)(rel->r_info);
-            gotplt_entry = gotplt_entry_type(type);
-            for_code = code_reloc(type);
-            /* We generate a non-lazy pointer for used undefined symbols
-               and for defined symbols that must have a place for their
-               address due to codegen (i.e. a reloc requiring a got slot).  */
-            sym_index = ELFW(R_SYM)(rel->r_info);
-            sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-            if (sym->st_shndx == SHN_UNDEF
-                || gotplt_entry == ALWAYS_GOTPLT_ENTRY) {
-                attr = get_sym_attr(s1, sym_index, 1);
-                if (!attr->dyn_index) {
-                    attr->got_offset = s1->got->data_offset;
-                    attr->plt_offset = -1;
-                    attr->dyn_index = 1; /* used as flag */
-		    section_ptr_add(s1->got, PTR_SIZE);
-                    put_elf_reloc(s1->symtab, s1->got, attr->got_offset,
-                                  R_JMP_SLOT, sym_index);
-		    goti = tcc_realloc(goti, (mo->n_got + 1) * sizeof(*goti));
-                    if (ELFW(ST_BIND)(sym->st_info) == STB_LOCAL) {
-                        if (sym->st_shndx == SHN_UNDEF)
-                          tcc_error("unresolved local reference to '%s'",
-				    (char *) symtab_section->link->data + sym->st_name);
-			goti[mo->n_got++] = INDIRECT_SYMBOL_LOCAL;
-                    } else {
-			goti[mo->n_got++] = mo->e2msym[sym_index];
-			if (sym->st_shndx == SHN_UNDEF
-			    && type == R_AARCH64_ADR_GOT_PAGE
-			    ) {
-			    mo->bind =
-			        tcc_realloc(mo->bind,
-					    (mo->n_bind + 1) *
-					    sizeof(struct bind));
-			    mo->bind[mo->n_bind].section = s1->got->reloc->sh_info;
-			    mo->bind[mo->n_bind].rel = save_rel;
-                            mo->bind[mo->n_bind].rel.r_offset = attr->got_offset;
-			    mo->n_bind++;
-			    s1->got->reloc->data_offset -= sizeof (ElfW_Rel);
-			}
-		    }
-                }
-                if (for_code && sym->st_shndx == SHN_UNDEF) {
-                    if (attr->plt_offset == -1) {
-                        attr->plt_offset = mo->stubs->data_offset;
-			if (type != R_AARCH64_CALL26)
-			     continue;
-			/* __stubs */
-                        jmp = section_ptr_add(mo->stubs, 12);
-                        put_elf_reloca(s1->symtab, mo->stubs,
-                                       mo->stubs->data_offset - 12,
-                                       R_AARCH64_ADR_PREL_PG_HI21, mo->lasym,
-				       mo->la_symbol_ptr->data_offset);
-                        write32le(jmp, // adrp x16, __la_symbol_ptr@page
-                                  0x90000010);
-                        put_elf_reloca(s1->symtab, mo->stubs,
-                                       mo->stubs->data_offset - 8,
-                                       R_AARCH64_LDST64_ABS_LO12_NC, mo->lasym,
-				       mo->la_symbol_ptr->data_offset);
-                        write32le(jmp + 4, // ldr x16,[x16, __la_symbol_ptr@pageoff]
-                                  0xf9400210);
-                        write32le(jmp + 8, // br x16
-                                  0xd61f0200);
-
-			/* __stub_helper */
-			bind_offset = mo->stub_helper->data_offset + 8;
-                        jmp = section_ptr_add(mo->stub_helper, 12);
-                        write32le(jmp + 0, // ldr  w16, l0
-                                  0x18000050);
-                        write32le(jmp + 4, // b stubHelperHeader
-                                  0x14000000 +
-				  ((-(mo->stub_helper->data_offset - 8) / 4) &
-				   0x3ffffff));
-                        write32le(jmp + 8, 0); // l0: .long bind_offset
-
-			/* __la_symbol_ptr */
-			la_symbol_offset = mo->la_symbol_ptr->data_offset;
-                        put_elf_reloca(s1->symtab, mo->la_symbol_ptr,
-				       mo->la_symbol_ptr->data_offset,
-				       R_DATA_PTR, mo->helpsym,
-				       mo->stub_helper->data_offset - 12);
-			section_ptr_add(mo->la_symbol_ptr, PTR_SIZE);
-                        mo->s_lazy_bind =
-                            tcc_realloc(mo->s_lazy_bind, (mo->n_lazy_bind + 1) *
-                                        sizeof(struct s_lazy_bind));
-                        mo->s_lazy_bind[mo->n_lazy_bind].section =
-                            mo->stub_helper->reloc->sh_info;
-                        mo->s_lazy_bind[mo->n_lazy_bind].bind_offset =
-			    bind_offset;
-                        mo->s_lazy_bind[mo->n_lazy_bind].la_symbol_offset =
-			    la_symbol_offset;
-                        mo->s_lazy_bind[mo->n_lazy_bind].rel = save_rel;
-                        mo->s_lazy_bind[mo->n_lazy_bind].rel.r_offset =
-                            attr->plt_offset;
-                        mo->n_lazy_bind++;
-			pi = section_ptr_add(mo->indirsyms, sizeof(*pi));
-			*pi = mo->e2msym[sym_index];
-			mo->nr_plt++;
-                    }
-                    rel->r_info = ELFW(R_INFO)(mo->stubsym, type);
-                    rel->r_addend += attr->plt_offset;
-                }
-            }
-            if (type == R_DATA_PTR || type == R_JMP_SLOT) {
-		if (sym->st_shndx == SHN_UNDEF) {
-		    mo->bind = tcc_realloc(mo->bind,
-					   (mo->n_bind + 1) *
-					   sizeof(struct bind));
-		    mo->bind[mo->n_bind].section = s->sh_info;
-		    mo->bind[mo->n_bind].rel = save_rel;
-		    mo->n_bind++;
-		}
-		else {
-                    mo->s_rebase =
-                        tcc_realloc(mo->s_rebase, (mo->n_rebase + 1) *
-				    sizeof(struct s_rebase));
-                    mo->s_rebase[mo->n_rebase].section = s->sh_info;
-                    mo->s_rebase[mo->n_rebase].rel = save_rel;
-                    mo->n_rebase++;
-		}
-	    }
-        }
-    }
-    pi = section_ptr_add(mo->indirsyms, mo->n_got * sizeof(*pi));
-    memcpy(pi, goti, mo->n_got * sizeof(*pi));
-    pi = section_ptr_add(mo->indirsyms, mo->nr_plt * sizeof(*pi));
-    memcpy(pi, mo->indirsyms->data, mo->nr_plt * sizeof(*pi));
-    tcc_free(goti);
-}
-#endif
 
 static int check_symbols(TCCState *s1, struct macho *mo)
 {
@@ -1064,31 +843,8 @@ static void create_symtab(TCCState *s1, struct macho *mo)
     mo->stubsym = put_elf_sym(s1->symtab, 0, 0,
                               ELFW(ST_INFO)(STB_LOCAL, STT_SECTION), 0,
                               mo->stubs->sh_num, ".__stubs");
-#ifdef CONFIG_NEW_MACHO
     mo->chained_fixups = new_section(s1, "CHAINED_FIXUPS",
 				     SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-#else
-    mo->stub_helper = new_section(s1, "__stub_helper", SHT_PROGBITS, SHF_ALLOC | SHF_EXECINSTR);
-    mo->la_symbol_ptr = new_section(s1, "__la_symbol_ptr", SHT_PROGBITS, SHF_ALLOC | SHF_WRITE);
-    mo->helpsym = put_elf_sym(s1->symtab, 0, 0,
-                              ELFW(ST_INFO)(STB_LOCAL, STT_SECTION), 0,
-                              mo->stub_helper->sh_num, ".__stub_helper");
-    mo->lasym = put_elf_sym(s1->symtab, 0, 0,
-                            ELFW(ST_INFO)(STB_LOCAL, STT_SECTION), 0,
-                            mo->la_symbol_ptr->sh_num, ".__la_symbol_ptr");
-    section_ptr_add(data_section, -data_section->data_offset & (PTR_SIZE - 1));
-    mo->dyld_private = put_elf_sym(s1->symtab, data_section->data_offset, PTR_SIZE,
-                                   ELFW(ST_INFO)(STB_LOCAL, STT_OBJECT), 0,
-                                   data_section->sh_num, ".__dyld_private");
-    section_ptr_add(data_section, PTR_SIZE);
-    mo->dyld_stub_binder = put_elf_sym(s1->symtab, 0, 0,
-                		       ELFW(ST_INFO)(STB_GLOBAL, STT_OBJECT), 0,
-				       SHN_UNDEF, "dyld_stub_binder");
-    mo->rebase = new_section(s1, "REBASE", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-    mo->binding = new_section(s1, "BINDING", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-    mo->weak_binding = new_section(s1, "WEAK_BINDING", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-    mo->lazy_binding = new_section(s1, "LAZY_BINDING", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
-#endif
     mo->exports = new_section(s1, "EXPORT", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
     mo->indirsyms = new_section(s1, "LEINDIR", SHT_LINKEDIT, SHF_ALLOC | SHF_WRITE);
 
@@ -1123,8 +879,6 @@ const struct {
                                    | S_ATTR_SOME_INSTRUCTIONS, "__text" },
     /*[sk_stubs] =*/          { 1, S_REGULAR | S_ATTR_PURE_INSTRUCTIONS | S_SYMBOL_STUBS
                                    | S_ATTR_SOME_INSTRUCTIONS , "__stubs" },
-    /*[sk_stub_helper] =*/    { 1, S_REGULAR | S_ATTR_PURE_INSTRUCTIONS
-                                   | S_ATTR_SOME_INSTRUCTIONS , "__stub_helper" },
     /*[sk_ro_data] =*/        { 2, S_REGULAR, "__rodata" },
     /*[sk_uw_info] =*/        { 0 },
     /*[sk_nl_ptr] =*/         { 2, S_NON_LAZY_SYMBOL_POINTERS, "__got" },
@@ -1136,7 +890,6 @@ const struct {
     /*[sk_debug_line_str] =*/ { 3, S_REGULAR | S_ATTR_DEBUG, "__debug_line_str" },
     /*[sk_stab] =*/           { 4, S_REGULAR, "__stab" },
     /*[sk_stab_str] =*/       { 4, S_REGULAR, "__stab_str" },
-    /*[sk_la_ptr] =*/         { 4, S_LAZY_SYMBOL_POINTERS, "__la_symbol_ptr" },
     /*[sk_init] =*/           { 4, S_MOD_INIT_FUNC_POINTERS, "__mod_init_func" },
     /*[sk_fini] =*/           { 4, S_MOD_TERM_FUNC_POINTERS, "__mod_term_func" },
     /*[sk_rw_data] =*/        { 4, S_REGULAR, "__data" },
@@ -1165,7 +918,6 @@ const struct {
 
 #define	N_SEGMENT	(sizeof(all_segment)/sizeof(all_segment[0]))
 
-#ifdef CONFIG_NEW_MACHO
 static void calc_fixup_size(TCCState *s1, struct macho *mo)
 {
     int i, size;
@@ -1188,112 +940,6 @@ static void calc_fixup_size(TCCState *s1, struct macho *mo)
     size = (size + 7) & -8;
     section_ptr_add(mo->chained_fixups, size);
 }
-
-#else
-
-static void set_segment_and_offset(TCCState *s1, struct macho *mo, addr_t addr,
-				   uint8_t *ptr, int opcode,
-				   Section *sec, addr_t offset)
-{
-    int i;
-    struct segment_command_64 *seg = NULL;
-
-    for (i = (s1->output_type == TCC_OUTPUT_EXE); i < mo->nseg - 1; i++) {
-	seg = get_segment(mo, i);
-	if (addr >= seg->vmaddr && addr < (seg->vmaddr + seg->vmsize))
-	    break;
-    }
-    *ptr = opcode | i;
-    write_uleb128(sec, offset - seg->vmaddr);
-}
-
-static void bind_rebase(TCCState *s1, struct macho *mo)
-{
-    int i;
-    uint8_t *ptr;
-    ElfW(Sym) *sym;
-    const char *name;
-
-    for (i = 0; i < mo->n_lazy_bind; i++) {
-	int sym_index = ELFW(R_SYM)(mo->s_lazy_bind[i].rel.r_info);
-
-	sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-	name = (char *) symtab_section->link->data + sym->st_name;
-	write32le(mo->stub_helper->data +
-		  mo->s_lazy_bind[i].bind_offset,
-		  mo->lazy_binding->data_offset);
-	ptr = section_ptr_add(mo->lazy_binding, 1);
-	set_segment_and_offset(s1, mo, mo->la_symbol_ptr->sh_addr, ptr,
-			       BIND_OPCODE_SET_SEGMENT_AND_OFFSET_ULEB,
-			       mo->lazy_binding,
-			       mo->s_lazy_bind[i].la_symbol_offset +
-			       mo->la_symbol_ptr->sh_addr);
-	ptr = section_ptr_add(mo->lazy_binding, 5 + strlen(name));
-	*ptr++ = BIND_OPCODE_SET_DYLIB_SPECIAL_IMM |
-		 (BIND_SPECIAL_DYLIB_FLAT_LOOKUP & 0xf);
-	*ptr++ = BIND_OPCODE_SET_SYMBOL_TRAILING_FLAGS_IMM | 0;
-	strcpy((char *)ptr, name);
-	ptr += strlen(name) + 1;
-	*ptr++ = BIND_OPCODE_DO_BIND;
-	*ptr = BIND_OPCODE_DONE;
-    }
-    for (i = 0; i < mo->n_rebase; i++) {
-	Section *s = s1->sections[mo->s_rebase[i].section];
-
-	ptr = section_ptr_add(mo->rebase, 2);
-	*ptr++ = REBASE_OPCODE_SET_TYPE_IMM | REBASE_TYPE_POINTER;
-	set_segment_and_offset(s1, mo, s->sh_addr, ptr,
-			       REBASE_OPCODE_SET_SEGMENT_AND_OFFSET_ULEB,
-			       mo->rebase,
-			       mo->s_rebase[i].rel.r_offset +
-			       s->sh_addr);
-	ptr = section_ptr_add(mo->rebase, 1);
-	*ptr = REBASE_OPCODE_DO_REBASE_IMM_TIMES | 1;
-    }
-    for (i = 0; i < mo->n_bind; i++) {
-	int sym_index = ELFW(R_SYM)(mo->bind[i].rel.r_info);
-	Section *s = s1->sections[mo->bind[i].section];
-	Section *binding;
-
-	sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-	name = (char *) symtab_section->link->data + sym->st_name;
-	binding = ELFW(ST_BIND)(sym->st_info) == STB_WEAK
-	    ? mo->weak_binding : mo->binding;
-        ptr = section_ptr_add(binding, 4 + (binding == mo->binding) +
-			     	       strlen(name));
-	if (binding == mo->binding)
-            *ptr++ = BIND_OPCODE_SET_DYLIB_SPECIAL_IMM |
-	             (BIND_SPECIAL_DYLIB_FLAT_LOOKUP & 0xf);
-        *ptr++ = BIND_OPCODE_SET_SYMBOL_TRAILING_FLAGS_IMM |
-		 (binding == mo->weak_binding
-		  ? BIND_SYMBOL_FLAGS_WEAK_IMPORT : 0);
-        strcpy((char *)ptr, name);
-        ptr += strlen(name) + 1;
-        *ptr++ = BIND_OPCODE_SET_TYPE_IMM | BIND_TYPE_POINTER;
-	set_segment_and_offset(s1, mo, s->sh_addr, ptr,
-			       BIND_OPCODE_SET_SEGMENT_AND_OFFSET_ULEB,
-			       binding,
-			       mo->bind[i].rel.r_offset + s->sh_addr);
-        ptr = section_ptr_add(binding, 1);
-        *ptr++ = BIND_OPCODE_DO_BIND;
-    }
-    if (mo->rebase->data_offset) {
-        ptr = section_ptr_add(mo->rebase, 1);
-        *ptr = REBASE_OPCODE_DONE;
-    }
-    if (mo->binding->data_offset) {
-        ptr = section_ptr_add(mo->binding, 1);
-        *ptr = BIND_OPCODE_DONE;
-    }
-    if (mo->weak_binding->data_offset) {
-        ptr = section_ptr_add(mo->weak_binding, 1);
-        *ptr = BIND_OPCODE_DONE;
-    }
-    tcc_free(mo->s_lazy_bind);
-    tcc_free(mo->s_rebase);
-    tcc_free(mo->bind);
-}
-#endif
 
 struct trie_info {
     const char *name;
@@ -1515,10 +1161,8 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
     Section *s;
     struct segment_command_64 *seg;
     struct dylib_command *dylib;
-#ifdef CONFIG_NEW_MACHO
     struct linkedit_data_command *chained_fixups_lc;
     struct linkedit_data_command *export_trie_lc;
-#endif
     struct build_version_command *dyldbv;
     struct source_version_command *dyldsv;
     struct rpath_command *rpath;
@@ -1556,12 +1200,6 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
             case SHT_PROGBITS:
                 if (s == mo->stubs)
                   sk = sk_stubs;
-#ifndef CONFIG_NEW_MACHO
-                else if (s == mo->stub_helper)
-                  sk = sk_stub_helper;
-                else if (s == mo->la_symbol_ptr)
-                  sk = sk_la_ptr;
-#endif
                 else if (s == rodata_section)
                   sk = sk_ro_data;
                 else if (s == s1->got)
@@ -1628,14 +1266,10 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
         strcpy(str, name);
     }
 
-#ifdef CONFIG_NEW_MACHO
     chained_fixups_lc = add_lc(mo, LC_DYLD_CHAINED_FIXUPS,
 			       sizeof(struct linkedit_data_command));
     export_trie_lc = add_lc(mo, LC_DYLD_EXPORTS_TRIE,
 			    sizeof(struct linkedit_data_command));
-#else
-    mo->dyldinfo = add_lc(mo, LC_DYLD_INFO_ONLY, sizeof(*mo->dyldinfo));
-#endif
 
     symlc = add_lc(mo, LC_SYMTAB, sizeof(*symlc));
     dysymlc = add_lc(mo, LC_DYSYMTAB, sizeof(*dysymlc));
@@ -1650,8 +1284,8 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 
     dyldbv = add_lc(mo, LC_BUILD_VERSION, sizeof(*dyldbv));
     dyldbv->platform = PLATFORM_MACOS;
-    dyldbv->minos = (10 << 16) + (6 << 8);
-    dyldbv->sdk = (10 << 16) + (6 << 8);
+    dyldbv->minos = 11 << 16; /* first version for arm64 */
+    dyldbv->sdk = 11 << 16;
     dyldbv->ntools = 0;
 
     dyldsv = add_lc(mo, LC_SOURCE_VERSION, sizeof(*dyldsv));
@@ -1696,17 +1330,10 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
             seg->vmsize = curaddr - seg->vmaddr;
             seg->filesize = fileofs - seg->fileoff;
         }
-#ifdef CONFIG_NEW_MACHO
 	if (sk == sk_linkedit) {
 	    calc_fixup_size(s1, mo);
 	    export_trie(s1, mo);
 	}
-#else
-	if (sk == sk_linkedit) {
-	    bind_rebase(s1, mo);
-	    export_trie(s1, mo);
-	}
-#endif
         if (skinfo[sk].seg_initial &&
 	    (s1->output_type != TCC_OUTPUT_EXE || mo->segment[sk]) &&
 	    mo->sk_to_sect[sk].s) {
@@ -1724,10 +1351,6 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 	    	    sec->reserved2 = 12;
 		if (sk == sk_nl_ptr)
 	    	    sec->reserved1 = mo->nr_plt;
-#ifndef CONFIG_NEW_MACHO
-		if (sk == sk_la_ptr)
-	    	    sec->reserved1 = mo->nr_plt + mo->n_got;
-#endif
             }
             if (seg->vmaddr == -1) {
                 curaddr = (curaddr + SEG_PAGE_SIZE - 1) & -SEG_PAGE_SIZE;
@@ -1814,7 +1437,6 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
     dysymlc->indirectsymoff = mo->indirsyms->sh_offset;
     dysymlc->nindirectsyms = mo->indirsyms->data_offset / sizeof(uint32_t);
 
-#ifdef CONFIG_NEW_MACHO
     if (mo->chained_fixups->data_offset) {
         chained_fixups_lc->dataoff = mo->chained_fixups->sh_offset;
         chained_fixups_lc->datasize = mo->chained_fixups->data_offset;
@@ -1823,28 +1445,6 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
         export_trie_lc->dataoff = mo->exports->sh_offset;
         export_trie_lc->datasize = mo->exports->data_offset;
     }
-#else
-    if (mo->rebase->data_offset) {
-        mo->dyldinfo->rebase_off = mo->rebase->sh_offset;
-        mo->dyldinfo->rebase_size = mo->rebase->data_offset;
-    }
-    if (mo->binding->data_offset) {
-        mo->dyldinfo->bind_off = mo->binding->sh_offset;
-        mo->dyldinfo->bind_size = mo->binding->data_offset;
-    }
-    if (mo->weak_binding->data_offset) {
-        mo->dyldinfo->weak_bind_off = mo->weak_binding->sh_offset;
-        mo->dyldinfo->weak_bind_size = mo->weak_binding->data_offset;
-    }
-    if (mo->lazy_binding->data_offset) {
-        mo->dyldinfo->lazy_bind_off = mo->lazy_binding->sh_offset;
-        mo->dyldinfo->lazy_bind_size = mo->lazy_binding->data_offset;
-    }
-    if (mo->exports->data_offset) {
-        mo->dyldinfo->export_off = mo->exports->sh_offset;
-        mo->dyldinfo->export_size = mo->exports->data_offset;
-    }
-#endif
 }
 
 static void macho_write(TCCState *s1, struct macho *mo, FILE *fp)
@@ -1895,7 +1495,6 @@ static void macho_write(TCCState *s1, struct macho *mo, FILE *fp)
     }
 }
 
-#ifdef CONFIG_NEW_MACHO
 static int bind_rebase_cmp(const void *_a, const void *_b, void *arg)
 {
     TCCState *s1 = arg;
@@ -2059,7 +1658,6 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
     }
     tcc_free(mo->bind_rebase);
 }
-#endif
 
 ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
 {
@@ -2101,9 +1699,7 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
 	s1->output_type = TCC_OUTPUT_EXE;
         relocate_sections(s1);
 	s1->output_type = save_output;
-#ifdef CONFIG_NEW_MACHO
 	bind_rebase_import(s1, &mo);
-#endif
         convert_symbols(s1, &mo);
         if (s1->verbose)
             printf("<- %s\n", filename);

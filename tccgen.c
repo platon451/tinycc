@@ -7471,7 +7471,7 @@ static void write_ldouble(unsigned char *d, void *s)
         write16le(d+14, e);
     #elif __aarch64__ && defined TCC_TARGET_X86_64
         /* quad -> extended */
-        uint64_t m = read64le((char*)s + 6);
+        uint64_t m = read64le((unsigned char*)s + 6);
         int e = read16le((char*)s + 14);
         (e & 0x7fff) && (m & 1) && 0 == ++m && ++e;
         write64le(d, m >> 1 | ((e & 0x7fff) ? 1ULL<<63 : 0));

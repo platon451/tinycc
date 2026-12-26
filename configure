@@ -224,10 +224,9 @@ Advanced options (experts only):
   --config-backtrace=no    disable stack backtraces (with -run or -bt)
   --config-bcheck=no       disable bounds checker (-b)
   --config-predefs=no      do not compile tccdefs.h, instead just include
-  --config-new_macho=no|yes force apple object format (autodetect osx <= 10)
   --config-new_dtags=yes   use new ELF DTAGs (DT_RUNPATH instead of DT_RPATH)
   --config-codesign=no     do not use codesign on apple to sign executables
-  --config-dwarf=x         use dwarf debug info instead of stabs (x=2..5)
+  --config-dwarf=x         default dwarf version for -g (x=2..5, 0: use stabs)
   --config-pie             let tcc generate position independent executables
 
 Cross build options (experimental):
@@ -320,7 +319,7 @@ fi
 
 case $targetos in
   Darwin)
-    confvars_set OSX dwarf=4
+    confvars_set OSX
     default_conf "codesign"
     DLLSUF=".dylib"
     if test -z "$build_cross"; then
@@ -330,12 +329,6 @@ case $targetos in
       fi
       tcc_usrinclude="`xcrun --show-sdk-path`/usr/include"
       default tcc_sysincludepaths "{B}/include:$tcc_usrinclude"
-      if test "${confvars%new_macho*}" = "${confvars}"; then
-          # if new_macho was not specified and (known) ver <= 10, use old (=no)
-          osxver=$(sw_vers -productVersion 2>/dev/null)  # X.Y.Z
-          osxver=${osxver%%.*}  # major version (or empty on sw_vers error)
-          [ "${osxver:-11}" -ge 11 ] || confvars_set new_macho=no
-      fi
     fi
     ;;
   *BSD*|DragonFly)
@@ -609,7 +602,6 @@ for v in $cpu $confvars ; do
     CONFIG_pic=yes)         print_num CONFIG_TCC_PIC 1 ;;
     CONFIG_new_dtags=yes)   print_num CONFIG_NEW_DTAGS 1 ;;
     CONFIG_codesign=yes)    print_num CONFIG_CODESIGN 1 ;;
-    CONFIG_new_macho=no)    print_num CONFIG_NEW_MACHO 0 ;;
     CONFIG_bcheck=no)       print_num CONFIG_TCC_BCHECK 0 ;;
     CONFIG_backtrace=no)    print_num CONFIG_TCC_BACKTRACE 0 ;;
     CONFIG_dwarf=*)         print_num CONFIG_DWARF_VERSION ${R#*=} ;;

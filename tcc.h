@@ -194,12 +194,6 @@ extern long double strtold (const char *__nptr, char **__endptr);
 #  define CONFIG_TCC_BCHECK 1 /* enable bound checking code */
 #endif
 
-#if defined CONFIG_NEW_MACHO && CONFIG_NEW_MACHO==0
-#  undef CONFIG_NEW_MACHO
-#else
-#  define CONFIG_NEW_MACHO 1 /* enable new macho code */
-#endif
-
 #if !(defined TCC_TARGET_PE || defined TCC_TARGET_MACHO)
 # define TARGETOS_Linux 1 /* for tccdefs_.h */
 #endif
@@ -1786,14 +1780,14 @@ dwarf_read_sleb128(unsigned char **ln, unsigned char *end)
 
 /* default dwarf version for "-gdwarf" */
 #ifdef TCC_TARGET_MACHO
-# define DEFAULT_DWARF_VERSION 2
+# define DEFAULT_DWARF_VERSION 4
 #else
 # define DEFAULT_DWARF_VERSION 5
 #endif
 
 /* default dwarf version for "-g". use 0 to emit stab debug infos */
 #ifndef CONFIG_DWARF_VERSION
-# define CONFIG_DWARF_VERSION 0
+# define CONFIG_DWARF_VERSION DEFAULT_DWARF_VERSION
 #endif
 
 #if defined TCC_TARGET_X86_64

@@ -61,8 +61,9 @@ static const char help[] =
     "  -soname      set name for shared library to be used at runtime\n"
     "  -Wl,-opt[=val]  set linker option (see tcc -hh)\n"
     "Debugger options:\n"
-    "  -g           generate stab runtime debug info\n"
-    "  -gdwarf[-x]  generate dwarf runtime debug info\n"
+    "  -g           generate runtime debug info (dwarf)\n"
+    "  -gdwarf[-x]  same with dwarf version x (2..5)\n"
+    "  -gstabs      generate stab runtime debug info\n"
 #ifdef TCC_TARGET_PE
     "  -g.pdb       create .pdb debug database\n"
 #endif

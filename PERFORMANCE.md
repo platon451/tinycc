@@ -101,9 +101,8 @@ In order of value for execution time:
    table grows now, stores the hashes, and the search for common suffixes is gone (it
    rarely found any; the object of `tcc.c` grows by 0.1%). Total compile time with
    40000 functions with distinct names 352 -> 56 ms, 80000 functions 1.7 -> 0.14 s;
-   no change for `tcc.c`. DWARF is the default for `-g` on macOS, but Linux and
-   Windows use stabs unless `-gdwarf` or `configure --dwarf=x` is used. Stabs is not
-   affected. Still superlinear: many struct types, because of the linear search in
+   no change for `tcc.c`. DWARF is the default for `-g` on all platforms now.
+   Still superlinear: many struct types, because of the linear search in
    `tcc_debug_find()` (20000 structs 0.1 s).
 2. **Jump tables for dense `switch`: done** for x86_64 and arm64 (`gcase_table()` in
    `tccgen.c`, `gen_switch_table()` in the backends). Used from 12 cases on. The
