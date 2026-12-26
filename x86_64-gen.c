@@ -1654,6 +1654,38 @@ ST_FUNC int gjmp_append(int n, int t)
     return t;
 }
 
+/* Jump to addr[value - min] if value - min < n, else (or if that address is
+   -1) to 't'. The table contains offsets relative to itself, and is located in
+   the code, so that relocations are not needed. */
+ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t)
+{
+    int r = vtop->r & VT_VALMASK, v = REG_VALUE(r), b = REX_BASE(r);
+    int i, holes, table;
+
+    for (holes = i = 0; i < n; ++i)
+        holes |= addr[i] == -1;
+    /* lea -min(r), %r11 */
+    o(0x8d44 | ll << 3 | b);
+    g(0x98 | v), gen_le32(-min);
+    /* cmp $n-1, %r11; ja t */
+    o(0xfb8141 | ll << 3), gen_le32(n - 1);
+    g(0x0f), t = gjmp2(0x87, t);
+    /* lea table(%rip), r */
+    o(0x8d48 | b << 2), g(0x05 | v << 3);
+    table = ind + 4 + 10 + (holes ? 5 : 0);
+    gen_le32(table - (ind + 4));
+    /* movslq (r,%r11,4), %r11 */
+    o(0x634e | b), g(0x1c), g(0x98 | v);
+    /* add r, %r11; jmp *%r11 */
+    o(0x0149 | b << 2), g(0xc3 | v << 3);
+    o(0xe3ff41);
+    if (holes)
+        i = ind, t = gjmp(t);
+    for (holes = i, i = 0; i < n; ++i)
+        gen_le32((addr[i] == -1 ? holes : addr[i]) - table);
+    return t;
+}
+
 ST_FUNC int gjmp_cond(int op, int t)
 {
         if (op & 0x100)

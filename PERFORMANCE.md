@@ -61,7 +61,7 @@ except for the last line):
 
 In order of value for execution time:
 
-1. **Jump tables for dense `switch`**, all platforms. See 2 below.
+1. **Jump tables for dense `switch`**: done after these measurements. See 2 below.
 2. **Direct compare and branch on arm64**: 25% in the loop above. See 5 below.
 3. **Honour the `register` keyword**, all platforms. It is ignored now. A one pass
    compiler does not know in advance whether the address of a variable is taken, but
@@ -101,10 +101,13 @@ In order of value for execution time:
    The hash table has a fixed number of buckets. 4x the functions cost 7x the extra
    `-g` time (5.6 -> 41 ms); the function takes 31% of the profile. Fix: grow the
    table and store the full hash to avoid the `memcmp`. Small, low risk.
-2. **Jump tables for dense `switch` (`gcase()` in `tccgen.c`), all platforms.**
-   Only compare chains and binary search are generated now, 2.5x slower than
-   clang -O0 above. Needs an indirect jump in each `*-gen.c`, and relocations
-   that work for PIC and PE. Medium.
+2. **Jump tables for dense `switch`: done** for x86_64 and arm64 (`gcase_table()` in
+   `tccgen.c`, `gen_switch_table()` in the backends). Used from 12 cases on. The
+   bytecode interpreter went from 4.5 to 2.7 ms on arm64. Compared with
+   the compares used before, for unpredictable values: 12 cases 1.15x, 32 cases 1.5x,
+   128 cases 2.1x faster. With fewer cases, or values in a pattern that the CPU can
+   learn, compares are faster (up to 2x), because an indirect jump is predicted
+   worse. Not timed on x86_64.
 3. **Bound checking with several arrays (`lib/bcheck.c`), all platforms with -b.**
    Only the last region is checked quickly, any other one restructures the splay
    tree. Same loop: one array 92 ms, two arrays 180 ms, without -b 8 ms. Fix: a

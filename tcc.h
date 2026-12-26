@@ -1693,6 +1693,7 @@ ST_FUNC void gen_vla_result(int addr);
 #endif
 ST_FUNC void gen_cvt_sxtw(void);
 ST_FUNC void gen_cvt_csti(int t);
+ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t);
 #endif
 
 /* ------------ arm-gen.c ------------ */
@@ -1714,6 +1715,7 @@ ST_FUNC void gen_clear_cache(void);
 ST_FUNC void gen_cvt_sxtw(void);
 ST_FUNC void gen_cvt_csti(int t);
 ST_FUNC void gen_increment_tcov (SValue *sv);
+ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t);
 #endif
 
 /* ------------ c67-gen.c ------------ */

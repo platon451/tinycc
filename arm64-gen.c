@@ -1674,6 +1674,34 @@ static void arm64_load_cmp(int r, SValue *sv)
     }
 }
 
+/* Jump to addr[value - min] if value - min < n, else (or if that address is
+   -1) to 't'. The table contains offsets relative to itself, and is located in
+   the code, so that relocations are not needed. */
+ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t)
+{
+    uint32_t a = intr(vtop->r & VT_VALMASK);
+    int i, dflt, table;
+
+    if (min) {
+        arm64_movimm(16, ll ? min : (uint32_t)min);
+        o(0x4b100011 | ll << 31 | a << 5); // sub x17,x(a),x16
+        a = 17;
+    }
+    arm64_movimm(16, n - 1);
+    o(0x6b10001f | ll << 31 | a << 5); // cmp x(a),x16
+    o(0x54000049); // b.ls .+8
+    dflt = ind;
+    t = gjmp(t);
+    o(0x10000090); // adr x16,.+16
+    o(0xb8a05a11 | a << 16); // ldrsw x17,[x16,w(a),uxtw #2]
+    o(0x8b110210); // add x16,x16,x17
+    o(0xd61f0200); // br x16
+    table = ind;
+    for (i = 0; i < n; ++i)
+        o((addr[i] == -1 ? dflt : addr[i]) - table);
+    return t;
+}
+
 ST_FUNC int gjmp_cond(int op, int t)
 {
     int bt = vtop->type.t & VT_BTYPE;

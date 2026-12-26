@@ -6971,6 +6971,36 @@ static void case_sort(struct switch_t *sw)
     }
 }
 
+#if defined TCC_TARGET_X86_64 || defined TCC_TARGET_ARM64
+/* use a jump table if there are enough cases, and at least 1/4 of the table
+   is used for them. With fewer cases compares are often faster, because they
+   are easier to predict than an indirect jump. */
+static int gcase_table(struct case_t **base, int len, int *dsym)
+{
+    int64_t min = base[0]->v1, v;
+    uint64_t n = (uint64_t)base[len - 1]->v2 - min;
+    int ll = (vtop->type.t & VT_BTYPE) == VT_LLONG;
+    int i, *addr;
+
+    if (len < 12 || n >= len * 4 || nocode_wanted
+        /* 'min' must fit into an instruction on x86_64 */
+        || (ll && (min > 0x7fffffff || min < -0x7fffffff)))
+        return 0;
+    ++n;
+    addr = tcc_malloc(n * sizeof *addr);
+    memset(addr, -1, n * sizeof *addr);
+    for (i = 0; i < len; ++i)
+        for (v = base[i]->v1 - min; v <= base[i]->v2 - min; ++v)
+            addr[v] = base[i]->ind;
+    *dsym = gen_switch_table(ll, min, addr, n, *dsym);
+    tcc_free(addr);
+    CODE_OFF();
+    return 1;
+}
+#else
+#define gcase_table(base, len, dsym) 0
+#endif
+
 static int gcase(struct case_t **base, int len, int dsym)
 {
     struct case_t *p;
@@ -6980,6 +7010,8 @@ static int gcase(struct case_t **base, int len, int dsym)
     if (t != VT_LLONG)
         t = VT_INT;
     while (len) {
+        if (gcase_table(base, len, &dsym))
+            break;
         /* binary search while len > 8, else linear */
         l2 = len > 8 ? len/2 : 0;
         p = base[l2];
