@@ -204,6 +204,7 @@ endif
 174_win32_api.test: FLAGS += -lsynchronization
 175_c23_decl.test: FLAGS += -std=c23
 176_c23_pp.test: FLAGS += -std=c23
+177_c23_tags.test: FLAGS += -std=c23
 170_pie.test: T1 = ( \
 	$(TCC) $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \

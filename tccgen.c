@@ -2471,13 +2471,87 @@ static int is_compatible_func(CType *type1, CType *type2)
 /* return true if type1 and type2 are the same.  If unqualified is
    true, qualifiers on the types are ignored.
  */
+static int compare_types(CType *type1, CType *type2, int unqualified);
+
+/* pairs of structs which are being compared */
+struct tag_pair {
+    struct tag_pair *prev;
+    Sym *s1, *s2;
+};
+
+/* C23: check if two struct/union/enum with the same tag have the same content */
+static int is_compatible_tag(Sym *s1, Sym *s2)
+{
+    static struct tag_pair *pairs;
+    struct tag_pair pair, *p;
+    Sym *f1, *f2;
+    int ret = 0;
+
+    if (s1 == s2)
+        return 1;
+    if (!IS_C23 || s1->c < 0 || s2->c < 0
+        || (s1->type.t & ~VT_CONSTANT) != (s2->type.t & ~VT_CONSTANT))
+        return 0;
+    if (IS_ENUM(s1->type.t)) {
+        /* same enumerators, but maybe in different order */
+        int n = 0;
+        for (f1 = s1->next; f1; f1 = f1->next, n++) {
+            for (f2 = s2->next; f2; f2 = f2->next)
+                if (f1->v == f2->v && f1->enum_val == f2->enum_val)
+                    break;
+            if (!f2)
+                return 0;
+        }
+        for (f2 = s2->next; f2; f2 = f2->next)
+            n--;
+        return n == 0;
+    }
+    if (s1->c != s2->c || s1->r != s2->r)
+        return 0;
+    for (p = pairs; p; p = p->prev)
+        if (p->s1 == s1 && p->s2 == s2)
+            return 1;
+    pair.prev = pairs, pair.s1 = s1, pair.s2 = s2;
+    pairs = &pair;
+    for (f1 = s1->next, f2 = s2->next; f1 && f2; f1 = f1->next, f2 = f2->next) {
+        int anon = (f1->v & ~SYM_FIELD) >= SYM_FIRST_ANOM;
+        if (anon ? (f2->v & ~SYM_FIELD) < SYM_FIRST_ANOM : f1->v != f2->v)
+            break;
+        if (f1->c != f2->c
+            || ((f1->type.t ^ f2->type.t) & (VT_BITFIELD | VT_QUAL))
+            || ((f1->type.t & VT_BITFIELD)
+                && ((f1->type.t ^ f2->type.t) & VT_STRUCT_MASK)))
+            break;
+        if ((f1->type.t & VT_BTYPE) == VT_STRUCT
+            && (f2->type.t & VT_BTYPE) == VT_STRUCT
+            && (f1->type.ref->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM
+            && (f2->type.ref->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM) {
+            /* struct without tag */
+            if (!is_compatible_tag(f1->type.ref, f2->type.ref))
+                break;
+        } else if (!compare_types(&f1->type, &f2->type, 0))
+            break;
+    }
+    ret = !f1 && !f2;
+    pairs = pair.prev;
+    return ret;
+}
+
+/* same for types with a possibly different tag */
+static int is_same_tag(Sym *s1, Sym *s2)
+{
+    return s1 == s2
+        || (s1->v == s2->v && (s1->v & ~SYM_STRUCT) < SYM_FIRST_ANOM
+            && is_compatible_tag(s1, s2));
+}
+
 static int compare_types(CType *type1, CType *type2, int unqualified)
 {
     int bt1, t1, t2;
 
     if (IS_ENUM(type1->t)) {
         if (IS_ENUM(type2->t))
-            return type1->ref == type2->ref;
+            return is_same_tag(type1->ref, type2->ref);
         type1 = &type1->ref->type;
     } else if (IS_ENUM(type2->t))
         type2 = &type2->ref->type;
@@ -2515,7 +2589,7 @@ static int compare_types(CType *type1, CType *type2, int unqualified)
         type2 = pointed_type(type2);
         return is_compatible_types(type1, type2);
     } else if (bt1 == VT_STRUCT) {
-        return (type1->ref == type2->ref);
+        return is_same_tag(type1->ref, type2->ref);
     } else if (bt1 == VT_FUNC) {
         return is_compatible_func(type1, type2);
     } else {
@@ -4097,7 +4171,7 @@ static void struct_decl(CType *type, int u)
 {
     int v, c, size, align, flexible;
     int bit_size, bsize, bt, ut;
-    Sym *s, *ss, **ps;
+    Sym *s, *ss, **ps, *old = NULL;
     AttributeDef ad, ad1;
     CType type1, btype;
 
@@ -4149,8 +4223,18 @@ do_decl:
     if (tok == '{') {
         next();
         if (s->c != -1
-            && !(u == VT_ENUM && s->c == 0)) /* not yet defined typed enum */
-            tcc_error("struct/union/enum already defined");
+            && !(u == VT_ENUM && s->c == 0)) { /* not yet defined typed enum */
+            if (!IS_C23 || s->c < 0)
+                tcc_error("struct/union/enum already defined");
+            /* parse it as other type and compare below */
+            old = s;
+            type1.t = u | ut;
+            type1.ref = NULL;
+            s = sym_push(anon_sym++ | SYM_STRUCT, &type1, 0, bt ? 0 : -1);
+            s->r = 0;
+            type->t = s->type.t;
+            type->ref = s;
+        }
         s->c = -2;
         /* cannot be empty */
         /* non empty enums are not allowed */
@@ -4177,6 +4261,15 @@ do_decl:
                 if (bt && !in_range(ll, t.t))
 		    tcc_error("enumerator '%s' out of range of its type",
 			get_tok_str(v, NULL));
+                if (old) {
+                    /* the enumerators exist already */
+                    for (ss = old->next; ss; ss = ss->next)
+                        if (ss->v == v && ss->enum_val == ll)
+                            break;
+                    if (!ss)
+                        goto redefinition;
+                    v = anon_sym++;
+                }
                 ss = sym_push(v, &t, VT_CONST, 0);
                 ss->enum_val = ll;
                 *ps = ss, ps = &ss->next;
@@ -4349,7 +4442,20 @@ do_decl:
 	    check_fields(type, 0);
             struct_layout(type, &ad);
         }
-        if (debug_modes)
+        if (old) {
+            if (u == VT_ENUM) {
+                /* values are checked above */
+                for (ss = old->next, ps = &s->next; ss && *ps; ss = ss->next)
+                    ps = &(*ps)->next;
+                if (ss || *ps || old->type.t != s->type.t)
+                    goto redefinition;
+            } else if (!is_compatible_tag(old, s))
+        redefinition:
+                tcc_error("redefinition of '%s' with different content",
+                          get_tok_str(old->v & ~SYM_STRUCT, NULL));
+            type->t = old->type.t & ~VT_CONSTANT;
+            type->ref = old;
+        } else if (debug_modes)
             tcc_debug_fix_forw(tcc_state, type);
     }
 }
@@ -8236,8 +8342,14 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
     if (type->t & VT_VLA) {
         int a;
 
-        if (has_init)
-            tcc_error("variable length array cannot be initialized");
+        if (has_init) {
+            /* C23 allows only '{}' */
+            if (IS_C23 && tok == '{')
+                next();
+            if (tok != '}' || !IS_C23)
+                tcc_error("variable length array cannot be initialized");
+            next();
+        }
 
         if (NODATA_WANTED)
             goto no_alloc;
@@ -8262,6 +8374,13 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
         gen_vla_sp_save(addr);
         cur_scope->vla.loc = addr;
         cur_scope->vla.num++;
+        if (has_init) {
+            vpush_helper_func(TOK_memset);
+            vset(&char_pointer_type, VT_LOCAL | VT_LVAL, addr);
+            vpushi(0);
+            vpush_type_size(type, &a);
+            gfunc_call(3);
+        }
     } else if (has_init) {
  do_init:
         p.sec = sec;
