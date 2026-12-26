@@ -734,7 +734,6 @@ __CRT_INLINE long double __cdecl erfcl(long double x) {
 
 /* Following are math functions missing from msvcrt.dll, and not defined
  * in math.h or above.
- * In <stdlib.h>, still remaining: lldiv().
  */
 
 /* The product is exact in double.  Force the sum to odd when it is inexact,

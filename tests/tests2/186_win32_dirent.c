@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 #include <direct.h>
@@ -31,6 +32,7 @@ int main()
     closedir(d);
     printf("%d %d\n", opendir("dirent.tmp/x") == NULL, errno == ENOENT);
     printf("%d\n", getpid() > 0);
+    printf("%lld %lld\n", lldiv(-7LL << 40, 2LL << 40).quot, lldiv(-7, 2).rem);
     remove("dirent.tmp/f");
     _rmdir("dirent.tmp");
     return 0;
