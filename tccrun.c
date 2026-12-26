@@ -492,7 +492,7 @@ static int protect_pages(void *ptr, unsigned long length, int mode)
 #endif
 /* XXX: BSD sometimes dump core with bad system call */
 #if (defined TCC_TARGET_ARM && !TARGETOS_BSD) \
-    || defined TCC_TARGET_ARM64 || defined TCC_TARGET_RISCV64
+    || defined TCC_TARGET_ARM64
     if (mode == 0 || mode == 3) {
 #ifdef _WIN32
         FlushInstructionCache(GetCurrentProcess(), ptr, length);
@@ -1306,12 +1306,6 @@ static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
 #elif defined(__aarch64__)
     rc->ip = uc->uc_mcontext.pc;
     rc->fp = uc->uc_mcontext.regs[29];
-#elif defined(__riscv) && defined(__OpenBSD__)
-    rc->ip = uc->sc_sepc;
-    rc->fp = uc->sc_s[0];
-#elif defined(__riscv)
-    rc->ip = uc->uc_mcontext.__gregs[REG_PC];
-    rc->fp = uc->uc_mcontext.__gregs[REG_S0];
 #endif
 }
 
@@ -1494,25 +1488,6 @@ static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
             fp = ((addr_t *)fp)[0];
         }
         *paddr = ((addr_t *)fp)[1];
-    }
-    return 0;
-}
-
-#elif defined(__riscv)
-static int rt_get_caller_pc(addr_t *paddr, rt_frame *rc, int level)
-{
-    if (level == 0) {
-        *paddr = rc->ip;
-    } else {
-        addr_t fp = rc->fp;
-        while (1) {
-            if (fp < 0x1000)
-                return -1;
-            if (0 == --level)
-                break;
-            fp = ((addr_t *)fp)[-2];
-        }
-        *paddr = ((addr_t *)fp)[-1];
     }
     return 0;
 }

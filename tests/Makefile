@@ -315,7 +315,6 @@ CROSS-TGTS = \
  arm64-FreeBSD \
  arm64-NetBSD \
  arm64-OpenBSD \
- riscv64 \
  c67
 
 define CROSS-COMPILE

@@ -91,9 +91,6 @@ ifneq (-$(ARCH)-,-arm64-)
  SKIP += 139_arm64_errors.test
  SKIP += 140_arm64_extasm.test
 endif
-ifneq (-$(ARCH)-,-riscv64-)
- SKIP += 141_riscv_asm.test # riscv64 asm
-endif
 ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
  SKIP += 145_winarm64_interlocked.test
 endif
@@ -113,7 +110,6 @@ ARGS =
 # And some tests don't test the right thing with -run
 NORUN =
 42_function_pointer.test : NORUN = true
-# riscv64 asm tests validate encoding, raw regs may crash at runtime
 
 # Some tests might need different flags
 FLAGS =
@@ -182,7 +178,6 @@ endif
 128_run_atexit.test: FLAGS += -dt
 132_bound_test.test: FLAGS += -b
 140_arm64_extasm.test: GEN = $(GEN-TCC)
-141_riscv_asm.test: GEN = $(GEN-TCC)
 
 # TLS needs executable and pthread, not -run
 144_tls.test: FLAGS += -pthread

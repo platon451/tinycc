@@ -135,14 +135,4 @@ p100:
 #endif
 
 /* ---------------------------------------------- */
-#elif defined __riscv
-
-.globl _(alloca)
-_(alloca):
-    sub    sp, sp, a0
-    addi   sp, sp, -15
-    andi   sp, sp, -16
-    add    a0, sp, zero
-    ret
-
 #endif

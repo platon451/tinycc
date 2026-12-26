@@ -35,7 +35,7 @@ Run the uninstalled compiler from the build directory with explicit paths:
 ./tcc -B. -I./include -run file.c
 ```
 
-Cross compilers: `make cross-riscv64` builds `riscv64-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
+Cross compilers: `make cross-arm64` builds `arm64-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
 
 ### Adding a test
 

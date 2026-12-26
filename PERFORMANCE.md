@@ -129,7 +129,7 @@ In order of value for execution time:
   into a register before `cmp`/`add` instead of using a memory operand.
 - **arm64:** see 5. Every function reserves a 224 byte frame and has 5 `nop`s
   in the prolog of a small function.
-- **arm, riscv64:** only code size was compared (380 and 460 bytes for a sample that
+- **arm:** only code size was compared (380 bytes for a sample that
   takes 322 on x86_64, 247 on i386 and 504 on arm64). Needs hardware or an
   emulator for timing.
 - **Windows:** not timed. Item 4 is the first thing to measure.

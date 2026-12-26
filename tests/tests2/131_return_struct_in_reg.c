@@ -16,7 +16,7 @@ struct s8 {
     unsigned a, b;
 } g8 = { 0x12345678, 0x9abcdef0 };
 
-/* returned in 2 registers on riscv64 */
+/* returned in 2 registers on some targets */
 struct s16 {
     unsigned long long a, b;
 } g16 = { 0x123456789abcdef0ULL, 0xfedcba9876543210ULL };

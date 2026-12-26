@@ -65,16 +65,16 @@ generation (@pxref{Libtcc}).
 
 TCC supports the following target and platform combinations:
 
-@multitable @columnfractions .15 .10 .12 .11 .11 .18 .09
-@item @strong{OS} @tab @strong{i386} @tab @strong{x86-64} @tab @strong{ARM} @tab @strong{ARM64} @tab @strong{RISC-V 64} @tab @strong{C67}
-@item Linux     @tab yes @tab yes @tab yes   @tab yes @tab yes @tab yes
-@item macOS     @tab     @tab yes @tab       @tab yes @tab     @tab
-@item Windows   @tab yes @tab yes @tab WinCE @tab yes @tab     @tab
-@item Android   @tab yes @tab yes @tab yes   @tab yes @tab     @tab
-@item FreeBSD   @tab     @tab yes @tab       @tab yes @tab     @tab
-@item NetBSD    @tab     @tab yes @tab yes   @tab yes @tab     @tab
-@item OpenBSD   @tab yes @tab yes @tab       @tab yes @tab yes @tab
-@item DragonFly @tab     @tab yes @tab       @tab     @tab     @tab
+@multitable @columnfractions .15 .10 .12 .11 .11 .09
+@item @strong{OS} @tab @strong{i386} @tab @strong{x86-64} @tab @strong{ARM} @tab @strong{ARM64} @tab @strong{C67}
+@item Linux     @tab yes @tab yes @tab yes   @tab yes @tab yes
+@item macOS     @tab     @tab yes @tab       @tab yes @tab
+@item Windows   @tab yes @tab yes @tab WinCE @tab yes @tab
+@item Android   @tab yes @tab yes @tab yes   @tab yes @tab
+@item FreeBSD   @tab     @tab yes @tab       @tab yes @tab
+@item NetBSD    @tab     @tab yes @tab yes   @tab yes @tab
+@item OpenBSD   @tab yes @tab yes @tab       @tab yes @tab
+@item DragonFly @tab     @tab yes @tab       @tab     @tab
 @end multitable
 
 The TMS320C67xx (C67) target is a cross compiler for the digital signal
@@ -1044,7 +1044,7 @@ same as C.
 @item Identifiers are mostly the same as C.  The dot (@code{.}) is
 accepted as an identifier character in assembler code.  The dollar
 sign (@code{$}) is accepted with @option{-fdollars-in-identifiers},
-except in inline assembly on targets other than x86-64 and RISC-V 64.
+except in inline assembly on targets other than x86-64.
 
 @item 64-bit integer numbers are supported.
 
@@ -1179,11 +1179,11 @@ registers (@code{%r8}--@code{%r15}), and instructions such as
 @code{mfence}, @code{sfence}, and @code{endbr64} (Control-Flow
 Enforcement).
 
-@section ARM, ARM64 and RISC-V Assemblers
+@section ARM and ARM64 Assemblers
 @cindex assembler
 
-TCC also includes assemblers for the ARM (32-bit), ARM64 (AArch64) and
-RISC-V 64 targets.  These handle the same @file{.S} and @file{.s} file
+TCC also includes assemblers for the ARM (32-bit) and ARM64 (AArch64)
+targets.  These handle the same @file{.S} and @file{.s} file
 extensions and support the same inline assembly mechanism as the x86
 assemblers.
 

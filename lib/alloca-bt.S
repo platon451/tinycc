@@ -177,24 +177,4 @@ p100:
 #endif
 
 /* ---------------------------------------------- */
-#elif defined __riscv
-
-.globl _(__bound_alloca)
-_(__bound_alloca):
-    mv     a1, a0
-    sub    sp, sp, a0
-    addi   sp, sp, -16
-    andi   sp, sp, -16
-    add    a0, sp, zero
-    addi   sp,sp,-16
-    sd     s0,0(sp)
-    sd     ra,8(sp)
-    jal    _(__bound_new_region)
-    ld     s0,0(sp)
-    ld     ra,8(sp)
-    addi   sp,sp,16
-    add    a0, sp, zero
-    ret
-
-/* ---------------------------------------------- */
 #endif

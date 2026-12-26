@@ -191,8 +191,6 @@ static const char version[] =
 # endif
 #elif defined TCC_TARGET_ARM64
         "AArch64"
-#elif defined TCC_TARGET_RISCV64
-        "riscv64"
 #endif
 #ifdef TCC_TARGET_PE
         " Windows"

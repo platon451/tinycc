@@ -40,7 +40,7 @@
 #define LDBL_MAX_10_EXP 4932
 #define DECIMAL_DIG 21
 
-#elif defined __aarch64__ || defined __riscv
+#elif defined __aarch64__
 /*
  * Use values from:
  * gcc -dM -E -xc /dev/null | grep LDBL | sed -e "s/__//g"

@@ -34,15 +34,6 @@ __thread signed short tls_signed_short = -1234;
 __thread unsigned short tls_unsigned_short = 60000;
 __thread signed short tls_array[4] = { -1000, 2000, -3000, 4000 };
 
-#if defined __riscv && __riscv_xlen == 64
-typedef struct {
-    char padding[4096];
-    int value;
-} tls_large_type;
-
-__thread tls_large_type tls_large = { { 0 }, 123456 };
-#endif
-
 static int check_extra(int changed)
 {
     volatile int index = 2;
@@ -57,10 +48,6 @@ static int check_extra(int changed)
         || tls_array[1] != 2000 || tls_array[index] != -3000)
         return 1;
 
-#if defined __riscv && __riscv_xlen == 64
-    if (tls_large.value != 123456)
-        return 1;
-#endif
     return 0;
 }
 
