@@ -21,6 +21,13 @@ the win32 cross compilers (compile and link only, not run on Windows).
 - The address of an undefined weak symbol was not NULL if the image was relocated, or
   its base address above 2 GB. Test: `169_win32_image`.
 
+- `opendir`, `readdir`, `closedir` and `rewinddir` did not link, nor did
+  `_ftelli64`. Test `186_win32_dirent`. `unistd.h` declares `getpid` now.
+- A program which does `#define __attribute__(x)` silently lost `__declspec`,
+  e.g. `dllimport`. Test `184_win32_setjmp`.
+- SQLite 3.50.4 with its shell compiles and links (not run).
+  [#64766](https://savannah.nongnu.org/bugs/?64766)
+
 ## Confirmed
 
 Small:
@@ -33,7 +40,7 @@ Small:
 
 Medium:
 
-- [ ] Missing headers: `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
+- [ ] Missing headers: `ntdef.h`, `ntsecapi.h`, `security.h`, `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h`,
   `ole2.h`, `mmsystem.h`, `wincrypt.h`, `winsvc.h`, `dbghelp.h`, `winhttp.h`,
   `wininet.h`.
 - [ ] Not every system DLL has a `.def` file.
@@ -58,10 +65,12 @@ Only the titles were read; some may already be fixed.
 - [ ] [#66926](https://savannah.nongnu.org/bugs/?66926) `tcc -run` assumes the
   dynamic library is located in the current directory on Windows
 - [ ] [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC
-- [ ] [#64766](https://savannah.nongnu.org/bugs/?64766) fail to parse shell.c from
-  sqlite source code on windows
 - [ ] [#65443](https://savannah.nongnu.org/bugs/?65443) and
-  [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile
+  [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile.
+  The `minimal` build of a fork links with tcc if SChannel, CNG and resources are
+  disabled, `ntdef.h` and `ntsecapi.h` are stubbed, `shellapi.h` and `bcrypt.h`
+  are included by hand (our `windows.h` is always lean), and the libraries are
+  repeated on the command line. Not run.
 
 ## Not reproducible
 

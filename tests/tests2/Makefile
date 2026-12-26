@@ -82,6 +82,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 174_win32_api.test
  SKIP += 182_win32_headers.test
  SKIP += 184_win32_setjmp.test
+ SKIP += 186_win32_dirent.test
 endif
 
 # Some tests might need arguments
