@@ -488,7 +488,9 @@ and @code{auto} takes the type from the initializer.
 Also supported are attributes (@code{[[...]]}), @code{#embed} (but not within
 macro arguments), @code{__VA_OPT__}, functions declared as @code{f(...)}
 and repeated definitions of the same struct, union or enum.
-Not supported from C23 are @code{_BitInt} and decimal floating point types.
+@code{_BitInt} supports up to 64 bits.
+Not supported from C23 are the optional complex and decimal floating point
+types.
 
 @item -x[c|a|b|n]
 Specify content of next input file: respectively C, assembly, binary, or none.

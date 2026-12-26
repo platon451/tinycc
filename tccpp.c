@@ -587,6 +587,8 @@ ST_FUNC const char *get_tok_str(int v, CValue *cv)
     case TOK_CULONG:
     case TOK_CLLONG:
     case TOK_CULLONG:
+    case TOK_CBITINT:
+    case TOK_CUBITINT:
         /* XXX: not quite exact, but only useful for testing  */
         sprintf(p, "%llu", (unsigned long long)cv->i);
         break;
@@ -750,7 +752,7 @@ static int handle_stray_noerror(int err)
                     goto newl;
                 *--file->buf_ptr = '\r';
             }
-            if (err)
+            if (err && ch != 'u' && ch != 'U') /* \\u: see parse_ucn */
                 tcc_error("stray '\\' in program");
             /* may take advantage of 'BufferedFile.unget[4}' */
             return *--file->buf_ptr = '\\';
@@ -1053,6 +1055,8 @@ static inline int tok_size(const int *p)
     case TOK_CDOUBLE:
     case TOK_CLLONG:
     case TOK_CULLONG:
+    case TOK_CBITINT:
+    case TOK_CUBITINT:
         return 1 + 2;
     case TOK_CLDOUBLE:
         return 1 + LDOUBLE_WORDS;
@@ -1192,6 +1196,8 @@ static void tok_str_add2(TokenString *s, int t, CValue *cv)
     case TOK_CDOUBLE:
     case TOK_CLLONG:
     case TOK_CULLONG:
+    case TOK_CBITINT:
+    case TOK_CUBITINT:
 #if LONG_SIZE == 8
     case TOK_CLONG:
     case TOK_CULONG:
@@ -1278,6 +1284,8 @@ static inline void tok_get(int *t, const int **pp, CValue *cv)
     case TOK_CDOUBLE:
     case TOK_CLLONG:
     case TOK_CULLONG:
+    case TOK_CBITINT:
+    case TOK_CUBITINT:
 #if LONG_SIZE == 8
     case TOK_CLONG:
     case TOK_CULONG:
@@ -2683,7 +2691,7 @@ static void parse_number(const char *p)
         }
     } else {
         unsigned long long n, n1;
-        int lcount, ucount, ov = 0;
+        int lcount, ucount, wb = 0, ov = 0;
         const char *p1;
 
         /* integer number */
@@ -2732,6 +2740,10 @@ static void parse_number(const char *p)
                     tcc_error("two 'u's in integer constant");
                 ucount++;
                 ch = *p++;
+            } else if (t == 'W' && toup(*p) == 'B') {
+                wb = 1, lcount = 2;
+                ch = *++p;
+                p++;
             } else {
                 break;
             }
@@ -2767,7 +2779,7 @@ static void parse_number(const char *p)
 	if (lcount) {
             tok = TOK_CLONG;
             if (lcount == 2)
-                tok = TOK_CLLONG;
+                tok = wb && !pp_expr ? TOK_CBITINT : TOK_CLLONG;
 	}
 	if (ucount)
 	    ++tok; /* TOK_CU... */
@@ -2819,8 +2831,12 @@ static void next_nomacro(void)
     case '\\':
         /* first look if it is in fact an end of buffer */
         c = handle_stray(&p);
-        if (c == '\\')
+        if (c == '\\') {
+            cstr_reset(&tokcstr);
+            if (p[1] == 'u' || p[1] == 'U')
+                goto parse_ucn;
             goto parse_simple;
+        }
         if (c == CH_EOF) {
             TCCState *s1 = tcc_state;
             if (!(tok_flags & TOK_FLAG_BOL)) {
@@ -2954,9 +2970,23 @@ maybe_newline:
             cstr_cat(&tokcstr, (char *) p1, len);
             p--;
             PEEKC(c, p);
-            while (isidnum_table[c - CH_EOF] & (IS_ID|IS_NUM))
-            {
-                cstr_ccat(&tokcstr, c);
+        parse_ucn:
+            for (;;) {
+                if (c == '\\' && (p[1] == 'u' || p[1] == 'U')) {
+                    /* universal character name */
+                    PEEKC(c, p);
+                    for (h = 0, len = c == 'u' ? 4 : 8; len; len--) {
+                        PEEKC(c, p);
+                        t = isnum(c) ? c - '0' : toup(c) - 'A' + 10;
+                        if ((unsigned)t > 15)
+                            tcc_error("invalid universal character name");
+                        h = h * 16 + t;
+                    }
+                    cstr_u8cat(&tokcstr, h);
+                } else if (isidnum_table[c - CH_EOF] & (IS_ID|IS_NUM))
+                    cstr_ccat(&tokcstr, c);
+                else
+                    break;
                 PEEKC(c, p);
             }
             ts = tok_alloc(tokcstr.data, tokcstr.size);
@@ -3801,9 +3831,39 @@ static int macro_subst(
 }
 
 /* return next token with macro substitution */
+/* handle _Pragma("string"), get the next token */
+static void parse_pragma_operator(void)
+{
+    TCCState *s1 = tcc_state;
+    int saved_parse_flags = parse_flags;
+    const int *saved_macro_ptr;
+
+    next();
+    skip('(');
+    if (tok != TOK_STR)
+        expect("string constant");
+    saved_macro_ptr = macro_ptr;
+    tcc_open_bf(s1, file->filename, tokc.str.size);
+    memcpy(file->buffer, tokc.str.data, tokc.str.size);
+    file->buffer[tokc.str.size - 1] = '\n';
+    macro_ptr = NULL;
+    parse_flags = PARSE_FLAG_PREPROCESS | PARSE_FLAG_TOK_NUM
+        | PARSE_FLAG_TOK_STR | PARSE_FLAG_LINEFEED;
+    pragma_parse(s1);
+    parse_flags = saved_parse_flags;
+    macro_ptr = saved_macro_ptr;
+    tcc_close();
+    next();
+    skip(')');
+}
+
 /* return the keyword for C23 names, but not while preprocessing */
 static int c23_keyword(int t)
 {
+    if (t == TOK__Pragma && !(parse_flags & PARSE_FLAG_LINEFEED)) {
+        parse_pragma_operator();
+        return tok;
+    }
     if (IS_C23 && !(parse_flags & PARSE_FLAG_LINEFEED))
         switch (t) {
         case TOK_C23_bool: return TOK_BOOL;
@@ -3819,7 +3879,7 @@ static int c23_keyword(int t)
     return t;
 }
 
-#define IS_C23_KEYWORD(t) ((t) >= TOK_C23_bool && (t) <= TOK_C23_thread_local)
+#define IS_C23_KEYWORD(t) ((t) >= TOK_C23_bool && (t) <= TOK__Pragma)
 
 ST_FUNC void next(void)
 {

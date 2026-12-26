@@ -118,6 +118,8 @@
      DEF(TOK_C23_nullptr, "nullptr")
      DEF(TOK_C23_constexpr, "constexpr")
      DEF(TOK_C23_thread_local, "thread_local")
+     DEF(TOK__Pragma, "_Pragma")
+     DEF(TOK_BITINT, "_BitInt")
 
 /* special identifiers */
      DEF(TOK___FUNC__, "__func__")

@@ -126,6 +126,12 @@ int main(void)
     for (constexpr int K = 2; calls < K; calls++)
         printf("loop %d\n", K);
 
+    /* empty initializers */
+    int zi = {}, *zp = {};
+    double zd = {};
+    static long long zs = {};
+    printf("%d %d %g %lld\n", zi, zp == 0, zd, zs);
+
     /* nullptr */
     char *np = nullptr;
     int (*nf)(int) = nullptr;

@@ -1022,7 +1022,10 @@ struct filespec {
 #define VT_ENUM     (2 << VT_STRUCT_SHIFT) /* integral type is an enum really */
 #define VT_ENUM_VAL (3 << VT_STRUCT_SHIFT) /* integral type is an enum constant really */
 
+#define VT_BITINT   (7 << VT_STRUCT_SHIFT) /* C23 _BitInt, also has BIT_SIZE */
+
 #define IS_ENUM(t) ((t & VT_STRUCT_MASK) == VT_ENUM)
+#define IS_BITINT(t) ((t & (0x3f << VT_STRUCT_SHIFT | VT_BITFIELD)) == VT_BITINT)
 #define IS_ENUM_VAL(t) ((t & VT_STRUCT_MASK) == VT_ENUM_VAL)
 #define IS_UNION(t) ((t & (VT_STRUCT_MASK|VT_BTYPE)) == VT_UNION)
 
@@ -1130,8 +1133,10 @@ struct filespec {
 #define TOK_PPNUM   0xcd /* preprocessor number */
 #define TOK_PPSTR   0xce /* preprocessor string */
 #define TOK_LINENUM 0xcf /* line number info */
+#define TOK_CBITINT 0xd0 /* _BitInt constant */
+#define TOK_CUBITINT 0xd1
 
-#define TOK_HAS_VALUE(t) (t >= TOK_U8CHAR && t <= TOK_LINENUM)
+#define TOK_HAS_VALUE(t) (t >= TOK_U8CHAR && t <= TOK_CUBITINT)
 #define TOK_IS_STR(t) (t == TOK_STR || t == TOK_LSTR || (t >= TOK_U8STR && t <= TOK_U32STR))
 
 #define TOK_EOF       (-1)  /* end of file */

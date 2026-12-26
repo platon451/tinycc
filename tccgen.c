@@ -2515,10 +2515,13 @@ static int compare_types(CType *type1, CType *type2, int unqualified)
     }
 
     /* Default Vs explicit signedness only matters for char */
-    if ((t1 & VT_BTYPE) != VT_BYTE) {
+    if ((t1 & VT_BTYPE) != VT_BYTE || IS_BITINT(type1->t)) {
         t1 &= ~VT_DEFSIGN;
         t2 &= ~VT_DEFSIGN;
     }
+    if ((IS_BITINT(type1->t) || IS_BITINT(type2->t))
+        && ((type1->t ^ type2->t) & VT_STRUCT_MASK))
+        return 0;
     /* XXX: bitfields ? */
     if ((t1 & VT_ARRAY_MASK) && (t2 & VT_ARRAY_MASK)) {
         if ((t1 ^ t2) & ~VT_ARRAY_MASK)
@@ -2592,6 +2595,23 @@ static CType *composite_array_bounds(CType *ret, CType *a, CType *b)
 
 /* Check if OP1 and OP2 can be "combined" with operation OP, the combined
    type is stored in DEST if non-null (except for pointer plus/minus) . */
+/* return the type for _BitInt(n), which is stored as next larger integer.
+   For 64 it is the same as 'long long' */
+static int bitint_type(int n)
+{
+    if (n < 1 || n > 64)
+        tcc_error("width of _BitInt must be between 1 and 64");
+    return n == 64 ? VT_LLONG
+        : (n <= 8 ? VT_BYTE : n <= 16 ? VT_SHORT : n <= 32 ? VT_INT : VT_LLONG)
+          | VT_BITINT | n << (VT_STRUCT_SHIFT + 6);
+}
+
+/* number of bits of an integer type after promotion */
+static int int_width(int t)
+{
+    return IS_BITINT(t) ? BIT_SIZE(t) : (t & VT_BTYPE) == VT_LLONG ? 64 : 32;
+}
+
 static int combine_types(CType *dest, SValue *op1, SValue *op2, int op)
 {
     CType *type1, *type2, type;
@@ -2683,6 +2703,17 @@ static int combine_types(CType *dest, SValue *op1, SValue *op2, int op)
         } else {
             type.t = VT_FLOAT;
         }
+    } else if (IS_BITINT(t1) || IS_BITINT(t2)) {
+        /* the wider type wins, _BitInt isn't promoted to int */
+        int n1 = int_width(t1), n2 = int_width(t2);
+        int t = n1 > n2 || (n1 == n2 && !IS_BITINT(t1)) ? t1 : t2;
+        type.t = t & (VT_BTYPE | VT_LONG | VT_UNSIGNED);
+        if (IS_BITINT(t))
+            type.t |= t & VT_STRUCT_MASK;
+        else if ((t & VT_BTYPE) < VT_INT || (t & VT_BTYPE) == VT_BOOL)
+            type.t = VT_INT;
+        if (n1 == n2)
+            type.t |= (t1 | t2) & VT_UNSIGNED;
     } else if (bt1 == VT_LLONG || bt2 == VT_LLONG) {
         /* cast to biggest op */
         type.t = VT_LLONG | VT_LONG;
@@ -2805,6 +2836,15 @@ op_err:
         }
     std_op:
         t = t2 = combtype.t;
+        if (IS_BITINT(t)) {
+            /* calculate as int or long long, see below */
+            vswap();
+            gen_cast(&combtype);
+            vswap();
+            if (op_class != SHIFT_OP)
+                gen_cast(&combtype);
+            t = t2 = (BIT_SIZE(t) > 32 ? VT_LLONG : VT_INT) | (t & VT_UNSIGNED);
+        }
         /* special case for shifts and long long: we keep the shift as
            an integer */
         if (op_class == SHIFT_OP)
@@ -2840,6 +2880,8 @@ op_err:
             vtop->type.t = VT_INT;
         } else {
             vtop->type.t = t;
+            if (IS_BITINT(combtype.t))
+                gen_cast(&combtype);
         }
     }
     // Make sure that we have converted to an rvalue:
@@ -2940,6 +2982,20 @@ static void gen_cast(CType *type)
 
     if (IS_ENUM(type->t) && type->ref->c < 0)
         tcc_error("cast to incomplete type");
+
+    if (IS_BITINT(type->t)) {
+        dbt = type->t & (VT_BTYPE | VT_STRUCT_MASK | VT_UNSIGNED);
+        if (dbt != (vtop->type.t & (VT_BTYPE | VT_STRUCT_MASK | VT_UNSIGNED))) {
+            /* extend the lower bits */
+            bits = BIT_SIZE(dbt) > 32 ? 64 : 32;
+            gen_cast_s((bits == 64 ? VT_LLONG : VT_INT) | (dbt & VT_UNSIGNED));
+            vpushi(bits - BIT_SIZE(dbt));
+            gen_op(TOK_SHL);
+            vpushi(bits - BIT_SIZE(dbt));
+            gen_op(TOK_SAR);
+        }
+        goto done;
+    }
 
     dbt = type->t & (VT_BTYPE | VT_UNSIGNED);
     sbt = vtop->type.t & (VT_BTYPE | VT_UNSIGNED);
@@ -3368,6 +3424,11 @@ ST_FUNC void vstore(void)
     sbt = vtop->type.t & VT_BTYPE;
     dbt = ft & VT_BTYPE;
     verify_assign_cast(&vtop[-1].type);
+    if (IS_BITINT(ft)) {
+        CType type = vtop[-1].type;
+        gen_cast(&type);
+        sbt = dbt;
+    }
 
     if (sbt == VT_STRUCT) {
         /* if structure, only generate pointer */
@@ -4463,7 +4524,7 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
             } else {
                 if (bt != -1 || (st != -1 && u != VT_INT))
                     goto tmbt;
-                if ((t & VT_DEFSIGN) && (u == VT_VOID || u > VT_LLONG))
+                if ((t & VT_DEFSIGN) && (u == VT_VOID || (u & VT_BTYPE) > VT_LLONG))
                     goto tmbt;
                 bt = u;
             }
@@ -4473,6 +4534,13 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
             break;
         case TOK_VOID:
             u = VT_VOID;
+            goto basic_type;
+        case TOK_BITINT:
+            next();
+            skip('(');
+            u = bitint_type(expr_const());
+            if (tok != ')')
+                expect("')'");
             goto basic_type;
         case TOK_SHORT:
             u = VT_SHORT;
@@ -4711,7 +4779,7 @@ the_end:
     if ((t & (VT_TLS | VT_TYPEDEF)) == (VT_TLS | VT_TYPEDEF))
         tcc_error("'_Thread_local' used with 'typedef'");
     if (tcc_state->char_is_unsigned) {
-        if ((t & (VT_DEFSIGN|VT_BTYPE)) == VT_BYTE)
+        if ((t & (VT_DEFSIGN|VT_BTYPE)) == VT_BYTE && !IS_BITINT(t))
             t |= VT_UNSIGNED;
     }
     /* VT_LONG is used just as a modifier for VT_INT / VT_LLONG */
@@ -5405,6 +5473,15 @@ static int parse_adjacent_strings(void)
     }
 }
 
+/* push a constant with the type of vtop if that is a _BitInt */
+static void vpushi_bitint(int v)
+{
+    CType type = vtop->type;
+    vpushi(v);
+    if (IS_BITINT(type.t))
+        gen_cast(&type);
+}
+
 ST_FUNC void unary(void)
 {
     int n, t, align, size, r;
@@ -5467,6 +5544,14 @@ ST_FUNC void unary(void)
     case TOK_CULLONG:
         t = VT_LLONG | VT_UNSIGNED;
 	goto push_tokc;
+    case TOK_CBITINT:
+    case TOK_CUBITINT:
+        /* smallest type for the value */
+        t = tok == TOK_CUBITINT;
+        for (n = 1; n < 64 - !t && tokc.i >> n; n++)
+            ;
+        t = t ? bitint_type(n) | VT_UNSIGNED : bitint_type(n + 1);
+        goto push_tokc;
     case TOK_CFLOAT:
         t = VT_FLOAT;
 	goto push_tokc;
@@ -5611,7 +5696,7 @@ ST_FUNC void unary(void)
     case '~':
         next();
         unary();
-        vpushi(-1);
+        vpushi_bitint(-1);
         gen_op('^');
         break;
     case '+':
@@ -5623,7 +5708,7 @@ ST_FUNC void unary(void)
 	   where we really need an noop (otherwise -0.0 will be transformed
 	   into +0.0).  */
 	if (!is_float(vtop->type.t)) {
-	    vpushi(0);
+	    vpushi_bitint(0);
 	    gen_op('+');
 	}
         break;
@@ -5812,7 +5897,7 @@ ST_FUNC void unary(void)
 	if (is_float(vtop->type.t)) {
             gen_opif(TOK_NEG);
 	} else {
-            vpushi(0);
+            vpushi_bitint(0);
             vswap();
             gen_op('-');
         }
@@ -8061,7 +8146,10 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
         if (flags & DIF_HAVE_ELEM)
           skip(';');
         next();
-        decl_initializer(p, type, c, flags & ~DIF_HAVE_ELEM);
+        if (tok != '}' || !IS_C23)
+            decl_initializer(p, type, c, flags & ~DIF_HAVE_ELEM);
+        else if (!(flags & DIF_SIZE_ONLY))
+            vpushi(0), init_putv(p, type, c);
         skip('}');
 
     } else one_elem: if ((flags & DIF_SIZE_ONLY)) {

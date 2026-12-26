@@ -49,6 +49,7 @@
     #define __SIZEOF_LONG_LONG__ 8
     #define __LONG_LONG_MAX__ 0x7fffffffffffffffLL
     #define __CHAR_BIT__ 8
+    #define __BITINT_MAXWIDTH__ 64
     #define __CHAR16_TYPE__ unsigned short
     #define __CHAR32_TYPE__ unsigned int
     #define __STDC_UTF_16__ 1

@@ -12,6 +12,7 @@ i0 i1 5 4
 int double const int *
 11 15 0 4
 loop 2
+0 1 0 0
 1 1 1
 null 1 0
 nullptr_t char * 2

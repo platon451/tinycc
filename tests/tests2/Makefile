@@ -206,6 +206,7 @@ endif
 176_c23_pp.test: FLAGS += -std=c23
 177_c23_tags.test: FLAGS += -std=c23
 178_unicode_literals.test: FLAGS += -std=c23
+180_bitint.test: FLAGS += -std=c23
 170_pie.test: T1 = ( \
 	$(TCC) $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \
