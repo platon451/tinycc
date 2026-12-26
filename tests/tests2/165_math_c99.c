@@ -65,7 +65,8 @@ int main(void)
     int q;
 
     D(erf(0.5)); D(erf(-1.0)); D(erf(2.0)); D(erf(7.0));
-    D(erfc(0.1)); D(erfc(0.5)); D(erfc(-1.0)); D(erfc(2.0)); D(erfc(10.0));
+    D(erfc(0.1)); D(erfc(0.5)); D(erfc(-1.0)); D(erfc(2.0));
+    A(fabs(erfc(10.0) / 2.088487583762545e-45 - 1) < 1e-13);
     A(erf(one / zero) == 1 && erfc(-one / zero) == 2);
     A(isnan(erf(zero / zero)));
     A(fabs(erff(0.5f) - 0.5204998778) < 1e-7);

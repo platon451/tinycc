@@ -6,7 +6,7 @@ erfc(0.1)                    0.887537083982
 erfc(0.5)                    0.479500122187
 erfc(-1.0)                   1.84270079295
 erfc(2.0)                    0.00467773498105
-erfc(10.0)                   2.08848758376e-45
+fabs(erfc(10.0) / 2.088487583762545e-45 - 1) < 1e-13 ok
 erf(one / zero) == 1 && erfc(-one / zero) == 2 ok
 isnan(erf(zero / zero))      ok
 fabs(erff(0.5f) - 0.5204998778) < 1e-7 ok
