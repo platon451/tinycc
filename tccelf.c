@@ -1741,8 +1741,13 @@ redo:
 
             attr = put_got_entry(s1, reloc_type, sym_index);
 
-            if (reloc_type == R_JMP_SLOT)
+            if (reloc_type == R_JMP_SLOT) {
                 rel->r_info = ELFW(R_INFO)(attr->plt_sym, type);
+                /* not a call: the address of the function is used */
+                if (gotplt_entry == AUTO_GOTPLT_ENTRY
+                    && (s1->output_type & TCC_OUTPUT_EXE))
+                    attr->plt_addr = 1;
+            }
         }
     }
     if (++pass < 2)
@@ -3185,6 +3190,17 @@ static int elf_output_file(TCCState *s1, const char *filename)
                 relocate_plt(s1);
             /* relocate symbols in .dynsym now that final addresses are known */
             relocate_syms(s1, s1->dynsym, 2);
+            /* If the executable uses the address of a PLT entry as address of
+               the function then set it in the undefined dynamic symbol, which
+               makes the dynamic linker use it everywhere.  Otherwise function
+               pointers would not compare equal. */
+            for (i = 0; i < s1->nb_sym_attrs; i++) {
+                struct sym_attr *attr = &s1->sym_attrs[i];
+                ElfW(Sym) *sym = (ElfW(Sym) *)s1->dynsym->data + attr->dyn_index;
+                if (attr->plt_addr && attr->dyn_index
+                    && sym->st_shndx == SHN_UNDEF)
+                    sym->st_value = s1->plt->sh_addr + attr->plt_offset;
+            }
         }
 
         /* if building executable or DLL, then relocate each section

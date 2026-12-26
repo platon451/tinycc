@@ -665,6 +665,7 @@ struct sym_attr {
     int plt_sym;
     int dyn_index;
     unsigned char linker_sym:1;
+    unsigned char plt_addr:1; /* PLT entry is the address of the function */
 };
 
 struct TCCState {
