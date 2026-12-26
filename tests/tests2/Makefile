@@ -79,6 +79,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 166_win32_time.test
  SKIP += 169_win32_image.test
  SKIP += 172_win32_random.test
+ SKIP += 174_win32_api.test
 endif
 
 # Some tests might need arguments
@@ -199,6 +200,7 @@ endif
 # check that the DWARF low_pc values are different (RELA addends).
 169_win32_image.test: T1 = ( $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe )
 172_win32_random.test: FLAGS += -lbcrypt
+174_win32_api.test: FLAGS += -lsynchronization
 170_pie.test: T1 = ( \
 	$(TCC) $1 -o $*.exe && ./$*.exe && \
 	$(TCC) -pie $1 -o $*.exe && ./$*.exe && \

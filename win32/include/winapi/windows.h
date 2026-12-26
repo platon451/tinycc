@@ -104,6 +104,13 @@
 #endif
 #endif
 
+#include <synchapi.h>
+#include <sysinfoapi.h>
+#include <processthreadsapi.h>
+#include <fileapi.h>
+#include <ioapiset.h>
+#include <libloaderapi.h>
+
 //gr #include <stralign.h>
 
 #ifdef INC_OLE2
