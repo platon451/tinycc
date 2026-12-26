@@ -83,6 +83,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 182_win32_headers.test
  SKIP += 184_win32_setjmp.test
  SKIP += 186_win32_dirent.test
+ SKIP += 188_run_dll.test
 endif
 
 187_link_group.test: T1 = ( \
@@ -90,6 +91,10 @@ endif
     $(TCC) -c -DB $1 -o $*_b.o && $(TCC_LOCAL) -ar rcs $*_b.a $*_b.o && \
     $(TCC) $1 -Wl,--start-group $*_b.a $*_a.a -Wl,--end-group -o $*.exe && \
     ./$*.exe && rm -f $*_a.* $*_b.* $*.exe )
+
+188_run_dll.test: T1 = ( \
+    mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
+    $(TCC) -L$*.d -l$* -run $1 && rm -rf $*.d )
 
 # Some tests might need arguments
 ARGS =

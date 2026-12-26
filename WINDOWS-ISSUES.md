@@ -32,6 +32,10 @@ the win32 cross compilers (compile and link only, not run on Windows).
 - `ntdef.h` (small, our own), `ntsecapi.h`, `security.h`, `winioctl.h` and
   `secur32.def` were missing.
 
+- `tcc -run` did not search the `-L` directories for a DLL named in a `.def`
+  file. Test `188_run_dll`. Probably
+  [#66926](https://savannah.nongnu.org/bugs/?66926), whose text was not readable.
+
 ## Confirmed
 
 Small:
@@ -66,8 +70,6 @@ All platforms, but also affecting Windows:
 
 Only the titles were read; some may already be fixed.
 
-- [ ] [#66926](https://savannah.nongnu.org/bugs/?66926) `tcc -run` assumes the
-  dynamic library is located in the current directory on Windows
 - [ ] [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC
 - [ ] [#65443](https://savannah.nongnu.org/bugs/?65443) and
   [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile.

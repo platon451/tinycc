@@ -848,6 +848,21 @@ static void pe_free_imports(struct pe_info *pe)
 }
 
 /*----------------------------------------------------------------------------*/
+#ifdef TCC_IS_NATIVE
+/* -run: a DLL which was found through a .def file may be in a -L directory */
+static void *pe_run_load_dll(TCCState *s1, const char *name)
+{
+    HMODULE h = LoadLibraryA(name);
+    char path[1024];
+    int i;
+    for (i = 0; !h && i < s1->nb_library_paths; ++i) {
+        snprintf(path, sizeof path, "%s/%s", s1->library_paths[i], name);
+        h = LoadLibraryA(path);
+    }
+    return h;
+}
+#endif
+
 static void pe_build_imports(struct pe_info *pe)
 {
     int thk_ptr, ent_ptr, dll_ptr, sym_cnt, i;
@@ -918,7 +933,7 @@ static void pe_build_imports(struct pe_info *pe)
                 if (pe->type == PE_RUN) {
                     if (dllref) {
                         if ( !dllref->handle )
-                            dllref->handle = LoadLibraryA(dllref->name);
+                            dllref->handle = pe_run_load_dll(s1, dllref->name);
                         v = (ADDR3264)GetProcAddress(dllref->handle, ordinal?(char*)0+ordinal:name);
                     }
                     if (!v)
