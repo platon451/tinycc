@@ -34,3 +34,52 @@ jobs:
         call build-tcc.bat -c cl -t x86_64
         cd ..\tests
         call test-win32.bat all -k
+
+  # temporary: find out which image header setting is rejected
+  diag-win32:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+    - uses: actions/checkout@v4
+    - name: build
+      shell: cmd
+      run: |
+        cd win32
+        for /f "delims=" %%i in ('vswhere.exe -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" amd64
+        call build-tcc.bat -c cl -t x86_64
+    - name: matrix
+      shell: python
+      run: |
+        import subprocess, struct, itertools
+        open('h.c','w').write('#include <stdio.h>\nint main(){printf("hi\\n");return 0;}\n')
+        open('n.c','w').write('int _start(void){return 5;}\n')
+        def ver(os_, sub):
+            def f(d):
+                h = struct.unpack_from('<I', d, 60)[0] + 24
+                struct.pack_into('<HH', d, h+40, *os_); struct.pack_into('<HH', d, h+48, *sub)
+            return f
+        def run(name, src, opts, patch=None):
+            r = subprocess.run(['win32/tcc.exe', src, '-o', 't.exe'] + opts, capture_output=True, text=True)
+            if r.returncode: print('DIAG', name, 'tcc failed', r.stderr); return
+            d = bytearray(open('t.exe','rb').read())
+            if patch: patch(d)
+            open('u.exe','wb').write(d)
+            try:
+                r = subprocess.run(['./u.exe'], capture_output=True, text=True); print('DIAG %-34s rc=%x out=%r' % (name, r.returncode & 0xffffffff, r.stdout), flush=True)
+            except OSError as e: print('DIAG %-34s %s' % (name, e), flush=True)
+        o4 = ver((4,0),(4,0))
+        for src in 'h.c', 'n.c':
+            x = ['-nostdlib'] if src == 'n.c' else []
+            w = lambda *a: x + ['-Wl,-' + i for i in a]
+            run(src+' default', src, w())
+            run(src+' no-dynamicbase', src, w('no-dynamicbase'))
+            run(src+' no-high-entropy-va', src, w('no-high-entropy-va'))
+            run(src+' no-nxcompat', src, w('no-nxcompat'))
+            run(src+' no-tsaware', src, w('no-tsaware'))
+            run(src+' image-base=400000', src, w('image-base=400000'))
+            for v in (4,0),(5,2),(6,0),(6,1),(6,2),(6,3):
+                run(src+' os+sub %d.%d' % v, src, w(), ver(v, v))
+            run(src+' os 4.0 sub 10.0', src, w(), ver((4,0),(10,0)))
+            run(src+' os 10.0 sub 6.0', src, w(), ver((10,0),(6,0)))
+            run(src+' sub 10, no flags, low base', src, w('no-dynamicbase','no-nxcompat','no-tsaware','image-base=400000'))
+            run(src+' sub 4, no flags, low base', src, w('no-dynamicbase','no-nxcompat','no-tsaware','image-base=400000'), o4)
