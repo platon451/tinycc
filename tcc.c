@@ -178,12 +178,6 @@ static const char version[] =
         " Windows"
 #elif defined(TCC_TARGET_MACHO)
         " Darwin"
-#elif TARGETOS_FreeBSD || TARGETOS_FreeBSD_kernel
-        " FreeBSD"
-#elif TARGETOS_OpenBSD
-        " OpenBSD"
-#elif TARGETOS_NetBSD
-        " NetBSD"
 #else
         " Linux"
 #endif

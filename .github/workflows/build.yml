@@ -13,14 +13,6 @@ jobs:
     - name: make & test tcc (x86_64-linux)
       run: ./configure && make && make test -k
 
-  test-x86_64-osx:
-    runs-on: macos-15-intel
-    timeout-minutes: 2
-    steps:
-    - uses: actions/checkout@v4
-    - name: make & test tcc (x86_64-osx)
-      run: ./configure && make && make test -k
-
   test-aarch64-osx:
     runs-on: macos-15
     timeout-minutes: 2

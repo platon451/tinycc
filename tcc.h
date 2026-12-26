@@ -168,6 +168,8 @@ extern long double strtold (const char *__nptr, char **__endptr);
 
 #if defined TCC_TARGET_ARM64 && !defined TCC_TARGET_MACHO
 # error arm64 is supported on macOS only
+#elif defined TCC_TARGET_X86_64 && defined TCC_TARGET_MACHO
+# error x86_64 is not supported on macOS
 #endif
 
 /* only native compiler supports -run */
@@ -198,12 +200,7 @@ extern long double strtold (const char *__nptr, char **__endptr);
 #  define CONFIG_NEW_MACHO 1 /* enable new macho code */
 #endif
 
-#if defined TARGETOS_OpenBSD \
-    || defined TARGETOS_FreeBSD \
-    || defined TARGETOS_NetBSD \
-    || defined TARGETOS_FreeBSD_kernel
-# define TARGETOS_BSD 1
-#elif !(defined TCC_TARGET_PE || defined TCC_TARGET_MACHO)
+#if !(defined TCC_TARGET_PE || defined TCC_TARGET_MACHO)
 # define TARGETOS_Linux 1 /* for tccdefs_.h */
 #endif
 
@@ -215,8 +212,7 @@ extern long double strtold (const char *__nptr, char **__endptr);
 
 /* No ten-byte long doubles on window and macos except in
    cross-compilers made by a mingw-GCC */
-#if defined TCC_TARGET_PE \
-    || (defined TCC_TARGET_MACHO && defined TCC_TARGET_ARM64)
+#if defined TCC_TARGET_PE || defined TCC_TARGET_MACHO
 # define TCC_USING_DOUBLE_FOR_LDOUBLE 1
 #endif
 
@@ -1719,7 +1715,7 @@ ST_FUNC void tcc_debug_typedef(TCCState *s1, Sym *sym);
 ST_FUNC void tcc_debug_stabn(TCCState *s1, int type, int value);
 ST_FUNC void tcc_debug_fix_forw(TCCState *s1, CType *t);
 
-#if !(defined ELF_OBJ_ONLY || defined TARGETOS_BSD)
+#ifndef ELF_OBJ_ONLY
 ST_FUNC void tcc_eh_frame_start(TCCState *s1);
 ST_FUNC void tcc_eh_frame_end(TCCState *s1);
 ST_FUNC void tcc_eh_frame_hdr(TCCState *s1, int final);

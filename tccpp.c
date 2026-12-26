@@ -3538,14 +3538,6 @@ static const char * const target_os_defs =
 #else
 # if defined TCC_TARGET_MACHO
     "__APPLE__\0"
-# elif TARGETOS_FreeBSD
-    "__FreeBSD__ 12\0"
-# elif TARGETOS_FreeBSD_kernel
-    "__FreeBSD_kernel__\0"
-# elif TARGETOS_NetBSD
-    "__NetBSD__\0"
-# elif TARGETOS_OpenBSD
-    "__OpenBSD__\0"
 # else
     "__linux__\0"
     "__linux\0"

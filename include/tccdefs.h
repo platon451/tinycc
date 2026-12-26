@@ -18,13 +18,8 @@
 
 #if __SIZEOF_POINTER__ == 4
     /* 32bit systems. */
-#if defined  __OpenBSD__
-    #define __SIZE_TYPE__ unsigned long
-    #define __PTRDIFF_TYPE__ long
-#else
     #define __SIZE_TYPE__ unsigned int
     #define __PTRDIFF_TYPE__ int
-#endif
     #define __ILP32__ 1
     #define __INT64_TYPE__ long long
 #elif __SIZEOF_LONG__ == 4
@@ -40,7 +35,7 @@
     #define __LP64__ 1
 # if defined __linux__
     #define __INT64_TYPE__ long
-# else /* APPLE, BSD */
+# else /* APPLE */
     #define __INT64_TYPE__ long long
 # endif
 #endif
@@ -82,34 +77,6 @@
     #define __declspec(x) __attribute__((x))
     #define __cdecl
 
-#elif defined __FreeBSD__
-    #define __GNUC__ 9
-    #define __GNUC_MINOR__ 3
-    #define __GNUC_PATCHLEVEL__ 0
-    #define __GNUC_STDC_INLINE__ 1
-    #define __NO_TLS 1
-    #define __RUNETYPE_INTERNAL 1
-# if __SIZEOF_POINTER__ == 8
-    #define __SIZEOF_SIZE_T__ 8
-    #define __SIZEOF_PTRDIFF_T__ 8
-#else
-    #define __SIZEOF_SIZE_T__ 4
-    #define __SIZEOF_PTRDIFF_T__ 4
-# endif
-
-#elif defined __FreeBSD_kernel__
-
-#elif defined __NetBSD__
-    #define __GNUC__ 4
-    #define __GNUC_MINOR__ 1
-    #define __GNUC_PATCHLEVEL__ 0
-    #define _Pragma(x)
-    #define __ELF__ 1
-
-#elif defined __OpenBSD__
-    #define __GNUC__ 4
-    #define _ANSI_LIBRARY 1
-
 #elif defined __APPLE__
     /* emulate APPLE-GCC to make libc's headerfiles compile: */
     #define __GNUC__ 4   /* darwin emits warning on GCC<4 */
@@ -131,10 +98,8 @@
 #endif
 
     /* Some derived integer types needed to get stdint.h to compile correctly on some platforms */
-#ifndef __NetBSD__
     #define __UINTPTR_TYPE__ unsigned __PTRDIFF_TYPE__
     #define __INTPTR_TYPE__ __PTRDIFF_TYPE__
-#endif
     #define __INT32_TYPE__ int
 
 #if !defined _WIN32

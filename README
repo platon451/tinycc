@@ -27,14 +27,13 @@ Features:
 Documentation:
 -------------
 
-1) Installation on Linux, BSD variants or macOS hosts:
+1) Installation on Linux or macOS hosts:
 
    ./configure
    make
    make test
    make install
 
-   Notes: On BSD hosts, gmake should be used instead of make.
    For Windows read tcc-win32.txt.
 
 makeinfo must be installed to compile the doc.  By default, tcc is

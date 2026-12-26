@@ -1139,30 +1139,6 @@ static int tcc_add_binary(TCCState *s1, int flags, const char *filename, int fd)
     return ret;
 }
 
-/* OpenBSD: choose latest from libxxx.so.x.y versions */
-#if defined TARGETOS_OpenBSD && !defined _WIN32
-#include <glob.h>
-static int tcc_glob_so(TCCState *s1, const char *pattern, char *buf, int size)
-{
-    const char *star;
-    glob_t g;
-    char *p;
-    int i, v, v1, v2, v3;
-
-    star = strchr(pattern, '*');
-    if (!star || glob(pattern, 0, NULL, &g))
-        return -1;
-    for (v = -1, i = 0; i < g.gl_pathc; ++i) {
-        p = g.gl_pathv[i];
-        if (2 != sscanf(p + (star - pattern), "%d.%d.%d", &v1, &v2, &v3))
-            continue;
-        if ((v1 = v1 * 1000 + v2) > v)
-            v = v1, pstrcpy(buf, size, p);
-    }
-    globfree(&g);
-    return v;
-}
-#endif
 
 static int guess_filetype(const char *filename)
 {
@@ -1192,12 +1168,6 @@ static int guess_filetype(const char *filename)
 ST_FUNC int tcc_add_file_internal(TCCState *s1, const char *filename, int flags)
 {
     int fd;
-
-#if defined TARGETOS_OpenBSD && !defined _WIN32
-    char buf[1024];
-    if (tcc_glob_so(s1, filename, buf, sizeof buf) >= 0)
-        filename = buf;
-#endif
 
     if (0 == (flags & AFF_TYPE_MASK))
         flags |= guess_filetype(filename);
@@ -1277,8 +1247,6 @@ LIBTCCAPI int tcc_add_library(TCCState *s, const char *libraryname)
         "%s/%s.def", "%s/lib%s.def", "%s/%s.dll", "%s/lib%s.dll",
 #elif defined TCC_TARGET_MACHO
         "%s/lib%s.dylib", "%s/lib%s.tbd",
-#elif defined TARGETOS_OpenBSD
-        "%s/lib%s.so.*",
 #else
         "%s/lib%s.so",
 #endif
@@ -1755,12 +1723,6 @@ static const char dumpmachine_str[] =
     "mingw32"
 #elif defined(TCC_TARGET_MACHO)
     "apple-darwin"
-#elif TARGETOS_FreeBSD || TARGETOS_FreeBSD_kernel
-    "freebsd"
-#elif TARGETOS_OpenBSD
-    "openbsd"
-#elif TARGETOS_NetBSD
-    "netbsd"
 #elif CONFIG_TCC_MUSL
     "linux-musl"
 #else

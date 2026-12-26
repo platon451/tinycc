@@ -13,7 +13,7 @@ make test                   # everything (CI uses `make test -k`)
 make help                   # further targets
 ```
 
-Use `gmake` on BSD. Windows uses `win32/build-tcc.bat` and `tests/test-win32.bat` (see `win32/tcc-win32.txt`). Out-of-tree builds work: run `/path/to/tinycc/configure` from another directory.
+Windows uses `win32/build-tcc.bat` and `tests/test-win32.bat` (see `win32/tcc-win32.txt`). Out-of-tree builds work: run `/path/to/tinycc/configure` from another directory.
 
 Tests:
 
@@ -49,7 +49,7 @@ The "Developer's guide" chapter of `tcc-doc.texi` documents the lexer, type enco
 
 `nocode_wanted` in `tccgen.c` suppresses output while parsing continues (unevaluated operands, dead code, outside functions). Any new code generation path must respect it.
 
-Supported targets: x86_64 (Linux, Windows, macOS, BSD) and arm64 (macOS only). Other targets of upstream TinyCC were removed.
+Supported targets: x86_64 (Linux, Windows) and arm64 (macOS). Other targets of upstream TinyCC were removed.
 
 **Backends** are per CPU:
 - `*-gen.c`: instruction selection and calling convention (`load`, `store`, `gfunc_call`, `gfunc_prolog`, `gen_opi`, ...)

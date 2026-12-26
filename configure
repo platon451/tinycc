@@ -233,7 +233,7 @@ Advanced options (experts only):
 Cross build options (experimental):
   --cpu=CPU                target CPU [$cpu]
   --targetos=...           target OS (Darwin,WIN32,Android/Termux) [$targetos]
-  --os-release=x.y.z       target os release x.y.z [$os_release] (with BSD systems)
+  --os-release=x.y.z       target os release x.y.z [$os_release]
   --cross-prefix=PREFIX    use PREFIX for compile tools [$cross_prefix]
 EOF
 exit 1
@@ -313,6 +313,10 @@ if test "$cpu" = "arm64" && test "$targetos" != "Darwin"; then
   echo "arm64 is supported on macOS only"
   exit 1
 fi
+if test "$cpu" != "arm64" && test "$targetos" = "Darwin"; then
+  echo "macOS is supported on arm64 only"
+  exit 1
+fi
 
 case $targetos in
   Darwin)
@@ -333,14 +337,10 @@ case $targetos in
           [ "${osxver:-11}" -ge 11 ] || confvars_set new_macho=no
       fi
     fi
-    # on OSX M1 with --cpu=x86_64, build a tcc to run under rosetta entirely
-    if test "$cpu" = x86_64 && test "$cpu_sys" = arm64; then
-        CFLAGS="$CFLAGS -arch $cpu"
-        LDFLAGS="$LDFLAGS -arch $cpu"
-    fi
     ;;
-  DragonFly|OpenBSD|FreeBSD|NetBSD)
-    confvars_set BSD ldl=no
+  *BSD*|DragonFly)
+    echo "Unsupported OS '$targetos'"
+    exit 1
     ;;
   Android|Termux)
     if test "$targetos" = "Termux"; then
@@ -595,19 +595,6 @@ for v in $cpu $confvars ; do
     CONFIG_WIN32=yes)       print_num TCC_TARGET_PE 1 ;;
     CONFIG_OSX=yes)         print_num TCC_TARGET_MACHO 1 ;;
     CONFIG_Android=yes)     print_num TARGETOS_ANDROID 1 ;;
-    CONFIG_BSD=yes)         print_num TARGETOS_$targetos 1
-      case "$targetos" in
-        FreeBSD)    default tcc_elfinterp "/libexec/ld-elf.so.1";;
-        FreeBSD_kernel)
-          case "$cpu" in
-          x86_64)   default tcc_elfinterp "/lib/ld-kfreebsd-x86-64.so.1";;
-          *)        default tcc_elfinterp "/lib/ld.so.1";;
-          esac ;;
-        DragonFly)  default tcc_elfinterp "/usr/libexec/ld-elf.so.2";;
-        NetBSD)     default tcc_elfinterp "/usr/libexec/ld.elf_so";;
-        OpenBSD)    default tcc_elfinterp "/usr/libexec/ld.so";;
-      esac
-      ;;
     CONFIG_uClibc=yes)      print_num CONFIG_TCC_UCLIBC 1
       default tcc_elfinterp "/lib/ld-uClibc.so.0"
       ;;

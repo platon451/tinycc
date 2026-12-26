@@ -61,12 +61,6 @@ ifeq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 147_tls_shared.test # no ELF shared library TLS
  SKIP += 148_linker_symbols.test # ELF linker tests
 endif
-ifneq (,$(filter OpenBSD FreeBSD NetBSD DragonFly,$(TARGETOS)))
- SKIP += 106_versym.test # no pthread_condattr_setpshared
- SKIP += 114_bound_signal.test # libc problem signal/fork
- SKIP += 116_bound_setjmp2.test # No TLS_FUNC/TLS_VAR in bcheck.c
- SKIP += 144_tls.test 146_tls_extern.test 147_tls_shared.test # No tls support
-endif
 ifeq ($(CONFIG_OSX),yes)
  SKIP += 144_tls.test 146_tls_extern.test 147_tls_shared.test # TLS runtime not supported on Mach-O
  SKIP += 148_linker_symbols.test # ELF linker tests

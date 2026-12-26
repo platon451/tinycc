@@ -221,9 +221,6 @@ LIBTCCAPI int tcc_run(TCCState *s1, int argc, char **argv)
 #if defined(__APPLE__)
     extern char ***_NSGetEnviron(void);
     char **envp = *_NSGetEnviron();
-#elif defined(__OpenBSD__) || defined(__NetBSD__)  || defined(__FreeBSD__)
-    extern char **environ;
-    char **envp = environ;
 #else
     char **envp = environ;
 #endif
@@ -1203,9 +1200,7 @@ static int rt_error(rt_frame *f, const char *fmt, ...)
 
 #ifndef _WIN32
 # include <signal.h>
-# ifndef __OpenBSD__
 #  include <sys/ucontext.h>
-# endif
 #else
 # define ucontext_t CONTEXT
 #endif
@@ -1218,22 +1213,8 @@ static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
     rc->fp = uc->Rbp;
     rc->sp = uc->Rsp;
 #elif defined(__x86_64__)
-# if defined(__APPLE__)
-    rc->ip = uc->uc_mcontext->__ss.__rip;
-    rc->fp = uc->uc_mcontext->__ss.__rbp;
-# elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__DragonFly__)
-    rc->ip = uc->uc_mcontext.mc_rip;
-    rc->fp = uc->uc_mcontext.mc_rbp;
-# elif defined(__NetBSD__)
-    rc->ip = uc->uc_mcontext.__gregs[_REG_RIP];
-    rc->fp = uc->uc_mcontext.__gregs[_REG_RBP];
-# elif defined(__OpenBSD__)
-    rc->ip = uc->sc_rip;
-    rc->fp = uc->sc_rbp;
-# else
     rc->ip = uc->uc_mcontext.gregs[REG_RIP];
     rc->fp = uc->uc_mcontext.gregs[REG_RBP];
-# endif
 #elif defined(__aarch64__)
     // see:
     // /Library/Developer/CommandLineTools/SDKs/MacOSX11.1.sdk/usr/include/mach/arm/_structs.h

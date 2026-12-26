@@ -98,11 +98,7 @@ LDFLAGS_P = $(LDFLAGS)
 
 DEF-x86_64         = -DTCC_TARGET_X86_64
 DEF-x86_64-win32   = -DTCC_TARGET_X86_64 -DTCC_TARGET_PE
-DEF-x86_64-osx     = -DTCC_TARGET_X86_64 -DTCC_TARGET_MACHO
 DEF-arm64-osx      = -DTCC_TARGET_ARM64 -DTCC_TARGET_MACHO
-DEF-x86_64-FreeBSD = $(DEF-x86_64) -DTARGETOS_FreeBSD
-DEF-x86_64-NetBSD  = $(DEF-x86_64) -DTARGETOS_NetBSD
-DEF-x86_64-OpenBSD = $(DEF-x86_64) -DTARGETOS_OpenBSD
 
 ifeq ($(INCLUDED),no)
 # --------------------------------------------------------------------------
@@ -115,7 +111,7 @@ TCCDOCS = tcc.1 tcc-doc.html tcc-doc.info
 all: $(PROGS) $(TCCLIBS) $(TCCDOCS)
 
 # cross compiler targets to build
-TCC_X = x86_64 x86_64-win32 x86_64-osx arm64-osx
+TCC_X = x86_64 x86_64-win32 arm64-osx
 
 # cross libtcc1.a targets to build
 LIBTCC1_X = $(TCC_X)
@@ -178,7 +174,6 @@ CORE_FILES = tcc.c tcctools.c libtcc.c tccpp.c tccgen.c tccdbg.c tccelf.c tccasm
 CORE_FILES += tcc.h config.h libtcc.h tcctok.h
 x86_64_FILES = $(CORE_FILES) x86_64-gen.c x86_64-link.c i386-asm.c x86_64-asm.h i386-tok.h
 x86_64-win32_FILES = $(x86_64_FILES) tccpe.c
-x86_64-osx_FILES = $(x86_64_FILES) tccmacho.c
 arm64-osx_FILES = $(CORE_FILES) arm64-gen.c arm64-link.c arm64-asm.c arm64-tok.h tccmacho.c
 
 TCCDEFS_H$(subst yes,,$(CONFIG_predefs)) = tccdefs_.h
@@ -235,7 +230,7 @@ tcc$(EXESUF): tcc.o $(LIBTCC)
 
 # Cross Tiny C Compilers
 # (the TCCDEFS_H dependency is only necessary for parallel makes,
-# ala 'make -j x86_64-tcc x86_64-osx-tcc tcc', which would create multiple
+# ala 'make -j x86_64-tcc x86_64-win32-tcc tcc', which would create multiple
 # c2str.exe and tccdefs_.h files in parallel, leading to access errors.
 # This forces it to be made only once.  Make normally tracks multiple paths
 # to the same goals and only remakes it once, but that doesn't work over

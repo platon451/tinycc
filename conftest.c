@@ -12,10 +12,6 @@ const char *platform_macros[] = {
     "_WIN32",               "TCC_TARGET_PE",
     "__aarch64__",          "TCC_TARGET_ARM64",
     "__APPLE__",            "TCC_TARGET_MACHO",
-    "__FreeBSD__",          "TARGETOS_FreeBSD",
-    "__FreeBSD_kernel__",   "TARGETOS_FreeBSD_kernel",
-    "__OpenBSD__",          "TARGETOS_OpenBSD",
-    "__NetBSD__",           "TARGETOS_NetBSD",
     "__linux__",            "TARGETOS_Linux",
     "__ANDROID__",          "TARGETOS_ANDROID",
 
@@ -186,12 +182,6 @@ int _CRT_glob = 0;
 /* Define OS */
 #if defined (__linux__)
 # define TRIPLET_OS "linux"
-#elif defined (__FreeBSD__) || defined (__FreeBSD_kernel__)
-# define TRIPLET_OS "kfreebsd"
-#elif defined(__NetBSD__)
-# define TRIPLET_OS "netbsd"
-#elif defined(__OpenBSD__)
-# define TRIPLET_OS "openbsd"
 #elif defined(_WIN32)
 # define TRIPLET_OS "win32"
 #elif defined(__APPLE__)

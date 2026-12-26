@@ -68,13 +68,9 @@ TCC supports the following target and platform combinations:
 @multitable @columnfractions .15 .12 .11
 @item @strong{OS} @tab @strong{x86-64} @tab @strong{ARM64}
 @item Linux     @tab yes @tab
-@item macOS     @tab yes @tab yes
+@item macOS     @tab     @tab yes
 @item Windows   @tab yes @tab
 @item Android   @tab yes @tab
-@item FreeBSD   @tab yes @tab
-@item NetBSD    @tab yes @tab
-@item OpenBSD   @tab yes @tab
-@item DragonFly @tab yes @tab
 @end multitable
 
 For usage on Windows, see also @url{tcc-win32.txt}.
@@ -1239,14 +1235,14 @@ the target.  Standard PE sections are emitted (@code{.text},
 @cindex macOS
 
 TCC on macOS produces Mach-O executables and dynamic libraries
-(@code{.dylib}) for x86-64 and ARM64 (AArch64).  The files TCC writes
+(@code{.dylib}) for ARM64 (AArch64).  The files TCC writes
 always contain a single architecture.
 
 TCC can load Mach-O dynamic libraries and text-based stub files
 (@code{.tbd}) for linking against system frameworks.  Fat (universal)
 libraries are accepted, the slice matching the target being selected.
 
-Mach-O output uses dyld chained fixups on both x86-64 and ARM64.
+Mach-O output uses dyld chained fixups.
 
 @section Binary output
 @cindex binary output

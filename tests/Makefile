@@ -49,14 +49,6 @@ endif
 ifeq ($(CC_NAME),msvc)
 test.ref abitest : CC = gcc
 endif
-ifeq ($(TARGETOS),OpenBSD)
-dlltest: CFLAGS+=-fno-stack-protector
-endif
-ifneq (,$(filter FreeBSD NetBSD,$(TARGETOS)))
-  # test3 has dlsym problems
-  TESTS := $(filter-out test3,$(TESTS))
-  TESTS += test1
-endif
 
 RUN_TCC = -run $(TOPSRC)/tcc.c $(TCCFLAGS)
 DISAS = objdump -d
@@ -282,10 +274,6 @@ cross-test : tcctest.c
 CROSS-TGTS = \
  x86_64 \
  x86_64-win32 \
- x86_64-osx \
- x86_64-FreeBSD \
- x86_64-NetBSD \
- x86_64-OpenBSD \
  arm64-osx
 
 define CROSS-COMPILE
