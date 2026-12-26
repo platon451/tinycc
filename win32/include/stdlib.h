@@ -375,6 +375,9 @@ extern "C" {
   size_t __cdecl mbstowcs(wchar_t *_Dest,const char *_Source,size_t _MaxCount);
   _CRTIMP size_t __cdecl _mbstowcs_l(wchar_t *_Dest,const char *_Source,size_t _MaxCount,_locale_t _Locale);
   int __cdecl rand(void);
+#ifdef _CRT_RAND_S
+  _CRTIMP int __cdecl rand_s(unsigned int *_RandomValue);
+#endif
   _CRTIMP int __cdecl _set_error_mode(int _Mode);
   void __cdecl srand(unsigned int _Seed);
   double __cdecl strtod(const char *_Str,char **_EndPtr);
