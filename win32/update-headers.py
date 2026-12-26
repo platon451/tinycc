@@ -45,8 +45,10 @@ PATCHES = [
     ('userenv.h', 'SAFEARRAY', 'void'),
 ]
 
-# constants for other processors
-DROP = re.compile(r'#define (?:IMAGE_REL_(?!AMD64|I386|BASED)|EMARCH_).*\n')
+# constants for other processors, and error codes of special areas
+DROP = re.compile(r'#define (?:IMAGE_REL_(?!AMD64|I386|BASED)|EMARCH_|'
+    r'(?:CERTSRV|COMADMIN|COMQC|D2DERR|D3D\w*|DWRITE|DXGI|FWP|MSSIPOTF|NAP|OSS|'
+    r'SCARD|SCHED|SPAPI|TBS|WINCODEC|XACT|XENROLL)_\w+ +_\w+_TYPEDEF_).*\n')
 
 def strip(s):
     """remove comments, blank lines and indentation, but keep the copyright notice"""
