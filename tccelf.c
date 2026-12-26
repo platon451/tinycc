@@ -1122,6 +1122,10 @@ static void sort_syms(TCCState *s1, Section *s)
 /* See: https://flapenguin.me/elf-dt-gnu-hash */
 #define	ELFCLASS_BITS (PTR_SIZE * 8)
 
+/* The dynamic linker shall find defined symbols, and undefined functions if
+   the address of the PLT entry is used (see sym_attr.plt_addr) */
+#define IN_GNU_HASH(sym) ((sym)->st_shndx != SHN_UNDEF || (sym)->st_value)
+
 static Section *create_gnu_hash(TCCState *s1)
 {
     int nb_syms, i, ndef, nbuckets, symoffset, bloom_size, bloom_shift;
@@ -1139,7 +1143,7 @@ static Section *create_gnu_hash(TCCState *s1)
     ndef = 0;
     p = (ElfW(Sym) *)dynsym->data;
     for(i = 0; i < nb_syms; i++, p++)
-        ndef += p->st_shndx != SHN_UNDEF;
+        ndef += IN_GNU_HASH(p);
 
     /* calculate gnu hash sizes and fill header */
     nbuckets = ndef / 4 + 1;
@@ -1194,7 +1198,7 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
     p = (ElfW(Sym) *)dynsym->data;
     q = new_syms;
     for(i = 0; i < nb_syms; i++, p++) {
-        if (p->st_shndx == SHN_UNDEF) {
+        if (!IN_GNU_HASH(p)) {
             old_to_new_syms[i] = q - new_syms;
             *q++ = *p;
         }
@@ -1223,7 +1227,7 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
 
     p = (ElfW(Sym) *)dynsym->data;
     for(i = 0; i < nb_syms; i++, p++)
-        if (p->st_shndx != SHN_UNDEF) {
+        if (IN_GNU_HASH(p)) {
 	    int bucket = hash[i] % nbuckets;
 
 	    if (buck[bucket].first == -1)
@@ -1745,8 +1749,15 @@ redo:
                 rel->r_info = ELFW(R_INFO)(attr->plt_sym, type);
                 /* not a call: the address of the function is used */
                 if (gotplt_entry == AUTO_GOTPLT_ENTRY
-                    && (s1->output_type & TCC_OUTPUT_EXE))
-                    attr->plt_addr = 1;
+                    && (s1->output_type & TCC_OUTPUT_EXE)
+                    && s1->dynsym && attr->dyn_index) {
+                    ElfW(Sym) *dsym = (ElfW(Sym) *)s1->dynsym->data
+                        + attr->dyn_index;
+                    if (dsym->st_shndx == SHN_UNDEF) {
+                        attr->plt_addr = 1;
+                        dsym->st_value = 1; /* real value is set later */
+                    }
+                }
             }
         }
     }
@@ -3196,10 +3207,9 @@ static int elf_output_file(TCCState *s1, const char *filename)
                pointers would not compare equal. */
             for (i = 0; i < s1->nb_sym_attrs; i++) {
                 struct sym_attr *attr = &s1->sym_attrs[i];
-                ElfW(Sym) *sym = (ElfW(Sym) *)s1->dynsym->data + attr->dyn_index;
-                if (attr->plt_addr && attr->dyn_index
-                    && sym->st_shndx == SHN_UNDEF)
-                    sym->st_value = s1->plt->sh_addr + attr->plt_offset;
+                if (attr->plt_addr)
+                    ((ElfW(Sym) *)s1->dynsym->data)[attr->dyn_index].st_value
+                        = s1->plt->sh_addr + attr->plt_offset;
             }
         }
 
