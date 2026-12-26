@@ -99,6 +99,10 @@ ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
 endif
 ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 164_declspec_thread.test # PE only
+ SKIP += 166_win32_time.test
+endif
+ifeq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
+ SKIP += 165_math_c99.test # rint() uses x87 asm
 endif
 
 # Some tests might need arguments
@@ -117,6 +121,7 @@ FLAGS =
 ifneq (-$(CONFIG_WIN32)-,-yes-)
 22_floating_point.test: FLAGS += -lm
 24_math_library.test: FLAGS += -lm
+165_math_c99.test: FLAGS += -lm
 endif
 
 # These tests run several snippets from the same file one by one

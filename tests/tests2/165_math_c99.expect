@@ -1,0 +1,44 @@
+erf(0.5)                     0.520499877813
+erf(-1.0)                    -0.84270079295
+erf(2.0)                     0.995322265019
+erf(7.0)                     1
+erfc(0.1)                    0.887537083982
+erfc(0.5)                    0.479500122187
+erfc(-1.0)                   1.84270079295
+erfc(2.0)                    0.00467773498105
+erfc(10.0)                   2.08848758376e-45
+erf(one / zero) == 1 && erfc(-one / zero) == 2 ok
+isnan(erf(zero / zero))      ok
+fabs(erff(0.5f) - 0.5204998778) < 1e-7 ok
+fabs(erfcf(0.5f) - 0.4795001222) < 1e-7 ok
+fabs(erfl(0.5L) - 0.5204998778130465) < 1e-15 ok
+fabs(erfcl(0.5L) - 0.4795001221869535) < 1e-15 ok
+remainder(5.0, 3.0)          -1
+remainder(-5.0, 3.0)         1
+remainder(5.0, 2.0)          1
+remainder(7.0, 2.0)          -1
+remainder(1e300, 7.0)        1
+isnan(remainder(one, zero))  ok
+remainderf(5.0f, 3.0f) == -1 && remainderl(5.0L, 3.0L) == -1 ok
+remquo(29.0, 3.0, &q)        -1
+(q & 7) == 2                 ok
+remquo(-29.0, 3.0, &q)       1
+q < 0 && (-q & 7) == 2       ok
+remquof(29.0f, 3.0f, &q) == -1 && (q & 7) == 2 ok
+remquol(29.0L, 3.0L, &q) == -1 && (q & 7) == 2 ok
+fma(2.0, 3.0, 4.0)           10
+fma(one + eps, one + eps, -(one + 2 * eps)) == 0x1p-104 ok
+fma(big, big, -one / zero) == -one / zero ok
+fma(0x1p-1074, 0.5, 0x1p-1074) == 0x1p-1073 ok
+fmaf(fone + feps, fone + feps, -(fone + 2 * feps)) == 0x1p-46f ok
+fmaf(0x1p-60f, 0x1p-1f, 0x1.000002p0f) == 0x1.000002p0f ok
+fmaf(0x1.000002p0f, 0x1.8p-1f, 0x1p-70f) == 0x1.800004p-1f ok
+fmal(2.0L, 3.0L, 4.0L) == 10 ok
+nearbyint(2.5)               2
+nearbyint(3.5)               4
+nearbyint(-1.2)              -1
+signbit(nearbyint(-0.3))     ok
+nearbyintf(2.5f) == 2 && nearbyintl(2.5L) == 2 ok
+copysignl(3.0L, -1.0L) == -3 ok
+fabs(atan2l(1.0L, 1.0L) - 0.785398163397448) < 1e-14 ok
+random: e08161ce9114af17
