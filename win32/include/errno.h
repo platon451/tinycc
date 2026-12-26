@@ -56,6 +56,9 @@ extern "C" {
 #define ENOLCK 39
 #define ENOSYS 40
 #define ENOTEMPTY 41
+#define EAFNOSUPPORT 102
+#define ELOOP 114
+#define EOVERFLOW 132
 
 #ifndef RC_INVOKED
 #if !defined(_SECURECRT_ERRCODE_VALUES_DEFINED)

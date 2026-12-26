@@ -1,0 +1,17 @@
+x -ab -f one -ftwo three four [abf:]: a b f=one f=two flag 0 rest three four
+x -a -- -b c [ab]: a flag 0 rest -b c
+x -az -b - c [ab]: a ?(z) b flag 0 rest - c
+x -a -f [:af:]: a :(f) flag 0 rest
+x --all y --file=1 --file 2 -l -l3 --level --level=4 z [af:l::]: a f=1 f=2 l l=3 l l=4 flag 0 rest y z
+x p -a q r -f 1 s -- -a [af:l::]: a f=1 flag 0 rest p q r s -a
+x --fla --nope --al --flag --fi 7 [af:l::]: ? ? a 0 f=7 flag 5 rest
+x --file [:af:]: :(f) flag 0 rest
+x -a y -a [+af:]: a flag 0 rest y -a
+x -a y -a [-af:]: a 1=y a flag 0 rest
+'/usr/lib' '/usr' 'lib'
+'/usr/' '/' 'usr'
+'usr' '.' 'usr'
+'/' '/' '/'
+'a/b//' 'a' 'b'
+'' '.' '.'
+0 0 1
