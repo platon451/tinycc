@@ -37,6 +37,8 @@ Run the uninstalled compiler from the build directory with explicit paths:
 
 Cross compilers: `make cross-x86_64-win32` builds `x86_64-win32-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
 
+`win32/include/winapi` is generated from mingw-w64 by `win32/update-headers.py`: put changes into its `PATCHES`, not into the headers.
+
 ### Adding a test
 
 Add `NN_name.c` and `NN_name.expect` to `tests/tests2/`; the Makefile picks them up by wildcard. Tests run with `-run` by default. Per-test flags, `NORUN`, custom commands (`T1`) and platform `SKIP`s are set in `tests/tests2/Makefile`. Tests using `-dt` (e.g. `60_errors_and_warnings.c`) hold many snippets in one file, each under `#elif defined test_xxx` and run separately; add compile-error cases there. By default `.expect` files are generated with the host C compiler, or with tcc itself for `-dt`/`-b` tests, so review those by hand.

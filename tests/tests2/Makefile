@@ -80,6 +80,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 169_win32_image.test
  SKIP += 172_win32_random.test
  SKIP += 174_win32_api.test
+ SKIP += 182_win32_headers.test
 endif
 
 # Some tests might need arguments

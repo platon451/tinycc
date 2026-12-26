@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Update win32/include/winapi from the mingw-w64 sources.
+
+usage: git clone --depth 1 -b v14.0.0 https://github.com/mingw-w64/mingw-w64
+       make cross-x86_64-win32
+       win32/update-headers.py mingw-w64
+
+Takes the headers in ROOTS and all they include, without comments, C++ and
+code for other processors.  Needs 'unifdef'.
+"""
+import os, re, shutil, subprocess, sys, tempfile
+
+ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
+    pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
+    shellapi tlhelp32 userenv winsafer ws2tcpip'''.split()
+
+UNIFDEF = '''-D_WIN32 -D_WIN64 -D__x86_64__ -D__x86_64 -U__cplusplus
+    -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__aarch64__ -U__arm64__ -U_ARM64_
+    -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
+    -U__WIDL__ -URC_INVOKED'''.split()
+
+# changes for tcc: file, old text, new text
+PATCHES = [
+    ('windows.h', '#include <_mingw.h>\n', '#include <_mingw.h>\n'
+        '#ifndef WIN32_LEAN_AND_MEAN\n#define WIN32_LEAN_AND_MEAN\n#endif\n'),
+    ('winnt.h', '#include <psdk_inc/intrin-impl.h>', '#include <intrin.h>'),
+    ('winbase.h', '#include <psdk_inc/intrin-impl.h>\n', ''),
+    ('winnt.h', '# include <x86intrin.h>\n', ''),
+    ('winnt.h', '#include <emmintrin.h>\n', ''),
+    # avoid large headers
+    ('windows.h', '#include <winnetwk.h>\n', ''),
+    ('windows.h', '#include <virtdisk.h>\n', ''),
+    ('winsafer.h', '#include <wincrypt.h>\n', 'typedef unsigned int ALG_ID;\n'),
+    ('userenv.h', '#include <wbemcli.h>\n', ''),
+    ('userenv.h', 'IWbemServices', 'void'),
+    ('userenv.h', 'IWbemClassObject', 'void'),
+    ('userenv.h', 'SAFEARRAY', 'void'),
+]
+
+# constants for other processors
+DROP = re.compile(r'#define (?:IMAGE_REL_(?!AMD64|I386|BASED)|EMARCH_).*\n')
+
+def strip(s):
+    """remove comments, blank lines and indentation, but keep the copyright notice"""
+    s = s.replace('\r', '')
+    notice = re.match(r'\s*(/\*.*?\*/\n)?', s, re.S).group(1) or ''
+    s = re.sub(r'("(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|/\*.*?\*/|//[^\n]*',
+               lambda m: m.group(1) or ' ', s[len(notice):], flags=re.S)
+    s = re.sub(r'(?<=\S)[ \t]{2,}', ' ', s)
+    s = re.sub(r'__MSABI_LONG\((\w+)\)', r'\1L', s)
+    s = re.sub(r'\s*\n\s*', '\n', s).lstrip()
+    return notice + DROP.sub('', s)
+
+win32 = os.path.dirname(os.path.abspath(__file__))
+headers = os.path.join(sys.argv[1], 'mingw-w64-headers')
+winapi = os.path.join(win32, 'include', 'winapi')
+tmp = os.path.realpath(tempfile.mkdtemp())
+
+for d in 'crt', 'include', 'include/psdk_inc':
+    out = os.path.join(tmp, 'psdk_inc' if 'psdk' in d else '')
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(os.path.join(headers, d)):
+        # the C runtime headers are not taken from mingw
+        if f.endswith('.h') and (d != 'crt' or f in
+                ('_bsd_types.h', '_mingw_unicode.h', '_timeval.h')):
+            shutil.copy(os.path.join(headers, d, f), out)
+for f, old, new in PATCHES:
+    f = os.path.join(tmp, f)
+    s = open(f, encoding='latin1', newline='').read().replace('\r', '')
+    assert old in s, (f, old)
+    open(f, 'w', encoding='latin1').write(s.replace(old, new))
+
+# let tcc list the needed files
+r = subprocess.run([win32 + '/../x86_64-win32-tcc', '-vv', '-c', '-', '-o',
+    tmp + '/out.o', '-nostdinc', '-I' + win32 + '/../include',
+    '-I' + win32 + '/include', '-I' + tmp], text=True, capture_output=True,
+    input=''.join('#include <%s.h>\n' % h for h in ROOTS))
+if r.returncode:
+    sys.exit(r.stderr)
+shutil.rmtree(winapi)
+for f in sorted(set(re.findall(r'[-=]> *(%s/.*\.h)' % re.escape(tmp), r.stdout))):
+    s = subprocess.run(['unifdef'] + UNIFDEF + [f], capture_output=True).stdout
+    out = os.path.join(winapi, os.path.relpath(f, tmp))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w', encoding='latin1', newline='').write(strip(s.decode('latin1')))
+shutil.rmtree(tmp)
