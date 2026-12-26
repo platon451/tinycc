@@ -8,8 +8,6 @@
 
 #include <_mingw.h>
 
-#pragma pack(push,_CRT_PACKING)
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -93,8 +91,9 @@ extern "C" {
 
   } _JUMP_BUFFER;
 #elif defined(__x86_64)
-  typedef _CRT_ALIGN(16) struct _SETJMP_FLOAT128 {
-    unsigned __int64 Part[2];
+  /* _Alignas, since programs may "#define __attribute__(x)" */
+  typedef struct _SETJMP_FLOAT128 {
+    _Alignas(16) unsigned __int64 Part[2];
   } SETJMP_FLOAT128;
 
 #define _JBLEN 16
@@ -132,8 +131,6 @@ extern "C" {
   typedef _JBTYPE jmp_buf[_JBLEN];
 #define _JMP_BUF_DEFINED
 #endif
-
-#pragma pack(pop)
 
 #if defined __x86_64__
   int _setjmp(jmp_buf _Buf, void *frame);
