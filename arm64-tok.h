@@ -706,6 +706,8 @@
 
 /* System instructions */
 #define ARM64_NOP         0xD503201FU
+/* b.(cond) .+8, with bit 4 set to mark it until gsym_addr() patches it */
+#define ARM64_BCOND_SKIP  0x54000050U
 #define ARM64_ISB         0xD50330DFU
 #define ARM64_DSB         0xD503309FU
 #define ARM64_DMB         0xD50330BFU

@@ -62,7 +62,7 @@ except for the last line):
 In order of value for execution time:
 
 1. **Jump tables for dense `switch`**: done after these measurements. See 2 below.
-2. **Direct compare and branch on arm64**: 25% in the loop above. See 5 below.
+2. **Direct compare and branch on arm64**: done after these measurements. See 5 below.
 3. **Honour the `register` keyword**, all platforms. It is ignored now. A one pass
    compiler does not know in advance whether the address of a variable is taken, but
    for `register` variables C forbids that. They could live in callee saved
@@ -121,9 +121,14 @@ In order of value for execution time:
    1611 of 1912 opens fail for `tcc.c`. Remembering missing paths left 412, with
    identical output, but gained only 3% here. File opening is usually slower on
    Windows, so measure there before deciding. Small.
-5. **Compare and branch on arm64 (`arm64_gen_opil()`, `gjmp_cond()`).**
-   Emits `cmp; cset; cbnz; b` where `cmp; b.cond` would do, as x86_64 already
-   do using `VT_CMP`. Medium, arm64 only.
+5. **Compare and branch on arm64: done** (`arm64_gen_opil()`, `gjmp_cond()`).
+   Was `cmp; cset; cbnz; b`, is now `cmp; b.cond; nop`, or `cmp; b.!cond; b` if the
+   target is more than 1 MB away. `gsym_addr()` selects that, since the distance is not
+   known before. Constants up to 12 bits (optionally shifted by 12) are compared
+   directly. tcc compiling itself takes 8% less time and its code is 6% smaller, matrix
+   multiplication -17%, sieve and `qsort` callback -8%. Two tight loops are slower,
+   at any alignment: linked list +13%, bytecode interpreter +7%. Always using
+   `b.!cond; b` avoids that, but gives only 3% for tcc and nothing for the matrix.
 6. **Loop layout (`block()` in `tccgen.c`), all platforms.** A `for` loop executes
    three jumps per iteration, because the increment is emitted before the body.
    Not recommended now: the hand written test above was often slower.
@@ -134,7 +139,7 @@ In order of value for execution time:
 
 - **x86_64:** already use flags directly for branches. Loads the right operand
   into a register before `cmp`/`add` instead of using a memory operand.
-- **arm64:** see 5. Every function reserves a 224 byte frame and has 5 `nop`s
+- **arm64:** every function reserves a 224 byte frame and has 5 `nop`s
   in the prolog of a small function.
 - **Windows:** not timed. Item 4 is the first thing to measure.
 - **macOS:** linking an executable costs about 12 ms on top of compiling a trivial

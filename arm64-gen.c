@@ -242,10 +242,25 @@ ST_FUNC void gsym_addr(int t_, int a_)
     while (t) {
         unsigned char *ptr = cur_text_section->data + t;
         uint32_t next = read32le(ptr);
+        uint32_t cond = t >= 4 ? read32le(ptr - 4) : 0;
+        uint32_t insn = a - t == 4 ? ARM64_NOP :
+                        ARM64_B | ((a - t) >> 2 & 0x3ffffff);
         if (a - t + 0x8000000 >= 0x10000000)
             tcc_error("branch out of range");
-        write32le(ptr, (a - t == 4 ? ARM64_NOP :
-                        ARM64_B | ((a - t) >> 2 & 0x3ffffff)));
+        if ((cond & ~15) == ARM64_BCOND_SKIP) {
+            /* conditional jump from gjmp_cond() */
+            uint32_t d = a - (t - 4);
+            if (a - t == 4)
+                cond = ARM64_NOP;
+            else if (d + 0x100000 < 0x200000) {
+                cond = 0x54000000 | (d >> 2 & 0x7ffff) << 5
+                    | ((cond & 15) ^ 1); // b.(cond) a
+                insn = ARM64_NOP;
+            } else
+                cond = 0x54000040 | (cond & 15); // b.(!cond) .+8
+            write32le(ptr - 4, cond);
+        }
+        write32le(ptr, insn);
         t = next;
     }
 }
@@ -494,8 +509,6 @@ static void arm64_sym(int r, Sym *sym, addr_t addend)
     }
 }
 
-static void arm64_load_cmp(int r, SValue *sv);
-
 ST_FUNC void load(int r, SValue *sv)
 {
     int svtt = sv->type.t;
@@ -595,7 +608,8 @@ ST_FUNC void load(int r, SValue *sv)
     }
 
     if (svr == VT_CMP) {
-        arm64_load_cmp(r, sv);
+        // cset w(r),(cond)
+        o(0x1a9f07e0 | intr(r) | ((svcul ^ 1) & 15) << 12);
         return;
     }
 
@@ -1469,27 +1483,28 @@ ST_FUNC int gjmp_append(int n, int t)
     return t;
 }
 
-void arm64_vset_VT_CMP(int op)
+/* condition code for a comparison, or -1 if 'op' is something else */
+static int arm64_cond(int op)
 {
-    if (op >= TOK_ULT && op <= TOK_GT) {
-        vtop->cmp_r = vtop->r;
-        vset_VT_CMP(0x80);
+    switch (op) {
+    case TOK_EQ: return 0; // eq
+    case TOK_NE: return 1; // ne
+    case TOK_UGE: return 2; // cs
+    case TOK_ULT: return 3; // cc
+    case TOK_UGT: return 8; // hi
+    case TOK_ULE: return 9; // ls
+    case TOK_GE: return 10; // ge
+    case TOK_LT: return 11; // lt
+    case TOK_GT: return 12; // gt
+    case TOK_LE: return 13; // le
     }
+    return -1;
 }
 
-static void arm64_gen_opil(int op, uint32_t l);
-
-static void arm64_load_cmp(int r, SValue *sv)
+/* The flags are set. As usual with VT_CMP, bit 0 inverts the condition. */
+static void arm64_vset_VT_CMP(int cond)
 {
-    sv->r = sv->cmp_r;
-    if (sv->c.i & 1) {
-        vpushi(1);
-        arm64_gen_opil('^', 0);
-    }
-    if (r != sv->r) {
-        load(r, sv);
-        sv->r = r;
-    }
+    vset_VT_CMP(0x80 | cond);
 }
 
 /* Jump to addr[value - min] if value - min < n, else (or if that address is
@@ -1522,35 +1537,8 @@ ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t)
 
 ST_FUNC int gjmp_cond(int op, int t)
 {
-    int bt = vtop->type.t & VT_BTYPE;
-
-    int inv = op & 1;
-    vtop->r = vtop->cmp_r;
-
-    if (bt == VT_LDOUBLE) {
-        uint32_t a, b, f = fltr(gv(RC_FLOAT));
-        a = get_reg(RC_INT);
-        vpushi(0);
-        vtop[0].r = a;
-        b = get_reg(RC_INT);
-        a = intr(a);
-        b = intr(b);
-        o(0x4e083c00 | a | f << 5); // mov x(a),v(f).d[0]
-        o(0x4e183c00 | b | f << 5); // mov x(b),v(f).d[1]
-        o(0xaa000400 | a | a << 5 | b << 16); // orr x(a),x(a),x(b),lsl #1
-        o(0xb4000040 | a | !!inv << 24); // cbz/cbnz x(a),.+8
-        --vtop;
-    }
-    else if (bt == VT_FLOAT || bt == VT_DOUBLE) {
-        uint32_t a = fltr(gv(RC_FLOAT));
-        o(0x1e202008 | a << 5 | (bt != VT_FLOAT) << 22); // fcmp
-        o(0x54000040 | !!inv); // b.eq/b.ne .+8
-    }
-    else {
-        uint32_t ll = (bt == VT_PTR || bt == VT_LLONG);
-        uint32_t a = intr(gv(RC_INT));
-        o(0x34000040 | a | !!inv << 24 | ll << 31); // cbz/cbnz wA,.+8
-    }
+    /* gsym_addr() replaces this by a direct conditional jump if possible */
+    o(ARM64_BCOND_SKIP | ((op ^ 1) & 15));
     return gjmp(t);
 }
 
@@ -1647,9 +1635,30 @@ static int arm64_gen_opic(int op, uint32_t l, int rev, uint64_t val,
     return 0;
 }
 
+/* compare register with constant if it can be encoded */
+static int arm64_gen_cmpi(uint32_t l, uint32_t a, uint64_t val)
+{
+    uint32_t neg = 0;
+
+    val = l ? val : (uint32_t)val;
+    if (val >> (l ? 63 : 31)) {
+        val = l ? -val : (uint32_t)-val;
+        neg = 1;
+    }
+    if (!(val & ~0xfffull))
+        val = val << 10;
+    else if (!(val & ~0xfff000ull))
+        val = 1 << 22 | val >> 12 << 10;
+    else
+        return 0;
+    o((neg ? 0x3100001f : 0x7100001f) | l << 31 | a << 5 | val); // cmn/cmp
+    return 1;
+}
+
 static void arm64_gen_opil(int op, uint32_t l)
 {
     uint32_t x, a, b;
+    int cond = arm64_cond(op);
 
     // Special treatment for operations with a constant operand:
     {
@@ -1663,6 +1672,16 @@ static void arm64_gen_opil(int op, uint32_t l)
         if (arm64_iconst(&val, &vtop[-1])) {
             gv(RC_INT);
             a = intr(vtop[0].r);
+            if (cond >= 0) {
+                if (arm64_gen_cmpi(l, a, val)) {
+                    if (rev && cond > 1) // swap operands
+                        cond = cond < 10 ? 11 - cond : 23 - cond;
+                    --vtop;
+                    arm64_vset_VT_CMP(cond);
+                    return;
+                }
+                goto no_const;
+            }
             --vtop;
             x = get_reg(RC_INT);
             ++vtop;
@@ -1673,6 +1692,7 @@ static void arm64_gen_opil(int op, uint32_t l)
                 return;
             }
         }
+    no_const:
         if (!rev)
             vswap();
     }
@@ -1681,6 +1701,12 @@ static void arm64_gen_opil(int op, uint32_t l)
     assert(vtop[-1].r < VT_CONST && vtop[0].r < VT_CONST);
     a = intr(vtop[-1].r);
     b = intr(vtop[0].r);
+    if (cond >= 0) {
+        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
+        --vtop;
+        arm64_vset_VT_CMP(cond);
+        return;
+    }
     vtop -= 2;
     x = get_reg(RC_INT);
     ++vtop;
@@ -1716,30 +1742,6 @@ static void arm64_gen_opil(int op, uint32_t l)
     case '|':
         o(0x2a000000 | l << 31 | x | a << 5 | b << 16); // orr
         break;
-    case TOK_EQ:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f17e0 | x); // cset wA,eq
-        break;
-    case TOK_GE:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9fb7e0 | x); // cset wA,ge
-        break;
-    case TOK_GT:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9fd7e0 | x); // cset wA,gt
-        break;
-    case TOK_LE:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9fc7e0 | x); // cset wA,le
-        break;
-    case TOK_LT:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9fa7e0 | x); // cset wA,lt
-        break;
-    case TOK_NE:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f07e0 | x); // cset wA,ne
-        break;
     case TOK_SAR:
         o(0x1ac02800 | l << 31 | x | a << 5 | b << 16); // asr
         break;
@@ -1751,22 +1753,6 @@ static void arm64_gen_opil(int op, uint32_t l)
         break;
     case TOK_UDIV:
         o(0x1ac00800 | l << 31 | x | a << 5 | b << 16); // udiv
-        break;
-    case TOK_UGE:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f37e0 | x); // cset wA,cs
-        break;
-    case TOK_UGT:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f97e0 | x); // cset wA,hi
-        break;
-    case TOK_ULT:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f27e0 | x); // cset wA,cc
-        break;
-    case TOK_ULE:
-        o(0x6b00001f | l << 31 | a << 5 | b << 16); // cmp
-        o(0x1a9f87e0 | x); // cset wA,ls
         break;
     case TOK_UMOD:
         // Use x30 for quotient:
@@ -1782,19 +1768,18 @@ static void arm64_gen_opil(int op, uint32_t l)
 ST_FUNC void gen_opi(int op)
 {
     arm64_gen_opil(op, 0);
-    arm64_vset_VT_CMP(op);
 }
 
 ST_FUNC void gen_opl(int op)
 {
     arm64_gen_opil(op, 1);
-    arm64_vset_VT_CMP(op);
 }
 
 ST_FUNC void gen_opf(int op)
 {
     uint32_t x, a, b, dbl;
     int bt = vtop[0].type.t & VT_BTYPE;
+    int cond = arm64_cond(op);
 
     if (op == TOK_NEG) {
         if (bt == VT_LDOUBLE) {
@@ -1816,18 +1801,17 @@ ST_FUNC void gen_opf(int op)
     if (bt == VT_LDOUBLE) {
         CType type = vtop[0].type;
         int func = 0;
-        int cond = -1;
         switch (op) {
         case '*': func = TOK___multf3; break;
         case '+': func = TOK___addtf3; break;
         case '-': func = TOK___subtf3; break;
         case '/': func = TOK___divtf3; break;
-        case TOK_EQ: func = TOK___eqtf2; cond = 1; break;
-        case TOK_NE: func = TOK___netf2; cond = 0; break;
-        case TOK_LT: func = TOK___lttf2; cond = 10; break;
-        case TOK_GE: func = TOK___getf2; cond = 11; break;
-        case TOK_LE: func = TOK___letf2; cond = 12; break;
-        case TOK_GT: func = TOK___gttf2; cond = 13; break;
+        case TOK_EQ: func = TOK___eqtf2; cond = 0; break;
+        case TOK_NE: func = TOK___netf2; cond = 1; break;
+        case TOK_LT: func = TOK___lttf2; cond = 11; break;
+        case TOK_GE: func = TOK___getf2; cond = 10; break;
+        case TOK_LE: func = TOK___letf2; cond = 13; break;
+        case TOK_GT: func = TOK___gttf2; cond = 12; break;
         default: assert(0); break;
         }
         vpush_helper_func(func);
@@ -1839,9 +1823,8 @@ ST_FUNC void gen_opf(int op)
             vtop->type = type;
         else {
             o(0x7100001f); // cmp w0,#0
-            o(0x1a9f07e0 | (uint32_t)cond << 12); // cset w0,(cond)
+            arm64_vset_VT_CMP(cond);
         }
-        arm64_vset_VT_CMP(op);
         return;
     }
 
@@ -1850,22 +1833,22 @@ ST_FUNC void gen_opf(int op)
     assert(vtop[-1].r < VT_CONST && vtop[0].r < VT_CONST);
     a = fltr(vtop[-1].r);
     b = fltr(vtop[0].r);
-    vtop -= 2;
-    switch (op) {
-    case TOK_EQ: case TOK_NE:
-    case TOK_LT: case TOK_GE: case TOK_LE: case TOK_GT:
-        x = get_reg(RC_INT);
-        ++vtop;
-        vtop[0].r = x;
-        x = intr(x);
-        break;
-    default:
-        x = get_reg(RC_FLOAT);
-        ++vtop;
-        vtop[0].r = x;
-        x = fltr(x);
-        break;
+    if (cond >= 0) {
+        /* these are false if unordered, and true if inverted */
+        if (op == TOK_LT)
+            cond = 4; // mi
+        else if (op == TOK_LE)
+            cond = 9; // ls
+        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
+        --vtop;
+        arm64_vset_VT_CMP(cond);
+        return;
     }
+    vtop -= 2;
+    x = get_reg(RC_FLOAT);
+    ++vtop;
+    vtop[0].r = x;
+    x = fltr(x);
 
     switch (op) {
     case '*':
@@ -1880,34 +1863,9 @@ ST_FUNC void gen_opf(int op)
     case '/':
         o(0x1e201800 | dbl << 22 | x | a << 5 | b << 16); // fdiv
         break;
-    case TOK_EQ:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9f17e0 | x); // cset w(x),eq
-        break;
-    case TOK_GE:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9fb7e0 | x); // cset w(x),ge
-        break;
-    case TOK_GT:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9fd7e0 | x); // cset w(x),gt
-        break;
-    case TOK_LE:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9f87e0 | x); // cset w(x),ls
-        break;
-    case TOK_LT:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9f57e0 | x); // cset w(x),mi
-        break;
-    case TOK_NE:
-        o(0x1e202000 | dbl << 22 | a << 5 | b << 16); // fcmp
-        o(0x1a9f07e0 | x); // cset w(x),ne
-        break;
     default:
         assert(0);
     }
-    arm64_vset_VT_CMP(op);
 }
 
 // Generate sign extension from 32 to 64 bits:
