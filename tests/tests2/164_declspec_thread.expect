@@ -1,0 +1,9 @@
+count: 12
+main before: 11 2 3 4 5 0
+thread start: 1 2 3 4 5 0
+own address: 1
+count: 11
+thread end: 50 50 50 50 50 50
+main after: 11 2 3 4 5 0
+count: 13
+shared: 200 7

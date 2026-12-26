@@ -4178,6 +4178,11 @@ redo:
             next();
             skip(')');
             break;
+#ifdef TCC_TARGET_PE
+        case TOK_THREAD:
+            ad->attr_thread = 1;
+            break;
+#endif
         case TOK_DLLEXPORT:
             ad->a.dllexport = 1;
             break;
@@ -5057,6 +5062,8 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
         type_found = 1;
     }
 the_end:
+    if (ad->attr_thread)
+        t |= VT_TLS;
     if ((t & (VT_TLS | VT_TYPEDEF)) == (VT_TLS | VT_TYPEDEF))
         tcc_error("'_Thread_local' used with 'typedef'");
     if (tcc_state->char_is_unsigned) {
@@ -8941,6 +8948,14 @@ static int decl(int l)
             type = btype;
 	    ad = adbase;
             type_decl(&type, &ad, &v, l == VT_CMP ? TYPE_DIRECT | TYPE_PARAM : TYPE_DIRECT);
+#ifdef TCC_TARGET_PE
+            if (ad.attr_thread) {
+                if ((type.t & VT_TYPEDEF) || (type.t & VT_BTYPE) == VT_FUNC
+                    || l == VT_CMP)
+                    tcc_error("'__declspec(thread)' requires a variable");
+                type.t |= VT_TLS;
+            }
+#endif
             if ((type.t & VT_TLS) && (l == VT_LOCAL || l == VT_JMP)
                 && !(type.t & (VT_STATIC | VT_EXTERN)))
                 tcc_error("'_Thread_local' requires 'static' or 'extern'");

@@ -97,6 +97,9 @@ endif
 ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-arm64-yes-)
  SKIP += 145_winarm64_interlocked.test
 endif
+ifneq (-$(CONFIG_WIN32)-,-yes-)
+ SKIP += 164_declspec_thread.test # PE only
+endif
 
 # Some tests might need arguments
 ARGS =
@@ -179,6 +182,9 @@ endif
 # TLS needs executable and pthread, not -run
 144_tls.test: FLAGS += -pthread
 144_tls.test: NORUN = true
+
+164_declspec_thread.test: FLAGS += -pthread
+164_declspec_thread.test: NORUN = true
 
 # Verify that undefined TLS symbols in TCC objects work with the system linker.
 # (note: '$*' is '146_tls_extern' here)

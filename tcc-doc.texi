@@ -834,6 +834,9 @@ is before the declarator:
 
   @item @code{dllimport}: import function from dll/executable (win32 only).
 
+  @item @code{thread}: thread-local variable, same as @code{_Thread_local}
+(win32 only). Usually written as @code{__declspec(thread)}.
+
   @item @code{nodecorate}: do not apply any decorations that would otherwise be applied when exporting function from dll/executable (win32 only).
 
   @item @code{nodebug}: suppress debug information for the symbol.
