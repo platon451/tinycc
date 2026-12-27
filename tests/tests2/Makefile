@@ -84,6 +84,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 184_win32_setjmp.test
  SKIP += 186_win32_dirent.test
  SKIP += 188_run_dll.test
+ SKIP += 189_crt_fmode.test
 endif
 
 187_link_group.test: T1 = ( \

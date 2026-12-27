@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <io.h>
 
 #define _UNKNOWN_APP    0
 #define _CONSOLE_APP    1
@@ -40,6 +41,19 @@ extern int _tmain(int argc, _TCHAR * argv[], _TCHAR * env[]);
 /* Allow command-line globbing with "int _dowildcard = 1;" in the user source */
 int _dowildcard;
 
+/* and binary files with "unsigned int _CRT_fmode = _O_BINARY;" */
+unsigned int _CRT_fmode;
+
+static void set_fmode(void)
+{
+    int i;
+    if (_CRT_fmode) {
+        _fmode = _CRT_fmode;
+        for (i = 0; i < 3; ++i)
+            _setmode(i, _CRT_fmode);
+    }
+}
+
 static LONG WINAPI catch_sig(EXCEPTION_POINTERS *ex)
 {
   return _XcptFilter(ex->ExceptionRecord->ExceptionCode, ex);
@@ -58,6 +72,7 @@ void _tstart(void)
     _controlfp(_PC_53, _MCW_PC);
 
     __tgetmainargs( &__argc, &__targv, &_tenviron, _dowildcard, &start_info);
+    set_fmode();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
     run_dtors();
@@ -87,6 +102,7 @@ int _runtmain(int argc, /* as tcc passed in */ char **argv)
     __targv = argv;
 #endif
     _controlfp(_PC_53, _MCW_PC);
+    set_fmode();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
     fflush(stdout);

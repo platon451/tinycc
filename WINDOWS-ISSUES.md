@@ -24,7 +24,7 @@ the win32 cross compilers (compile and link only, not run on Windows).
   `_ftelli64`. Test `186_win32_dirent`. `unistd.h` declares `getpid` now.
 - A program which does `#define __attribute__(x)` silently lost `__declspec`,
   e.g. `dllimport`. Test `184_win32_setjmp`.
-- SQLite 3.50.4 with its shell compiles and links (not run).
+- SQLite 3.50.4 with its shell compiles and links.
   [#64766](https://savannah.nongnu.org/bugs/?64766)
 - `-Wl,--start-group` was not supported. Test `187_link_group`.
 - `ntdef.h` (small, our own), `ntsecapi.h`, `security.h`, `winioctl.h` and
@@ -36,6 +36,11 @@ the win32 cross compilers (compile and link only, not run on Windows).
 
 - `wincrypt.h`, `winsvc.h`, `mmsystem.h`, `winhttp.h`, `dbghelp.h` and the import
   lists for `crypt32`, `dbghelp`, `winhttp` and `winmm` were missing.
+
+- `unsigned int _CRT_fmode = _O_BINARY;` was ignored, so busybox wrote CR LF.
+  Test `189_crt_fmode`.
+- Run on Windows, both built with tcc: SQLite 3.50.4 gives the same output as
+  built with cl, and the busybox-w32 testsuite the same result as with gcc.
 
 ## Confirmed
 
@@ -64,7 +69,7 @@ Only the titles were read; some may already be fixed.
 
 - [ ] [#65443](https://savannah.nongnu.org/bugs/?65443) and
   [#63235](https://savannah.nongnu.org/bugs/?63235) busybox-w32 does not compile.
-  The `minimal` build of a fork builds with tcc (not run) with
+  The `minimal` build of a fork builds with tcc with
   `CONFIG_EXTRA_LDLIBS="advapi32 shell32 userenv user32 secur32"`,
   `SKIP_STRIP=y`, resources disabled, and `shellapi.h`, `winioctl.h` and
   `bcrypt.h` included by hand, because our `windows.h` is always lean.
