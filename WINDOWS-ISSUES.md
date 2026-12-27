@@ -51,6 +51,10 @@ Medium:
 - [ ] Not every system DLL has a `.def` file.
   Workaround: `tcc -impdef some.dll`.
 - [ ] PDB output needs the external tool `cv2pdb`.
+- [ ] `int _fmode = _O_BINARY;` (mingw-w64 style) is ignored;
+  `unsigned int _CRT_fmode` works.
+- [ ] `advapi32` and `shell32` are not linked by default as MinGW does, so
+  programs have to name them.
 
 Large:
 
