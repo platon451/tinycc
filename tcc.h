@@ -682,7 +682,7 @@ struct TCCState {
     unsigned char symbolic; /* if true, resolve symbols in the current module first */
     unsigned char znodelete; /* Set DF_1_NODELETE in dynamic section */
     unsigned char noexecstack; /* Force a non-executable PT_GNU_STACK */
-    unsigned char filetype; /* file type for compilation (NONE,C,ASM) */
+    int filetype; /* file type for compilation (NONE,C,ASM) and flags */
     unsigned char optimize; /* only to #define __OPTIMIZE__ */
     unsigned char option_pthread; /* -pthread option */
     unsigned char enable_new_dtags; /* -Wl,--enable-new-dtags */
@@ -953,7 +953,7 @@ struct TCCState {
 };
 
 struct filespec {
-    char type;
+    int type;
     char name[1];
 };
 
@@ -1233,7 +1233,7 @@ ST_FUNC int tcc_add_file_internal(TCCState *s1, const char *filename, int flags)
 /* flags: */
 #define AFF_PRINT_ERROR     0x10 /* print error if file not found */
 #define AFF_REFERENCED_DLL  0x20 /* load a referenced dll from another dll */
-#define AFF_GROUP           0x20 /* between --start-group and --end-group */
+#define AFF_GROUP           0x100 /* between --start-group and --end-group */
 #define AFF_TYPE_BIN        0x40 /* file to add is binary */
 #define AFF_WHOLE_ARCHIVE   0x80 /* load all objects from archive */
 /* s->filetype: */

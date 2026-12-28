@@ -86,12 +86,24 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 188_run_dll.test
  SKIP += 189_crt_fmode.test
 endif
-
 187_link_group.test: T1 = ( \
     $(TCC) -c -DA $1 -o $*_a.o && $(TCC_LOCAL) -ar rcs $*_a.a $*_a.o && \
     $(TCC) -c -DB $1 -o $*_b.o && $(TCC_LOCAL) -ar rcs $*_b.a $*_b.o && \
     $(TCC) $1 -Wl,--start-group $*_b.a $*_a.a -Wl,--end-group -o $*.exe && \
     ./$*.exe && rm -f $*_a.* $*_b.* $*.exe )
+
+ifeq ($(CONFIG_WIN32),yes)
+ SKIP += 190_link_group_shared.test # ELF/Mach-O shared library in a group
+endif
+ifeq ($(CONFIG_OSX),yes)
+GROUP_DYLIB_EXT = dylib
+else
+GROUP_DYLIB_EXT = so
+endif
+190_link_group_shared.test: T1 = ( \
+    $(TCC) -shared -DLIB $1 -o lib$*.$(GROUP_DYLIB_EXT) && \
+    $(TCC) $1 -Wl,--start-group ./lib$*.$(GROUP_DYLIB_EXT) -Wl,--end-group -o $*.exe && \
+    ./$*.exe && rm -f lib$*.$(GROUP_DYLIB_EXT) $*.exe )
 
 188_run_dll.test: T1 = ( \
     mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
