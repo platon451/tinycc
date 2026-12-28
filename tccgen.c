@@ -8730,6 +8730,21 @@ static void pe_check_linkage(CType *type, AttributeDef *ad)
 /* 'l' is VT_LOCAL or VT_CONST to define default storage type
    or VT_CMP if parsing old style parameter list
    or VT_JMP if parsing c99 for decl: for (int i = 0, ...) */
+/* true if integer constant 'val' of type 'st' fits integer type 'dt' */
+static int int_fits_type(uint64_t val, int st, int dt)
+{
+    int bits = IS_BITINT(dt) ? BIT_SIZE(dt) : btype_size(dt & VT_BTYPE) * 8;
+    int neg = !(st & VT_UNSIGNED) && (int64_t)val < 0;
+    uint64_t max = bits == 64 ? ~0ULL : (1ULL << bits) - 1;
+
+    if ((dt & VT_BTYPE) == VT_BOOL)
+        return val <= 1;
+    if (dt & VT_UNSIGNED)
+        return !neg && val <= max;
+    max >>= 1;
+    return neg ? -val <= max + 1 : val <= max;
+}
+
 /* handle C23 'auto' and 'constexpr' with the current token after '='.  The
    initializer is saved, it is parsed first for the type and/or the value.
    For constexpr return a symbol with the value */
@@ -8738,6 +8753,7 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
     Sym *s = NULL;
     CType type1;
     int t, brace;
+    uint64_t val;
 
     if (tok != '=')
         tcc_error("'%s' needs an initializer",
@@ -8777,8 +8793,17 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
             next();
         if (brace)
             skip('}');
-        if ((vtop->r & (VT_VALMASK | VT_LVAL | VT_SYM)) != VT_CONST)
+        if ((vtop->r & (VT_VALMASK | VT_LVAL | VT_SYM)) != VT_CONST
+            || (vtop->type.t & VT_BTYPE) == VT_STRUCT)
             tcc_error("initializer of constexpr object is not constant");
+        if (is_float(vtop->type.t) && !is_float(t))
+            tcc_error("constexpr integer initialized with a floating value");
+        val = vtop->c.i;
+        if (is_integer_btype(t) && !is_float(vtop->type.t)
+            && !int_fits_type(val, vtop->type.t, type->t))
+            tcc_error("value of constexpr object does not fit its type");
+        if (t == VT_PTR && ((vtop->r & VT_SYM) || val != 0))
+            tcc_error("constexpr pointer is not null");
         type1 = *type;
         type1.t &= ~(VT_STORAGE | VT_QUAL);
         gen_assign_cast(&type1);

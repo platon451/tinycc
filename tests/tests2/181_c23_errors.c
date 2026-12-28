@@ -40,4 +40,13 @@ int a = u8'é';
 int \u00g9;
 #elif defined test_bitint_width
 _BitInt(65) a;
+#elif defined test_constexpr_range
+constexpr signed char c = 200;
+#elif defined test_constexpr_bool_range
+constexpr _Bool b = 2;
+#elif defined test_constexpr_float_to_int
+constexpr int i = 1.0;
+#elif defined test_constexpr_pointer_nonnull
+int g;
+constexpr int *p = &g;
 #endif
