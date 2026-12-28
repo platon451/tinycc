@@ -8,6 +8,7 @@ union u { int i; float f; struct { char x, y; }; };
 enum e { A, B = 5, C };
 enum e { A, B = 5, C };
 enum e { B = A + 5, C, A = 0 };
+typedef enum e outer_e;
 enum fx : unsigned char { FA = 200 };
 enum fx : unsigned char { FA = 200 };
 typedef struct t { double d[2]; int (*f)(struct t *, int); } t;
@@ -18,6 +19,7 @@ PAIR(int) make(int a, int b) { return (PAIR(int)){ a, b }; }
 static int add(PAIR(int) p) { return p.first + p.second; }
 static int sum(struct s *p) { return p ? p->a + p->c + sum(p->next) : 0; }
 static int get(enum e e) { return e; }
+static int getp(enum e *p) { return *p; }
 
 static int vla(int n)
 {
@@ -48,6 +50,13 @@ int main(void)
         enum e e = C;
         printf("%d %d\n", sum(px), get(e));
         printf("%d\n", _Generic(px, int: 1, default: 2));
+        enum e *ep = &e;
+        printf("%d %d\n", getp(ep), __builtin_types_compatible_p(outer_e *, typeof(ep)));
+    }
+    {
+        /* enum with different content is not compatible */
+        enum e { A = 0, B = 5, C = 7 };
+        printf("%d\n", __builtin_types_compatible_p(outer_e *, enum e *));
     }
     {
         /* not compatible */

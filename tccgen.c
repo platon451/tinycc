@@ -2471,6 +2471,30 @@ static int is_compatible_func(CType *type1, CType *type2)
  */
 static int compare_types(CType *type1, CType *type2, int unqualified);
 
+/* C23: check if two enums with the same tag have the same enumerators */
+static int is_compatible_enum(Sym *s1, Sym *s2)
+{
+    Sym *f1, *f2;
+    int n = 0;
+
+    if (s1 == s2)
+        return 1;
+    if (!IS_C23 || s1->c < 0 || s1->c != s2->c || s1->type.t != s2->type.t
+        || (s1->v & ~SYM_STRUCT) != (s2->v & ~SYM_STRUCT)
+        || (s1->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM)
+        return 0;
+    for (f1 = s1->next; f1; f1 = f1->next, n++) {
+        for (f2 = s2->next; f2; f2 = f2->next)
+            if (f1->v == f2->v && f1->enum_val == f2->enum_val)
+                break;
+        if (!f2)
+            return 0;
+    }
+    for (f2 = s2->next; f2; f2 = f2->next)
+        --n;
+    return n == 0;
+}
+
 /* C23: check if two struct/union have the same content */
 static int struct_depth;
 static int is_compatible_struct(Sym *s1, Sym *s2)
@@ -2501,7 +2525,7 @@ static int compare_types(CType *type1, CType *type2, int unqualified)
 
     if (IS_ENUM(type1->t)) {
         if (IS_ENUM(type2->t))
-            return type1->ref == type2->ref;
+            return is_compatible_enum(type1->ref, type2->ref);
         type1 = &type1->ref->type;
     } else if (IS_ENUM(type2->t))
         type2 = &type2->ref->type;
