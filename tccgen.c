@@ -2471,6 +2471,10 @@ static int is_compatible_func(CType *type1, CType *type2)
  */
 static int compare_types(CType *type1, CType *type2, int unqualified);
 
+struct struct_pair { struct struct_pair *prev; Sym *s1, *s2; };
+static struct struct_pair *struct_pairs;
+static int struct_depth;
+
 /* C23: check if two enums with the same tag have the same enumerators */
 static int is_compatible_enum(Sym *s1, Sym *s2)
 {
@@ -2496,16 +2500,20 @@ static int is_compatible_enum(Sym *s1, Sym *s2)
 }
 
 /* C23: check if two struct/union have the same content */
-static int struct_depth;
 static int is_compatible_struct(Sym *s1, Sym *s2)
 {
+    struct struct_pair pair, *p;
+
     if (s1 == s2)
         return 1;
     if (!IS_C23 || s1->c < 0 || s1->c != s2->c || s1->r != s2->r
         || (s1->type.t ^ s2->type.t) & ~VT_CONSTANT)
         return 0;
-    if (struct_depth > 3) /* may point to itself */
-        return 1;
+    for (p = struct_pairs; p; p = p->prev)
+        if (p->s1 == s1 && p->s2 == s2)
+            return 1;
+    pair.prev = struct_pairs, pair.s1 = s1, pair.s2 = s2;
+    struct_pairs = &pair;
     ++struct_depth;
     while ((s1 = s1->next, s2 = s2->next, s1 && s2)) {
         int a1 = (s1->v & ~SYM_FIELD) >= SYM_FIRST_ANOM;
@@ -2516,6 +2524,7 @@ static int is_compatible_struct(Sym *s1, Sym *s2)
             break;
     }
     --struct_depth;
+    struct_pairs = pair.prev;
     return !s1 && !s2;
 }
 

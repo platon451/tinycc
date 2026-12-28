@@ -60,3 +60,6 @@
 
 [test_constexpr_pointer_nonnull]
 181_c23_errors.c:51: error: initializer of constexpr object is not constant
+
+[test_struct_deep_differs]
+181_c23_errors.c:54: error: redefinition of 's' with different content

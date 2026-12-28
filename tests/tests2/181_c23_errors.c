@@ -49,4 +49,7 @@ constexpr int i = 1.0;
 #elif defined test_constexpr_pointer_nonnull
 int g;
 constexpr int *p = &g;
+#elif defined test_struct_deep_differs
+struct s { struct { struct { struct { struct { int a; } n4; } n3; } n2; } n1; };
+struct s { struct { struct { struct { struct { float b; } n4; } n3; } n2; } n1; };
 #endif
