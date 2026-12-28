@@ -20,4 +20,5 @@ nullptr_t char * 2
 0 1
 5 16 24 6
 2 3 0
+constexpr braces 6 0 9 0 10
 likely 1

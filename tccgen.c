@@ -8769,7 +8769,10 @@ static Sym *decl_auto_constexpr(CType *type, AttributeDef *ad, TokenString **str
         if (brace)
             next();
         nocode_wanted++;
-        expr_eq();
+        if (brace && tok == '}')
+            vpushi(0);
+        else
+            expr_eq();
         if (brace && tok == ',')
             next();
         if (brace)
@@ -8936,7 +8939,7 @@ static int decl(int l)
 #ifdef TCC_TARGET_PE
             pe_check_linkage(&type, &ad);
 #endif
-            if (tok == '{') {
+            if (tok == '{' && !init_str) {
                 if (l != VT_CONST)
                     tcc_error("cannot use local functions");
                 if ((type.t & VT_BTYPE) != VT_FUNC)

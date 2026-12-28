@@ -46,6 +46,7 @@ constexpr struct s CS = { 1, 2, 3 };
 constexpr int CA[] = { 1, 2, 3 };
 constexpr auto CL = 1LL << 40;
 constexpr int SUM = N * 2 + (int)PI + sizeof(CA) / sizeof(CA[0]);
+constexpr int CBR = { 6 }, CBE = {};
 constexpr bool BT = true;
 int garr[N * 2];
 static int ginit = N + SUM;
@@ -152,6 +153,13 @@ int main(void)
     [[maybe_unused]] td u2 = 3;
     [[gnu::aligned(16)]] char ac;
     printf("%d %d %d\n", arr[1], u2, (int)((size_t)&ac % 16));
+    {
+        constexpr int L1 = { 9 }, L2 = {};
+        int a[L1 + L2 + 1];
+        static_assert(CBR == 6 && CBE == 0 && L1 == 9 && L2 == 0);
+        printf("constexpr braces %d %d %d %d %zu\n", CBR, CBE, L1, L2,
+               sizeof(a) / sizeof(a[0]));
+    }
     if (calls) [[likely]]
         printf("likely %d\n", g());
     [[maybe_unused]] lab:
