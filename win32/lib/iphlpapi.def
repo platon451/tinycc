@@ -2,8 +2,6 @@ LIBRARY iphlpapi.dll
 
 EXPORTS
 AddIPAddress
-AllocateAndGetTcpExTableFromStack
-AllocateAndGetUdpExTableFromStack
 CancelIPChangeNotify
 CancelMibChangeNotify2
 ConvertInterfaceAliasToLuid
