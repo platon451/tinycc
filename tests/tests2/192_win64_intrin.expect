@@ -1,0 +1,7 @@
+UnsignedMultiply128(1ULL << 63, 6, &hi): 0
+hi: 3
+Multiply128(-2, 3, &shi): -6
+shi: -1
+__rdtsc() != 0: 1
+(void *)NtCurrentTeb() == (void *)__readgsqword(0x30): 1
+sizeof(CONTEXT): 1232

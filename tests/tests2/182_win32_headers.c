@@ -30,8 +30,6 @@ int main(void)
     SHORT s = -1;
     PVOID p = &a;
     unsigned long i = 0;
-    unsigned long long hi;
-    long long shi;
 
     T(InterlockedIncrement(&a));
     T(InterlockedDecrement(&a));
@@ -50,6 +48,9 @@ int main(void)
     T(b);
     T(InterlockedExchangePointer(&p, &b) == &a);
     T(InterlockedCompareExchangePointer(&p, NULL, &b) == &b && !p);
+    T(InterlockedCompareExchangePointerAcquire(&p, &a, NULL) == NULL && p == &a);
+    T(InterlockedCompareExchangePointerRelease(&p, &b, NULL) == &a && p == &a);
+    T(((NT_TIB *)NtCurrentTeb())->Self == (void *)NtCurrentTeb());
 
     T(InterlockedBitTestAndSet(bits, 33));
     T(InterlockedBitTestAndSet(bits, 33));
@@ -64,17 +65,9 @@ int main(void)
     T(i);
     T(BitScanForward(&i, 0));
 
-    T(UnsignedMultiply128(1ULL << 63, 6, &hi));
-    T(hi);
-    T(Multiply128(-2, 3, &shi));
-    T(shi);
-
     MemoryBarrier();
     YieldProcessor();
-    T(__rdtsc() != 0);
-    T((void *)NtCurrentTeb() == (void *)__readgsqword(0x30));
 
-    T(sizeof(CONTEXT));
     T(sizeof(MEMORY_BASIC_INFORMATION));
     T(sizeof(PROCESSENTRY32W));
     T(sizeof(STARTUPINFOEXW));

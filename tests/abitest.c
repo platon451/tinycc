@@ -617,6 +617,51 @@ static int stdarg_struct_test(void) {
   return run_callback(src, stdarg_struct_test_callback);
 }
 
+/*
+ * stdarg_named_test:
+ *
+ * On arm64 Windows, variadic functions take all arguments in general registers,
+ * also named floating point ones. 'f' calls back, to test both directions.
+ */
+#define STDARG_NAMED(M) M( \
+  typedef struct {double x, y;} named_hfa; \
+  typedef struct {long long a, b;} named_pair; \
+  typedef struct {char c[24];} named_big; \
+  typedef double (*named_func) (double, named_hfa, int, ...); \
+  double stdarg_named_f(double d, named_hfa h, int n, ...) { \
+    named_pair p; named_hfa k; named_big b; named_func g; double e; \
+    va_list ap; \
+    va_start(ap, n); \
+    p = va_arg(ap, named_pair); \
+    k = va_arg(ap, named_hfa); \
+    e = va_arg(ap, double); \
+    b = va_arg(ap, named_big); \
+    g = va_arg(ap, named_func); \
+    va_end(ap); \
+    return g ? g(d, h, n, p, k, e, b, (named_func)0) \
+      : d + 2*h.x + 4*h.y + 8*n + 16*p.a + 32*p.b + 64*k.x + 128*k.y + 256*e + 512*b.c[23]; \
+  })
+#define AS_CODE(...) __VA_ARGS__
+#define AS_TEXT(...) #__VA_ARGS__
+
+STDARG_NAMED(AS_CODE)
+
+static int stdarg_named_test_callback(void *ptr) {
+  named_func f = (named_func)ptr;
+  named_hfa h = {2, 3}, k = {7, 8};
+  named_pair p = {5, 6};
+  named_big b = {{0}};
+  double r = 1 + 2*2 + 4*3 + 8*4 + 16*5 + 32*6 + 64*7 + 128*8 + 256*9 + 512*10;
+  b.c[23] = 10;
+  return f(1, h, 4, p, k, 9.0, b, (named_func)0) == r
+      && f(1, h, 4, p, k, 9.0, b, stdarg_named_f) == r ? 0 : -1;
+}
+
+static int stdarg_named_test(void) {
+  return run_callback("#include <stdarg.h>\n#define stdarg_named_f f\n"
+    STDARG_NAMED(AS_TEXT), stdarg_named_test_callback);
+}
+
 /* Test that x86-64 arranges the stack correctly for arguments with alignment >8 bytes */
 
 typedef LONG_DOUBLE (*arg_align_test_callback_type) (LONG_DOUBLE,int,LONG_DOUBLE,int,LONG_DOUBLE);
@@ -686,6 +731,7 @@ int main(int argc, char **argv) {
   RUN_TEST(stdarg_test);
   RUN_TEST(stdarg_many_test);
   RUN_TEST(stdarg_struct_test);
+  RUN_TEST(stdarg_named_test);
   RUN_TEST(arg_align_test);
   return retval;
 }

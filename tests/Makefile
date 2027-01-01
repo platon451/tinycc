@@ -274,6 +274,7 @@ cross-test : tcctest.c
 CROSS-TGTS = \
  x86_64 \
  x86_64-win32 \
+ arm64-win32 \
  arm64-osx
 
 define CROSS-COMPILE

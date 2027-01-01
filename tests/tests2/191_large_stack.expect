@@ -1,0 +1,5 @@
+locals 6
+vla 4
+alloca 2
+args 654321
+longjmp 7

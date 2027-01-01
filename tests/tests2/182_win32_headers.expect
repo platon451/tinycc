@@ -15,6 +15,9 @@ InterlockedCompareExchange64(&b, -1, (1LL << 40) + 5): 1099511627781
 b: -1
 InterlockedExchangePointer(&p, &b) == &a: 1
 InterlockedCompareExchangePointer(&p, NULL, &b) == &b && !p: 1
+InterlockedCompareExchangePointerAcquire(&p, &a, NULL) == NULL && p == &a: 1
+InterlockedCompareExchangePointerRelease(&p, &b, NULL) == &a && p == &a: 1
+((NT_TIB *)NtCurrentTeb())->Self == (void *)NtCurrentTeb(): 1
 InterlockedBitTestAndSet(bits, 33): 0
 InterlockedBitTestAndSet(bits, 33): 1
 bits[1]: 2
@@ -27,13 +30,6 @@ i: 3
 BitScanReverse64(&i, 1ULL << 50): 1
 i: 50
 BitScanForward(&i, 0): 0
-UnsignedMultiply128(1ULL << 63, 6, &hi): 0
-hi: 3
-Multiply128(-2, 3, &shi): -6
-shi: -1
-__rdtsc() != 0: 1
-(void *)NtCurrentTeb() == (void *)__readgsqword(0x30): 1
-sizeof(CONTEXT): 1232
 sizeof(MEMORY_BASIC_INFORMATION): 48
 sizeof(PROCESSENTRY32W): 568
 sizeof(STARTUPINFOEXW): 112

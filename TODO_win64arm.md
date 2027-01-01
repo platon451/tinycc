@@ -1,12 +1,12 @@
 # TODO: Windows ARM64 (`arm64-win32`)
 
 **Status (2027-01-01):** T1 and T3-T7 are done and committed on the branch `win-arm64`, and T2 except for
-`configure` and `tests/Makefile`. **Open: these two, T8 and T9.** The text of the finished tasks stays as
+`configure`, and the tests of T8. **Open: `configure`, the rest of T8, and T9.** The text of the finished tasks stays as
 documentation of the design.
 
-Results so far: `make test` passes on macOS, tcc compiles itself, and on ARM64 Wine 159 of the 161 tests in `tests2`
-pass (174 fails because Wine lacks API functions, 182 until T8 is done). Calls between tcc and clang code work in both
-directions, also variadic ones. **Nothing was tried on real Windows yet.**
+Results so far: `make test` passes on macOS. On ARM64 Wine all suites pass: `tests2` (except 174, where Wine lacks API
+functions), `pp`, `abitest` (calls between tcc and clang code), `test3`, `test1b`, `btest`, `tccb`, `dlltest`, `libtest`,
+`libtest_mt`, `memtest`, `vla_test`. **Nothing was tried on real Windows yet.**
 
 ## Rules for everybody working on this
 
@@ -340,14 +340,19 @@ make cross-arm64-win32
   it is: `long double` is double, so the functions of `lib-arm64.c` are not needed. If symbols are missing,
   add `lib-arm64.c` there.
 - `tests/test-win32.bat`: after `ARCH` is set, `set ARCH=%ARCH:aarch=arm%`.
-- `tests/tests2/182_win32_headers.c`: move the x86-only lines (`UnsignedMultiply128`, `Multiply128`, `__rdtsc`,
-  `__readgsqword`, `sizeof(CONTEXT)`) into a new test `191_win64_intrin.c`, skipped unless Windows and x86_64.
 - `.github/workflows/windows.yml` and `build.yml`: restore the arm64 job, see `git show a8c239f0`: runner
   `windows-11-arm`, `vcvarsall.bat arm64`, `build-tcc.bat -c cl -t arm64`, `test-win32.bat -c clang all -k`.
   `release.yml`: the same for the package.
-- New test for the ABI corners (in `tests/tests2`, all platforms): a variadic function with named `double` and
-  struct arguments before `...`; more than 8 arguments; a VLA and a local array above 64 KB; a call passing a
-  struct above 4096 bytes by value together with integer arguments.
+- Done: the tests for this target. No further ones are needed, but all must pass on Windows:
+
+| Test | Checks |
+|---|---|
+| `abitest`: `stdarg_named_test` | variadic calls with named `double`, struct and HFA arguments, tcc to clang and back |
+| `191_large_stack` | `__chkstk` for locals, VLA, `alloca`, struct arguments; `longjmp` over 20 frames (`.pdata`) |
+| `182_win32_headers` | `Interlocked*`, `NtCurrentTeb`, sizes of Windows structs |
+| `192_win64_intrin` | the x86_64 only part that was in 182; skipped on arm64 |
+| `164_declspec_thread` | TLS |
+| `112`, `113`, `btest` | backtraces and bounds checking, also in DLLs |
 
 Push the branch; `windows.yml` runs for all branches except `mob`. Fix failures in this order: `hello-exe`,
 `hello-run`, `tests2`, `abitest` (compares with clang), `dlltest`, `btest`, `test3`.
@@ -380,21 +385,34 @@ Push the branch; `windows.yml` runs for all branches except `mob`. Fix failures 
 
 - Mac, after every task: `make && make test`, `make cross`, `make -C tests cross-test`.
 - Relocations changed: also link a tcc-made `.o` on macOS with clang, as `AGENTS.md` asks.
-- From T7 on, `tests2` on ARM64 Wine. This needs podman and the image `localhost/bb-arm-ccache` of this Mac (Debian
+- All suites on ARM64 Wine. This needs podman and the image `localhost/bb-arm-ccache` of this Mac (Debian
   arm64, llvm-mingw, Wine without BTI; see `AGENTS.md` in `busybox451`). It works on a copy, and builds `tcc.exe` with
   clang and the libraries with the commands from `build-tcc.bat`:
 ```sh
-podman run --rm -v "$PWD":/p:ro localhost/bb-arm-ccache sh -c '
+cat >wine-in.sh <<'X'
 export WINEDEBUG=-all XDG_RUNTIME_DIR=/tmp; wineboot -i >/dev/null 2>&1; wineserver -w
-cp -R /p /q; cd /q; rm -f tccdefs_.h; echo "#define TCC_VERSION \"test\"" >config.h
-cp include/*.h tcclib.h win32/include
-aarch64-w64-mingw32-clang -w -O1 -DTCC_TARGET_ARM64 -DTCC_TARGET_PE tcc.c -o win32/tcc.exe
-cd win32; tr -d "\r" <build-tcc.bat | sed -n "/^:make_lib/,/^exit/s/^.*%1tcc -/-/p" | sed "s/%1//g" |
+cp -R /p /q; cd /q; rm -f tccdefs_.h; cp include/*.h tcclib.h win32/include
+printf '#define TCC_VERSION "test"\n#define CC_NAME CC_clang\n#define GCC_MAJOR 15\n' >config.h
+CC="aarch64-w64-mingw32-clang -w -O1 -DTCC_TARGET_ARM64 -DTCC_TARGET_PE"
+$CC -DLIBTCC_AS_DLL -shared libtcc.c -o win32/libtcc.dll; $CC tcc.c -o win32/tcc.exe
+cd win32; tr -d '\r' <build-tcc.bat | sed -n '/^:make_lib/,/^exit/s/^.*%1tcc -/-/p' | sed 's/%1//g' |
     while read l; do wine tcc.exe $l </dev/null; done
-cd ../tests/tests2; sed -i "s,\./\$\*\.exe,wine &,g" Makefile
-printf "%s\n" ARCH=arm64 TARGETOS=WIN32 CONFIG_WIN32=yes CONFIG_dll=yes DLLSUF=.dll CC=clang "TOPSRC=\$(TOP)" >/q/config.mak
-make -k test TCC="wine /q/win32/tcc.exe -B/q/win32" TCC_LOCAL="wine /q/win32/tcc.exe"' 2>&1 | grep -v wine32 >wine.log
-grep '\*\*\*' wine.log
+cp libtcc.dll ../tests; cd ../tests
+printf '%s\n' ARCH=arm64 TARGETOS=WIN32 CONFIG_WIN32=yes CONFIG_dll=yes EXESUF=.exe DLLSUF=.dll LIBSUF=.lib \
+    CC=aarch64-w64-mingw32-clang CC_NAME=clang 'TOPSRC=$(TOP)' >../config.mak
+# run the .exe files with wine; ignore how the C library of clang prints inf and exponents
+sed -i 's,\./\$\*\.exe,wine &,g' tests2/Makefile
+sed -i -E 's,(^|[[:space:]]|\()\./(hello|libtcc_tes|tcctest|tcc2|tccb2|memtest|vla_test|\$<),\1wine ./\2,g
+    s,@diff -u (test.ref) (test.out.),sed -i "s/e-0\\([0-9][0-9]\\)/e-\\1/;s/1\\.#INF00/inf/g" \2; diff -u \1 \2,' Makefile
+make -k "$@" TCC="wine /q/win32/tcc.exe -B/q/win32 -I/q" TCC_LOCAL="wine /q/win32/tcc.exe" LIBTCC=win32/libtcc.dll 2>&1
+X
+t() { log=wine-$1.log; shift; podman run --rm -v "$PWD":/p:ro localhost/bb-arm-ccache sh /p/wine-in.sh "$@" >$log; }
+t a abitest hello-exe hello-run vla_test-run libtest dlltest btest &
+t b tests2-dir pp-dir &
+t c test3 test1b memtest tccb libtest_mt &
+wait; grep '\*\*\*' wine-?.log
 ```
+  Takes about a minute. The only expected failure is `174_win32_api.test` (functions missing in Wine), which also makes
+  `tests2-dir` fail. Delete `wine-in.sh` and `wine-?.log` afterwards.
 - Wine is not Windows: it does not prove that the image headers, the unwind data or the missing functions in
   `msvcrt.dll` are right. Do not report the port as working before the `windows-11-arm` job (T8) passes.
