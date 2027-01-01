@@ -1534,6 +1534,7 @@ enum {
     TCC_OPTION_pie,
     TCC_OPTION_no_pie,
     TCC_OPTION_std,
+    TCC_OPTION_trigraphs,
     TCC_OPTION_shared,
     TCC_OPTION_soname,
     TCC_OPTION_o,
@@ -1621,6 +1622,7 @@ static const TCCOption tcc_options[] = {
     { "pie", TCC_OPTION_pie, 0 },
     { "no-pie", TCC_OPTION_no_pie, 0 },
     { "std", TCC_OPTION_std, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
+    { "trigraphs", TCC_OPTION_trigraphs, 0 },
     { "shared", TCC_OPTION_shared, 0 },
     { "soname", TCC_OPTION_soname, TCC_OPTION_HAS_ARG },
     { "o", TCC_OPTION_o, TCC_OPTION_HAS_ARG },
@@ -1978,7 +1980,13 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
                     s->cversion = 202311;
                 else
                     s->cversion = 199901;
+                /* as required by strict ISO C before C23 */
+                if (optarg[-1] == 'c' && s->cversion < 202311)
+                    s->trigraphs = 1;
             }
+            break;
+        case TCC_OPTION_trigraphs:
+            s->trigraphs = 1;
             break;
         case TCC_OPTION_shared:
             x = TCC_OUTPUT_DLL;

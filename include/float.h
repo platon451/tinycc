@@ -2,6 +2,10 @@
 #define _FLOAT_H_
 
 #define FLT_RADIX 2
+#define FLT_EVAL_METHOD 0
+#define FLT_HAS_SUBNORM 1
+#define DBL_HAS_SUBNORM 1
+#define LDBL_HAS_SUBNORM 1
 
 /* IEEE float */
 #define FLT_MANT_DIG 24
@@ -14,6 +18,8 @@
 #define FLT_MAX_EXP 128
 #define FLT_MAX 3.40282347e+38F
 #define FLT_MAX_10_EXP 38
+#define FLT_DECIMAL_DIG 9
+#define FLT_TRUE_MIN 1.40129846e-45F
 
 /* IEEE double */
 #define DBL_MANT_DIG 53
@@ -25,6 +31,8 @@
 #define DBL_MAX_EXP 1024
 #define DBL_MAX 1.7976931348623157e+308
 #define DBL_MAX_10_EXP 308
+#define DBL_DECIMAL_DIG 17
+#define DBL_TRUE_MIN 4.9406564584124654e-324
 
 /* horrible intel long double */
 #if defined __x86_64__
@@ -39,6 +47,8 @@
 #define LDBL_MAX 1.18973149535723176502e+4932L
 #define LDBL_MAX_10_EXP 4932
 #define DECIMAL_DIG 21
+#define LDBL_DECIMAL_DIG 21
+#define LDBL_TRUE_MIN 3.64519953188247460253e-4951L
 
 #else
 
@@ -53,6 +63,8 @@
 #define LDBL_MAX 1.7976931348623157e+308L
 #define LDBL_MAX_10_EXP 308
 #define DECIMAL_DIG 17
+#define LDBL_DECIMAL_DIG 17
+#define LDBL_TRUE_MIN 4.9406564584124654e-324L
 
 #endif
 

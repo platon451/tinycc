@@ -479,10 +479,14 @@ is provided to trigger a stack trace with a message on demand.
 
 @table @option
 
+@item -trigraphs
+Replace trigraphs such as @code{??=}.
+
 @item -std=version
 Define @code{__STDC_VERSION__} to @code{201112} if @option{version} is
 c11 or gnu11, @code{201710} for c17 or gnu17, @code{202311} for c23 or gnu23;
-@code{199901} otherwise.  With c11 or newer,
+@code{199901} otherwise.  The strict forms @code{c99}, @code{c11} and
+@code{c17} also enable trigraphs.  With c11 or newer,
 @code{u}, @code{U} and @code{u8} before a string or character constant select
 UTF-16, UTF-32 and UTF-8.  With c23, the words @code{bool}, @code{true},
 @code{false}, @code{nullptr}, @code{alignas}, @code{alignof},

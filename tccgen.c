@@ -6195,6 +6195,9 @@ special_math_val:
 	   Will be used by at least the x86 inline asm parser for
 	   regvars.  */
 	vtop->sym = s;
+        /* over-aligned local array: get the address right away */
+        if ((vtop->type.t & VT_ARRAY) && (r & VT_VALMASK) == VT_LLOCAL)
+            gaddrof(), gv(RC_INT);
 
         if (r & VT_SYM) {
             vtop->c.i = 0;
@@ -8373,6 +8376,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
                                    int has_init, int v, int scope)
 {
     int size, align, addr;
+    int ptr_loc = 0, tmp_loc = 0; /* for over-aligned locals */
     TokenString *init_str = NULL;
 
     Section *sec;
@@ -8495,9 +8499,30 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
             loc -= align;
         }
 #endif
-        loc = (loc - size) & -align;
-        addr = loc;
-        p.local_offset = addr + size;
+        if (v && align > 16 && !(type->t & VT_VLA)) {
+            /* the stack is only 16-byte aligned: reserve extra space and
+               access the object through a pointer in a local slot */
+            loc = (loc - size - align) & -16;
+            addr = loc;
+            ptr_loc = loc = (loc - PTR_SIZE) & -PTR_SIZE;
+            vset(&char_pointer_type, VT_LOCAL | VT_LVAL, ptr_loc);
+            vset(&char_pointer_type, VT_LOCAL, addr + align - 1);
+            vtop->type.t = VT_SIZE_T;
+            vpushs(-align);
+            gen_op('&');
+            vtop->type = char_pointer_type;
+            vstore();
+            vpop();
+            r = VT_LLOCAL | VT_LVAL, addr = ptr_loc;
+            /* initialize a temporary, then copy it */
+            if (has_init)
+                tmp_loc = loc = (loc - size) & -16;
+            p.local_offset = tmp_loc + size;
+        } else {
+            loc = (loc - size) & -align;
+            addr = loc;
+            p.local_offset = addr + size;
+        }
 #ifdef CONFIG_TCC_BCHECK
         if (bcheck && v) {
             /* add padding between stack variables for bound checking */
@@ -8660,7 +8685,14 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
     } else if (has_init) {
  do_init:
         p.sec = sec;
-        decl_initializer(&p, type, addr, DIF_FIRST);
+        decl_initializer(&p, type, tmp_loc ? tmp_loc : addr, DIF_FIRST);
+        if (tmp_loc) {
+            vpush_helper_func(TOK_memmove);
+            vset(&char_pointer_type, VT_LOCAL | VT_LVAL, ptr_loc);
+            vset(&char_pointer_type, VT_LOCAL, tmp_loc);
+            vpushs(size);
+            gfunc_call(3);
+        }
         /* patch flexible array member size back to -1, */
         /* for possible subsequent similar declarations */
         if (flexible_array)

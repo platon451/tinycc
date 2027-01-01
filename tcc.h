@@ -693,6 +693,7 @@ struct TCCState {
     unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, 201710, 202311 */
 
     /* C language options */
+    unsigned char trigraphs;
     unsigned char char_is_unsigned;
     unsigned char leading_underscore;
     unsigned char ms_extensions; /* allow nested named struct w/o identifier behave like unnamed */

@@ -692,6 +692,27 @@ ST_FUNC const char *get_tok_str(int v, CValue *cv)
     return cstr_buf.data;
 }
 
+/* translation phase 1, if trigraphs are enabled */
+static int replace_trigraphs(BufferedFile *bf, int len)
+{
+    static const char from[] = "=(/)'<!>-", to[] = "#[\\]^{|}~";
+    uint8_t *p = bf->buffer;
+    const char *q;
+    int i, n;
+
+    /* don't split a trigraph between two reads */
+    while (len && len < IO_BUF_SIZE && p[len - 1] == '?'
+           && read(bf->fd, p + len, 1) == 1)
+        ++len;
+    for (i = n = 0; i < len; ++i, ++n) {
+        p[n] = p[i];
+        if (p[i] == '?' && i + 2 < len && p[i + 1] == '?'
+            && p[i + 2] && (q = strchr(from, p[i + 2])))
+            p[n] = to[q - from], i += 2;
+    }
+    return n;
+}
+
 /* return the current character, handling end of block if necessary
    (but not stray) */
 static int handle_eob(void)
@@ -707,9 +728,13 @@ static int handle_eob(void)
 #else
             len = IO_BUF_SIZE;
 #endif
+            if (tcc_state->trigraphs)
+                len = (len + 1) / 2; /* leave room, see replace_trigraphs() */
             len = read(bf->fd, bf->buffer, len);
             if (len < 0)
                 len = 0;
+            else if (tcc_state->trigraphs)
+                len = replace_trigraphs(bf, len);
         } else {
             len = 0;
         }
@@ -985,7 +1010,15 @@ redo_start:
                 p = parse_line_comment(p);
             }
             continue;
+        case '%':
+            c = *++p;
+            if (c == '\\')
+                c = handle_bs(&p);
+            if (c == ':' && start_of_line)
+                goto directive;
+            break;
         case '#':
+        directive:
             p++;
             if (start_of_line) {
                 file->buf_ptr = p;
@@ -2899,6 +2932,7 @@ maybe_newline:
     case '#':
         /* XXX: simplify */
         PEEKC(c, p);
+    hash: /* also entered for the digraph '%:' */
         if ((tok_flags & TOK_FLAG_BOL) && 
             (parse_flags & PARSE_FLAG_PREPROCESS)) {
             tok_flags &= ~TOK_FLAG_BOL;
@@ -2915,6 +2949,16 @@ maybe_newline:
             if (c == '#') {
                 p++;
                 tok = TOK_TWOSHARPS;
+            } else if (c == '%' && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+                /* '%:%:' */
+                PEEKC(c, p);
+                if (c == ':') {
+                    p++;
+                    tok = TOK_TWOSHARPS;
+                } else {
+                    *--p = '%';
+                    tok = '#';
+                }
             } else {
 #if !defined(TCC_TARGET_ARM64)
                 if (parse_flags & PARSE_FLAG_ASM_FILE) {
@@ -3118,6 +3162,10 @@ maybe_newline:
             } else {
                 tok = TOK_SHL;
             }
+        } else if ((c == ':' || c == '%')
+                   && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+            p++;
+            tok = c == ':' ? '[' : '{';
         } else {
             tok = TOK_LT;
         }
@@ -3198,7 +3246,30 @@ maybe_newline:
     PARSE2('!', '!', '=', TOK_NE)
     PARSE2('=', '=', '=', TOK_EQ)
     PARSE2('*', '*', '=', TOK_A_MUL)
-    PARSE2('%', '%', '=', TOK_A_MOD)
+    case '%':
+        PEEKC(c, p);
+        if (c == '=') {
+            p++;
+            tok = TOK_A_MOD;
+        } else if (c == '>' && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+            p++;
+            tok = '}';
+        } else if (c == ':' && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+            PEEKC(c, p);
+            goto hash;
+        } else {
+            tok = '%';
+        }
+        break;
+    case ':':
+        PEEKC(c, p);
+        if (c == '>' && !(parse_flags & PARSE_FLAG_ASM_FILE)) {
+            p++;
+            tok = ']';
+        } else {
+            tok = ':';
+        }
+        break;
     PARSE2('^', '^', '=', TOK_A_XOR)
         
         /* comments or operator */
@@ -3231,7 +3302,6 @@ maybe_newline:
     case '}':
     case ',':
     case ';':
-    case ':':
     case '?':
     case '~':
     parse_simple:
