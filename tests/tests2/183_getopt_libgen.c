@@ -32,7 +32,8 @@ static void test(const char *opts, int lng, const char *line)
     optind = 0; /* start again */
 #endif
     opterr = flag = 0;
-    while ((c = lng ? getopt_long(argc, argv, opts, longopts, NULL)
+    while ((c = lng ? (lng > 1 ? getopt_long_only : getopt_long)
+                        (argc, argv, opts, longopts, NULL)
                     : getopt(argc, argv, opts)) != -1) {
         if (c > 1)
             printf(" %c", c);
@@ -70,6 +71,7 @@ int main(void)
     test(":af:", 1, "x --file");
     test("+af:", 1, "x -a y -a");
     test("-af:", 1, "x -a y -a");
+    test("af:l::", 2, "x -all --all -file=1 -file 2 -a -f 3 -l4 y -nope");
 
     path("/usr/lib");
     path("/usr/");

@@ -187,11 +187,13 @@ extern FILE (*_imp___iob)[];    /* A pointer to an array of FILE */
   int __cdecl fscanf(FILE *_File,const char *_Format,...);
   int __cdecl fsetpos(FILE *_File,const fpos_t *_Pos);
   int __cdecl fseek(FILE *_File,long _Offset,int _Origin);
-   int fseeko64(FILE* stream, _off64_t offset, int whence);
   long __cdecl ftell(FILE *_File);
-  _off64_t ftello64(FILE * stream);
   int __cdecl _fseeki64(FILE *_File,__int64 _Offset,int _Origin);
   __int64 __cdecl _ftelli64(FILE *_File);
+#define fseeko _fseeki64
+#define ftello _ftelli64
+#define fseeko64 _fseeki64
+#define ftello64 _ftelli64
   size_t __cdecl fwrite(const void *_Str,size_t _Size,size_t _Count,FILE *_File);
   int __cdecl getc(FILE *_File);
   int __cdecl getchar(void);

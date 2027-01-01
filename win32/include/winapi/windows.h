@@ -6,9 +6,6 @@
 #ifndef _WINDOWS_
 #define _WINDOWS_
 #include <_mingw.h>
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
 #include <sdkddkver.h>
 #ifdef __OBJC__
 #pragma push_macro("interface")
@@ -38,32 +35,11 @@
 #include <winver.h>
 #include <winreg.h>
 #ifndef WIN32_LEAN_AND_MEAN
-#include <cderr.h>
-#include <dde.h>
-#include <ddeml.h>
-#include <dlgs.h>
-#include <lzexpand.h>
 #include <mmsystem.h>
-#include <nb30.h>
-#include <rpc.h>
 #include <shellapi.h>
-#include <winperf.h>
-#include <winsock.h>
+#include <winioctl.h>
 #ifndef NOCRYPT
 #include <wincrypt.h>
-#include <winefs.h>
-#include <winscard.h>
-#endif
-#ifndef NOUSER
-#ifndef NOGDI
-#include <winspool.h>
-#ifdef INC_OLE1
-#include <ole.h>
-#else
-#include <ole2.h>
-#endif
-#include <commdlg.h>
-#endif
 #endif
 #endif
 #include <stralign.h>

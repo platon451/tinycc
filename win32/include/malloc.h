@@ -150,10 +150,7 @@ extern "C" {
 #endif /* RC_INVOKED */
 
 #ifndef	NO_OLDNAMES
-#ifdef __GNUC__
 #undef alloca
-#define alloca(x) __builtin_alloca((x))
-#endif
 #endif
 
 #ifdef HEAPHOOK

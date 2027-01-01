@@ -1,4 +1,4 @@
-/* getopt() and getopt_long(), working like the GNU versions */
+/* getopt(), getopt_long() and getopt_long_only(), working like the GNU versions */
 #include <stdio.h>
 #include <string.h>
 #include <getopt.h>
@@ -6,6 +6,7 @@
 char *optarg;
 int optind = 1, opterr = 1, optopt;
 static char *p; /* rest of '-abc' */
+static int only; /* allow '-option' */
 
 static int error(char **argv, const char *msg, const char *name, int len)
 {
@@ -27,8 +28,9 @@ static int parse(char **argv, const char *opts, const struct option *lo, int *in
             return ++optind, -1;
         p = a + 1;
     }
-    if (lo && p == a + 1 && *p == '-') {
-        a += 2, p = NULL;
+    if (lo && p == a + 1
+        && (*p == '-' || (only && (p[1] || !strchr(opts, *p))))) {
+        a += 1 + (*p == '-');
         n = strcspn(a, "=");
         for (i = found = m = 0; lo[i].name; i++)
             if (!strncmp(a, lo[i].name, n)) {
@@ -38,6 +40,9 @@ static int parse(char **argv, const char *opts, const struct option *lo, int *in
                     break;
                 }
             }
+        if (!found && a == p && strchr(opts, *p))
+            goto short_option;
+        p = NULL;
         ++optind;
         optopt = 0;
         if (found != 1)
@@ -54,6 +59,7 @@ static int parse(char **argv, const char *opts, const struct option *lo, int *in
         if (lo[m].flag)
             *lo[m].flag = c, c = 0;
     } else {
+    short_option:
         lo = NULL;
         a = p, n = 1;
         c = *p++;
@@ -117,4 +123,14 @@ int getopt_long(int argc, char *const *av, const char *opts,
 int getopt(int argc, char *const *argv, const char *opts)
 {
     return getopt_long(argc, argv, opts, NULL, NULL);
+}
+
+int getopt_long_only(int argc, char *const *argv, const char *opts,
+                     const struct option *lo, int *index)
+{
+    int r;
+    only = 1;
+    r = getopt_long(argc, argv, opts, lo, index);
+    only = 0;
+    return r;
 }

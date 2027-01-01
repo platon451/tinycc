@@ -11,5 +11,7 @@
 #ifndef __STRICT_ANSI__
 #include <io.h>
 #include <process.h>
+int ftruncate(int fd, long long size);
+int usleep(unsigned usec);
 #endif
 

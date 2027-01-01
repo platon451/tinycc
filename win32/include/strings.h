@@ -6,4 +6,5 @@
 #define strcasecmp _stricmp
 #define strncasecmp _strnicmp
 
+int ffs(int i);
 #endif

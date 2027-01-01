@@ -16,5 +16,7 @@ extern int optind, opterr, optopt;
 int getopt(int argc, char *const *argv, const char *opts);
 int getopt_long(int argc, char *const *argv, const char *opts,
                 const struct option *longopts, int *index);
+int getopt_long_only(int argc, char *const *argv, const char *opts,
+                     const struct option *longopts, int *index);
 
 #endif

@@ -8,6 +8,7 @@ x --fla --nope --al --flag --fi 7 [af:l::]: ? ? a 0 f=7 flag 5 rest
 x --file [:af:]: :(f) flag 0 rest
 x -a y -a [+af:]: a flag 0 rest y -a
 x -a y -a [-af:]: a 1=y a flag 0 rest
+x -all --all -file=1 -file 2 -a -f 3 -l4 y -nope [af:l::]: a a f=1 f=2 a f=3 l=4 ? flag 0 rest y
 '/usr/lib' '/usr' 'lib'
 '/usr/' '/' 'usr'
 'usr' '.' 'usr'

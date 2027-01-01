@@ -20,6 +20,8 @@
 #include <ntdef.h>
 #define SECURITY_WIN32
 #include <security.h>
+#include <subauth.h>
+#include <schannel.h>
 
 #define T(x) printf("%s: %lld\n", #x, (long long)(x))
 

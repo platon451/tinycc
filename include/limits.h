@@ -76,6 +76,7 @@
 #if _INTEGRAL_MAX_BITS >= 64
 #define _I64_MIN (-9223372036854775807ll - 1)
 #define _I64_MAX 9223372036854775807ll
+#define SSIZE_MAX _I64_MAX
 #define _UI64_MAX 0xffffffffffffffffull
 #endif
 
@@ -110,7 +111,6 @@
 #define OPEN_MAX 32
 #define PATH_MAX 512
 #define PIPE_BUF _POSIX_PIPE_BUF
-#define SSIZE_MAX _POSIX_SSIZE_MAX
 #define STREAM_MAX 20
 #define TZNAME_MAX 10
 #endif

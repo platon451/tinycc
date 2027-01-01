@@ -14,7 +14,7 @@ import os, re, shutil, subprocess, sys, tempfile
 ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
     ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip
-    wincrypt winsvc mmsystem winhttp dbghelp'''.split()
+    wincrypt winsvc mmsystem winhttp dbghelp subauth schannel'''.split()
 
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
     userenv version ws2_32 crypt32 dbghelp winhttp winmm'''.split()
@@ -32,8 +32,11 @@ UNIFDEF = '''-D_WIN32 -D_WIN64 -U__cplusplus
 
 # changes for tcc: file, old text, new text
 PATCHES = [
-    ('windows.h', '#include <_mingw.h>\n', '#include <_mingw.h>\n'
-        '#ifndef WIN32_LEAN_AND_MEAN\n#define WIN32_LEAN_AND_MEAN\n#endif\n'),
+    # fewer headers without WIN32_LEAN_AND_MEAN
+    ('windows.h', '#ifndef WIN32_LEAN_AND_MEAN\n', '#ifndef WIN32_LEAN_AND_MEAN\n'
+        '#include <mmsystem.h>\n#include <shellapi.h>\n#include <winioctl.h>\n'
+        '#ifndef NOCRYPT\n#include <wincrypt.h>\n#endif\n'
+        '#endif\n#ifdef __cplusplus\n'),
     ('winnt.h', '#include <psdk_inc/intrin-impl.h>', '#include <intrin.h>'),
     ('winbase.h', '#include <psdk_inc/intrin-impl.h>\n', ''),
     ('winnt.h', '# include <x86intrin.h>\n', ''),

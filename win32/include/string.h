@@ -81,6 +81,8 @@ extern "C" {
   size_t __cdecl strspn(const char *_Str,const char *_Control);
   _CONST_RETURN char *__cdecl strstr(const char *_Str,const char *_SubStr);
   char *__cdecl strtok(char *_Str,const char *_Delim);
+  char *__cdecl strtok_s(char *_Str,const char *_Delim,char **_Context);
+#define strtok_r strtok_s
   _CRTIMP char *__cdecl _strupr(char *_String);
   _CRTIMP char *_strupr_l(char *_String,_locale_t _Locale);
   size_t __cdecl strxfrm(char *_Dst,const char *_Src,size_t _MaxCount);

@@ -6,7 +6,7 @@
 #include <ntsecapi.h> /* NTSTATUS and UNICODE_STRING */
 
 #ifndef NT_SUCCESS
-#define NT_SUCCESS(s) ((NTSTATUS)(s) >= 0)
+#define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
 #endif
 
 typedef struct _REPARSE_DATA_BUFFER {
