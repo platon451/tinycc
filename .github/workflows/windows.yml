@@ -25,8 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - { arch: x86_64, os: windows-2025, vcvars: amd64, cc: '"clang -O0"', testopts: '-c clang' }
-        - { arch: arm64, os: windows-11-arm, vcvars: arm64, cc: cl, testopts: '-c clang' }
+        - { arch: x86_64, os: windows-2025, vcvars: amd64, testopts: '' }
+        - { arch: arm64, os: windows-11-arm, vcvars: arm64, testopts: '-c clang' }
     steps:
     - uses: actions/checkout@v4
     - name: build & test
@@ -34,7 +34,7 @@ jobs:
       run: |
         cd win32
         for /f "delims=" %%i in ('vswhere.exe -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" ${{ matrix.vcvars }}
-        call build-tcc.bat -c ${{ matrix.cc }} -t ${{ matrix.arch }} -i ..\dist
+        call build-tcc.bat -c cl -t ${{ matrix.arch }} -i ..\dist
         if errorlevel 1 exit /b 1
         cd ..\tests
         call test-win32.bat ${{ matrix.testopts }} all -k

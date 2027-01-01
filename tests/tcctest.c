@@ -4280,9 +4280,8 @@ void bfa1(ptrdiff_t str_offset)
 
 void builtin_frame_address_test(void)
 {
-/* builtin_frame_address fails on ARM with gcc which make test3 fail,
-   and with clang on x86_64 windows */
-#if !defined __arm__ && !(defined _WIN64 && defined __x86_64__)
+/* builtin_frame_address fails on ARM with gcc which make test3 fail */
+#ifndef __arm__
     char str[] = "__builtin_frame_address";
     char *fp0 = __builtin_frame_address(0);
 
