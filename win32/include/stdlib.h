@@ -216,8 +216,10 @@ extern "C" {
 extern int __argc;
 extern char **__argv;
 extern wchar_t **__wargv;
-extern char **_environ;
-extern wchar_t **_wenviron;
+char ***__p__environ(void);
+wchar_t ***__p__wenviron(void);
+#define _environ (*__p__environ())
+#define _wenviron (*__p__wenviron())
 #endif
 #endif
 
