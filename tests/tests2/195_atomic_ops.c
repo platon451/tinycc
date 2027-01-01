@@ -15,6 +15,7 @@ static atomic_int n;
 static _Atomic long long l;
 static _Atomic short s;
 static _Atomic float f;
+static _Atomic long double ld = 1.5L;
 static _Atomic(char *) ptr;
 static char buf[40001];
 static const char paren[] = ("paren");
@@ -60,5 +61,7 @@ int main()
     n *= 3, n /= 2, n <<= 1, n |= 1, n ^= 2, n &= 30, n %= 7;
     printf("%d %s %s\n", n, paren, __VERSION__ ? "ok" : "");
     printf("%s %d\n", nest.s, nest.m);
+    ld += 1, ld++;
+    printf("%.1f\n", (double)ld);
     return 0;
 }

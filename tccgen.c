@@ -2807,6 +2807,13 @@ static void const_value(void)
     if (s->sh_type == SHT_NOBITS)
         return;
     size = type_size(&vtop->type, &align);
+    if (s->reloc) { /* an address is not known yet */
+        addr_t off = esym->st_value + vtop->c.i;
+        ElfW_Rel *rel;
+        for_each_elem(s->reloc, 0, rel, ElfW_Rel)
+            if (rel->r_offset < off + size && off < rel->r_offset + PTR_SIZE)
+                return;
+    }
     memcpy(&v, s->data + esym->st_value + vtop->c.i, size);
     if (!(t & VT_UNSIGNED) && size < 8)
         v = v << (64 - size * 8) >> (64 - size * 8);
@@ -3686,6 +3693,14 @@ static int vstore_local(CType *type)
     return loc;
 }
 
+/* is there a compare-exchange for this object?  There is none for
+   16 bytes (x86_64 long double) */
+static int atomic_rmw_type(CType *type)
+{
+    int align;
+    return (type->t & VT_ATOMIC) && type_size(type, &align) <= 8;
+}
+
 /* 'a op= b' and 'a++' on an _Atomic object vtop[-1] with operand vtop[0],
    as a compare-exchange loop */
 static void atomic_rmw(int op, int post)
@@ -3746,7 +3761,7 @@ ST_FUNC void inc(int post, int c)
 {
     test_lvalue();
     test_writable(&vtop->type);
-    if (vtop->type.t & VT_ATOMIC) {
+    if (atomic_rmw_type(&vtop->type)) {
         vpushi(c - TOK_MID);
         atomic_rmw('+', post);
         return;
@@ -6807,7 +6822,7 @@ static void expr_eq(void)
         next();
         if (t == '=') {
             expr_eq();
-        } else if (vtop->type.t & VT_ATOMIC) {
+        } else if (atomic_rmw_type(&vtop->type)) {
             expr_eq();
             atomic_rmw(TOK_ASSIGN_OP(t), 0);
             return;

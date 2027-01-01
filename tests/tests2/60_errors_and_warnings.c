@@ -716,4 +716,9 @@ void f(int n)
 
 struct { unsigned int b : 1; } s;
 typeof_unqual(s.b) b; /* error */
+
+#elif defined test_static_const_address
+int foo;
+static const long long v = (long long)&foo;
+long long w = v; /* error */
 #endif
