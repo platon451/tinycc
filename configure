@@ -265,6 +265,7 @@ case $buildos in
     buildos="WIN32"
     case "$MSYSTEM" in
       MINGW64) cpu_sys=x86_64 ;;
+      CLANGARM64) cpu_sys=arm64 ;;
     esac
   ;;
   Linux)
@@ -308,8 +309,8 @@ case "$cpu" in
   ;;
 esac
 
-if test "$cpu" = "arm64" && test "$targetos" != "Darwin"; then
-  echo "arm64 is supported on macOS only"
+if test "$cpu" = "arm64" && test "$targetos" != "Darwin" && test "$targetos" != "WIN32"; then
+  echo "arm64 is supported on macOS and Windows only"
   exit 1
 fi
 if test "$cpu" != "arm64" && test "$targetos" = "Darwin"; then
