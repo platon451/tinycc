@@ -103,7 +103,7 @@ endif
 190_link_group_shared.test: T1 = ( \
     $(TCC) -shared -DLIB $1 -o lib$*.$(GROUP_DYLIB_EXT) && \
     $(TCC) $1 -Wl,--start-group ./lib$*.$(GROUP_DYLIB_EXT) -Wl,--end-group -o $*.exe && \
-    ./$*.exe && rm -f lib$*.$(GROUP_DYLIB_EXT) $*.exe )
+    LD_LIBRARY_PATH=. ./$*.exe && rm -f lib$*.$(GROUP_DYLIB_EXT) $*.exe )
 
 188_run_dll.test: T1 = ( \
     mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
