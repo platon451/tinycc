@@ -1,7 +1,7 @@
 # Windows issues in tcc
 
 State of 2026-12-26, based on mob `f2486b0e`. Since then x86_64 and arm64 (`arm64-win32`) are supported;
-arm64 has not been run on real Windows yet. "Confirmed" means reproduced with
+arm64 passes the tests in CI on Windows 11. "Confirmed" means reproduced with
 the win32 cross compilers (compile and link only, not run on Windows).
 
 ## Fixed
