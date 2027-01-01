@@ -1178,8 +1178,6 @@ ST_FUNC void tcc_debug_start(TCCState *s1)
                         text_section->data_offset, text_section, section_sym);
             put_stabs_r(s1, filename, N_SO, 0, 0,
                         text_section->data_offset, text_section, section_sym);
-            for (i = 0; i < N_DEFAULT_DEBUG; i++)
-                put_stabs(s1, default_debug[i].name, N_LSYM, 0, 0, 0);
         }
         /* we're currently 'including' the <command line> */
         tcc_debug_bincl(s1);
@@ -1582,16 +1580,10 @@ static void tcc_debug_check_forw(TCCState *s1, Sym *t, int debug_type)
     }
 }
 
-static void stabs_struct_complete(TCCState *s1, CType *t);
-
 ST_FUNC void tcc_debug_fix_forw(TCCState *s1, CType *t)
 {
-    if (!(s1->do_debug & 2))
-	return;
-    if (0 == s1->dwarf) {
-        stabs_struct_complete(s1, t);
+    if (!(s1->do_debug & 2) || !s1->dwarf)
         return;
-    }
     if ((t->t & VT_BTYPE) == VT_STRUCT && t->ref->c != -1) {
         int i, j, debug_type, g = check_global(t->ref);
         int *n_forw_hash;
@@ -1645,35 +1637,6 @@ static int STRUCT_NODEBUG(Sym *s)
        (s->type.t & VT_BTYPE) == VT_LLONG)));
 }
 
-static int stabs_struct_find(TCCState *s1, Sym *t, int *p_id)
-{
-    /* A struct/enum has a ref to its type but that type has no ref.
-       So we can (ab)use it for some info.  Here:
-         s->c : stabs type id
-         s->r : already defined in stabs */
-    Sym *s = t->type.ref;
-/*
-    if (s && s->v != (SYM_FIELD|0x00DEBBED)) {
-        tcc_error_noabort("tccdbg: internal error: %s", get_tok_str(t->v, 0));
-        if (p_id)
-            *p_id = 0;
-        return 0;
-    }
-*/
-    if (NULL == p_id)
-        return s && !s->r && t->c >= 0;
-    if (NULL == s) {
-        /* just use global_stack always */
-        s = sym_push2(&global_stack, SYM_FIELD|0x00DEBBED, 0, ++debug_next_type);
-        t->type.ref = s;
-    }
-    *p_id = s->c;
-    if (s->r || t->c < 0) /* already defined or still incomplete */
-        return 0;
-    s->r = 1;
-    return 1;
-}
-
 static int remove_type_info(int type)
 {
         type &= ~(VT_STORAGE | VT_QUAL | VT_VLA);
@@ -1682,120 +1645,6 @@ static int remove_type_info(int type)
         if (!(type & VT_BITFIELD) && (type & VT_STRUCT_MASK) > VT_ENUM)
 	    type &= ~VT_STRUCT_MASK;
 	return type;
-}
-
-static void tcc_get_debug_info(TCCState *s1, Sym *s, CString *result)
-{
-    int type;
-    int n = 0;
-    int debug_type = -1;
-    Sym *t = s;
-    CString str;
-
-    for (;;) {
-        type = remove_type_info (t->type.t);
-        if (type == VT_PTR || type == (VT_PTR | VT_ARRAY))
-            n++, t = t->type.ref;
-        else
-            break;
-    }
-    if ((type & VT_BTYPE) == VT_STRUCT) {
-        t = t->type.ref;
-        if (stabs_struct_find(s1, t, &debug_type)) {
-            cstr_new (&str);
-            cstr_printf (&str, "%s:T%d=%c%d",
-                         (t->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM
-                         ? "" : get_tok_str(t->v, NULL),
-                         debug_type,
-                         IS_UNION (t->type.t) ? 'u' : 's',
-                         t->c);
-
-            while (t->next) {
-                int pos, size, align;
-                t = t->next;
-		if (STRUCT_NODEBUG(t))
-		    continue;
-                cstr_printf (&str, "%s:",
-                             (t->v & ~SYM_FIELD) >= SYM_FIRST_ANOM
-                             ? "" : get_tok_str(t->v, NULL)
-                             );
-                tcc_get_debug_info (s1, t, &str);
-                if (t->type.t & VT_BITFIELD) {
-                    pos = t->c * 8 + BIT_POS(t->type.t);
-                    size = BIT_SIZE(t->type.t);
-                }
-                else {
-                    pos = t->c * 8;
-                    size = type_size(&t->type, &align) * 8;
-                }
-                cstr_printf (&str, ",%d,%d;", pos, size);
-            }
-            cstr_printf (&str, ";");
-            tcc_debug_stabs(s1, str.data, N_LSYM, 0, NULL, 0, 0);
-            cstr_free (&str);
-        }
-    }
-    else if (IS_ENUM(type)) {
-        Sym *e = t = t->type.ref;
-        if (stabs_struct_find(s1, t, &debug_type)) {
-            cstr_new (&str);
-            cstr_printf (&str, "%s:T%d=e",
-                         (t->v & ~SYM_STRUCT) >= SYM_FIRST_ANOM
-                         ? "" : get_tok_str(t->v, NULL),
-                         debug_type);
-            while (t->next) {
-                t = t->next;
-                cstr_printf (&str, "%s:",
-                             (t->v & ~SYM_FIELD) >= SYM_FIRST_ANOM
-                             ? "" : get_tok_str(t->v, NULL));
-                cstr_printf (&str, e->type.t & VT_UNSIGNED ? "%u," : "%d,",
-                             (int)t->enum_val);
-            }
-            cstr_printf (&str, ";");
-            tcc_debug_stabs(s1, str.data, N_LSYM, 0, NULL, 0, 0);
-            cstr_free (&str);
-	}
-    }
-    else if ((type & VT_BTYPE) != VT_FUNC) {
-        type &= ~VT_STRUCT_MASK;
-        for (debug_type = 1; debug_type <= N_DEFAULT_DEBUG; debug_type++)
-            if (default_debug[debug_type - 1].type == type)
-                break;
-        if (debug_type > N_DEFAULT_DEBUG)
-            return;
-    }
-
-    if (NULL == result) /* from stabs_struct_complete() */
-        return;
-
-    if (n > 0)
-        cstr_printf (result, "%d=", ++debug_next_type);
-    t = s;
-    for (;;) {
-        type = remove_type_info (t->type.t);
-        if (type == VT_PTR)
-            cstr_printf (result, "%d=*", ++debug_next_type);
-        else if (type == (VT_PTR | VT_ARRAY))
-            cstr_printf (result, "%d=ar1;0;%d;",
-                         ++debug_next_type, t->type.ref->c - 1);
-        else if (type == VT_FUNC) {
-            cstr_printf (result, "%d=f", ++debug_next_type);
-            tcc_get_debug_info (s1, t->type.ref, result);
-            return;
-        }
-        else
-            break;
-        t = t->type.ref;
-    }
-    cstr_printf (result, "%d", debug_type);
-}
-
-static void stabs_struct_complete(TCCState *s1, CType *t)
-{
-    if (stabs_struct_find(s1, t->ref, NULL)) {
-        Sym s = {0}; s.type = *t;
-        tcc_get_debug_info(s1, &s, NULL);
-    }
 }
 
 static int tcc_get_dwarf_info(TCCState *s1, Sym *s)
@@ -2158,33 +2007,19 @@ static void tcc_debug_finish (TCCState *s1, struct _debug_info *cur)
 
 ST_FUNC void tcc_add_debug_info(TCCState *s1, Sym *s, Sym *e)
 {
-    CString debug_str;
     int param;
 
-    if (!(s1->do_debug & 2))
+    if (!(s1->do_debug & 2) || !s1->dwarf)
         return;
 
-    cstr_new (&debug_str);
     param = !e;
     for (; s != e; s = s->prev) {
         if (!s->v || (s->r & VT_VALMASK) != VT_LOCAL)
             continue;
-	if (s1->dwarf) {
-	    tcc_debug_stabs(s1, get_tok_str(s->v, NULL),
-			    param ? N_PSYM : N_LSYM, s->c, NULL, 0,
-			    tcc_get_dwarf_info(s1, s));
-	}
-	else
-        {
-            cstr_reset (&debug_str);
-            cstr_printf (&debug_str, "%s:%s", get_tok_str(s->v, NULL),
-			 param ? "p" : "");
-            tcc_get_debug_info(s1, s, &debug_str);
-            tcc_debug_stabs(s1, debug_str.data, param ? N_PSYM : N_LSYM,
-			    s->c, NULL, 0, 0);
-	}
+        tcc_debug_stabs(s1, get_tok_str(s->v, NULL),
+                        param ? N_PSYM : N_LSYM, s->c, NULL, 0,
+                        tcc_get_dwarf_info(s1, s));
     }
-    cstr_free (&debug_str);
 }
 
 /* put function symbol */
@@ -2221,7 +2056,6 @@ ST_FUNC void tcc_debug_funcstart(TCCState *s1, Sym *sym)
     {
         cstr_new (&debug_str);
         cstr_printf(&debug_str, "%s:%c", funcname, sym->type.t & VT_STATIC ? 'f' : 'F');
-        tcc_get_debug_info(s1, sym->type.ref, &debug_str);
         put_stabs_r(s1, debug_str.data, N_FUN, 0, f->line_num, 0, cur_text_section, sym->c);
         cstr_free (&debug_str);
         tcc_debug_line(s1);
@@ -2297,80 +2131,47 @@ ST_FUNC void tcc_debug_funcend(TCCState *s1, int size)
 
 ST_FUNC void tcc_debug_extern_sym(TCCState *s1, Sym *sym, int sh_num, int sym_bind, int sym_type)
 {
-    if (!(s1->do_debug & 2))
+    int debug_type;
+
+    if (!(s1->do_debug & 2) || !s1->dwarf)
         return;
 
     if (sym_type == STT_FUNC || sym->v >= SYM_FIRST_ANOM)
         return;
-    if (s1->dwarf) {
-        int debug_type;
-
-        debug_type = tcc_get_dwarf_info(s1, sym);
-	dwarf_data1(dwarf_info_section,
-		    sym_bind == STB_GLOBAL
-		    ? DWARF_ABBREV_VARIABLE_EXTERNAL
-		    : DWARF_ABBREV_VARIABLE_STATIC);
-	dwarf_strp(dwarf_info_section, get_tok_str(sym->v, NULL));
-	dwarf_uleb128(dwarf_info_section, dwarf_line.cur_file);
-	dwarf_uleb128(dwarf_info_section, file->line_num);
-	tcc_debug_check_forw(s1, sym, dwarf_info_section->data_offset);
-	dwarf_data4(dwarf_info_section, debug_type - dwarf_info.start);
-	if (sym_bind == STB_GLOBAL)
-	    dwarf_data1(dwarf_info_section, 1);
-	dwarf_data1(dwarf_info_section, PTR_SIZE + 1);
-	dwarf_data1(dwarf_info_section, DW_OP_addr);
-	greloca(dwarf_info_section, sym, dwarf_info_section->data_offset,
-		R_DATA_PTR, 0);
-	dwarf_data8(dwarf_info_section, 0);
-    }
-    else
-    {
-        Section *s = sh_num == SHN_COMMON ? common_section
-					  : s1->sections[sh_num];
-        CString str;
-
-        cstr_new (&str);
-        cstr_printf (&str, "%s:%c",
-                get_tok_str(sym->v, NULL),
-                sym_bind == STB_GLOBAL ? 'G' : func_ind != -1 ? 'V' : 'S'
-                );
-        tcc_get_debug_info(s1, sym, &str);
-        if (sym_bind == STB_GLOBAL)
-            tcc_debug_stabs(s1, str.data, N_GSYM, 0, NULL, 0, 0);
-        else
-            tcc_debug_stabs(s1, str.data,
-                (sym->type.t & VT_STATIC) && data_section == s
-                ? N_STSYM : N_LCSYM, 0, s, sym->c, 0);
-        cstr_free (&str);
-    }
+    debug_type = tcc_get_dwarf_info(s1, sym);
+    dwarf_data1(dwarf_info_section,
+                sym_bind == STB_GLOBAL
+                ? DWARF_ABBREV_VARIABLE_EXTERNAL
+                : DWARF_ABBREV_VARIABLE_STATIC);
+    dwarf_strp(dwarf_info_section, get_tok_str(sym->v, NULL));
+    dwarf_uleb128(dwarf_info_section, dwarf_line.cur_file);
+    dwarf_uleb128(dwarf_info_section, file->line_num);
+    tcc_debug_check_forw(s1, sym, dwarf_info_section->data_offset);
+    dwarf_data4(dwarf_info_section, debug_type - dwarf_info.start);
+    if (sym_bind == STB_GLOBAL)
+        dwarf_data1(dwarf_info_section, 1);
+    dwarf_data1(dwarf_info_section, PTR_SIZE + 1);
+    dwarf_data1(dwarf_info_section, DW_OP_addr);
+    greloca(dwarf_info_section, sym, dwarf_info_section->data_offset,
+            R_DATA_PTR, 0);
+    dwarf_data8(dwarf_info_section, 0);
 }
 
 ST_FUNC void tcc_debug_typedef(TCCState *s1, Sym *sym)
 {
-    if (!(s1->do_debug & 2))
+    int debug_type;
+
+    if (!(s1->do_debug & 2) || !s1->dwarf)
         return;
 
-    if (s1->dwarf) {
-	int debug_type;
-
-        debug_type = tcc_get_dwarf_info(s1, sym);
-	if (debug_type != -1) {
-	    dwarf_data1(dwarf_info_section, DWARF_ABBREV_TYPEDEF);
-	    dwarf_strp(dwarf_info_section, get_tok_str(sym->v, NULL));
-	    dwarf_uleb128(dwarf_info_section, dwarf_line.cur_file);
-	    dwarf_uleb128(dwarf_info_section, file->line_num);
-	    tcc_debug_check_forw(s1, sym, dwarf_info_section->data_offset);
-	    dwarf_data4(dwarf_info_section, debug_type - dwarf_info.start);
-	}
-    }
-    else
-    {
-        CString str;
-        cstr_new (&str);
-        cstr_printf (&str, "%s:t", get_tok_str(sym->v, NULL));
-        tcc_get_debug_info(s1, sym, &str);
-        tcc_debug_stabs(s1, str.data, N_LSYM, 0, NULL, 0, 0);
-        cstr_free (&str);
+    debug_type = tcc_get_dwarf_info(s1, sym);
+    if (debug_type != -1) {
+        dwarf_data1(dwarf_info_section, DWARF_ABBREV_TYPEDEF);
+        dwarf_strp(dwarf_info_section, get_tok_str(sym->v, NULL));
+        dwarf_uleb128(dwarf_info_section, dwarf_line.cur_file);
+        dwarf_uleb128(dwarf_info_section, file->line_num);
+        tcc_debug_check_forw(s1, sym, dwarf_info_section->data_offset);
+        dwarf_data4(dwarf_info_section, debug_type - dwarf_info.start);
     }
 }
 
