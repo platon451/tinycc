@@ -5458,9 +5458,8 @@ static void parse_builtin_params(int nc, const char *args)
 
 static void parse_atomic(int atok)
 {
-    int size, align, arg, t, save = 0;
-    CType *atom, *atom_ptr, ct = {0};
-    SValue store;
+    int size, align, arg, t, save = 0, store = 0;
+    CType *atom, *atom_ptr, ct = {0}, itype = {0}, ptype;
     char buf[40];
     static const char *const templates[] = {
         /*
@@ -5483,6 +5482,10 @@ static void parse_atomic(int atok)
         /* __atomic_load */             "Asm.v",
         /* __atomic_exchange */         "alsm.v",
         /* __atomic_compare_exchange */ "aplbmm.b",
+        /* __atomic_store_n */          "avm.?",
+        /* __atomic_load_n */           "Am.v",
+        /* __atomic_exchange_n */       "avm.v",
+        /* __atomic_compare_exchange_n */ "apvbmm.b",
         /* __atomic_fetch_add */        "avm.v",
         /* __atomic_fetch_sub */        "avm.v",
         /* __atomic_fetch_or */         "avm.v",
@@ -5496,7 +5499,7 @@ static void parse_atomic(int atok)
         /* __atomic_and_fetch */        "avm.v",
         /* __atomic_nand_fetch */       "avm.v"
     };
-    const char *template = templates[(atok - TOK___atomic_store)];
+    const char *name, *template = templates[(atok - TOK___atomic_store)];
 
     atom = atom_ptr = NULL;
     size = 0; /* pacify compiler */
@@ -5504,6 +5507,10 @@ static void parse_atomic(int atok)
     skip('(');
     for (arg = 0;;) {
         expr_eq();
+        if (strchr("pls", template[arg])
+            && ((vtop->type.t & VT_BTYPE) != VT_PTR
+                || type_size(pointed_type(&vtop->type), &align) != size))
+            tcc_error("pointer target type mismatch in argument %d", arg + 1);
         switch (template[arg]) {
         case 'a':
         case 'A':
@@ -5516,30 +5523,37 @@ static void parse_atomic(int atok)
                 || (size & (size - 1))
                 || (atok > TOK___atomic_compare_exchange
                     && (0 == btype_size(atom->t & VT_BTYPE)
-                        || (atom->t & VT_BTYPE) == VT_PTR)))
+                        || (atok > TOK___atomic_compare_exchange_n
+                            && (atom->t & VT_BTYPE) == VT_PTR)
+                        || is_float(atom->t))))
                 expect("integral or integer-sized pointer target type");
+            itype.t = VT_UNSIGNED | (size == 1 ? VT_BYTE : size == 2 ? VT_SHORT
+                                     : size == 4 ? VT_INT : VT_LLONG);
             /* GCC does not care either: */
             /* if (!(atom->t & VT_ATOMIC))
                 tcc_warning("pointer target declaration is missing '_Atomic'"); */
             break;
 
         case 'p':
-            if ((vtop->type.t & VT_BTYPE) != VT_PTR
-             || type_size(pointed_type(&vtop->type), &align) != size)
-                tcc_error("pointer target type mismatch in argument %d", arg + 1);
             gen_assign_cast(atom_ptr);
             break;
         case 'l':
+            /* pass floats and structs as integers too */
+            test_writable(atom);
             indir();
+            vtop->type = itype;
+            break;
         case 'v':
             test_writable(atom);
             gen_assign_cast(atom);
             break;
         case 's':
             save = 1;
-            indir();
-            store = *vtop;
-            vpop();
+            test_writable(pointed_type(&vtop->type));
+            ptype = itype;
+            mk_pointer(&ptype);
+            gen_cast(&ptype);
+            store = vstore_local(&ptype); /* keep it during the call */
             break;
         case 'm':
             gen_assign_cast(&int_type);
@@ -5561,11 +5575,16 @@ static void parse_atomic(int atok)
         ct.t = VT_BOOL;
         break;
     case 'v':
-        ct = *atom;
+        ct = save ? itype : *atom;
+        ct.t &= ~VT_QUAL;
         break;
     }
 
-    sprintf(buf, "%s_%d", get_tok_str(atok, 0), size);
+    name = get_tok_str(atok, 0);
+    t = strlen(name);
+    if (atok >= TOK___atomic_store_n && atok <= TOK___atomic_compare_exchange_n)
+        t -= 2; /* same function without "_n" */
+    sprintf(buf, "%.*s_%d", t, name, size);
     vpush_helper_func(tok_alloc_const(buf));
     vrott(arg - save + 1);
     gfunc_call(arg - save);
@@ -5582,8 +5601,8 @@ static void parse_atomic(int atok)
     }
     gen_cast(&ct);
     if (save) {
-        vpush(&ct);
-        *vtop = store;
+        vset_local(&ptype, store);
+        indir();
         vswap();
         vstore();
     }
@@ -6043,6 +6062,10 @@ ST_FUNC void unary(void)
     case TOK___atomic_load:
     case TOK___atomic_exchange:
     case TOK___atomic_compare_exchange:
+    case TOK___atomic_store_n:
+    case TOK___atomic_load_n:
+    case TOK___atomic_exchange_n:
+    case TOK___atomic_compare_exchange_n:
     case TOK___atomic_fetch_add:
     case TOK___atomic_fetch_sub:
     case TOK___atomic_fetch_or:

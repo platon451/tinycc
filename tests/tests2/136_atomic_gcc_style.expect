@@ -8,4 +8,8 @@ assert "expected == 100" : yes
 assert "atomic_var == 60" : yes
 assert "loaded_ptr == NULL" : yes
 assert "__atomic_load_n(&atomic_var, __ATOMIC_RELAXED) == 10" : yes
+assert "v == 9" : yes
+assert "atomic_exchange(ptr, val) == 9 && v == 4" : yes
+assert "atomic_load(&f) == 1.5f && atomic_exchange(&d, 7.0) == 2.5" : yes
+assert "d == 7.0" : yes
 All atomic tests passed!

@@ -1,0 +1,27 @@
+copy == 7: ok
+__atomic_load_n(&c, __ATOMIC_ACQUIRE) == -1: ok
+__atomic_load_n(&s, __ATOMIC_SEQ_CST) == 65535: ok
+b == 1: ok
+l == -5: ok
+calls == 1 && i == 10: ok
+__atomic_exchange_n(&q, p, __ATOMIC_ACQ_REL) == 0 && q == p: ok
+__atomic_load_n(__atomic_load_n(&q, 0), 0) == 10: ok
+!__atomic_compare_exchange_n(&i, &e, 2, 0, 5, 5) && e == 10: ok
+__atomic_compare_exchange_n(&i, &e, 2, 0, 5, 5) && i == 2: ok
+__atomic_compare_exchange_n(&q, &p, 0, 0, 5, 0) && !q: ok
+__atomic_exchange_n(&a, 4, __ATOMIC_SEQ_CST) == 3 && a == 4: ok
+__atomic_fetch_nand(&i, 3, __ATOMIC_SEQ_CST) == 2 && i == -3: ok
+sizeof __atomic_load_n(&c, calls++) == 1 && calls == 1: ok
+!__atomic_test_and_set(&b, __ATOMIC_ACQUIRE) && b: ok
+__atomic_test_and_set(&b, __ATOMIC_ACQUIRE): ok
+!b: ok
+d == 2.5 && d3 == 1.5: ok
+__atomic_compare_exchange(&d, &d2, &d3, 0, 5, 5) && d == 1.5: ok
+s3.a == 3 && s3.b == 4: ok
+r[0] == 5 && r[1] == 5 && r[2] == 5 && i == 6: ok
+__builtin_memset(a, 'x', 8) == a && a[7] == 'x': ok
+__builtin_memcpy(b, a, 8) == b && !__builtin_memcmp(a, b, 8): ok
+__builtin_memmove(b + 1, b, 7) == b + 1 && b[1] == 'y': ok
+__builtin_memcmp(a, b, 8) < 0: ok
+n == 1: ok
+trap_if(0) == 2: ok

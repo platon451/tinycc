@@ -7,12 +7,6 @@
 #define bool _Bool
 #define false 0
 #define true 1
-#define __ATOMIC_RELAXED 0
-#define __ATOMIC_CONSUME 1
-#define __ATOMIC_ACQUIRE 2
-#define __ATOMIC_RELEASE 3
-#define __ATOMIC_ACQ_REL 4
-#define __ATOMIC_SEQ_CST 5
 typedef __SIZE_TYPE__ size_t;
 
 #define ATOMIC_GEN_OP(TYPE, MODE, NAME, OP, RET) \

@@ -252,6 +252,20 @@ static int parse_barrier_option_name(int t)
     return -1;
 }
 
+static int parse_prefetch_name(int t)
+{
+    char buf[16];
+    int i;
+
+    for (i = 0; t >= TOK_IDENT && i < 24; i++) {
+        sprintf(buf, "%sl%d%s", &"pld\0pli\0pst"[i >> 3 << 2],
+                (i >> 1 & 3) + 1, i & 1 ? "strm" : "keep");
+        if ((i & 6) != 6 && !strcmp(get_tok_str(t, NULL), buf))
+            return i;
+    }
+    return -1;
+}
+
 static int arm64_parse_regvar(int t)
 {
     if (t >= TOK_ASM_x0 && t <= TOK_ASM_x30)
@@ -1382,11 +1396,21 @@ static void asm_ldst(TCCState *s1, int token)
     int size_log2 = 3;
     uint32_t base_opcode;
 
-    parse_operand(s1, &op1);
+    if (token == TOK_ASM_prfm && (rt = parse_prefetch_name(tok)) >= 0) {
+        op1.type = OP_IM;
+        op1.e.v = rt;
+        op1.e.sym = NULL;
+        next();
+    } else
+        parse_operand(s1, &op1);
     if (tok == ',') next();
     parse_operand(s1, &op2);
 
-    if (!(op1.type & OP_REG)) {
+    if (token == TOK_ASM_prfm) {
+        if (!(op1.type & OP_IM) || op1.e.sym || op1.e.v > 31)
+            tcc_error("invalid prefetch operation");
+        op1.reg = op1.e.v;
+    } else if (!(op1.type & OP_REG)) {
         tcc_error("expected register in first operand");
         return;
     }
@@ -1423,6 +1447,9 @@ static void asm_ldst(TCCState *s1, int token)
             base_opcode = ARM64_LDR_H;
             size_log2 = 1;
             break;
+        case TOK_ASM_prfm:
+            base_opcode = ARM64_PRFM;
+            break;
         case TOK_ASM_str:
             if (op1.reg_type & REG_X) {
                 base_opcode = ARM64_STR_X;
@@ -1451,8 +1478,8 @@ static void asm_ldst(TCCState *s1, int token)
             return;
     }
 
-    if (op2.addr_mode != ADDR_OFF)
-        tcc_error("only offset addressing is implemented for ldr/str");
+    if (op2.addr_mode != ADDR_OFF || op2.e.sym)
+        tcc_error("only offset addressing is implemented for ldr/str/prfm");
     gen_ldst_imm(base_opcode, rt, rn, offset, size_log2);
 }
 
@@ -1951,6 +1978,7 @@ ST_FUNC void asm_opcode(TCCState *s1, int opcode)
         case TOK_ASM_ldr:
         case TOK_ASM_ldrb:
         case TOK_ASM_ldrh:
+        case TOK_ASM_prfm:
         case TOK_ASM_str:
         case TOK_ASM_strb:
         case TOK_ASM_strh:

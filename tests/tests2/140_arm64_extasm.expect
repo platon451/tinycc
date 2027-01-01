@@ -33,4 +33,5 @@ Test 29 (x constraint): PASSED
 Test 30 (y constraint): PASSED
 Test 31 (Q constraint): PASSED
 Test 32 (Ump constraint): PASSED
+Test 33 (prfm): PASSED
 ARM64 Extended Inline Assembly Tests PASSED!

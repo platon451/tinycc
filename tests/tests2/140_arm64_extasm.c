@@ -408,6 +408,25 @@ void test_ump_memory_constraint(void)
     printf("Test 32 (Ump constraint): PASSED\n");
 }
 
+/* Test 33: prfm, checked against the encodings of clang */
+__asm__(".text\n.globl prfm_code\nprfm_code:\n"
+    "prfm pldl1keep, [x0]\n"
+    "prfm pstl3strm, [sp, #32760]\n"
+    "prfm plil2keep, [x1, #8]\n"
+    "prfm #31, [x2]\n");
+extern const uint32_t prfm_code[4] __asm__("prfm_code");
+
+void test_prfm(void)
+{
+    int x = 1, *p = &x;
+    asm("prfm pldl1strm, %0" : : "Q"(*p));
+    assert(prfm_code[0] == 0xf9800000);
+    assert(prfm_code[1] == 0xf9bffff5);
+    assert(prfm_code[2] == 0xf980042a);
+    assert(prfm_code[3] == 0xf980005f);
+    printf("Test 33 (prfm): PASSED\n");
+}
+
 int main(void)
 {
     printf("ARM64 Extended Inline Assembly Tests\n");
@@ -445,6 +464,7 @@ int main(void)
     test_y_constraint_fp();
     test_q_memory_constraint();
     test_ump_memory_constraint();
+    test_prfm();
     test_symbolic_address_constraint_compile_only();
     printf("ARM64 Extended Inline Assembly Tests PASSED!\n");
     return 0;

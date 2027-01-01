@@ -356,6 +356,7 @@
  DEF_ASM(ldr)
  DEF_ASM(ldrb)
  DEF_ASM(ldrh)
+ DEF_ASM(prfm)
  DEF_ASM(ldrsb)
  DEF_ASM(ldrsh)
  DEF_ASM(ldrsw)
@@ -596,6 +597,7 @@
 
 /* Load/store register (unsigned immediate) */
 #define ARM64_LDR_X       0xF9400000U
+#define ARM64_PRFM        0xF9800000U
 #define ARM64_LDR_W       0xB9400000U
 #define ARM64_LDR_B       0x39400000U
 #define ARM64_LDR_H       0x79400000U

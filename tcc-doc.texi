@@ -968,6 +968,8 @@ control-flow transfer to C labels:
   @item @code{__builtin_choose_expr(const_expr, exp1, exp2)}: evaluates to @code{exp1} if @code{const_expr} is non-zero, otherwise @code{exp2}.
   @item @code{__builtin_expect(expr, expected)}: branch prediction hint (evaluates to @code{expr}).
   @item @code{__builtin_unreachable()}: informs the compiler that the code location cannot be reached.
+  @item @code{__builtin_trap()}: stops the program with an invalid instruction or breakpoint exception.
+  @item @code{__builtin_prefetch(addr, ...)}: only evaluates its arguments.
   @item @code{__builtin_frame_address(level)}: returns the frame pointer address for stack level @code{level}.
   @item @code{__builtin_return_address(level)}: returns the return address for stack level @code{level}.
   @item @code{__builtin_offsetof(type, field)}: returns the byte offset of @code{field} within structure @code{type}.
@@ -994,7 +996,9 @@ control-flow transfer to C labels:
 @code{__atomic_fetch_sub}, @code{__atomic_fetch_or},
 @code{__atomic_fetch_xor}, @code{__atomic_fetch_and},
 @code{__atomic_fetch_nand}, and their reverse
-@code{__atomic_add_fetch} variants.
+@code{__atomic_add_fetch} variants; the @code{_n} variants of the first
+four; @code{__atomic_test_and_set}, @code{__atomic_clear},
+@code{__atomic_thread_fence} and @code{__atomic_signal_fence}.
   @end itemize
 
 @item Pragmas supported by TinyCC:

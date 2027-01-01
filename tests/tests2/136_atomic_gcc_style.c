@@ -73,6 +73,20 @@ int main() {
         assert(__atomic_load_n(&atomic_var, __ATOMIC_RELAXED) == 10);
     }
 
+    // Test 7: names and types that the macros of stdatomic.h must handle
+    {
+        int v = 3, *ptr = &v, tmp = 9, val = 4;
+        _Atomic float f;
+        _Atomic double d;
+        atomic_store(ptr, tmp);
+        assert(v == 9);
+        assert(atomic_exchange(ptr, val) == 9 && v == 4);
+        atomic_store(&f, 1.5f);
+        atomic_store(&d, 2.5);
+        assert(atomic_load(&f) == 1.5f && atomic_exchange(&d, 7.0) == 2.5);
+        assert(d == 7.0);
+    }
+
     printf("All atomic tests passed!\n");
     return 0;
 }

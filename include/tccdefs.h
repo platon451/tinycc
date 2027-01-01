@@ -50,6 +50,12 @@
     #define __LONG_LONG_MAX__ 0x7fffffffffffffffLL
     #define __CHAR_BIT__ 8
     #define __BITINT_MAXWIDTH__ 64
+    #define __ATOMIC_RELAXED 0
+    #define __ATOMIC_CONSUME 1
+    #define __ATOMIC_ACQUIRE 2
+    #define __ATOMIC_RELEASE 3
+    #define __ATOMIC_ACQ_REL 4
+    #define __ATOMIC_SEQ_CST 5
     #define __CHAR16_TYPE__ unsigned short
     #define __CHAR32_TYPE__ unsigned int
     #define __STDC_UTF_16__ 1
@@ -211,13 +217,8 @@
     # define __BUILTINBC(ret,name,params) ret __builtin_##name params __RENAME(#name);
     # define __BOUND(ret,name,params)
     #endif
-#ifdef _WIN32
-    #define __BOTH __BOUND
-    #define __BUILTIN(ret,name,params)
-#else
     #define __BOTH(ret,name,params) __BUILTINBC(ret,name,params)__BOUND(ret,name,params)
     #define __BUILTIN(ret,name,params) ret __builtin_##name params __RENAME(#name);
-#endif
 
     __BOTH(void*, memcpy, (void *, const void*, __SIZE_TYPE__))
     __BOTH(void*, memmove, (void *, const void*, __SIZE_TYPE__))
@@ -252,6 +253,10 @@
     __BOUND(void*, mmap, ())
     __BOUND(int, munmap, ())
 #endif
+    void __atomic_thread_fence(int) __RENAME("atomic_thread_fence");
+    void __atomic_signal_fence(int) __RENAME("atomic_signal_fence");
+    _Bool __atomic_test_and_set(volatile void *, int) __RENAME("atomic_flag_test_and_set_explicit");
+    void __atomic_clear(volatile void *, int) __RENAME("atomic_flag_clear_explicit");
     #undef __BUILTINBC
     #undef __BUILTIN
     #undef __BOUND
@@ -274,5 +279,12 @@
     unsigned int __builtin_bswap32(unsigned int);
     unsigned long long __builtin_bswap64(unsigned long long);
     #define __builtin_assume_aligned(p, ...) ((void*)(p))
+    /* no prefetch, but evaluate the arguments */
+    #define __builtin_prefetch(...) ((void)(__VA_ARGS__))
+#if defined __x86_64__
+    #define __builtin_trap() ({ __asm__(".byte 0x0f, 0x0b"); __builtin_unreachable(); }) /* ud2 */
+#elif defined __aarch64__
+    #define __builtin_trap() ({ __asm__(".int 0xd4200020"); __builtin_unreachable(); }) /* brk #1 */
+#endif
 
     #endif /* ndef __TCC_PP__ */
