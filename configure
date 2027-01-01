@@ -311,6 +311,7 @@ esac
 
 if test "$cpu" = "arm64" && test "$targetos" != "Darwin" && test "$targetos" != "WIN32"; then
   echo "arm64 is supported on macOS and Windows only"
+  echo "(use --cpu=x86_64 to build cross compilers only)"
   exit 1
 fi
 if test "$cpu" != "arm64" && test "$targetos" = "Darwin"; then
