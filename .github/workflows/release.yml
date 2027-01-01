@@ -1,0 +1,80 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build & test (x86_64-linux)
+        run: |
+          VERSION=$(cat VERSION)
+          ./configure --prefix=/usr/local
+          make -j$(nproc)
+          make -j$(nproc) test -k
+          make install DESTDIR="$PWD/dist"
+          tar -czf "tcc-${VERSION}-x86_64-linux.tar.gz" -C dist .
+          echo "ASSET=tcc-${VERSION}-x86_64-linux.tar.gz" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-x86_64-linux
+          path: ${{ env.ASSET }}
+
+  build-windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & test (x86_64-win32)
+        shell: cmd
+        run: |
+          cd win32
+          for /f "delims=" %%i in ('vswhere.exe -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" amd64
+          call build-tcc.bat -c cl -t x86_64 -i ..\dist
+          if errorlevel 1 exit /b 1
+          cd ..\tests
+          call test-win32.bat all -k
+      - name: Package (x86_64-win32)
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw VERSION).Trim()
+          $asset = "tcc-$version-x86_64-win32.zip"
+          Compress-Archive -Path dist\* -DestinationPath $asset -Force
+          "ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-x86_64-win32
+          path: ${{ env.ASSET }}
+
+  release:
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat VERSION)
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG="v${VERSION}"
+          fi
+          gh release create "$TAG" artifacts/* \
+            --title "TinyCC ${VERSION}" \
+            --generate-notes
