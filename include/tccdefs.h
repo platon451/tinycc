@@ -81,6 +81,8 @@
 #if defined _WIN32
     #define __declspec(x) __attribute((x))
     #define __cdecl
+    /* keep programs from removing it for compilers other than gcc */
+    #define __attribute__ __attribute__
 
 #elif defined __APPLE__
     /* emulate APPLE-GCC to make libc's headerfiles compile: */
