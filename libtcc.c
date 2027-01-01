@@ -1461,7 +1461,7 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
         } else if (link_option(&o, "file-alignment=")) {
             s->pe_file_align = strtoul(o.arg, &end, 16);
         } else if (link_option(&o, "stack=")) {
-            s->pe_stack_size = strtoul(o.arg, &end, 10);
+            s->pe_stack_size = strtoul(o.arg, &end, 0);
         } else if (link_option(&o, "subsystem=")) {
             if (pe_setsubsy(s, o.arg) < 0)
                 goto err;
