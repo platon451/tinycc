@@ -1,6 +1,7 @@
 %:include <stdio.h>
 ??=include <string.h>
 #include <stdint.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <locale.h>
 #include <float.h>
@@ -36,7 +37,17 @@ static int misaligned(const void *p, int a)
     return ((uintptr_t)p & (a - 1)) != 0;
 }
 
-static void copy(struct wide w) { printf("%s\n", w.x); }
+/* by value, after an argument on the stack, and as a variable argument */
+static void copy(int a, int b, int c, int d, int e, int f, int g,
+                 struct wide w, ...)
+{
+    struct wide v;
+    va_list ap;
+    va_start(ap, w);
+    v = va_arg(ap, struct wide);
+    va_end(ap);
+    printf("%s %s %c %d\n", w.x, v.x, v.c, g);
+}
 
 static int aligned(int depth)
 {
@@ -58,7 +69,7 @@ static int aligned(int depth)
     if (depth)
         bad += aligned(depth - 1);
     else
-        copy(w2);
+        copy(1, 2, 3, 4, 5, 6, 7, w2, w2);
     return bad + (a != 'a') + strcmp(b, "hello") + n[3] + (int)(d * 2) - 3
         + s.v - 7 + (sizeof b != 100) + (b[99] != 2 * depth);
 }
@@ -76,7 +87,8 @@ int main()
         LDBL_DECIMAL_DIG == DECIMAL_DIG && FLT_HAS_SUBNORM);
     printf("%d %d %d\n", FLT_TRUE_MIN > 0 && FLT_TRUE_MIN < FLT_MIN,
         DBL_TRUE_MIN > 0 && DBL_TRUE_MIN < DBL_MIN,
-        LDBL_TRUE_MIN > 0 && LDBL_TRUE_MIN < LDBL_MIN);
+        /* 0 if tcc was built by a compiler without 80-bit long double */
+        LDBL_MIN == 0 || (LDBL_TRUE_MIN > 0 && LDBL_TRUE_MIN < LDBL_MIN));
     memset(&st, 0, sizeof st);
     printf("%d %d", (int)mbrtoc16(c16, "x", 1, &st), c16[0]);
     printf(" %d %d", (int)mbrtoc32(&c32, "y", 1, NULL), (int)c32);

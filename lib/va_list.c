@@ -32,7 +32,7 @@ void *__va_arg(__builtin_va_list ap,
                int size, int align)
 {
     size = (size + 7) & ~7;
-    align = (align + 7) & ~7;
+    align = align > 16 ? 16 : (align + 7) & ~7; /* see x86_64-gen.c */
     switch ((enum __va_arg_type)arg_type) {
     case __va_gen_reg:
         if (ap->gp_offset + size <= 48) {
