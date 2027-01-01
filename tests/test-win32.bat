@@ -69,4 +69,5 @@ echo>>%CFG_MAK% SHELL = sh
 echo>>%CFG_MAK% test.ref: CFLAGS += %REF_LINK%
 
 if "%GMAKE%"=="" set GMAKE=make
+if not "%NUMBER_OF_PROCESSORS%"=="" set GMAKE=%GMAKE% -j%NUMBER_OF_PROCESSORS%
 %GMAKE% TCC_LOCAL=tcc.exe LIBTCC=win32/%LIBTCC% %TESTS%

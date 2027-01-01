@@ -104,6 +104,15 @@ ifeq ($(INCLUDED),no)
 # --------------------------------------------------------------------------
 # running top Makefile
 
+ifeq ($(MAKELEVEL),0)
+ ifeq (,$(findstring -j,$(MAKEFLAGS))$(findstring jobserver,$(MAKEFLAGS)))
+  NPROCS := $(or $(NUMBER_OF_PROCESSORS),$(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null))
+  ifneq ($(NPROCS),)
+   MAKEFLAGS += -j$(NPROCS)
+  endif
+ endif
+endif
+
 PROGS = tcc$(EXESUF)
 TCCLIBS = $(LIBTCCDEF) $(LIBTCC) $(LIBTCC1)
 TCCDOCS = tcc.1 tcc-doc.html tcc-doc.info
