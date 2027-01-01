@@ -330,7 +330,7 @@ case $targetos in
         cc=`readlink $cc || echo clang`
       fi
       tcc_usrinclude="`xcrun --show-sdk-path`/usr/include"
-      default tcc_sysincludepaths "{B}/include:$tcc_usrinclude"
+      default tcc_sysincludepaths "{B}/include:$tcc_usrinclude:${tcc_usrinclude%/usr/include}/System/Library/Frameworks"
     fi
     ;;
   *BSD*|DragonFly)

@@ -611,9 +611,8 @@ static void check_relocs(TCCState *s1, struct macho *mo)
 			goti[mo->n_got++] = INDIRECT_SYMBOL_LOCAL;
                     } else {
                         goti[mo->n_got++] = mo->e2msym[sym_index];
-                        if (sym->st_shndx == SHN_UNDEF
-                            && type == R_AARCH64_ADR_GOT_PAGE
-                            ) {
+                        /* bind here, so that a later call can replace it */
+                        if (sym->st_shndx == SHN_UNDEF && !for_code) {
 			    attr->plt_offset = -mo->n_bind_rebase - 2;
 			    bind_rebase_add(mo, 1, s1->got->reloc->sh_info, &save_rel, attr);
 			    s1->got->reloc->data_offset -= sizeof (ElfW_Rel);

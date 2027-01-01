@@ -1873,6 +1873,7 @@ static void asm_wait(TCCState *s1, int token) {
         case TOK_ASM_wfi: instr = ARM64_WFI; break;
         case TOK_ASM_sev: instr = ARM64_SEV; break;
         case TOK_ASM_sevl: instr = ARM64_SEVL; break;
+        case TOK_ASM_yield: instr = ARM64_YIELD; break;
         default:
             tcc_error("unknown wait instruction");
             return;
@@ -2010,6 +2011,7 @@ ST_FUNC void asm_opcode(TCCState *s1, int opcode)
         case TOK_ASM_wfi:
         case TOK_ASM_sev:
         case TOK_ASM_sevl:
+        case TOK_ASM_yield:
             asm_wait(s1, opcode);
             break;
 

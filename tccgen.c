@@ -2774,6 +2774,34 @@ static int combine_types(CType *dest, SValue *op1, SValue *op2, int op)
 }
 
 /* generic gen_op: handles types problems */
+/* GNU extension: a static const integer in a constant expression */
+static void const_value(void)
+{
+    int t = vtop->type.t, align, size;
+    long long v = 0;
+    ElfSym *esym;
+    Section *s;
+
+    if (!(CONST_WANTED || global_expr)
+        || (vtop->r & (VT_VALMASK|VT_LVAL|VT_SYM)) != (VT_CONST|VT_LVAL|VT_SYM)
+        || !(vtop->sym->type.t & VT_STATIC)
+        || !(t & VT_CONSTANT) || (t & (VT_VOLATILE|VT_BITFIELD))
+        || !is_integer_btype(t & VT_BTYPE))
+        return;
+    esym = elfsym(vtop->sym);
+    if (!esym || esym->st_shndx == SHN_UNDEF || esym->st_shndx >= SHN_LORESERVE)
+        return;
+    s = tcc_state->sections[esym->st_shndx];
+    if (s->sh_type == SHT_NOBITS)
+        return;
+    size = type_size(&vtop->type, &align);
+    memcpy(&v, s->data + esym->st_value + vtop->c.i, size);
+    if (!(t & VT_UNSIGNED) && size < 8)
+        v = v << (64 - size * 8) >> (64 - size * 8);
+    vtop->c.i = v;
+    vtop->r = VT_CONST;
+}
+
 ST_FUNC void gen_op(int op)
 {
     int t1, t2, bt1, bt2, t;
@@ -2785,6 +2813,11 @@ ST_FUNC void gen_op(int op)
         op_class = SHIFT_OP;
     else if (TOK_ISCOND(op)) /* == != > ... */
         op_class = CMP_OP;
+
+    vswap();
+    const_value();
+    vswap();
+    const_value();
 
 redo:
     t1 = vtop[-1].type.t;
@@ -7569,6 +7602,7 @@ static void parse_init_elem(int expr_type)
         saved_global_expr = global_expr;
         global_expr = 1;
         expr_const1();
+        const_value();
         global_expr = saved_global_expr;
         /* NOTE: symbols are accepted, as well as lvalue for anon symbols
 	   (compound literals).  */

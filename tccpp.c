@@ -1477,8 +1477,18 @@ static int parse_include(TCCState *s1, int do_next, int test)
                 tcc_error("include file '%s' not found", name);
             pstrcpy(buf, sizeof buf, p);
             pstrcat(buf, sizeof buf, "/");
+#ifdef TCC_TARGET_MACHO
+            /* in a framework dir <A/b.h> is A.framework/Headers/b.h */
+            if (strchr(name, '/') && !strcmp(tcc_basename(p), "Frameworks"))
+                snprintf(buf, sizeof buf, "%s/%.*s.framework/Headers", p,
+                    (int)(strchr(name, '/') - name), name),
+                pstrcat(buf, sizeof buf, strchr(name, '/'));
+            else
+#endif
+                pstrcat(buf, sizeof buf, name);
         }
-        pstrcat(buf, sizeof buf, name);
+        if (i < 2)
+            pstrcat(buf, sizeof buf, name);
         if (test == 2) {
             int fd = open(buf, O_RDONLY | O_BINARY);
             if (fd < 0)
@@ -3975,6 +3985,7 @@ static const char * const target_os_defs =
 #else
 # if defined TCC_TARGET_MACHO
     "__APPLE__\0"
+    "__MACH__\0"
 # else
     "__linux__\0"
     "__linux\0"

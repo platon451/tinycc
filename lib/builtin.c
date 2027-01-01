@@ -132,6 +132,17 @@ int BUILTIN(parityl) (unsigned long x) __attribute__((alias(BUILTINN(parity))));
 int BUILTIN(parityl) (unsigned long x) __attribute__((alias(BUILTINN(parityll))));
 #endif
 
+/* Returns x with the order of the bytes reversed. */
+unsigned short BUILTIN(bswap16) (unsigned short x) { return x << 8 | x >> 8; }
+unsigned int BUILTIN(bswap32) (unsigned int x)
+{
+    return (unsigned int)BUILTIN(bswap16)(x) << 16 | BUILTIN(bswap16)(x >> 16);
+}
+unsigned long long BUILTIN(bswap64) (unsigned long long x)
+{
+    return (unsigned long long)BUILTIN(bswap32)(x) << 32 | BUILTIN(bswap32)(x >> 32);
+}
+
 #ifndef __TINYC__
 #if defined(__GNUC__) && (__GNUC__ >= 6)
 /* gcc overrides alias from __builtin_ffs... to ffs.. so use assembly code */

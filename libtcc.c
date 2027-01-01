@@ -1458,7 +1458,7 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
 	    s->filetype |= AFF_WHOLE_ARCHIVE;
         } else if (link_option(&o, "force_load=")) {
             args_parser_add_file(s, o.arg, AFF_TYPE_LIB | AFF_WHOLE_ARCHIVE);
-        } else if (link_option(&o, "single_module")) {
+        } else if (link_option(&o, "single_module|search_paths_first|headerpad_max_install_names")) {
             ignoring = 1;
 #endif
         } else if (link_option(&o, "as-needed")) {
@@ -1530,6 +1530,7 @@ enum {
     TCC_OPTION_O,
     TCC_OPTION_m,
     TCC_OPTION_f,
+    TCC_OPTION_framework,
     TCC_OPTION_isystem,
     TCC_OPTION_iwithprefix,
     TCC_OPTION_include,
@@ -1616,6 +1617,9 @@ static const TCCOption tcc_options[] = {
     { "W", TCC_OPTION_W, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "O", TCC_OPTION_O, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "m", TCC_OPTION_m, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
+#ifdef TCC_TARGET_MACHO
+    { "framework", TCC_OPTION_framework, TCC_OPTION_HAS_ARG },
+#endif
     { "f", TCC_OPTION_f, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "isystem", TCC_OPTION_isystem, TCC_OPTION_HAS_ARG },
     { "include", TCC_OPTION_include, TCC_OPTION_HAS_ARG },
@@ -1865,6 +1869,16 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
         case TCC_OPTION_l:
             args_parser_add_file(s, optarg, AFF_TYPE_LIB | (s->filetype & ~AFF_TYPE_MASK));
             break;
+#ifdef TCC_TARGET_MACHO
+        case TCC_OPTION_framework: {
+            char buf[256];
+            /* relative to the SDK's usr/lib, which is in the library path */
+            snprintf(buf, sizeof buf,
+                ":../../System/Library/Frameworks/%s.framework/%s.tbd", optarg, optarg);
+            args_parser_add_file(s, buf, AFF_TYPE_LIB | (s->filetype & ~AFF_TYPE_MASK));
+            break;
+        }
+#endif
         case TCC_OPTION_pthread:
             s->option_pthread = 1;
             break;
