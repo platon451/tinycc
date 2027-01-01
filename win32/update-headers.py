@@ -25,8 +25,8 @@ MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',
 # in mingw's list of crypt32, but only in advapi32
 ADVAPI = {'CryptGetDefaultProviderA', 'CryptGetDefaultProviderW'}
 
-UNIFDEF = '''-D_WIN32 -D_WIN64 -D__x86_64__ -D__x86_64 -U__cplusplus
-    -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__aarch64__ -U__arm64__ -U_ARM64_
+UNIFDEF = '''-D_WIN32 -D_WIN64 -U__cplusplus
+    -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__arm64__
     -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
     -U__WIDL__ -URC_INVOKED'''.split()
 
@@ -38,6 +38,14 @@ PATCHES = [
     ('winbase.h', '#include <psdk_inc/intrin-impl.h>\n', ''),
     ('winnt.h', '# include <x86intrin.h>\n', ''),
     ('winnt.h', '#include <emmintrin.h>\n', ''),
+    # tcc has no 'yield' and no global register variables
+    ('winnt.h', 'dmb ishst\\n\\tyield', 'dmb ishst'),
+    ('winnt.h', 'register struct _TEB *__mingw_current_teb __asm__("x18");', ''),
+    ('winnt.h', 'return __mingw_current_teb;',
+        'struct _TEB *t; __asm__("mov %0,x18" : "=r" (t)); return t;'),
+    # the same for arm64
+    ('winbase.h', '#elif defined (__x86_64__) && !defined (RC_INVOKED)',
+        '#elif !defined (RC_INVOKED)'),
     # avoid large headers
     ('windows.h', '#include <winnetwk.h>\n', ''),
     ('windows.h', '#include <virtdisk.h>\n', ''),

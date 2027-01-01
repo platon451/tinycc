@@ -489,8 +489,12 @@ static int protect_pages(void *ptr, unsigned long length, int mode)
 #endif
 #ifdef TCC_TARGET_ARM64
     if (mode == 0 || mode == 3) {
+#ifdef _WIN32
+        FlushInstructionCache(GetCurrentProcess(), ptr, length);
+#else
         void __clear_cache(void *beginning, void *end);
         __clear_cache(ptr, (char *)ptr + length);
+#endif
     }
 #endif
     return 0;
@@ -1208,7 +1212,11 @@ static int rt_error(rt_frame *f, const char *fmt, ...)
 /* translate from ucontext_t* to internal rt_context * */
 static void rt_getcontext(ucontext_t *uc, rt_frame *rc)
 {
-#if defined _WIN64
+#if defined _WIN64 && defined __aarch64__
+    rc->ip = uc->Pc;
+    rc->fp = uc->Fp;
+    rc->sp = uc->Sp;
+#elif defined _WIN64
     rc->ip = uc->Rip;
     rc->fp = uc->Rbp;
     rc->sp = uc->Rsp;

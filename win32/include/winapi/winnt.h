@@ -26,7 +26,9 @@
 #endif
 #if defined(__aarch64__) && \
 !(defined(_X86_) || defined(__x86_64) || defined(_AMD64_) || defined (__ia64__) || defined(__arm__))
+#if !defined(_ARM64_)
 #define _ARM64_
+#endif
 #endif
 #if defined(__arm64ec__) && \
 !(defined(_X86_) || defined(__i386__) || defined(_IA64_) || defined (__arm__) || defined(__aarch64__))
@@ -78,18 +80,34 @@
 #define RESTRICTED_POINTER
 #undef UNALIGNED
 #undef UNALIGNED64
+#if defined (__ia64__) || defined (__x86_64__) || defined (__arm__) || defined(__aarch64__)
 #define ALIGNMENT_MACHINE
 #define UNALIGNED __unaligned
 #define UNALIGNED64 __unaligned
+#else
+#undef ALIGNMENT_MACHINE
+#define UNALIGNED
+#define UNALIGNED64
+#endif
 #define MAX_NATURAL_ALIGNMENT sizeof(ULONGLONG)
 #define MEMORY_ALLOCATION_ALIGNMENT 16
 #define TYPE_ALIGNMENT(t) FIELD_OFFSET(struct { char x; t test; }, test)
+#if defined (__x86_64__) || defined (__i386__)
 #define PROBE_ALIGNMENT(_s) TYPE_ALIGNMENT (DWORD)
+#elif defined (__ia64__) || defined (__arm__) || defined(__aarch64__)
+#define PROBE_ALIGNMENT(_s) (TYPE_ALIGNMENT (_s) > TYPE_ALIGNMENT (DWORD) ? TYPE_ALIGNMENT (_s) : TYPE_ALIGNMENT (DWORD))
+#else
+#error No supported target architecture.
+#endif
 #define PROBE_ALIGNMENT32(_s) TYPE_ALIGNMENT (DWORD)
 # define C_ASSERT(e) extern void __C_ASSERT__(int [(e)?1:-1])
 #include <basetsd.h>
 #ifndef DECLSPEC_IMPORT
+#if (defined (__i386__) || defined (__ia64__) || defined (__x86_64__) || defined (__arm__) || defined(__aarch64__)) && !defined (__WIDL__)
 #define DECLSPEC_IMPORT __declspec (dllimport)
+#else
+#define DECLSPEC_IMPORT
+#endif
 #endif
 #ifndef DECLSPEC_NORETURN
 #define DECLSPEC_NORETURN __declspec (noreturn)
@@ -111,7 +129,13 @@
 #define ARM_CACHE_ALIGNMENT_SIZE 128
 #endif
 #ifndef SYSTEM_CACHE_ALIGNMENT_SIZE
+#if defined(__x86_64__) || defined(__i386__)
 #define SYSTEM_CACHE_ALIGNMENT_SIZE X86_CACHE_ALIGNMENT_SIZE
+#elif defined(__aarch64__) || defined(__arm__)
+#define SYSTEM_CACHE_ALIGNMENT_SIZE ARM_CACHE_ALIGNMENT_SIZE
+#else
+#error Must define a target architecture.
+#endif
 #endif
 #ifndef DECLSPEC_CACHEALIGN
 #define DECLSPEC_CACHEALIGN DECLSPEC_ALIGN(SYSTEM_CACHE_ALIGNMENT_SIZE)
@@ -155,7 +179,11 @@ typedef void *PVOID64;
 #ifndef FASTCALL
 #define FASTCALL
 #endif
+#if defined(_ARM_) || defined(_ARM64_)
+#define NTAPI
+#else
 #define NTAPI __stdcall
+#endif
 #define NTAPI_INLINE NTAPI
 #if !defined(_NTSYSTEM_)
 #define NTSYSAPI DECLSPEC_IMPORT
@@ -388,6 +416,7 @@ typedef DWORDLONG *PDWORDLONG;
 #define Int64ShllMod32(a, b) (((ULONGLONG) (a)) << (b))
 #define Int64ShraMod32(a, b) (((LONGLONG) (a)) >> (b))
 #define Int64ShrlMod32(a, b) (((ULONGLONG) (a)) >> (b))
+#ifdef __x86_64
 #define RotateLeft8 _rotl8
 #define RotateLeft16 _rotl16
 #define RotateRight8 _rotr8
@@ -396,6 +425,7 @@ unsigned char __cdecl _rotl8(unsigned char Value,unsigned char Shift);
 unsigned short __cdecl _rotl16(unsigned short Value,unsigned char Shift);
 unsigned char __cdecl _rotr8(unsigned char Value,unsigned char Shift);
 unsigned short __cdecl _rotr16(unsigned short Value,unsigned char Shift);
+#endif
 #define RotateLeft32 _rotl
 #define RotateLeft64 _rotl64
 #define RotateRight32 _rotr
@@ -1284,6 +1314,7 @@ DWORD JumpTarget;
 } ScopeRecord[1];
 } SCOPE_TABLE_AMD64,*PSCOPE_TABLE_AMD64;
 #ifdef _AMD64_
+#if defined(__x86_64) && !defined(__arm64ec__) && !defined(RC_INVOKED)
 #define BitTest _bittest
 #define BitTestAndComplement _bittestandcomplement
 #define BitTestAndSet _bittestandset
@@ -1388,6 +1419,7 @@ lowProduct = UnsignedMultiply128(Multiplier,Multiplicand,&highProduct);
 extractedProduct = ShiftRight128(lowProduct,highProduct,Shift);
 return extractedProduct;
 }
+#endif
 #endif
 #define EXCEPTION_READ_FAULT 0
 #define EXCEPTION_WRITE_FAULT 1
@@ -1513,6 +1545,66 @@ typedef DWORD (*POUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK)(HANDLE Process,PVOID Ta
 #define UNW_FLAG_UHANDLER 0x2
 #define UNW_FLAG_CHAININFO 0x4
 #endif
+#if defined(_ARM64_) || defined(_ARM64EC_)
+#if (defined(__aarch64__) || defined(__arm64ec__)) && !defined(RC_INVOKED)
+#define BitTest _bittest
+#define BitTestAndComplement _bittestandcomplement
+#define BitTestAndSet _bittestandset
+#define BitTestAndReset _bittestandreset
+#define BitScanForward _BitScanForward
+#define BitScanReverse _BitScanReverse
+#define BitScanForward64 _BitScanForward64
+#define BitScanReverse64 _BitScanReverse64
+#define InterlockedIncrement16 _InterlockedIncrement16
+#define InterlockedDecrement16 _InterlockedDecrement16
+#define InterlockedCompareExchange16 _InterlockedCompareExchange16
+#define InterlockedAnd _InterlockedAnd
+#define InterlockedOr _InterlockedOr
+#define InterlockedXor _InterlockedXor
+#define InterlockedIncrement _InterlockedIncrement
+#define InterlockedIncrementAcquire InterlockedIncrement
+#define InterlockedIncrementRelease InterlockedIncrement
+#define InterlockedDecrement _InterlockedDecrement
+#define InterlockedDecrementAcquire InterlockedDecrement
+#define InterlockedDecrementRelease InterlockedDecrement
+#define InterlockedAdd _InterlockedAdd
+#define InterlockedExchange _InterlockedExchange
+#define InterlockedExchangeAdd _InterlockedExchangeAdd
+#define InterlockedCompareExchange _InterlockedCompareExchange
+#define InterlockedCompareExchangeAcquire InterlockedCompareExchange
+#define InterlockedCompareExchangeRelease InterlockedCompareExchange
+#define InterlockedAnd64 _InterlockedAnd64
+#define InterlockedAndAffinity InterlockedAnd64
+#define InterlockedOr64 _InterlockedOr64
+#define InterlockedOrAffinity InterlockedOr64
+#define InterlockedXor64 _InterlockedXor64
+#define InterlockedIncrement64 _InterlockedIncrement64
+#define InterlockedDecrement64 _InterlockedDecrement64
+#define InterlockedAdd64 _InterlockedAdd64
+#define InterlockedExchange64 _InterlockedExchange64
+#define InterlockedExchangeAcquire64 InterlockedExchange64
+#define InterlockedExchangeAdd64 _InterlockedExchangeAdd64
+#define InterlockedCompareExchange64 _InterlockedCompareExchange64
+#define InterlockedCompareExchangeAcquire64 InterlockedCompareExchange64
+#define InterlockedCompareExchangeRelease64 InterlockedCompareExchange64
+#define InterlockedExchangePointer _InterlockedExchangePointer
+#define InterlockedCompareExchangePointer _InterlockedCompareExchangePointer
+#define InterlockedCompareExchangePointerAcquire _InterlockedCompareExchangePointer
+#define InterlockedCompareExchangePointerRelease _InterlockedCompareExchangePointer
+#define YieldProcessor() __asm__ __volatile__("dmb ishst":::"memory")
+#define MemoryBarrier() __asm__ __volatile__("dmb sy":::"memory")
+#define PreFetchCacheLine(l,a) __prefetch((const void *) (a))
+#define PrefetchForWrite(p) __prefetch((const void *) (p))
+#define ReadForWriteAccess(p) (*(p))
+#define PF_TEMPORAL_LEVEL_1 0
+#define PF_TEMPORAL_LEVEL_2 1
+#define PF_TEMPORAL_LEVEL_3 2
+#define PF_NON_TEMPORAL_LEVEL_ALL 3
+#endif
+#define EXCEPTION_READ_FAULT 0
+#define EXCEPTION_WRITE_FAULT 1
+#define EXCEPTION_EXECUTE_FAULT 8
+#endif
 #define CONTEXT_ARM64 0x400000
 #define CONTEXT_ARM64_CONTROL (CONTEXT_ARM64 | 0x00000001)
 #define CONTEXT_ARM64_INTEGER (CONTEXT_ARM64 | 0x00000002)
@@ -1522,6 +1614,19 @@ typedef DWORD (*POUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK)(HANDLE Process,PVOID Ta
 #define CONTEXT_ARM64_FULL (CONTEXT_ARM64_CONTROL | CONTEXT_ARM64_INTEGER | CONTEXT_ARM64_FLOATING_POINT)
 #define CONTEXT_ARM64_ALL (CONTEXT_ARM64_CONTROL | CONTEXT_ARM64_INTEGER | CONTEXT_ARM64_FLOATING_POINT | CONTEXT_ARM64_DEBUG_REGISTERS | CONTEXT_ARM64_X18)
 #define CONTEXT_ARM64_UNWOUND_TO_CALL 0x20000000
+#ifdef _ARM64_
+#define CONTEXT_CONTROL CONTEXT_ARM64_CONTROL
+#define CONTEXT_INTEGER CONTEXT_ARM64_INTEGER
+#define CONTEXT_FLOATING_POINT CONTEXT_ARM64_FLOATING_POINT
+#define CONTEXT_DEBUG_REGISTERS CONTEXT_ARM64_DEBUG_REGISTERS
+#define CONTEXT_FULL CONTEXT_ARM64_FULL
+#define CONTEXT_ALL CONTEXT_ARM64_ALL
+#define CONTEXT_UNWOUND_TO_CALL CONTEXT_ARM64_UNWOUND_TO_CALL
+#define CONTEXT_EXCEPTION_ACTIVE 0x08000000
+#define CONTEXT_SERVICE_ACTIVE 0x10000000
+#define CONTEXT_EXCEPTION_REQUEST 0x40000000
+#define CONTEXT_EXCEPTION_REPORTING 0x80000000
+#endif
 #define ARM64_MAX_BREAKPOINTS 8
 #define ARM64_MAX_WATCHPOINTS 2
 typedef union _ARM64_NT_NEON128 {
@@ -1535,8 +1640,15 @@ float S[4];
 WORD H[8];
 BYTE B[16];
 } ARM64_NT_NEON128, *PARM64_NT_NEON128;
+#ifdef _ARM64_
+typedef ARM64_NT_NEON128 NEON128, *PNEON128;
+#endif
 typedef struct DECLSPEC_ALIGN(16)
+#ifdef _ARM64_
+_CONTEXT
+#else
 _ARM64_NT_CONTEXT
+#endif
 {
 ULONG ContextFlags;
 ULONG Cpsr;
@@ -1588,6 +1700,9 @@ DWORD64 Bvr[ARM64_MAX_BREAKPOINTS];
 DWORD Wcr[ARM64_MAX_WATCHPOINTS];
 DWORD64 Wvr[ARM64_MAX_WATCHPOINTS];
 } ARM64_NT_CONTEXT, *PARM64_NT_CONTEXT;
+#ifdef _ARM64_
+typedef ARM64_NT_CONTEXT CONTEXT, *PCONTEXT;
+#endif
 typedef struct DECLSPEC_ALIGN(16) _ARM64EC_NT_CONTEXT
 {
 union
@@ -1693,6 +1808,10 @@ DWORD64 AMD64_LastExceptionFromRip;
 } DUMMYUNIONNAME;
 } ARM64EC_NT_CONTEXT, *PARM64EC_NT_CONTEXT;
 typedef struct _IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY ARM64_RUNTIME_FUNCTION, *PARM64_RUNTIME_FUNCTION;
+#ifdef _ARM64_
+typedef struct _IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY RUNTIME_FUNCTION, *PRUNTIME_FUNCTION;
+typedef PRUNTIME_FUNCTION (*PGET_RUNTIME_FUNCTION_CALLBACK)(DWORD64 ControlPc,PVOID Context);
+#endif
 #define UNW_FLAG_NHANDLER 0x0
 #define UNW_FLAG_EHANDLER 0x1
 #define UNW_FLAG_UHANDLER 0x2
@@ -1721,6 +1840,9 @@ ULONG ScopeIndex;
 BOOLEAN ControlPcIsUnwound;
 PBYTE NonVolatileRegisters;
 } DISPATCHER_CONTEXT_ARM64, *PDISPATCHER_CONTEXT_ARM64;
+#if defined(_ARM64_)
+typedef DISPATCHER_CONTEXT_ARM64 DISPATCHER_CONTEXT, *PDISPATCHER_CONTEXT;
+#endif
 typedef struct _KNONVOLATILE_CONTEXT_POINTERS_ARM64 {
 PDWORD64 X19;
 PDWORD64 X20;
@@ -1743,6 +1865,9 @@ PDWORD64 D13;
 PDWORD64 D14;
 PDWORD64 D15;
 } KNONVOLATILE_CONTEXT_POINTERS_ARM64, *PKNONVOLATILE_CONTEXT_POINTERS_ARM64;
+#ifdef _ARM64_
+typedef KNONVOLATILE_CONTEXT_POINTERS_ARM64 KNONVOLATILE_CONTEXT_POINTERS, *PKNONVOLATILE_CONTEXT_POINTERS;
+#endif
 #define OUT_OF_PROCESS_FUNCTION_TABLE_CALLBACK_EXPORT_NAME "OutOfProcessFunctionTableCallback"
 #ifndef _LDT_ENTRY_DEFINED
 #define _LDT_ENTRY_DEFINED
@@ -1813,6 +1938,7 @@ typedef struct _EXCEPTION_POINTERS {
 PEXCEPTION_RECORD ExceptionRecord;
 PCONTEXT ContextRecord;
 } EXCEPTION_POINTERS,*PEXCEPTION_POINTERS;
+#ifdef __x86_64__
 #define UNWIND_HISTORY_TABLE_NONE 0
 #define UNWIND_HISTORY_TABLE_GLOBAL 1
 #define UNWIND_HISTORY_TABLE_LOCAL 2
@@ -1837,6 +1963,7 @@ typedef struct _KNONVOLATILE_CONTEXT_POINTERS
 PM128A FloatingContext[16];
 PULONG64 IntegerContext[16];
 } KNONVOLATILE_CONTEXT_POINTERS, *PKNONVOLATILE_CONTEXT_POINTERS;
+#endif
 typedef PVOID PACCESS_TOKEN;
 typedef PVOID PSECURITY_DESCRIPTOR;
 typedef PVOID PSID;
@@ -4093,7 +4220,9 @@ DWORD ReservedZero0 : 11;
 #define XSTATE_MASK_AMX_TILE_CONFIG (1LLU << (XSTATE_AMX_TILE_CONFIG))
 #define XSTATE_MASK_AMX_TILE_DATA (1LLU << (XSTATE_AMX_TILE_DATA))
 #define XSTATE_MASK_LWP (1LLU << (XSTATE_LWP))
+#if defined(_AMD64_) || defined(__x86_64__)
 #define XSTATE_MASK_ALLOWED (XSTATE_MASK_LEGACY | XSTATE_MASK_AVX | XSTATE_MASK_MPX | XSTATE_MASK_AVX512 | XSTATE_MASK_IPT | XSTATE_MASK_PASID | XSTATE_MASK_CET_U | XSTATE_MASK_AMX_TILE_CONFIG | XSTATE_MASK_AMX_TILE_DATA | XSTATE_MASK_LWP)
+#endif
 #define XSTATE_MASK_PERSISTENT ((1LLU << (XSTATE_MPX_BNDCSR)) | XSTATE_MASK_LWP)
 #define XSTATE_MASK_USER_VISIBLE_SUPERVISOR (XSTATE_MASK_CET_U)
 #define XSTATE_MASK_LARGE_FEATURES (XSTATE_MASK_AMX_TILE_DATA)
@@ -6650,6 +6779,9 @@ typedef PIMAGE_ALPHA64_RUNTIME_FUNCTION_ENTRY PIMAGE_RUNTIME_FUNCTION_ENTRY;
 #elif defined (_ALPHA_)
 typedef IMAGE_ALPHA_RUNTIME_FUNCTION_ENTRY IMAGE_RUNTIME_FUNCTION_ENTRY;
 typedef PIMAGE_ALPHA_RUNTIME_FUNCTION_ENTRY PIMAGE_RUNTIME_FUNCTION_ENTRY;
+#elif defined (__aarch64__)
+typedef IMAGE_ARM64_RUNTIME_FUNCTION_ENTRY IMAGE_RUNTIME_FUNCTION_ENTRY;
+typedef PIMAGE_ARM64_RUNTIME_FUNCTION_ENTRY PIMAGE_RUNTIME_FUNCTION_ENTRY;
 #else
 typedef _IMAGE_RUNTIME_FUNCTION_ENTRY IMAGE_RUNTIME_FUNCTION_ENTRY;
 typedef _PIMAGE_RUNTIME_FUNCTION_ENTRY PIMAGE_RUNTIME_FUNCTION_ENTRY;
@@ -6837,6 +6969,7 @@ NTSYSAPI WORD NTAPI RtlCaptureStackBackTrace (DWORD FramesToSkip, DWORD FramesTo
 #if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 NTSYSAPI VOID NTAPI __attribute__((__returns_twice__)) RtlCaptureContext (PCONTEXT ContextRecord);
 NTSYSAPI SIZE_T NTAPI RtlCompareMemory (const VOID *Source1, const VOID *Source2, SIZE_T Length);
+#if defined (__x86_64__)
 #if _WIN32_WINNT >= 0x0602
 NTSYSAPI DWORD NTAPI RtlAddGrowableFunctionTable (PVOID *DynamicTable, PRUNTIME_FUNCTION FunctionTable, DWORD EntryCount, DWORD MaximumEntryCount, ULONG_PTR RangeBase, ULONG_PTR RangeEnd);
 NTSYSAPI VOID NTAPI RtlGrowFunctionTable (PVOID DynamicTable, DWORD NewEntryCount);
@@ -6847,13 +6980,30 @@ NTSYSAPI BOOLEAN __cdecl RtlDeleteFunctionTable (PRUNTIME_FUNCTION FunctionTable
 NTSYSAPI BOOLEAN __cdecl RtlInstallFunctionTableCallback (DWORD64 TableIdentifier, DWORD64 BaseAddress, DWORD Length, PGET_RUNTIME_FUNCTION_CALLBACK Callback, PVOID Context, PCWSTR OutOfProcessCallbackDll);
 NTSYSAPI VOID __cdecl __MINGW_ATTRIB_NORETURN RtlRestoreContext (PCONTEXT ContextRecord, struct _EXCEPTION_RECORD *ExceptionRecord);
 #endif
+#if defined (__aarch64__)
+NTSYSAPI DWORD NTAPI RtlAddGrowableFunctionTable (PVOID *DynamicTable, PRUNTIME_FUNCTION FunctionTable, DWORD EntryCount, DWORD MaximumEntryCount, ULONG_PTR RangeBase, ULONG_PTR RangeEnd);
+NTSYSAPI VOID NTAPI RtlGrowFunctionTable (PVOID DynamicTable, DWORD NewEntryCount);
+NTSYSAPI VOID NTAPI RtlDeleteGrowableFunctionTable (PVOID DynamicTable);
+NTSYSAPI BOOLEAN __cdecl RtlAddFunctionTable (PRUNTIME_FUNCTION FunctionTable, DWORD EntryCount, ULONG_PTR BaseAddress);
+NTSYSAPI BOOLEAN __cdecl RtlDeleteFunctionTable (PRUNTIME_FUNCTION FunctionTable);
+NTSYSAPI BOOLEAN __cdecl RtlInstallFunctionTableCallback (ULONG_PTR TableIdentifier, ULONG_PTR BaseAddress, DWORD Length, PGET_RUNTIME_FUNCTION_CALLBACK Callback, PVOID Context, PCWSTR OutOfProcessCallbackDll);
+NTSYSAPI VOID __cdecl RtlRestoreContext (PCONTEXT ContextRecord, struct _EXCEPTION_RECORD *ExceptionRecord);
+#endif
+#endif
 #if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 NTSYSAPI VOID NTAPI RtlUnwind (PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue);
 NTSYSAPI PVOID NTAPI RtlPcToFileHeader (PVOID PcValue, PVOID *BaseOfImage);
+#if defined (__x86_64__)
 NTSYSAPI PRUNTIME_FUNCTION NTAPI RtlLookupFunctionEntry (DWORD64 ControlPc, PDWORD64 ImageBase, PUNWIND_HISTORY_TABLE HistoryTable);
 NTSYSAPI VOID NTAPI RtlUnwindEx (PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue, PCONTEXT ContextRecord, PUNWIND_HISTORY_TABLE HistoryTable);
 NTSYSAPI PEXCEPTION_ROUTINE NTAPI RtlVirtualUnwind (DWORD HandlerType, DWORD64 ImageBase, DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry, PCONTEXT ContextRecord, PVOID *HandlerData, PDWORD64 EstablisherFrame, PKNONVOLATILE_CONTEXT_POINTERS ContextPointers);
 NTSYSAPI BOOLEAN NTAPI RtlIsEcCode(DWORD64 CodePointer);
+#endif
+#if defined (__aarch64__)
+NTSYSAPI PRUNTIME_FUNCTION NTAPI RtlLookupFunctionEntry (ULONG_PTR ControlPc, PULONG_PTR ImageBase, PUNWIND_HISTORY_TABLE HistoryTable);
+NTSYSAPI VOID NTAPI RtlUnwindEx (PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue, PCONTEXT ContextRecord, PUNWIND_HISTORY_TABLE HistoryTable);
+NTSYSAPI PEXCEPTION_ROUTINE NTAPI RtlVirtualUnwind (DWORD HandlerType, ULONG_PTR ImageBase, ULONG_PTR ControlPc, PRUNTIME_FUNCTION FunctionEntry, PCONTEXT ContextRecord, PVOID *HandlerData, PULONG_PTR EstablisherFrame, PKNONVOLATILE_CONTEXT_POINTERS ContextPointers);
+#endif
 #endif
 #include <string.h>
 #ifndef _SLIST_HEADER_
@@ -6939,7 +7089,14 @@ PVOID WINAPI RtlSecureZeroMemory(PVOID ptr,SIZE_T cnt);
 #if !defined (__CRT__NO_INLINE) && !defined (__WIDL__)
 __CRT_INLINE PVOID WINAPI RtlSecureZeroMemory(PVOID ptr,SIZE_T cnt) {
 volatile char *vptr =(volatile char *)ptr;
+#if defined(__x86_64__) && !defined(__arm64ec__)
 __stosb((PBYTE)((DWORD64)vptr),0,cnt);
+#else
+while(cnt) {
+*vptr++ = 0;
+cnt--;
+}
+#endif
 return ptr;
 }
 #endif
@@ -7857,6 +8014,16 @@ FORCEINLINE VOID TpDestroyCallbackEnviron (PTP_CALLBACK_ENVIRON cbe) { UNREFEREN
 struct _TEB *NtCurrentTeb(VOID);
 PVOID GetCurrentFiber(VOID);
 PVOID GetFiberData(VOID);
+#if defined (__aarch64__) || defined(__arm64ec__)
+FORCEINLINE struct _TEB *NtCurrentTeb(VOID)
+{
+struct _TEB *t; __asm__("mov %0,x18" : "=r" (t)); return t;
+}
+FORCEINLINE PVOID GetCurrentFiber(VOID)
+{
+return (PVOID)(((PNT_TIB)NtCurrentTeb())->FiberData);
+}
+#elif defined(__x86_64__)
 FORCEINLINE struct _TEB *NtCurrentTeb(VOID)
 {
 return (struct _TEB *)__readgsqword(FIELD_OFFSET(NT_TIB,Self));
@@ -7865,6 +8032,7 @@ FORCEINLINE PVOID GetCurrentFiber(VOID)
 {
 return (PVOID)__readgsqword(FIELD_OFFSET(NT_TIB,FiberData));
 }
+#endif
 FORCEINLINE PVOID GetFiberData (VOID) { return *(void **)GetCurrentFiber (); }
 #ifndef _NTTMAPI_
 #define _NTTMAPI_

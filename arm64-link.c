@@ -247,6 +247,10 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         case R_AARCH64_ADR_PREL_PG_HI21: {
             uint64_t off = (val >> 12) - (addr >> 12);
+            if (val < 4096) { /* undefined weak symbol */
+                write32le(ptr, 0xd2800000 | (read32le(ptr) & 0x1f)); // mov x(r),#0
+                return;
+            }
             if ((off + ((uint64_t)1 << 20)) >> 21)
                 tcc_error_noabort("R_AARCH64_ADR_PREL_PG_HI21 relocation failed");
             write32le(ptr, ((read32le(ptr) & 0x9f00001f) |
@@ -306,6 +310,10 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
 	    printf ("reloc %d @ 0x%lx: val=0x%lx name=%s\n", type, addr, val,
 		    (char *) symtab_section->link->data + sym->st_name);
 #endif
+            if (!val) { /* undefined weak symbol */
+                write32le(ptr, ARM64_NOP);
+                return;
+            }
             if (((val - addr) + ((uint64_t)1 << 27)) & ~(uint64_t)0xffffffc) {
                 name = (char *)symtab_section->link->data +
                     ((ElfW(Sym) *)symtab_section->data)[sym_index].st_name;
@@ -348,8 +356,7 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         case R_AARCH64_TLSLE_ADD_TPREL_HI12:
         case R_AARCH64_TLSLE_ADD_TPREL_LO12: {
-            /* glibc arm64: tp points to tcbhead_t (DTV), TLS data starts after it */
-            int64_t tp_offset = val - s1->tls_start + 16;
+            int64_t tp_offset = val - s1->tls_start;
             int64_t imm;
             if (tp_offset < 0 || tp_offset > 0xffffff)
                 tcc_error_noabort("R_AARCH64_TLSLE_ADD_TPREL relocation failed");
@@ -361,7 +368,9 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         }
         case R_AARCH64_RELATIVE:
-            /* do nothing */
+#ifdef TCC_TARGET_PE
+            add32le(ptr, val - s1->pe_imagebase);
+#endif
             return;
         default:
             fprintf(stderr, "FIXME: handle reloc type %x at %x [%p] to %x\n",

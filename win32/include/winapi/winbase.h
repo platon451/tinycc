@@ -2566,15 +2566,19 @@ WINBASEAPI WINBOOL WINAPI InitializeContext (PVOID Buffer, DWORD ContextFlags, P
 #if NTDDI_VERSION >= NTDDI_WIN10_RS5
 WINBASEAPI WINBOOL WINAPI InitializeContext2 (PVOID Buffer, DWORD ContextFlags, PCONTEXT *Context, PDWORD ContextLength, ULONG64 XStateCompactionMask);
 #endif
+#if defined (__x86_64__) || defined (__i386__)
 WINBASEAPI DWORD64 WINAPI GetEnabledXStateFeatures (VOID);
 WINBASEAPI WINBOOL WINAPI GetXStateFeaturesMask (PCONTEXT Context, PDWORD64 FeatureMask);
 WINBASEAPI PVOID WINAPI LocateXStateFeature (PCONTEXT Context, DWORD FeatureId, PDWORD Length);
 #endif
+#endif
 #if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
+#if defined (__x86_64__) || defined (__i386__)
 WINBASEAPI WINBOOL WINAPI SetXStateFeaturesMask (PCONTEXT Context, DWORD64 FeatureMask);
 #if NTDDI_VERSION >= NTDDI_WIN10_FE
 WINBASEAPI DWORD64 WINAPI GetThreadEnabledXStateFeatures(VOID);
 WINBASEAPI WINBOOL WINAPI EnableProcessOptionalXStateFeatures(DWORD64 Features);
+#endif
 #endif
 #if _WIN32_WINNT >= 0x0601
 WINBASEAPI DWORD APIENTRY EnableThreadProfiling (HANDLE ThreadHandle, DWORD Flags, DWORD64 HardwareCounters, HANDLE *PerformanceDataHandle);

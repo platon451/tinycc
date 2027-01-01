@@ -56,6 +56,7 @@ __BITS(long long, unsigned long long, 64, 64)
 #define InterlockedBitTestAndComplement64 _interlockedbittestandcomplement64
 
 #define _ReadWriteBarrier() __asm__ __volatile__("" : : : "memory")
+#ifdef __x86_64__
 #define _mm_mfence() __asm__ __volatile__("mfence" : : : "memory")
 #define _mm_lfence() __asm__ __volatile__("lfence" : : : "memory")
 #define _mm_sfence() __asm__ __volatile__("sfence" : : : "memory")
@@ -94,5 +95,9 @@ __SEGMENT(unsigned short, word, "w")
 __SEGMENT(unsigned long, dword, "l")
 __SEGMENT(unsigned long long, qword, "q")
 #undef __SEGMENT
+#else
+#define __prefetch(p)
+#define __faststorefence() __asm__ __volatile__("dmb ish" : : : "memory")
+#endif
 
 #endif

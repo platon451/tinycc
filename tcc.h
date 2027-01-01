@@ -88,6 +88,9 @@ extern long double strtold (const char *__nptr, char **__endptr);
 #  ifdef _AMD64_
 #   define __x86_64__ 1
 #  endif
+#  if defined _M_ARM64 && !defined __aarch64__
+#   define __aarch64__ 1
+#  endif
 # endif
 # ifndef va_copy
 #  define va_copy(a,b) a = b
@@ -147,7 +150,7 @@ extern long double strtold (const char *__nptr, char **__endptr);
 
 /* target selection */
 /* #define TCC_TARGET_X86_64 *//* x86-64 code generator */
-/* #define TCC_TARGET_ARM64  *//* ARMv8 code generator, macOS only */
+/* #define TCC_TARGET_ARM64  *//* ARMv8 code generator, macOS and Windows only */
 
 /* default target is the host */
 #if !defined TCC_TARGET_ARM64 && !defined TCC_TARGET_X86_64
@@ -166,8 +169,8 @@ extern long double strtold (const char *__nptr, char **__endptr);
 # endif
 #endif
 
-#if defined TCC_TARGET_ARM64 && !defined TCC_TARGET_MACHO
-# error arm64 is supported on macOS only
+#if defined TCC_TARGET_ARM64 && !defined TCC_TARGET_MACHO && !defined TCC_TARGET_PE
+# error arm64 is supported on macOS and Windows only
 #elif defined TCC_TARGET_X86_64 && defined TCC_TARGET_MACHO
 # error x86_64 is not supported on macOS
 #endif

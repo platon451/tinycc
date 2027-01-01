@@ -29,12 +29,18 @@
 #include <sys/stat.h> /* chmod() */
 #endif
 
+#ifdef TCC_TARGET_ARM64
+# define REL_TYPE_DIRECT R_AARCH64_ABS64
+# define R_XXX_RELATIVE R_AARCH64_RELATIVE
+# define IMAGE_FILE_MACHINE 0xAA64
+#else
 # define REL_TYPE_DIRECT R_X86_64_64
 # define R_XXX_THUNKFIX R_X86_64_PC32
 # define R_XXX_RELATIVE R_X86_64_RELATIVE
 # define R_XXX_FUNCCALL R_X86_64_PLT32
-# define RSRC_RELTYPE 3
 # define IMAGE_FILE_MACHINE 0x8664
+#endif
+# define RSRC_RELTYPE 3
 # define CHARACTERISTICS_EXE 0x022F
 # define CHARACTERISTICS_DLL 0x222E
 /* above 4GB, otherwise Windows does not use the full range for ASLR */
@@ -1421,11 +1427,22 @@ static int pe_check_symbols(struct pe_info *pe)
                     is->thk_offset = offset;
 
                     /* add the 'jmp IAT[x]' instruction */
+#ifdef TCC_TARGET_ARM64
+                    p = section_ptr_add(text_section, 12);
+                    write32le(p, 0x90000010); // adrp x16,IAT[x]
+                    write32le(p + 4, 0xf9400210); // ldr x16,[x16,#:lo12:IAT[x]]
+                    write32le(p + 8, 0xd61f0200); // br x16
+                    put_elf_reloc(symtab_section, text_section, offset,
+                        R_AARCH64_ADR_PREL_PG_HI21, is->iat_index);
+                    put_elf_reloc(symtab_section, text_section, offset + 4,
+                        R_AARCH64_LDST64_ABS_LO12_NC, is->iat_index);
+#else
                     p = section_ptr_add(text_section, 8);
                     write16le(p, 0x25FF);
                     write32le(p + 2, (DWORD)-4);
                     put_elf_reloc(symtab_section, text_section, 
                         offset + 2, R_XXX_THUNKFIX, is->iat_index);
+#endif
                 }
                 /* tcc_realloc might have altered sym's address */
                 sym = (ElfW(Sym) *)symtab_section->data + sym_index;
@@ -1881,6 +1898,31 @@ PUB_FUNC int tcc_get_dllexports(const char *filename, char **pp)
 }
 
 /* ------------------------------------------------------------- */
+#ifdef TCC_TARGET_ARM64
+ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
+{
+    TCCState *s1 = tcc_state;
+    unsigned n, o;
+    unsigned char *p;
+
+    if (NULL == s1->uw_pdata) {
+        s1->uw_pdata = find_section(s1, ".pdata");
+        s1->uw_pdata->sh_addralign = 4;
+    }
+    if (0 == s1->uw_sym)
+        s1->uw_sym = put_elf_sym(symtab_section, 0, 0, 0, 0, text_section->sh_num, ".uw_base");
+    /* packed unwind data, at most 0x7ff instructions per entry */
+    for (; start < end; start += n * 4) {
+        n = umin((end - start) / 4, 0x7ff);
+        o = s1->uw_pdata->data_offset;
+        p = section_ptr_add(s1->uw_pdata, 8);
+        write32le(p, start);
+        /* Flag = 2, FunctionLength, CR = 3 (x29,lr chained), FrameSize = 224 / 16 */
+        write32le(p + 4, 2 | n << 2 | 3 << 21 | 14 << 23);
+        put_elf_reloc(symtab_section, s1->uw_pdata, o, R_XXX_RELATIVE, s1->uw_sym);
+    }
+}
+#else
 static unsigned pe_add_unwind_info(TCCState *s1)
 {
     if (NULL == s1->uw_pdata) {
@@ -1940,6 +1982,7 @@ ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
     for (n = o + sizeof *p; o < n; o += sizeof p->BeginAddress)
         put_elf_reloc(symtab_section, pd, o, R_XXX_RELATIVE, s1->uw_sym);
 }
+#endif
 
 /* ------------------------------------------------------------- */
 #define PE_STDSYM(n,s) n

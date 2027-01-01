@@ -177,7 +177,7 @@ ST_FUNC void tccelf_begin_file(TCCState *s1)
     }
     /* disable symbol hashing during compilation */
     s = s1->symtab, s->reloc = s->hash, s->hash = NULL;
-#if defined TCC_TARGET_X86_64 && defined TCC_TARGET_PE
+#ifdef TCC_TARGET_PE
     s1->uw_sym = 0;
     s1->uw_offs = 0;
 #endif

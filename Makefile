@@ -98,6 +98,7 @@ LDFLAGS_P = $(LDFLAGS)
 
 DEF-x86_64         = -DTCC_TARGET_X86_64
 DEF-x86_64-win32   = -DTCC_TARGET_X86_64 -DTCC_TARGET_PE
+DEF-arm64-win32    = -DTCC_TARGET_ARM64 -DTCC_TARGET_PE
 DEF-arm64-osx      = -DTCC_TARGET_ARM64 -DTCC_TARGET_MACHO
 
 ifeq ($(INCLUDED),no)
@@ -120,7 +121,7 @@ TCCDOCS = tcc.1 tcc-doc.html tcc-doc.info
 all: $(PROGS) $(TCCLIBS) $(TCCDOCS)
 
 # cross compiler targets to build
-TCC_X = x86_64 x86_64-win32 arm64-osx
+TCC_X = x86_64 x86_64-win32 arm64-win32 arm64-osx
 
 # cross libtcc1.a targets to build
 LIBTCC1_X = $(TCC_X)
@@ -183,7 +184,9 @@ CORE_FILES = tcc.c tcctools.c libtcc.c tccpp.c tccgen.c tccdbg.c tccelf.c tccasm
 CORE_FILES += tcc.h config.h libtcc.h tcctok.h
 x86_64_FILES = $(CORE_FILES) x86_64-gen.c x86_64-link.c i386-asm.c x86_64-asm.h i386-tok.h
 x86_64-win32_FILES = $(x86_64_FILES) tccpe.c
-arm64-osx_FILES = $(CORE_FILES) arm64-gen.c arm64-link.c arm64-asm.c arm64-tok.h tccmacho.c
+arm64_FILES = $(CORE_FILES) arm64-gen.c arm64-link.c arm64-asm.c arm64-tok.h
+arm64-win32_FILES = $(arm64_FILES) tccpe.c
+arm64-osx_FILES = $(arm64_FILES) tccmacho.c
 
 TCCDEFS_H$(subst yes,,$(CONFIG_predefs)) = tccdefs_.h
 

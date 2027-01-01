@@ -180,9 +180,13 @@
 #endif
 
 #elif defined __aarch64__
+#ifdef _WIN32
+    typedef char *__builtin_va_list;
+#else
     typedef struct {
         void *__stack;
     } __builtin_va_list;
+#endif
 
 #endif
     #define __builtin_va_end(ap) (void)(ap)

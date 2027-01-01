@@ -478,11 +478,21 @@ static void arm64_reloca(Sym *sym, int reloc_type, uint64_t addend)
 static void arm64_sym(int r, Sym *sym, addr_t addend)
 {
     if (sym->type.t & VT_TLS) {
+#ifdef TCC_TARGET_PE
+        int r2 = get_reg(RC_R(16));
+        arm64_sym(30, external_global_sym(TOK___tls_index, &int_type), 0);
+        o(0xb94003de); // ldr w30,[x30]
+        o(0xf9402e40 | r2); // ldr x(r2),[x18,#88]
+        o(0x8b1e0c1e | r2 << 5); // add x30,x(r2),x30,lsl #3
+        o(0xf94003c0 | r); // ldr x(r),[x30]
+#else
         o(0xd53bd040 | r); /* mrs xr, tpidr_el0 */
+#endif
         arm64_reloca(sym, R_AARCH64_TLSLE_ADD_TPREL_HI12, addend);
         o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_SH(1) | ARM64_RN(r) | ARM64_RD(r)); /* add xr, xr, #0, lsl #12 */
         arm64_reloca(sym, R_AARCH64_TLSLE_ADD_TPREL_LO12, addend);
         o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_RN(r) | ARM64_RD(r)); /* add xr, xr, #0 */
+#ifndef TCC_TARGET_PE
     } else if (!(sym->type.t & VT_STATIC)) {
         arm64_reloca(sym, R_AARCH64_ADR_GOT_PAGE, 0);
         o(ARM64_ADRP | r); /* adrp xr, #sym */
@@ -501,6 +511,7 @@ static void arm64_sym(int r, Sym *sym, addr_t addend)
                 o(ARM64_ADD_IMM | ARM64_SF(1) | ARM64_SH(1)
                     | ARM64_RN(r) | r | (addend & 0xfff) << 10);
         }
+#endif
     } else {
         arm64_reloca(sym, R_AARCH64_ADR_PREL_PG_HI21, addend);
         o(ARM64_ADRP | r); /* adrp xr, #sym */
@@ -679,7 +690,7 @@ static void arm64_gen_bl_or_b(int b)
     }
 }
 
-#if defined CONFIG_TCC_BCHECK
+#if defined CONFIG_TCC_BCHECK || defined TCC_TARGET_PE
 static void gen_static_call(int v)
 {
     Sym *sym = external_helper_sym(v);
@@ -821,10 +832,18 @@ static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned l
         else
             size = type_size(type[i], &align);
 
+#ifdef TCC_TARGET_PE
+        if (variadic >= 0) { // neither HFAs nor floating point registers
+            hfa = 0;
+            if (is_float(bt))
+                bt = VT_INT, size = align = 8;
+        }
+#else
         if (i == variadic) {
             nx = 8;
             nv = 8;
-	}
+        }
+#endif
 
         if (hfa)
             // B.2
@@ -983,6 +1002,15 @@ static void arm64_sub_sp(uint64_t diff)
 {
     if (!diff)
         return;
+#ifdef TCC_TARGET_PE
+    if (diff >= 4096) {
+        save_reg(TREG_R(15));
+        arm64_movimm(15, diff >> 4);
+        gen_static_call(TOK___chkstk);
+        o(0xcb2f73ff); // sub sp,sp,x15,lsl #4
+        return;
+    }
+#endif
     if (!(diff >> 24)) {
         if (diff & 0xffful)
             o(ARM64_SUB_IMM | ARM64_SF(1) | 0           | ARM64_RN(31) | ARM64_RD(31) | ARM64_IMM12(diff & 0xfff));
@@ -1010,7 +1038,6 @@ ST_FUNC void gfunc_call(int nb_args)
     int i;
     int func_type = vtop[-nb_args].type.ref->f.func_type;
     int variadic = (func_type == FUNC_ELLIPSIS);
-    int old_style = (func_type == FUNC_OLD);
     int var_nb_arg = variadic ? n_func_args(&vtop[-nb_args].type) : -1;
 
     save_regs(nb_args + 1);
@@ -1105,7 +1132,7 @@ ST_FUNC void gfunc_call(int nb_args)
     for (i = nb_args; i; i--, vtop--) {
         if (a[i] < 16 && !(a[i] & 1)) {
             // value in general-purpose registers
-            if ((variadic || old_style) && i > var_nb_arg && is_float(vtop->type.t)) {
+            if (is_float(vtop->type.t)) {
                 gv(RC_FLOAT);
                 if ((vtop->type.t & VT_BTYPE) == VT_DOUBLE)
                     o(ARM64_FMOV_XD | intr(a[i] / 2) | fltr(vtop->r) << 5); // fmov xN,dM
@@ -1200,7 +1227,6 @@ ST_FUNC void gfunc_call(int nb_args)
 
 static unsigned long arm64_func_va_list_stack;
 static int arm64_func_va_list_gr_offs;
-static int arm64_func_va_list_vr_offs;
 static int arm64_func_sub_sp_offset;
 
 static unsigned arm64_func_start_offset;
@@ -1250,6 +1276,10 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
     last_int = last_int > 4 ? 4 : last_int;
     last_float = last_float > 4 ? 4 : last_float;
 
+#ifdef TCC_TARGET_PE
+    if (variadic)
+        last_int = 4; // save x0-x7, next to the arguments on the stack
+#endif
     arm64_func_start_offset = ind;
     o(0xa9b27bfd); // stp x29,x30,[sp,#-224]!
     o(0x910003fd); // mov x29,sp
@@ -1266,7 +1296,6 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
         o(0xa90a07e0 + i * 0x10000 + (i << 11) + (i << 1));
 
     arm64_func_va_list_gr_offs = -64;
-    arm64_func_va_list_vr_offs = -128;
 
     for (i = 1, sym = func_type->ref->next; sym; i++, sym = sym->next) {
         int off = (a[i] < 16 ? 160 + a[i] / 2 * 8 :
@@ -1279,11 +1308,6 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
             int align, size = type_size(&sym->type, &align);
             arm64_func_va_list_gr_offs = (a[i] / 2 - 7 +
                                           (!(a[i] & 1) && size > 8)) * 8;
-        }
-        else if (a[i] < 32) {
-            uint32_t hfa = arm64_hfa(&sym->type, 0);
-            arm64_func_va_list_vr_offs = (a[i] / 2 - 16 +
-                                          (hfa ? hfa : 1)) * 16;
         }
 
         // HFAs of float and double need to be written differently:
@@ -1298,6 +1322,11 @@ ST_FUNC void gfunc_prolog(Sym *func_sym)
         }
     }
 
+#ifdef TCC_TARGET_PE
+    /* without arguments on the stack, the first unnamed one is in x0-x7 */
+    if (!arm64_func_va_list_stack)
+        arm64_func_va_list_stack = arm64_func_va_list_gr_offs;
+#endif
     tcc_free(a);
     tcc_free(t);
 
@@ -1337,8 +1366,12 @@ ST_FUNC void gen_va_arg(CType *t)
 
     unsigned fsize = size, hfa = 1;
 
+#ifdef TCC_TARGET_PE
+    hfa = 0;
+#else
     if (!is_float(t->t))
         hfa = arm64_hfa(t, &fsize);
+#endif
 
     r0 = intr(gv_addr(RC_INT));
     r1 = get_reg(RC_INT);
@@ -1349,6 +1382,14 @@ ST_FUNC void gen_va_arg(CType *t)
         uint32_t n = size > 16 ? 8 : (size + 7) & -8;
 
         o(ARM64_LDR_X | ARM64_RN(r0) | r1); // ldr x(r1),[x(r0)] // __stack
+#ifdef TCC_TARGET_PE
+        if (n == 16) {
+            o(0x910363be); // add x30,x29,#216
+            o(0xeb1e001f | r1 << 5); // cmp x(r1),x30
+            o(0x54000041); // b.ne .+8
+            o(0x910383a0 | r1); // add x(r1),x29,#224
+        }
+#endif
         if (align == 16) {
             o(0x91003c00 | r1 | r1 << 5); // add x(r1),x(r1),#15
             o(0x927cec00 | r1 | r1 << 5); // and x(r1),x(r1),#-16
@@ -1447,6 +1488,9 @@ ST_FUNC void gfunc_epilog(void)
     o(0xa8ce7bfd); // ldp x29,x30,[sp],#224
 
     o(0xd65f03c0); // ret
+#ifdef TCC_TARGET_PE
+    pe_add_unwind_data(arm64_func_start_offset, ind, -loc);
+#endif
 
 }
 
@@ -2074,7 +2118,11 @@ ST_FUNC void gen_vla_alloc(CType *type, int align) {
     if (tcc_state->do_bounds_check)
         vpushv(vtop);
 #endif
+#ifdef TCC_TARGET_PE
+    r = intr(gv(RC_R(15)));
+#else
     r = intr(gv(RC_INT));
+#endif
 #if defined(CONFIG_TCC_BCHECK)
     if (tcc_state->do_bounds_check)
         o(0x91004000 | r | r << 5); // add x(r),x(r),#15+1
@@ -2082,7 +2130,13 @@ ST_FUNC void gen_vla_alloc(CType *type, int align) {
 #endif
     o(0x91003c00 | r | r << 5); // add x(r),x(r),#15
     o(0x927cec00 | r | r << 5); // bic x(r),x(r),#15
+#ifdef TCC_TARGET_PE
+    o(0xd344fdef); // lsr x15,x15,#4
+    gen_static_call(TOK___chkstk);
+    o(0xcb2f73ff); // sub sp,sp,x15,lsl #4
+#else
     o(0xcb2063ff | r << 16); // sub sp,sp,x(r)
+#endif
     vpop();
 #if defined(CONFIG_TCC_BCHECK)
     if (tcc_state->do_bounds_check) {

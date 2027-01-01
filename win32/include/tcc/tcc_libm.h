@@ -794,21 +794,12 @@ __CRT_INLINE long double __cdecl frexpl (long double x, int* y) {
 
 
 __CRT_INLINE double __cdecl rint(double x) {
-double retval;
-  __asm__ (
-    "fldl    %1\n"
-    "frndint   \n"
-    "fstpl    %0\n" : "=m" (retval) : "m" (x));
-  return retval;
+  double t = copysign(0x1p52, x);
+  return fabs(x) < 0x1p52 ? copysign(x + t - t, x) : x;
 }
 
 __CRT_INLINE float __cdecl rintf(float x) {
-  float retval;
-  __asm__ (
-    "flds    %1\n"
-    "frndint   \n"
-    "fstps    %0\n" : "=m" (retval) : "m" (x));
-   return retval;
+  return rint(x);
 }
 __CRT_INLINE long double __cdecl rintl (long double x) {
   return rint(x);
@@ -828,19 +819,11 @@ __CRT_INLINE long double __cdecl nearbyintl(long double x) {
 
 /* 7.12.9.5 */
 __CRT_INLINE long __cdecl lrint(double x) {
-  long retval;
-  __asm__ __volatile__
-    ("fldl   %1\n"
-     "fistpl %0"  : "=m" (retval) : "m" (x));
-  return retval;
+  return rint(x);
 }
 
 __CRT_INLINE long __cdecl lrintf(float x) {
-  long retval;
-  __asm__ __volatile__
-    ("flds   %1\n"
-     "fistpl %0"  : "=m" (retval) : "m" (x));
-  return retval;
+  return rint(x);
 }
 
 __CRT_INLINE long __cdecl lrintl (long double x) {
@@ -849,19 +832,11 @@ __CRT_INLINE long __cdecl lrintl (long double x) {
 
 
 __CRT_INLINE long long __cdecl llrint(double x) {
-long long retval;
-  __asm__ __volatile__
-    ("fldl    %1\n"
-     "fistpll %0"  : "=m" (retval) : "m" (x));
-  return retval;
+  return rint(x);
 }
 
 __CRT_INLINE long long __cdecl llrintf(float x) {
-  long long retval;
-  __asm__ __volatile__
-    ("flds   %1\n"
-     "fistpll %0"  : "=m" (retval) : "m" (x));
-  return retval;
+  return rint(x);
 }
 
 __CRT_INLINE long long __cdecl llrintl (long double x) {
@@ -869,23 +844,12 @@ __CRT_INLINE long long __cdecl llrintl (long double x) {
 }
 
 
-__CRT_INLINE double __cdecl trunc(double _x) {
-  double retval;
-  unsigned short saved_cw;
-  unsigned short tmp_cw;
-  __asm__ ("fnstcw %0;" : "=m" (saved_cw)); /* save FPU control word */
-  tmp_cw = (saved_cw & ~(FE_TONEAREST | FE_DOWNWARD | FE_UPWARD | FE_TOWARDZERO))
-    | FE_TOWARDZERO;
-  __asm__ ("fldcw %0;" : : "m" (tmp_cw));
-  __asm__ ("fldl  %1;"
-           "frndint;"
-           "fstpl  %0;" : "=m" (retval)  : "m" (_x)); /* round towards zero */
-  __asm__ ("fldcw %0;" : : "m" (saved_cw) ); /* restore saved control word */
-  return retval;
+__CRT_INLINE double __cdecl trunc(double x) {
+  return fabs(x) < 0x1p52 ? copysign((double)(long long)x, x) : x;
 }
 
 __CRT_INLINE float __cdecl truncf(float x) {
-  return (float) ((intptr_t) x);
+  return trunc(x);
 }
 __CRT_INLINE long double __cdecl truncl(long double x) {
   return trunc(x);

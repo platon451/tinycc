@@ -108,7 +108,7 @@ extern "C" {
 
 #if(defined(_X86_) && !defined(__x86_64))
 #define _ALLOCA_S_MARKER_SIZE 8
-#elif defined(__ia64__) || defined(__x86_64)
+#elif defined(_WIN64)
 #define _ALLOCA_S_MARKER_SIZE 16
 #endif
 

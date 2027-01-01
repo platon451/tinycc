@@ -10,7 +10,11 @@
 #define __CONSOLE_APP    1
 #define __GUI_APP        2
 void __set_app_type(int);
+#ifdef __x86_64__
 void _controlfp(unsigned a, unsigned b);
+#else
+#define _controlfp(a, b)
+#endif
 
 #ifdef _UNICODE
 #define __tgetmainargs __wgetmainargs
