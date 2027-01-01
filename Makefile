@@ -21,7 +21,10 @@ LIBTCC1 = libtcc1.a
 LINK_LIBTCC =
 LIBS =
 CFLAGS += $(CPPFLAGS)
-VPATH = $(TOPSRC)
+# sources only, don't use files built in the source directory
+vpath %.c $(TOPSRC)
+vpath %.h $(TOPSRC)
+vpath %.texi $(TOPSRC)
 -LTCC = $(TOP)/$(LIBTCC)
 
 ifdef CONFIG_WIN32
