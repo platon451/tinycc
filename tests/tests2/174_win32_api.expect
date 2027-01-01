@@ -14,6 +14,11 @@ user32 1
 userenv 1
 version 1
 ws2_32 1
+iphlpapi 1
+ntdll 1
+ole32 1
+psapi 1
+wldap32 1
 counter 4000 inits 1
 addr 1 time 1
 description 1 tcc

@@ -23,7 +23,8 @@ LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
 
 # in mingw's lists, but not in Windows
 MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',
-    'Wow64Win32ApiEntry'}
+    'Wow64Win32ApiEntry', 'ILLoadFromStream', 'PathProcessCommand',
+    'SHRunControlPanel'}
 # in mingw's list of crypt32, but only in advapi32
 ADVAPI = {'CryptGetDefaultProviderA', 'CryptGetDefaultProviderW'}
 

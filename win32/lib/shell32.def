@@ -50,7 +50,6 @@ ILGetNext
 ILGetSize
 ILIsEqual
 ILIsParent
-ILLoadFromStream
 ILLoadFromStreamEx
 ILRemoveLastID
 ILSaveToStream
@@ -67,7 +66,6 @@ PathIsExe
 PathIsSlowA
 PathIsSlowW
 PathMakeUniqueName
-PathProcessCommand
 PathQualify
 PathResolve
 PathYetAnotherMakeUniqueName
@@ -239,7 +237,6 @@ SHRemoveLocalizedName
 SHReplaceFromPropSheetExtArray
 SHResolveLibrary
 SHRestricted
-SHRunControlPanel
 SHSetDefaultProperties
 SHSetFolderPathA
 SHSetFolderPathW

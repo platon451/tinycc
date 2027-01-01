@@ -96,6 +96,11 @@ int main(void)
     check("userenv");
     check("version");
     check("ws2_32");
+    check("iphlpapi");
+    check("ntdll");
+    check("ole32");
+    check("psapi");
+    check("wldap32");
 
     for (i = 0; i < 4; i++)
         th[i] = CreateThread(NULL, 0, thread, NULL, 0, NULL);
