@@ -44,7 +44,7 @@ echo   -i tccdir            install tcc into tccdir
 echo   -b bindir            but install tcc.exe and libtcc.dll into bindir
 echo   -d                   create tcc-doc.html too (needs makeinfo)
 echo   -clean               delete all previously produced files and directories
-echo   supported targets    x86_64
+echo   supported targets    x86_64 arm64
 exit /B 1
 
 @rem ------------------------------------------------------
@@ -90,8 +90,10 @@ echo on
 
 :p1
 if not _%TX%_==__ set T=%TX%&&set TX=%TX%-win32-
+if _%T%_%PROCESSOR_ARCHITECTURE%_==__ARM64_ set T=arm64
 if _%T%_==__ set T=x86_64
 if %T%==x86_64 set D=-DTCC_TARGET_PE -DTCC_TARGET_X86_64
+if %T%==arm64 set D=-DTCC_TARGET_PE -DTCC_TARGET_ARM64
 if "%D%"=="" echo %SELF%: error: unknown target '%T%'&&exit /B 1
 
 @if (%CC:~0,3%)==(gcc) set CC=%CC% -s -static

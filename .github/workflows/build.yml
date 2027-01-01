@@ -26,3 +26,17 @@ jobs:
         call build-tcc.bat -c cl -t x86_64
         cd ..\tests
         call test-win32.bat all -k
+
+  test-arm64-win32:
+    runs-on: windows-11-arm
+    timeout-minutes: 6
+    steps:
+    - uses: actions/checkout@v4
+    - name: build & test (arm64-win32)
+      shell: cmd
+      run: |
+        cd win32
+        for /f "delims=" %%i in ('vswhere.exe -latest -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" arm64
+        call build-tcc.bat -c cl -t arm64
+        cd ..\tests
+        call test-win32.bat -c clang all -k

@@ -27,6 +27,7 @@ if "%TESTS%"=="" set TESTS=all -k
 set PATH=%CD%\..\win32;%PATH%
 
 for /f "delims=-" %%a in ('tcc.exe -dumpmachine') do set ARCH=%%a
+set ARCH=%ARCH:aarch=arm%
 set MACH=%ARCH:x86_64=amd64%
 rem echo ARCH:%ARCH%  MACHINE:%MACH%
 
