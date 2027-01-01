@@ -1,6 +1,8 @@
 LIBRARY winhttp.dll
 
 EXPORTS
+DllCanUnloadNow
+DllGetClassObject
 WinHttpAddRequestHeaders
 WinHttpCheckPlatform
 WinHttpCloseHandle

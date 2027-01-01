@@ -1257,6 +1257,14 @@ LIBTCCAPI int tcc_add_library(TCCState *s, const char *libraryname)
         NULL
     };
     int flags = AFF_TYPE_LIB | (s->filetype & AFF_WHOLE_ARCHIVE);
+#ifdef TCC_TARGET_PE
+    /* MSVC style "foo.lib", as from CMake */
+    char buf[256], *ext;
+    pstrcpy(buf, sizeof buf, libraryname);
+    ext = tcc_fileextension(buf);
+    if (!PATHCMP(ext, ".lib"))
+        *ext = 0, libraryname = buf;
+#endif
     /* if libraryname begins with a colon, it means search lib paths for
        exactly the following file, without lib prefix or anything */
     if (*libraryname == ':') {
@@ -1623,6 +1631,9 @@ static const TCCOption tcc_options[] = {
     { "f", TCC_OPTION_f, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "isystem", TCC_OPTION_isystem, TCC_OPTION_HAS_ARG },
     { "include", TCC_OPTION_include, TCC_OPTION_HAS_ARG },
+#ifdef TCC_TARGET_PE
+    { "FI", TCC_OPTION_include, TCC_OPTION_HAS_ARG }, /* MSVC style */
+#endif
     { "nostdinc", TCC_OPTION_nostdinc, 0 },
     { "nostdlib", TCC_OPTION_nostdlib, 0 },
     { "print-search-dirs", TCC_OPTION_print_search_dirs, 0 },

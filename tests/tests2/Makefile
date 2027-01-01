@@ -9,6 +9,9 @@ TESTS = $(patsubst %.c,%.test,\
 
 # some tests do not pass on all platforms, remove them for now
 SKIP = 34_array_assignment.test # array assignment is not in C standard
+ifndef CONFIG_WIN32
+ SKIP += 194_win32_build.test
+endif
 ifeq (,$(filter x86_64,$(ARCH)))
  SKIP += 85_asm-outside-function.test # x86 asm
  SKIP += 127_asm_goto.test    # hardcodes x86 asm

@@ -18,6 +18,9 @@
 #ifndef __MINGW_H
 #define __MINGW_H
 
+/* programs require this version of mingw-w64 or newer */
+#define __MINGW64_VERSION_MAJOR 3
+
 /* some winapi files define these before including _mingw.h --> */
 #undef __cdecl
 #undef _X86_

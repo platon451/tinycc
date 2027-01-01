@@ -14,10 +14,12 @@ import os, re, shutil, subprocess, sys, tempfile
 ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
     ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip
-    wincrypt winsvc mmsystem winhttp dbghelp subauth schannel'''.split()
+    wincrypt winsvc mmsystem winhttp dbghelp subauth schannel sddl
+    iptypes iphlpapi winperf aclapi shlobj winldap winber winternl'''.split()
 
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
-    userenv version ws2_32 crypt32 dbghelp winhttp winmm'''.split()
+    userenv version ws2_32 crypt32 dbghelp winhttp winmm iphlpapi psapi ntdll
+    ole32 wldap32'''.split()
 
 # in mingw's lists, but not in Windows
 MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',
@@ -49,6 +51,8 @@ PATCHES = [
     # the same for arm64
     ('winbase.h', '#elif defined (__x86_64__) && !defined (RC_INVOKED)',
         '#elif !defined (RC_INVOKED)'),
+    # windows.h does not include it
+    ('shlobj.h', '#include <ole2.h>\n', '#include <ole2.h>\n#include <winnetwk.h>\n'),
     # avoid large headers
     ('windows.h', '#include <winnetwk.h>\n', ''),
     ('windows.h', '#include <virtdisk.h>\n', ''),

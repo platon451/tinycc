@@ -85,6 +85,7 @@ extern "C" {
 #define ENOTCONN 126
 #define ENOTRECOVERABLE 127
 #define ENOTSOCK 128
+#define ENOTSUP 129
 #define EOPNOTSUPP 130
 #define EOVERFLOW 132
 #define EOWNERDEAD 133
