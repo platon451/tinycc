@@ -13,6 +13,8 @@ make test                   # everything (CI uses `make test -k`)
 make help                   # further targets
 ```
 
+Commits that change only documentation get `[skip ci]` in their message, so that no GitHub workflow runs. GitHub checks the last commit of a push, so don't push such a commit on top of unpushed code changes.
+
 Windows uses `win32/build-tcc.bat` (`-t arm64` selects arm64; it is the default on an arm64 host) and `tests/test-win32.bat` (see `win32/tcc-win32.txt`). Out-of-tree builds work: run `/path/to/tinycc/configure` from another directory.
 
 Tests:
