@@ -127,6 +127,7 @@ typedef struct { int newmode; } _startupinfo;
 int __getmainargs(int *pargc, char ***pargv, char ***penv, int globb, _startupinfo*);
 
 void _controlfp(unsigned a, unsigned b);
+unsigned _set_output_format(unsigned);
 #define _MCW_PC 0x00030000 // Precision Control
 #define _PC_53 0x00010000 // 53 bits
 
@@ -142,6 +143,7 @@ void mainCRTStartup(void)
     _controlfp(_PC_53, _MCW_PC);
 #endif
     __set_app_type(1);
+    _set_output_format(1); /* two digit exponents, as tcc's crt1.c */
     __getmainargs(&__argc, &__argv, &environ, 0, &start_info);
     exit(main(__argc, __argv, environ));
 }

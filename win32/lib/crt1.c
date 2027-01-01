@@ -48,9 +48,10 @@ int _dowildcard;
 /* and binary files with "unsigned int _CRT_fmode = _O_BINARY;" */
 unsigned int _CRT_fmode;
 
-static void set_fmode(void)
+static void init_stdio(void)
 {
     int i;
+    _set_output_format(_TWO_DIGIT_EXPONENT); /* as in C99 */
     if (_CRT_fmode) {
         _fmode = _CRT_fmode;
         for (i = 0; i < 3; ++i)
@@ -76,7 +77,7 @@ void _tstart(void)
     _controlfp(_PC_53, _MCW_PC);
 
     __tgetmainargs( &__argc, &__targv, &_tenviron, _dowildcard, &start_info);
-    set_fmode();
+    init_stdio();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
     run_dtors();
@@ -106,7 +107,7 @@ int _runtmain(int argc, /* as tcc passed in */ char **argv)
     __targv = argv;
 #endif
     _controlfp(_PC_53, _MCW_PC);
-    set_fmode();
+    init_stdio();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
     fflush(stdout);
