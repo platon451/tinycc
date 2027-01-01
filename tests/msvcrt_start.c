@@ -162,3 +162,6 @@ int vprintf(const char *format, va_list ap)
 void __main() {} /* for gcc */
 void _pei386_runtime_relocator(void) {} /* for gcc */
 void __chkstk(unsigned n) {} /* for clang */
+#ifdef _MSC_VER
+int _fltused; /* for clang */
+#endif
