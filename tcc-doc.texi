@@ -69,7 +69,7 @@ TCC supports the following target and platform combinations:
 @item @strong{OS} @tab @strong{x86-64} @tab @strong{ARM64}
 @item Linux     @tab yes @tab
 @item macOS     @tab     @tab yes
-@item Windows   @tab yes @tab
+@item Windows   @tab yes @tab yes
 @item Android   @tab yes @tab
 @end multitable
 
@@ -1247,7 +1247,7 @@ libraries (@code{.so}).
 @cindex PE32+
 
 TCC for Windows supports the native Win32 executable file format
-(PE32+ for x86-64).  It generates executables as well as DLL files,
+(PE32+ for x86-64 and arm64).  It generates executables as well as DLL files,
 including @code{.pdata} unwind information for structured exception
 handling.
 

@@ -11,6 +11,12 @@
     Unzip the package to a directory of your choice.
     
 
+    Building from source:
+    ---------------------
+    build-tcc.bat builds the x86_64 target, or arm64 (arm64-win32) on an
+    ARM64 host or with -t arm64.
+
+
     Set the system PATH:
     --------------------
     To be able to invoke the compiler from everywhere on your computer by

@@ -1,6 +1,7 @@
 # Windows issues in tcc
 
-State of 2026-12-26, based on mob `f2486b0e`. Only x86_64 is supported since then. "Confirmed" means reproduced with
+State of 2026-12-26, based on mob `f2486b0e`. Since then x86_64 and arm64 (`arm64-win32`) are supported;
+arm64 has not been run on real Windows yet. "Confirmed" means reproduced with
 the win32 cross compilers (compile and link only, not run on Windows).
 
 ## Fixed
@@ -61,6 +62,8 @@ Large:
 - [ ] COFF objects and libraries from MSVC/MinGW cannot be linked
   (documented in `win32/tcc-win32.txt`).
 - [ ] No structured exception handling (`__try` / `__except`).
+- [ ] arm64: no arm64EC or arm64X.
+- [ ] arm64: `__rdtsc`, `_umul128`, `_mul128`, `_inp` and `_outp` are x86 only.
 
 All platforms, but also affecting Windows:
 

@@ -13,7 +13,7 @@ make test                   # everything (CI uses `make test -k`)
 make help                   # further targets
 ```
 
-Windows uses `win32/build-tcc.bat` and `tests/test-win32.bat` (see `win32/tcc-win32.txt`). Out-of-tree builds work: run `/path/to/tinycc/configure` from another directory.
+Windows uses `win32/build-tcc.bat` (`-t arm64` selects arm64; it is the default on an arm64 host) and `tests/test-win32.bat` (see `win32/tcc-win32.txt`). Out-of-tree builds work: run `/path/to/tinycc/configure` from another directory.
 
 Tests:
 
@@ -35,7 +35,7 @@ Run the uninstalled compiler from the build directory with explicit paths:
 ./tcc -B. -I./include -run file.c
 ```
 
-Cross compilers: `make cross-x86_64-win32` builds `x86_64-win32-tcc` and its libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
+Cross compilers: `make cross-x86_64-win32` and `make cross-arm64-win32` build `x86_64-win32-tcc` and `arm64-win32-tcc` and their libtcc1.a; `make cross` builds all of them. After changing shared code, `make -C tests cross-test` is a quick check that every target still compiles.
 
 `win32/include/winapi` is generated from mingw-w64 by `win32/update-headers.py`: put changes into its `PATCHES`, not into the headers.
 
@@ -51,7 +51,7 @@ The "Developer's guide" chapter of `tcc-doc.texi` documents the lexer, type enco
 
 `nocode_wanted` in `tccgen.c` suppresses output while parsing continues (unevaluated operands, dead code, outside functions). Any new code generation path must respect it.
 
-Supported targets: x86_64 (Linux, Windows) and arm64 (macOS). Other targets of upstream TinyCC were removed.
+Supported targets: x86_64 (Linux, Windows) and arm64 (macOS, Windows). Other targets of upstream TinyCC were removed.
 
 **Backends** are per CPU:
 - `*-gen.c`: instruction selection and calling convention (`load`, `store`, `gfunc_call`, `gfunc_prolog`, `gen_opi`, ...)
