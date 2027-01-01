@@ -14,7 +14,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdbool.h>
 
 #define __ATOMIC_RELAXED 0
 #define __ATOMIC_CONSUME 1
@@ -161,11 +160,11 @@ extern void atomic_thread_fence (memory_order);
 #define __atomic_thread_fence(order) atomic_thread_fence (order)
 extern void atomic_signal_fence (memory_order);
 #define __atomic_signal_fence(order) atomic_signal_fence(order)
-extern bool __atomic_is_lock_free(size_t size, void *ptr);
+extern _Bool __atomic_is_lock_free(size_t size, void *ptr);
 #define atomic_is_lock_free(OBJ) __atomic_is_lock_free (sizeof (*(OBJ)), (OBJ))
 
-extern bool atomic_flag_test_and_set(void *object);
-extern bool atomic_flag_test_and_set_explicit(void *object, memory_order order);
+extern _Bool atomic_flag_test_and_set(void *object);
+extern _Bool atomic_flag_test_and_set_explicit(void *object, memory_order order);
 extern void atomic_flag_clear(void *object);
 extern void atomic_flag_clear_explicit(void *object, memory_order order);
 #endif /* _STDATOMIC_H */

@@ -1787,6 +1787,16 @@ static int adjust_bf(SValue *sv, int bit_pos, int bit_size)
     return t;
 }
 
+/* sequentially consistent loads and stores of _Atomic objects */
+static void atomic_fence(void)
+{
+#ifdef TCC_TARGET_ARM64
+    o(0xd5033bbf); /* dmb ish */
+#else
+    o(0xf0ae0f); /* mfence */
+#endif
+}
+
 /* store vtop a register belonging to class 'rc'. lvalues are
    converted to values. Cannot be used if cannot be converted to
    register value (such as structures). */
@@ -1926,6 +1936,8 @@ ST_FUNC int gv(int rc)
                     vset_VT_JMP();
                 /* one register type load */
                 load(r, vtop);
+                if ((vtop->r & VT_LVAL) && (vtop->type.t & VT_ATOMIC))
+                    atomic_fence();
             }
         }
         vtop->r = r;
@@ -3612,6 +3624,8 @@ ST_FUNC void vstore(void)
             }
 #endif
             gv(RC_TYPE(dbt)); /* generate value */
+            if (ft & VT_ATOMIC)
+                atomic_fence();
 
             if (delayed_cast) {
                 vtop->r |= BFVAL(VT_MUSTCAST, (sbt == VT_LLONG) + 1);
@@ -3647,16 +3661,96 @@ ST_FUNC void vstore(void)
                 /* single word */
                 store(r, vtop - 1);
             }
+        if (ft & VT_ATOMIC)
+            atomic_fence();
         vswap();
         vtop--; /* NOT vpop() because on x86 it would flush the fp stack */
     }
 }
 
 /* post defines POST/PRE add. c is the token ++ or -- */
+static void vset_local(CType *type, int c)
+{
+    vset(type, VT_LOCAL | VT_LVAL, c);
+}
+
+/* store vtop in a new local variable and pop it */
+static int vstore_local(CType *type)
+{
+    int align, size = type_size(type, &align);
+    loc = (loc - size) & -align;
+    vset_local(type, loc);
+    vswap();
+    vstore();
+    vpop();
+    return loc;
+}
+
+/* 'a op= b' and 'a++' on an _Atomic object vtop[-1] with operand vtop[0],
+   as a compare-exchange loop */
+static void atomic_rmw(int op, int post)
+{
+    CType type, btype, ptype, itype, ret;
+    int size, align, b, p, old, res, l;
+    char buf[40];
+
+    type = vtop[-1].type;
+    type.t &= ~(VT_QUAL | VT_STORAGE);
+    size = type_size(&type, &align);
+    itype.t = size == 8 ? VT_LLONG : size == 4 ? VT_INT
+        : size == 2 ? VT_SHORT : VT_BYTE;
+    itype.ref = NULL;
+    btype = vtop->type;
+    btype.t &= ~(VT_QUAL | VT_STORAGE);
+    b = vstore_local(&btype);
+    mk_pointer(&vtop->type);
+    gaddrof();
+    ptype = vtop->type;
+    p = vstore_local(&ptype);
+    vset_local(&ptype, p);
+    indir();
+    old = vstore_local(&type);
+    save_regs(0);
+    l = gind();
+    vset_local(&type, old);
+    vset_local(&btype, b);
+    gen_op(op);
+    gen_cast(&type);
+    res = vstore_local(&type);
+
+    sprintf(buf, "__atomic_compare_exchange_%d", size);
+    vpush_helper_func(tok_alloc_const(buf));
+    vset_local(&ptype, p);
+    vset_local(&type, old);
+    mk_pointer(&vtop->type);
+    gaddrof();
+    vset_local(&itype, res);
+    vpushi(0);
+    vpushi(5); /* memory_order_seq_cst */
+    vpushi(5);
+    gfunc_call(6);
+    ret.t = VT_BOOL;
+    ret.ref = NULL;
+    vpush(&ret);
+    PUT_R_RET(vtop, VT_BOOL);
+#ifdef PROMOTE_RET
+    vtop->r |= BFVAL(VT_MUSTCAST, 1);
+#endif
+    gsym_addr(gvtst(1, 0), l);
+
+    vset_local(&type, post ? old : res);
+    gv(RC_TYPE(type.t));
+}
+
 ST_FUNC void inc(int post, int c)
 {
     test_lvalue();
     test_writable(&vtop->type);
+    if (vtop->type.t & VT_ATOMIC) {
+        vpushi(c - TOK_MID);
+        atomic_rmw('+', post);
+        return;
+    }
     vdup(); /* save lvalue */
     if (post) {
         gv_dup(); /* duplicate value */
@@ -4680,7 +4774,7 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
         case TOK__Atomic:
             next();
             type->t = t;
-            parse_btype_qualify(type, VT_ATOMIC);
+            parse_btype_qualify(type, VT_ATOMIC | VT_VOLATILE);
             t = type->t;
             if (tok == '(') {
                 parse_expr_type(&type1);
@@ -5146,7 +5240,7 @@ static CType *type_decl(CType *type, AttributeDef *ad, int *v, int td)
         next();
         switch(tok) {
         case TOK__Atomic:
-            qualifiers |= VT_ATOMIC;
+            qualifiers |= VT_ATOMIC | VT_VOLATILE;
             goto redo;
         case TOK_CONST1:
         case TOK_CONST2:
@@ -6710,6 +6804,10 @@ static void expr_eq(void)
         next();
         if (t == '=') {
             expr_eq();
+        } else if (vtop->type.t & VT_ATOMIC) {
+            expr_eq();
+            atomic_rmw(TOK_ASSIGN_OP(t), 0);
+            return;
         } else {
             vdup();
             expr_eq();
@@ -8048,6 +8146,18 @@ static void decl_initializer(init_params *p, CType *type, unsigned long c, int f
     /* generate line number info */
     if (debug_modes && !(flags & DIF_SIZE_ONLY) && !p->sec)
         tcc_debug_line(tcc_state), tcc_tcov_check_line (tcc_state, 1);
+
+    /* GNU extension: char s[] = ("abc"); */
+    if (tok == '(' && !(flags & DIF_HAVE_ELEM) && (type->t & VT_ARRAY)
+        && (pointed_type(type)->t & VT_BTYPE) == VT_BYTE) {
+        next();
+        if (TOK_IS_STR(tok)) {
+            decl_initializer(p, type, c, flags);
+            skip(')');
+            return;
+        }
+        unget_tok('(');
+    }
 
     if (!(flags & DIF_HAVE_ELEM) && tok != '{' &&
 	/* In case of strings we have special handling for arrays, so

@@ -66,7 +66,7 @@ ifeq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 148_linker_symbols.test # ELF linker tests
 endif
 ifeq ($(CONFIG_OSX),yes)
- SKIP += 144_tls.test 146_tls_extern.test 147_tls_shared.test # TLS runtime not supported on Mach-O
+ SKIP += 147_tls_shared.test # no TLS shared libraries on Mach-O
  SKIP += 148_linker_symbols.test # ELF linker tests
 endif
 ifeq ($(CONFIG_pie),yes)
@@ -196,6 +196,8 @@ endif
 # TLS needs executable and pthread, not -run
 144_tls.test: FLAGS += -pthread
 144_tls.test: NORUN = true
+196_tls_exe.test: FLAGS += -pthread
+196_tls_exe.test: NORUN = true # no thread-local storage with -run on Mach-O
 
 164_declspec_thread.test: FLAGS += -pthread
 164_declspec_thread.test: NORUN = true
@@ -208,6 +210,9 @@ endif
 	$(CC) -no-pie -Wl,-z,noexecstack $*-main.o $*-defs.o -o $*.exe && \
 	./$*.exe
 ifeq (-$(CONFIG_WIN32)-,-yes-)
+146_tls_extern.test : CC=$(TCC)
+endif
+ifeq ($(CONFIG_OSX),yes)
 146_tls_extern.test : CC=$(TCC)
 endif
 

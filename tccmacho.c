@@ -217,6 +217,10 @@ struct dyld_chained_ptr_64_bind
 
 #define S_REGULAR                       0x0
 #define S_ZEROFILL                      0x1
+#define S_THREAD_LOCAL_REGULAR          0x11
+#define S_THREAD_LOCAL_ZEROFILL         0x12
+#define S_THREAD_LOCAL_VARIABLES        0x13
+#define MH_HAS_TLV_DESCRIPTORS          0x800000
 #define S_NON_LAZY_SYMBOL_POINTERS      0x6
 
 #define S_SYMBOL_STUBS                  0x8
@@ -367,6 +371,9 @@ enum skind {
     sk_init,
     sk_fini,
     sk_rw_data,
+    sk_tls_vars,
+    sk_tls_data,
+    sk_tls_bss,
     sk_bss,
     sk_linkedit,
     sk_last
@@ -390,6 +397,8 @@ struct nlist_64 {
 
 struct macho {
     struct mach_header_64 mh;
+    Section *tlv; /* thread-local variable descriptors */
+    int *tlv_syms, n_tlv;
     int *seg2lc, nseg;
     struct load_command **lc;
     struct entry_point_command *ep;
@@ -565,6 +574,76 @@ static void bind_rebase_add(struct macho *mo, int bind, int sh_info,
         mo->bind_rebase[mo->n_bind_rebase].rel.r_offset = attr->got_offset;
     mo->n_bind_rebase++;
     mo->n_bind += bind;
+}
+
+/* Mach-O accesses a thread-local variable through a descriptor
+   { thunk, key, offset }.  Make these and point the code to them. */
+static void create_tlv(TCCState *s1, struct macho *mo)
+{
+    Section *s;
+    ElfW_Rel *rel;
+    ElfW(Sym) *sym;
+    int i, type, sym_index, thunk = 0, n = 0;
+    int *desc = tcc_mallocz(symtab_section->data_offset / sizeof(ElfW(Sym))
+                            * sizeof(int));
+
+    for (i = 1; i < s1->nb_sections; i++) {
+        s = s1->sections[i];
+        if (s->sh_type != SHT_RELX)
+            continue;
+        for_each_elem(s, 0, rel, ElfW_Rel) {
+            type = ELFW(R_TYPE)(rel->r_info);
+            sym_index = ELFW(R_SYM)(rel->r_info);
+            sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
+            if (ELFW(ST_TYPE)(sym->st_info) != STT_TLS
+                || (type != R_AARCH64_ADR_PREL_PG_HI21
+                    && type != R_AARCH64_ADD_ABS_LO12_NC))
+                continue;
+            if (sym->st_shndx == SHN_UNDEF)
+                tcc_error("thread-local symbol '%s' not defined",
+                    (char *)symtab_section->link->data + sym->st_name);
+            if (!desc[sym_index]) {
+                if (!mo->tlv) {
+                    mo->tlv = new_section(s1, ".tvars", SHT_PROGBITS,
+                                          SHF_ALLOC | SHF_WRITE);
+                    mo->tlv->sh_addralign = 8;
+                    thunk = set_elf_sym(symtab_section, 0, 0,
+                        ELFW(ST_INFO)(STB_GLOBAL, STT_NOTYPE), 0,
+                        SHN_UNDEF, "__tlv_bootstrap");
+                }
+                section_ptr_add(mo->tlv, 24);
+                put_elf_reloc(symtab_section, mo->tlv, n * 24,
+                              R_AARCH64_ABS64, thunk);
+                desc[sym_index] = put_elf_sym(symtab_section, n * 24, 24,
+                    ELFW(ST_INFO)(STB_LOCAL, STT_OBJECT), 0,
+                    mo->tlv->sh_num, NULL);
+                mo->tlv_syms = tcc_realloc(mo->tlv_syms,
+                                           (n + 1) * sizeof(int));
+                mo->tlv_syms[n++] = sym_index;
+            }
+            rel->r_info = ELFW(R_INFO)(desc[sym_index], type);
+        }
+    }
+    mo->n_tlv = n;
+    tcc_free(desc);
+}
+
+/* set the offsets of the variables in the thread's block, which starts
+   with the initialized ones */
+static void set_tlv_offsets(TCCState *s1, struct macho *mo)
+{
+    addr_t start = -1;
+    ElfW(Sym) *sym;
+    int i;
+
+    for (i = 1; i < s1->nb_sections; i++)
+        if (s1->sections[i]->sh_flags & SHF_TLS
+            && s1->sections[i]->sh_addr < start)
+            start = s1->sections[i]->sh_addr;
+    for (i = 0; i < mo->n_tlv; i++) {
+        sym = &((ElfW(Sym) *)symtab_section->data)[mo->tlv_syms[i]];
+        write64le(mo->tlv->data + i * 24 + 16, sym->st_value - start);
+    }
 }
 
 static void check_relocs(TCCState *s1, struct macho *mo)
@@ -892,6 +971,9 @@ const struct {
     /*[sk_init] =*/           { 4, S_MOD_INIT_FUNC_POINTERS, "__mod_init_func" },
     /*[sk_fini] =*/           { 4, S_MOD_TERM_FUNC_POINTERS, "__mod_term_func" },
     /*[sk_rw_data] =*/        { 4, S_REGULAR, "__data" },
+    /*[sk_tls_vars] =*/       { 4, S_THREAD_LOCAL_VARIABLES, "__thread_vars" },
+    /*[sk_tls_data] =*/       { 4, S_THREAD_LOCAL_REGULAR, "__thread_data" },
+    /*[sk_tls_bss] =*/        { 4, S_THREAD_LOCAL_ZEROFILL, "__thread_bss" },
     /*[sk_bss] =*/            { 4, S_ZEROFILL, "__bss" },
     /*[sk_linkedit] =*/       { 5, S_REGULAR, NULL },
 };
@@ -924,7 +1006,8 @@ static void calc_fixup_size(TCCState *s1, struct macho *mo)
     size = (sizeof(struct dyld_chained_fixups_header) + 7) & -8;
     size += (sizeof(struct dyld_chained_starts_in_image) + (mo->nseg - 1) * sizeof(uint32_t) + 7) & -8;
     for (i = (s1->output_type == TCC_OUTPUT_EXE); i < mo->nseg - 1; i++) {
-	int page_count = (get_segment(mo, i)->vmsize + SEG_PAGE_SIZE - 1) / SEG_PAGE_SIZE;
+	/* only file pages: dyld maps the listed ones from the file */
+	int page_count = (get_segment(mo, i)->filesize + SEG_PAGE_SIZE - 1) / SEG_PAGE_SIZE;
 	size += (sizeof(struct dyld_chained_starts_in_segment) + (page_count - 1) * sizeof(uint16_t) + 7) & -8;
     }
     size += mo->n_bind * sizeof (struct dyld_chained_import) + 1;
@@ -1186,7 +1269,7 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
             default:           sk = sk_unknown; break;
             case SHT_INIT_ARRAY: sk = sk_init; break;
             case SHT_FINI_ARRAY: sk = sk_fini; break;
-            case SHT_NOBITS:   sk = sk_bss; break;
+            case SHT_NOBITS:   sk = flags & SHF_TLS ? sk_tls_bss : sk_bss; break;
             case SHT_SYMTAB:   sk = sk_discard; break;
             case SHT_STRTAB:
 		if (s == stabstr_section)
@@ -1197,7 +1280,11 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
             case SHT_RELX:     sk = sk_discard; break;
             case SHT_LINKEDIT: sk = sk_linkedit; break;
             case SHT_PROGBITS:
-                if (s == mo->stubs)
+                if (s == mo->tlv)
+                  sk = sk_tls_vars;
+                else if (flags & SHF_TLS)
+                  sk = sk_tls_data;
+                else if (s == mo->stubs)
                   sk = sk_stubs;
                 else if (s == rodata_section)
                   sk = sk_ro_data;
@@ -1293,6 +1380,7 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
     if (s1->output_type == TCC_OUTPUT_EXE) {
         mo->ep = add_lc(mo, LC_MAIN, sizeof(*mo->ep));
         mo->ep->entryoff = 4096;
+        mo->ep->stacksize = s1->stack_size;
     }
 
     for(i = 0; i < s1->nb_loaded_dlls; i++) {
@@ -1462,6 +1550,8 @@ static void macho_write(TCCState *s1, struct macho *mo, FILE *fp)
         mo->mh.mh.filetype = MH_DYLIB;
         mo->mh.mh.flags = MH_DYLDLINK;
     }
+    if (mo->tlv)
+        mo->mh.mh.flags |= MH_HAS_TLV_DESCRIPTORS;
     mo->mh.mh.ncmds = mo->nlc;
     mo->mh.mh.sizeofcmds = 0;
     for (i = 0; i < mo->nlc; i++)
@@ -1545,7 +1635,7 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
         image->seg_info_offset[i] = (data - mo->chained_fixups->data) -
 				    header->starts_offset;
 	seg = get_segment(mo, i);
-	page_count = (seg->vmsize + SEG_PAGE_SIZE - 1) / SEG_PAGE_SIZE;
+	page_count = (seg->filesize + SEG_PAGE_SIZE - 1) / SEG_PAGE_SIZE;
 	size = sizeof(struct dyld_chained_starts_in_segment) +
 		      (page_count - 1) * sizeof(uint16_t);
         segment = (struct dyld_chained_starts_in_segment *) data;
@@ -1681,6 +1771,7 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
     tcc_add_runtime(s1);
     tcc_macho_add_destructor(s1);
     resolve_common_syms(s1);
+    create_tlv(s1, &mo);
     create_symtab(s1, &mo);
     check_relocs(s1, &mo);
     ret = check_symbols(s1, &mo);
@@ -1689,6 +1780,7 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
 
         collect_sections(s1, &mo, filename);
         relocate_syms(s1, s1->symtab, 0);
+        set_tlv_offsets(s1, &mo);
 	if (s1->output_type == TCC_OUTPUT_EXE)
             mo.ep->entryoff = get_sym_addr(s1, "main", 1, 1)
                             -     get_segment(&mo, 1)->vmaddr;
@@ -1712,6 +1804,7 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
     tcc_free(mo.lc);
     tcc_free(mo.elfsectomacho);
     tcc_free(mo.e2msym);
+    tcc_free(mo.tlv_syms);
 
     fclose(fp);
 #ifdef CONFIG_CODESIGN

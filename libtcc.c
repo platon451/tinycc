@@ -1462,6 +1462,8 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
             if (pe_setsubsy(s, o.arg) < 0)
                 goto err;
 #elif defined TCC_TARGET_MACHO
+        } else if (link_option(&o, "stack_size=")) {
+            s->stack_size = strtoull(o.arg, &end, 16);
         } else if (link_option(&o, "all_load")) {
 	    s->filetype |= AFF_WHOLE_ARCHIVE;
         } else if (link_option(&o, "force_load=")) {
@@ -1592,6 +1594,9 @@ static const TCCOption tcc_options[] = {
     { "bt", TCC_OPTION_bt, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
 #endif
 #ifdef CONFIG_TCC_BCHECK
+#ifdef TCC_TARGET_MACHO
+    { "bundle", TCC_OPTION_shared, 0 }, /* dlopen also loads a dylib */
+#endif
     { "b", TCC_OPTION_b, 0 },
 #endif
     { "g", TCC_OPTION_g, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },

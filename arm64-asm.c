@@ -945,6 +945,10 @@ static int parse_sysreg_name(int t)
         return 0;
     if (!strcmp(name, "FPSR") || !strcmp(name, "fpsr"))
         return 1;
+    if (!strcmp(name, "tpidr_el0"))
+        return 2;
+    if (!strcmp(name, "tpidrro_el0"))
+        return 3;
     return -1;
 }
 
@@ -958,6 +962,12 @@ static void gen_mrs(int rt, int sysreg)
             break;
         case 1: /* FPSR */
             instr = ARM64_MRS_FPSR;
+            break;
+        case 2:
+            instr = 0xd53bd040; /* TPIDR_EL0 */
+            break;
+        case 3:
+            instr = 0xd53bd060; /* TPIDRRO_EL0 */
             break;
         default:
             tcc_error("unsupported system register");
@@ -1284,6 +1294,9 @@ static void asm_data_proc(TCCState *s1, int token)
         case TOK_ASM_ands:
             opcode = token == TOK_ASM_and ? ARM64_AND_REG : ARM64_ANDS_REG;
             break;
+        case TOK_ASM_bic:
+            opcode = ARM64_AND_REG | 1 << 21; /* inverted operand */
+            break;
         case TOK_ASM_orr:
             opcode = ARM64_ORR_REG;
             break;
@@ -1331,6 +1344,8 @@ static void asm_data_proc(TCCState *s1, int token)
                             token == TOK_ASM_subs);
             else if (token == TOK_ASM_and)
                 gen_logical_imm(ARM64_AND_IMM, rd, rn, op3.e.v, is_64bit);
+            else if (token == TOK_ASM_bic)
+                gen_logical_imm(ARM64_AND_IMM, rd, rn, ~op3.e.v, is_64bit);
             else if (token == TOK_ASM_ands)
                 gen_logical_imm(ARM64_ANDS_IMM, rd, rn, op3.e.v, is_64bit);
             else if (token == TOK_ASM_orr)
@@ -1914,6 +1929,7 @@ ST_FUNC void asm_opcode(TCCState *s1, int opcode)
         case TOK_ASM_subs:
         case TOK_ASM_and:
         case TOK_ASM_ands:
+        case TOK_ASM_bic:
         case TOK_ASM_orr:
         case TOK_ASM_eor:
         case TOK_ASM_mul:

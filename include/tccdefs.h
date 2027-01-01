@@ -69,7 +69,6 @@
 #endif
 
     #if __STDC_VERSION__ >= 201112L
-    # define __STDC_NO_ATOMICS__ 1
     # define __STDC_NO_COMPLEX__ 1
     # define __STDC_NO_THREADS__ 1
 #if !defined _WIN32
@@ -85,6 +84,8 @@
     #define __attribute__ __attribute__
 
 #elif defined __APPLE__
+    /* tested by TargetConditionals.h */
+    #define __has_extension(x) 0
     /* emulate APPLE-GCC to make libc's headerfiles compile: */
     #define __GNUC__ 4   /* darwin emits warning on GCC<4 */
     #define __APPLE_CC__ 1 /* for <TargetConditionals.h> */
@@ -272,5 +273,6 @@
     unsigned short __builtin_bswap16(unsigned short);
     unsigned int __builtin_bswap32(unsigned int);
     unsigned long long __builtin_bswap64(unsigned long long);
+    #define __builtin_assume_aligned(p, ...) ((void*)(p))
 
     #endif /* ndef __TCC_PP__ */

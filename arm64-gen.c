@@ -477,6 +477,34 @@ static void arm64_reloca(Sym *sym, int reloc_type, uint64_t addend)
 
 static void arm64_sym(int r, Sym *sym, addr_t addend)
 {
+#ifdef TCC_TARGET_MACHO
+    if (sym->type.t & VT_TLS) {
+        /* call the thunk of the variable's descriptor, which the linker
+           creates; it may clobber x0, x16, x17 and lr */
+        o(0xa9be7be0); /* stp x0,x30,[sp,#-32]! */
+        o(0xa90147f0); /* stp x16,x17,[sp,#16] */
+        arm64_reloca(sym, R_AARCH64_ADR_PREL_PG_HI21, 0);
+        o(ARM64_ADRP); /* adrp x0, descriptor */
+        arm64_reloca(sym, R_AARCH64_ADD_ABS_LO12_NC, 0);
+        o(ARM64_ADD_IMM | ARM64_SF(1)); /* add x0, x0, #descriptor */
+        o(0xf9400010); /* ldr x16,[x0] */
+        o(0xd63f0200); /* blr x16 */
+        o(0xaa0003fe); /* mov x30, x0 */
+        o(0xa94147f0); /* ldp x16,x17,[sp,#16] */
+        o(0xf94003e0); /* ldr x0,[sp] */
+        if (r != 30) {
+            o(0xaa1e03e0 | r); /* mov xr, x30 */
+            o(0xf94007fe); /* ldr x30,[sp,#8] */
+        }
+        o(0x910083ff); /* add sp, sp, #32 */
+        if (addend) {
+            arm64_movimm(30 == r ? 16 : 30, addend);
+            o(ARM64_ADD_REG | ARM64_SF(1) | ARM64_RM(30 == r ? 16 : 30)
+              | ARM64_RN(r) | r);
+        }
+        return;
+    }
+#endif
     if (sym->type.t & VT_TLS) {
 #ifdef TCC_TARGET_PE
         int r2 = get_reg(RC_R(16));

@@ -878,6 +878,10 @@ struct TCCState {
     int has_static_tls;
     int seen_execstack;
 
+#ifdef TCC_TARGET_MACHO
+    uint64_t stack_size;
+#endif
+
 #ifdef TCC_TARGET_PE
     /* PE info */
     int pe_subsystem;
@@ -1005,7 +1009,7 @@ struct filespec {
 #define VT_VLA         0x0400  /* VLA type (also has VT_PTR and VT_ARRAY) */
 #define VT_LONG        0x0800  /* long type (also has VT_INT rsp. VT_LLONG) */
 
-#define VT_QUAL        (VT_CONSTANT | VT_VOLATILE)
+#define VT_QUAL        (VT_CONSTANT | VT_VOLATILE | VT_ATOMIC)
 #define VT_ARRAY_MASK  (VT_ARRAY | VT_VLA)
 
 /* storage */
@@ -1014,7 +1018,8 @@ struct filespec {
 #define VT_TYPEDEF 0x00004000  /* typedef definition */
 #define VT_INLINE  0x00008000  /* inline definition */
 #define VT_TLS     0x00010000  /* thread-local storage */
-/* currently unused: 0x000[248]0000  */
+#define VT_ATOMIC  0x00020000  /* _Atomic qualifier (also has VT_VOLATILE) */
+/* currently unused: 0x000[48]0000  */
 
 #define VT_STRUCT_SHIFT 20     /* shift for bitfield shift values (32 - 2*6) */
 #define VT_STRUCT_MASK (((1U << (6+6)) - 1) << VT_STRUCT_SHIFT | VT_BITFIELD)
@@ -1031,8 +1036,6 @@ struct filespec {
 #define IS_BITINT(t) ((t & (0x3f << VT_STRUCT_SHIFT | VT_BITFIELD)) == VT_BITINT)
 #define IS_ENUM_VAL(t) ((t & VT_STRUCT_MASK) == VT_ENUM_VAL)
 #define IS_UNION(t) ((t & (VT_STRUCT_MASK|VT_BTYPE)) == VT_UNION)
-
-#define VT_ATOMIC   VT_VOLATILE
 
 /* type mask (except storage) */
 #define VT_STORAGE (VT_EXTERN | VT_STATIC | VT_TYPEDEF | VT_INLINE | VT_TLS)
