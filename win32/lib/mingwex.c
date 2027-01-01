@@ -20,9 +20,11 @@ int ftruncate(int fd, long long size)
     return _chsize_s(fd, size) ? -1 : 0;
 }
 
+/* arm64 msvcrt.dll does not have _sleep */
+void __stdcall Sleep(unsigned long);
 int usleep(unsigned usec)
 {
-    _sleep((usec + 999ULL) / 1000);
+    Sleep((usec + 999ULL) / 1000);
     return 0;
 }
 
