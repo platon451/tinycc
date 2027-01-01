@@ -627,7 +627,7 @@ static int pe_write(struct pe_info *pe)
     0x00000000, /*DWORD   CheckSum; */
     0x0002, /*WORD    Subsystem; */
     0, /*WORD    DllCharacteristics; */
-    0x00100000, /*ADDR3264 SizeOfStackReserve; */
+    0x00200000, /*ADDR3264 SizeOfStackReserve; */
     0x00001000, /*ADDR3264 SizeOfStackCommit; */
     0x00100000, /*ADDR3264 SizeOfHeapReserve; */
     0x00001000, /*ADDR3264 SizeOfHeapCommit; */
