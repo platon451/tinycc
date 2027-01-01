@@ -16,7 +16,7 @@ static void check(const char *lib)
     f = fopen(name, "r");
     fscanf(f, "LIBRARY %*s EXPORTS");
     while (fscanf(f, "%259s", name) == 1) {
-        if (!GetProcAddress(m, name))
+        if (!GetProcAddress(m, name) && strcmp(name, "RtlIsEcCode")) // x64 only
             printf("%s: missing %s\n", lib, name);
         ++count;
     }
@@ -156,7 +156,8 @@ int main(void)
     printf("memory %d %d %d %d\n", pmc.WorkingSetSize > 100000,
            mi.lpBaseOfDll == GetModuleHandle(NULL),
            ms.ullTotalPhys > 1 << 28,
-           si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64);
+           si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64
+           || si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64);
     printf("dll dirs %d\n",
            SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS));
     return 0;

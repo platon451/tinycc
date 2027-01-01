@@ -9,6 +9,10 @@ wchar_t **_wenviron;
 int __argc;
 char **__argv;
 wchar_t **__wargv;
+/* nor _getpid */
+unsigned long __stdcall GetCurrentProcessId(void);
+int _getpid(void) { return GetCurrentProcessId(); }
+int __attribute__((weak)) getpid(void) { return _getpid(); }
 #else
 /* MSVC x64 intrinsic */
 void __faststorefence(void)
