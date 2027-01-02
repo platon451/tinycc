@@ -2013,7 +2013,7 @@ static void asm_adr(TCCState *s1)
         greloca(cur_text_section, op2.e.sym, ind - 4,
                 R_AARCH64_ADR_PREL_LO21, op2.e.v);
     } else {
-        off = op2.e.v - ind;
+        off = op2.e.v;
         if ((off + ((int64_t)1 << 20)) >> 21)
             tcc_error("adr offset out of range");
         emit_instr32(0x10000000 | ((off & 3) << 29) |

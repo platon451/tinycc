@@ -286,5 +286,11 @@ int main(void)
     test_mov_reg();
     test_large_structs();
     test_boundary_structs();
+    {
+        /* an immediate operand of adr is relative to the instruction */
+        uint64_t a, b;
+        __asm__("adr %0, #8\n adr %1, 1f\n 1:" : "=r"(a), "=r"(b));
+        printf("adr %d\n", a == b);
+    }
     return 0;
 }
