@@ -2068,7 +2068,7 @@ static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
 
     if (0 == s1->nostdlib) {
         static const char * const libs[] = {
-            "msvcrt", "kernel32", "advapi32", "shell32", "user32", "", "gdi32", NULL
+            "ucrtbase", "kernel32", "advapi32", "shell32", "user32", "", "gdi32", NULL
         };
         const char * const *pp, *p;
         if (TCC_LIBTCC1[0])

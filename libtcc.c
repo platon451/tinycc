@@ -1292,7 +1292,7 @@ LIBTCCAPI int tcc_add_library(TCCState *s, const char *libraryname)
     }
 #ifdef TCC_TARGET_PE
     if (!strcmp(libraryname, "m"))
-        return 0; /* makefiles say -lm, msvcrt.dll has the math functions */
+        return 0; /* makefiles say -lm, ucrtbase.dll has the math functions */
 #endif
     /* fallback to try file without pre- or sufffix */
     return tcc_add_dll(s, libraryname, flags | AFF_PRINT_ERROR);

@@ -302,6 +302,7 @@
      DEF(TOK_setjmp, "setjmp")
      DEF(TOK__setjmp, "_setjmp")
      DEF(TOK_longjmp, "longjmp")
+     DEF(TOK___intrinsic_setjmpex, "__intrinsic_setjmpex")
 #endif
 
 

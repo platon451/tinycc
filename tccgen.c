@@ -1663,9 +1663,12 @@ ST_FUNC void gbound_args(int nb_args)
     sv = vtop - nb_args;
     if (sv->r & VT_SYM) {
         v = sv->sym->v;
-        if (v == TOK_setjmp
+        if (
+#ifdef TCC_TARGET_PE
+             v == TOK___intrinsic_setjmpex
+#else
+             v == TOK_setjmp
           || v == TOK__setjmp
-#ifndef TCC_TARGET_PE
           || v == TOK_sigsetjmp
           || v == TOK___sigsetjmp
 #endif
