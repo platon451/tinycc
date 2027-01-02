@@ -170,6 +170,7 @@ static void test_nop(void)
     __asm__ volatile ("nop");
     __asm__ volatile ("nop");
     __asm__ volatile ("nop");
+    __asm__ volatile ("isb;");
     printf("ok\n");
 }
 

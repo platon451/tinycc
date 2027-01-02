@@ -87,6 +87,24 @@ int main() {
         assert(d == 7.0);
     }
 
+    // Test 8: legacy GCC __sync_* builtins
+    {
+        int x = 0;
+        assert(__sync_lock_test_and_set(&x, 1) == 0 && x == 1);
+        __sync_synchronize();
+        __sync_lock_release(&x);
+        assert(x == 0);
+        assert(__sync_bool_compare_and_swap(&x, 0, 10) && x == 10);
+        assert(!__sync_bool_compare_and_swap(&x, 0, 20) && x == 10);
+        assert(__sync_val_compare_and_swap(&x, 10, 30) == 10 && x == 30);
+        assert(__sync_val_compare_and_swap(&x, 10, 40) == 30 && x == 30);
+        assert(__sync_fetch_and_add(&x, 5) == 30 && x == 35);
+        assert(__sync_fetch_and_sub(&x, 3) == 35 && x == 32);
+        assert(__sync_fetch_and_or(&x, 1) == 32 && x == 33);
+        assert(__sync_fetch_and_and(&x, 0x20) == 33 && x == 32);
+        assert(__sync_fetch_and_xor(&x, 0x21) == 32 && x == 1);
+    }
+
     printf("All atomic tests passed!\n");
     return 0;
 }

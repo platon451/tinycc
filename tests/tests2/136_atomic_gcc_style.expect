@@ -12,4 +12,15 @@ assert "v == 9" : yes
 assert "atomic_exchange(ptr, val) == 9 && v == 4" : yes
 assert "atomic_load(&f) == 1.5f && atomic_exchange(&d, 7.0) == 2.5" : yes
 assert "d == 7.0" : yes
+assert "__sync_lock_test_and_set(&x, 1) == 0 && x == 1" : yes
+assert "x == 0" : yes
+assert "__sync_bool_compare_and_swap(&x, 0, 10) && x == 10" : yes
+assert "!__sync_bool_compare_and_swap(&x, 0, 20) && x == 10" : yes
+assert "__sync_val_compare_and_swap(&x, 10, 30) == 10 && x == 30" : yes
+assert "__sync_val_compare_and_swap(&x, 10, 40) == 30 && x == 30" : yes
+assert "__sync_fetch_and_add(&x, 5) == 30 && x == 35" : yes
+assert "__sync_fetch_and_sub(&x, 3) == 35 && x == 32" : yes
+assert "__sync_fetch_and_or(&x, 1) == 32 && x == 33" : yes
+assert "__sync_fetch_and_and(&x, 0x20) == 33 && x == 32" : yes
+assert "__sync_fetch_and_xor(&x, 0x21) == 32 && x == 1" : yes
 All atomic tests passed!

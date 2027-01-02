@@ -257,6 +257,23 @@
     void __atomic_signal_fence(int) __RENAME("atomic_signal_fence");
     _Bool __atomic_test_and_set(volatile void *, int) __RENAME("atomic_flag_test_and_set_explicit");
     void __atomic_clear(volatile void *, int) __RENAME("atomic_flag_clear_explicit");
+    #define __sync_lock_test_and_set(p, v) __atomic_exchange_n((p), (v), __ATOMIC_ACQUIRE)
+    #define __sync_lock_release(p) __atomic_store_n((p), 0, __ATOMIC_RELEASE)
+    #define __sync_synchronize() __atomic_thread_fence(__ATOMIC_SEQ_CST)
+    #define __sync_bool_compare_and_swap(p, o, n) \
+        ({ __typeof__(*(p)) __tcc_o = (o); \
+           __atomic_compare_exchange_n((p), &__tcc_o, (n), 0, \
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); })
+    #define __sync_val_compare_and_swap(p, o, n) \
+        ({ __typeof__(*(p)) __tcc_o = (o); \
+           __atomic_compare_exchange_n((p), &__tcc_o, (n), 0, \
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); \
+           __tcc_o; })
+    #define __sync_fetch_and_add(p, v) __atomic_fetch_add((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_fetch_and_sub(p, v) __atomic_fetch_sub((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_fetch_and_and(p, v) __atomic_fetch_and((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_fetch_and_or(p, v) __atomic_fetch_or((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_fetch_and_xor(p, v) __atomic_fetch_xor((p), (v), __ATOMIC_SEQ_CST)
     #undef __BUILTINBC
     #undef __BUILTIN
     #undef __BOUND

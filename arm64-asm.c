@@ -1222,7 +1222,7 @@ static void asm_barrier(TCCState *s1, int token)
     option = 0xF;
 
     /* Check for an optional named or numeric barrier scope. */
-    if (tok != TOK_LINEFEED) {
+    if (tok != TOK_LINEFEED && tok != ';') {
         option = parse_barrier_option_name(tok);
         if (option >= 0) {
             next();
