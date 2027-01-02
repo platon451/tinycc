@@ -5,4 +5,5 @@ relocs stripped 0
 above 4GB 1
 7 1
 weak 1 1 1
+weak 8000
 42

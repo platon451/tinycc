@@ -247,8 +247,9 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             return;
         case R_AARCH64_ADR_PREL_PG_HI21: {
             uint64_t off = (val >> 12) - (addr >> 12);
-            if (val < 4096) { /* undefined weak symbol */
-                write32le(ptr, 0xd2800000 | (read32le(ptr) & 0x1f)); // mov x(r),#0
+            if (val == rel->r_addend && val < 0x10000) { /* undefined weak symbol */
+                write32le(ptr, 0xd2800000 | (read32le(ptr) & 0x1f) |
+                               (val & 0xf000) << 5); // mov x(r),#(page)
                 return;
             }
             if ((off + ((uint64_t)1 << 20)) >> 21)

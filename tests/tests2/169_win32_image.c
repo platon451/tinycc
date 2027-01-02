@@ -5,6 +5,7 @@
 
 __attribute__((weak)) void undefined_func(void);
 extern __attribute__((weak)) int undefined_var;
+extern __attribute__((weak)) int undefined_arr[];
 __attribute__((weak)) int defined_func(void) { return 42; }
 
 static int var = 7;
@@ -30,6 +31,7 @@ int main(void)
     printf("%d %d\n", *ptr, ptr == &var);
     printf("weak %d %d %d\n", undefined_func == NULL, &undefined_var == NULL,
         weak_ptr == NULL);
+    printf("weak %d\n", (int)(uintptr_t)&undefined_arr[2000]);
     if (defined_func)
         printf("%d\n", defined_func());
     return 0;
