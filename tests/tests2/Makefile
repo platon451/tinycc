@@ -251,6 +251,13 @@ ifeq ($(CONFIG_OSX),yes)
 146_tls_extern.test : CC=$(TCC)
 endif
 
+# Link an object from the system compiler
+240_gotpcrel_addend.test: T1 = \
+	$(CC) -fPIC -DDEFS -c $1 -o $*-defs.o && $(TCC) $1 $*-defs.o -o $*.exe && ./$*.exe
+ifneq (-$(ARCH)-$(TARGETOS)-,-x86_64-Linux-)
+ SKIP += 240_gotpcrel_addend.test
+endif
+
 # Check TLS access from a TCC linked executable to a shared library.
 147_tls_shared.test: T1 = \
 	$(TCC) -c $1 -o $*-main.o && \
