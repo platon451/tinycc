@@ -99,9 +99,6 @@ Only the titles were read; some may already be fixed.
   [#65287](https://savannah.nongnu.org/bugs/?65287)
 - [#66372](https://savannah.nongnu.org/bugs/?66372) This app can't run on your PC:
   ignored, the text of the report was not readable.
-- `ucrtbase.dll` instead of `msvcrt.dll`: tcc keeps using `msvcrt`. 303 of the 1317
-  names in `msvcrt.def` are missing in `ucrtbase`, among them the whole `printf` and
-  `scanf` family, `_iob`, `__getmainargs`, `time` and `_setjmp`.
 
 ## Not covered
 

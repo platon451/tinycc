@@ -44,7 +44,6 @@ is planned to be changed; the last section lists known limitations.
 - `__p__environ()` on arm64 stores the same value on each call.
 - `<output>.def` is written whenever something is exported, as in upstream tcc.
 - The arm64 stubs in `bt-dll.c` need one base relocation each, only with `-bt`/`-b`.
-- `msvcrt.dll` instead of UCRT: see "Decided against" in `WINDOWS-ISSUES.md`.
 
 ## Known limitations
 
