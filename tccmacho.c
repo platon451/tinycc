@@ -39,14 +39,10 @@
 #define MH_DYLIB                (0x6)
 #define MH_PIE                  (0x200000)
 
-#define CPU_SUBTYPE_LIB64       (0x80000000)
-#define CPU_SUBTYPE_X86_ALL     (3)
 #define CPU_SUBTYPE_ARM64_ALL   (0)
 
 #define CPU_ARCH_ABI64          (0x01000000)
 
-#define CPU_TYPE_X86            (7)
-#define CPU_TYPE_X86_64         (CPU_TYPE_X86 | CPU_ARCH_ABI64)
 #define CPU_TYPE_ARM            (12)
 #define CPU_TYPE_ARM64          (CPU_TYPE_ARM | CPU_ARCH_ABI64)
 
@@ -83,11 +79,8 @@ struct mach_header_64 {
     uint32_t            reserved;       /* reserved, pad to 64bit */
 };
 
-/* Constant for the magic field of the mach_header (32-bit architectures) */
-#define MH_MAGIC        0xfeedface      /* the mach magic number */
-#define MH_CIGAM        0xcefaedfe      /* NXSwapInt(MH_MAGIC) */
+/* Constant for the magic field of the mach_header (64-bit architectures) */
 #define MH_MAGIC_64     0xfeedfacf      /* the 64-bit mach magic number */
-#define MH_CIGAM_64     0xcffaedfe      /* NXSwapInt(MH_MAGIC_64) */
 
 struct load_command {
     uint32_t        cmd;            /* type of load command */
@@ -327,20 +320,7 @@ struct dysymtab_command {
     uint32_t nlocrel;   /* number of local relocation entries */
 };
 
-#define BIND_OPCODE_DONE                                        0x00
-#define BIND_OPCODE_SET_DYLIB_SPECIAL_IMM                       0x30
-#define BIND_OPCODE_SET_SYMBOL_TRAILING_FLAGS_IMM               0x40
-#define BIND_OPCODE_SET_TYPE_IMM                                0x50
-#define BIND_OPCODE_SET_SEGMENT_AND_OFFSET_ULEB                 0x70
-#define BIND_OPCODE_DO_BIND                                     0x90
-
-#define BIND_SYMBOL_FLAGS_WEAK_IMPORT                           0x1
-
-#define BIND_TYPE_POINTER                                       1
-#define BIND_SPECIAL_DYLIB_FLAT_LOOKUP                          -2
-
 #define EXPORT_SYMBOL_FLAGS_KIND_REGULAR                        0x00
-#define EXPORT_SYMBOL_FLAGS_KIND_ABSOLUTE                       0x02
 #define EXPORT_SYMBOL_FLAGS_WEAK_DEFINITION                     0x04
 
 #define INDIRECT_SYMBOL_LOCAL   0x80000000
@@ -358,7 +338,6 @@ enum skind {
     sk_text,
     sk_stubs,
     sk_ro_data,
-    sk_uw_info,
     sk_nl_ptr,  // non-lazy pointers, aka GOT
     sk_debug_info,
     sk_debug_abbrev,
@@ -405,7 +384,6 @@ struct macho {
     int nlc;
     struct {
         Section *s;
-        int machosect;
     } sk_to_sect[sk_last];
     int *elfsectomacho;
     int *e2msym;
@@ -426,12 +404,16 @@ struct macho {
 #define SHT_LINKEDIT (SHT_LOOS + 42)
 #define SHN_FROMDLL  (SHN_LOOS + 2)  /* Symbol is undefined, comes from a DLL */
 
+#define MACHO_GROW(arr, n) \
+    (((n) & ((n) - 1)) == 0 ? \
+     tcc_realloc(arr, sizeof(*(arr)) * ((n) ? (n) * 2 : 1)) : (arr))
+
 static void * add_lc(struct macho *mo, uint32_t cmd, uint32_t cmdsize)
 {
     struct load_command *lc = tcc_mallocz(cmdsize);
     lc->cmd = cmd;
     lc->cmdsize = cmdsize;
-    mo->lc = tcc_realloc(mo->lc, sizeof(mo->lc[0]) * (mo->nlc + 1));
+    mo->lc = MACHO_GROW(mo->lc, mo->nlc);
     mo->lc[mo->nlc++] = lc;
     return lc;
 }
@@ -440,7 +422,7 @@ static struct segment_command_64 * add_segment(struct macho *mo, const char *nam
 {
     struct segment_command_64 *sc = add_lc(mo, LC_SEGMENT_64, sizeof(*sc));
     strncpy(sc->segname, name, 16);
-    mo->seg2lc = tcc_realloc(mo->seg2lc, sizeof(*mo->seg2lc) * (mo->nseg + 1));
+    mo->seg2lc = MACHO_GROW(mo->seg2lc, mo->nseg);
     mo->seg2lc[mo->nseg++] = mo->nlc - 1;
     return sc;
 }
@@ -450,19 +432,19 @@ static struct segment_command_64 * get_segment(struct macho *mo, int i)
     return (struct segment_command_64 *) (mo->lc[mo->seg2lc[i]]);
 }
 
-static int add_section(struct macho *mo, struct segment_command_64 **_seg, const char *name)
+static int add_section(struct macho *mo, int seg_idx, const char *name)
 {
-    struct segment_command_64 *seg = *_seg;
+    struct segment_command_64 *seg = get_segment(mo, seg_idx);
     int ret = seg->nsects;
     struct section_64 *sec;
     seg->nsects++;
     seg->cmdsize += sizeof(*sec);
     seg = tcc_realloc(seg, sizeof(*seg) + seg->nsects * sizeof(*sec));
+    mo->lc[mo->seg2lc[seg_idx]] = (struct load_command *)seg;
     sec = (struct section_64*)((char*)seg + sizeof(*seg)) + ret;
     memset(sec, 0, sizeof(*sec));
     strncpy(sec->sectname, name, 16);
     strncpy(sec->segname, seg->segname, 16);
-    *_seg = seg;
     return ret;
 }
 
@@ -482,28 +464,6 @@ static void * add_dylib(struct macho *mo, char *name)
     lc->current_version = 1 << 16;
     lc->compatibility_version = 1 << 16;
     return lc;
-}
-
-static int uleb128_size (unsigned long long value)
-{
-    int size =  0;
-
-    do {
-        value >>= 7;
-        size++;
-    } while (value != 0);
-    return size;
-}
-
-static void write_uleb128(Section *section, uint64_t value)
-{
-    do {
-        unsigned char byte = value & 0x7f;
-	uint8_t *ptr = section_ptr_add(section, 1);
-
-        value >>= 7;
-        *ptr = byte | (value ? 0x80 : 0);
-    } while (value != 0);
 }
 
 static void tcc_macho_add_destructor(TCCState *s1)
@@ -526,8 +486,10 @@ static void tcc_macho_add_destructor(TCCState *s1)
                               ELFW(ST_INFO)(STB_GLOBAL, STT_FUNC), 0,
                               SHN_UNDEF, "___cxa_atexit");
     ptr = section_ptr_add(text_section, 8);
-    write32le(ptr, 0xa9bf7bfd);     // stp     x29, x30, [sp, #-16]!
-    write32le(ptr + 4, 0x910003fd); // mov     x29, sp
+    // stp x29, x30, [sp, #-16]!
+    write32le(ptr, ARM64_STP_X_PRE | ARM64_RT(29) | ARM64_RT2(30) | ARM64_RN(31) | ARM64_IMM7(-2));
+    // mov x29, sp
+    write32le(ptr + 4, ARM64_ADD_IMM | ARM64_SF(1) | ARM64_RN(31) | ARM64_RD(29));
     for_each_elem(s->reloc, 0, rel, ElfW_Rel) {
         int sym_index = ELFW(R_SYM)(rel->r_info);
 
@@ -535,28 +497,29 @@ static void tcc_macho_add_destructor(TCCState *s1)
         put_elf_reloc(s1->symtab, text_section, 
 		      text_section->data_offset - 24,
 		      R_AARCH64_ADR_PREL_PG_HI21, sym_index);
-        write32le(ptr, 0x90000000);      // adrp x0, destructor@page
+        write32le(ptr, ARM64_ADRP | ARM64_RD(0)); // adrp x0, destructor@page
         put_elf_reloc(s1->symtab, text_section,
 		      text_section->data_offset - 20,
-		      R_AARCH64_LDST8_ABS_LO12_NC, sym_index);
-        write32le(ptr + 4, 0x91000000);  // add x0,x0,destructor@pageoff
-        write32le(ptr + 8, 0xd2800001);  // mov x1, #0
+		      R_AARCH64_ADD_ABS_LO12_NC, sym_index);
+        write32le(ptr + 4, ARM64_ADD_IMM | ARM64_SF(1) | ARM64_RN(0) | ARM64_RD(0)); // add x0,x0,destructor@pageoff
+        write32le(ptr + 8, ARM64_MOVZ | ARM64_SF(1) | ARM64_RD(1)); // mov x1, #0
         put_elf_reloc(s1->symtab, text_section, 
 		      text_section->data_offset - 12,
 		      R_AARCH64_ADR_PREL_PG_HI21, mh_execute_header);
-        write32le(ptr + 12, 0x90000002);      // adrp x2, mh_execute_header@page
+        write32le(ptr + 12, ARM64_ADRP | ARM64_RD(2)); // adrp x2, mh_execute_header@page
         put_elf_reloc(s1->symtab, text_section,
 		      text_section->data_offset - 8,
-		      R_AARCH64_LDST8_ABS_LO12_NC, mh_execute_header);
-        write32le(ptr + 16, 0x91000042);  // add x2,x2,mh_execute_header@pageoff
+		      R_AARCH64_ADD_ABS_LO12_NC, mh_execute_header);
+        write32le(ptr + 16, ARM64_ADD_IMM | ARM64_SF(1) | ARM64_RN(2) | ARM64_RD(2)); // add x2,x2,mh_execute_header@pageoff
         put_elf_reloc(s1->symtab, text_section,
 		      text_section->data_offset - 4,
 		      R_AARCH64_CALL26, at_exit_sym);
-	write32le(ptr + 20, 0x94000000); // bl __cxa_atexit
+        write32le(ptr + 20, ARM64_BL); // bl __cxa_atexit
     }
     ptr = section_ptr_add(text_section, 8);
-    write32le(ptr, 0xa8c17bfd);     // ldp     x29, x30, [sp], #16
-    write32le(ptr + 4, 0xd65f03c0); // ret
+    // ldp x29, x30, [sp], #16
+    write32le(ptr, ARM64_LDP_X_POST | ARM64_RT(29) | ARM64_RT2(30) | ARM64_RN(31) | ARM64_IMM7(2));
+    write32le(ptr + 4, ARM64_RET | ARM64_RN(30)); // ret
     s->reloc->data_offset = s->data_offset = 0;
     s->sh_flags &= ~SHF_ALLOC;
     add_array (s1, ".init_array", init_sym);
@@ -565,8 +528,7 @@ static void tcc_macho_add_destructor(TCCState *s1)
 static void bind_rebase_add(struct macho *mo, int bind, int sh_info,
 			    ElfW_Rel *rel, struct sym_attr *attr)
 {
-    mo->bind_rebase = tcc_realloc(mo->bind_rebase, (mo->n_bind_rebase + 1) *
-		                  sizeof(struct bind_rebase));
+    mo->bind_rebase = MACHO_GROW(mo->bind_rebase, mo->n_bind_rebase);
     mo->bind_rebase[mo->n_bind_rebase].section = sh_info;
     mo->bind_rebase[mo->n_bind_rebase].bind = bind;
     mo->bind_rebase[mo->n_bind_rebase].rel = *rel;
@@ -617,8 +579,7 @@ static void create_tlv(TCCState *s1, struct macho *mo)
                 desc[sym_index] = put_elf_sym(symtab_section, n * 24, 24,
                     ELFW(ST_INFO)(STB_LOCAL, STT_OBJECT), 0,
                     mo->tlv->sh_num, NULL);
-                mo->tlv_syms = tcc_realloc(mo->tlv_syms,
-                                           (n + 1) * sizeof(int));
+                mo->tlv_syms = MACHO_GROW(mo->tlv_syms, n);
                 mo->tlv_syms[n++] = sym_index;
             }
             rel->r_info = ELFW(R_INFO)(desc[sym_index], type);
@@ -682,7 +643,7 @@ static void check_relocs(TCCState *s1, struct macho *mo)
                     section_ptr_add(s1->got, PTR_SIZE);
                     put_elf_reloc(s1->symtab, s1->got, attr->got_offset,
                                   R_JMP_SLOT, sym_index);
-	 	    goti = tcc_realloc(goti, (mo->n_got + 1) * sizeof(*goti));
+                    goti = MACHO_GROW(goti, mo->n_got);
                     if (ELFW(ST_BIND)(sym->st_info) == STB_LOCAL) {
                         if (sym->st_shndx == SHN_UNDEF)
                           tcc_error("unresolved local reference to '%s'",
@@ -716,15 +677,12 @@ static void check_relocs(TCCState *s1, struct macho *mo)
                         put_elf_reloc(s1->symtab, mo->stubs,
                                       attr->plt_offset,
                                       R_AARCH64_ADR_GOT_PAGE, sym_index);
-                        write32le(jmp, // adrp x16, #sym
-                                  0x90000010);
+                        write32le(jmp, ARM64_ADRP | ARM64_RD(16)); // adrp x16, #sym
                         put_elf_reloc(s1->symtab, mo->stubs,
                                       attr->plt_offset + 4,
                                       R_AARCH64_LD64_GOT_LO12_NC, sym_index);
-                        write32le(jmp + 4, // ld x16,[x16, #sym]
-                                  0xf9400210);
-                        write32le(jmp + 8, // br x16
-                                  0xd61f0200);
+                        write32le(jmp + 4, ARM64_LDR_X | ARM64_RN(16) | ARM64_RT(16)); // ldr x16,[x16, #sym]
+                        write32le(jmp + 8, ARM64_BR | ARM64_RN(16)); // br x16
 			bind_rebase_add(mo, 1, s1->got->reloc->sh_info, &save_rel, attr);
                         pi = section_ptr_add(mo->indirsyms, sizeof(*pi));
                         *pi = mo->e2msym[sym_index];
@@ -958,7 +916,6 @@ const struct {
     /*[sk_stubs] =*/          { 1, S_REGULAR | S_ATTR_PURE_INSTRUCTIONS | S_SYMBOL_STUBS
                                    | S_ATTR_SOME_INSTRUCTIONS , "__stubs" },
     /*[sk_ro_data] =*/        { 2, S_REGULAR, "__rodata" },
-    /*[sk_uw_info] =*/        { 0 },
     /*[sk_nl_ptr] =*/         { 2, S_NON_LAZY_SYMBOL_POINTERS, "__got" },
     /*[sk_debug_info] =*/     { 3, S_REGULAR | S_ATTR_DEBUG, "__debug_info" },
     /*[sk_debug_abbrev] =*/   { 3, S_REGULAR | S_ATTR_DEBUG, "__debug_abbrev" },
@@ -1085,9 +1042,7 @@ static void create_trie(struct trie_node *node,
                 index_end++;
             }
         }
-        node->child = tcc_realloc(node->child,
-                                  (node->n_child + 1) *
-                                  sizeof(struct trie_node));
+        node->child = MACHO_GROW(node->child, node->n_child);
         child = &node->child[node->n_child];
         child->start = start;
         child->end = end;
@@ -1111,7 +1066,7 @@ static int create_seq(int *offset, int *n_seq, struct trie_seq **seq,
 
     for (i = 0; i < node->n_child; i++) {
         p_nest = &node->child[i];
-        *seq = tcc_realloc(*seq, (*n_seq + 1) * sizeof(struct trie_seq));
+        *seq = MACHO_GROW(*seq, *n_seq);
         p_seq = &(*seq)[(*n_seq)++];
         p_seq->n_child = i == 0 ? node->n_child : -1;
         p_seq->node = p_nest;
@@ -1177,12 +1132,12 @@ static void export_trie(TCCState *s1, struct macho *mo)
 	    if (ELFW(ST_BIND)(sym->st_info) == STB_WEAK)
 		flag |= EXPORT_SYMBOL_FLAGS_WEAK_DEFINITION;
 	    dprintf ("%s %d %llx\n", name, flag, (long long)addr + vm_addr);
-	    trie = tcc_realloc(trie, (n_trie + 1) * sizeof(struct trie_info));
+	    trie = MACHO_GROW(trie, n_trie);
 	    trie[n_trie].name = name;
 	    trie[n_trie].flag = flag;
 	    trie[n_trie].addr = addr;
 	    trie[n_trie].str_size = strlen(name) + 1;
-	    trie[n_trie].term_size = uleb128_size(flag) + uleb128_size(addr);
+	    trie[n_trie].term_size = dwarf_uleb128_size(flag) + dwarf_uleb128_size(addr);
 	    n_trie++;
 	}
     }
@@ -1214,16 +1169,16 @@ static void export_trie(TCCState *s1, struct macho *mo)
             ptr = section_ptr_add(mo->exports, size + 1);
             memcpy(ptr, &p_trie->name[p_node->index_start], size);
             ptr[size] = 0;
-            write_uleb128(mo->exports, seq[i].nest_offset);
+            dwarf_uleb128(mo->exports, seq[i].nest_offset);
         }
         section_ptr_add(mo->exports, save_offset - mo->exports->data_offset);
         for (i = 0; i < n_seq; i++) {
             p_node = seq[i].node;
             if (p_node->n_child == 0) {
                 p_trie = &trie[p_node->start];
-                write_uleb128(mo->exports, p_trie->term_size);
-                write_uleb128(mo->exports, p_trie->flag);
-                write_uleb128(mo->exports, p_trie->addr);
+                dwarf_uleb128(mo->exports, p_trie->term_size);
+                dwarf_uleb128(mo->exports, p_trie->flag);
+                dwarf_uleb128(mo->exports, p_trie->addr);
                 ptr = section_ptr_add(mo->exports, 1);
                 *ptr = 0;
             }
@@ -1426,18 +1381,18 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 	    mo->sk_to_sect[sk].s) {
             uint64_t al = 0;
             int si;
-            seg = get_segment(mo, mo->segment[sk]);
             if (skinfo[sk].name) {
-                si = add_section(mo, &seg, skinfo[sk].name);
+                si = add_section(mo, mo->segment[sk], skinfo[sk].name);
                 numsec++;
-                mo->lc[mo->seg2lc[mo->segment[sk]]] = (struct load_command*)seg;
-                mo->sk_to_sect[sk].machosect = si;
+                seg = get_segment(mo, mo->segment[sk]);
                 sec = get_section(seg, si);
                 sec->flags = skinfo[sk].flags;
 		if (sk == sk_stubs)
 	    	    sec->reserved2 = 12;
 		if (sk == sk_nl_ptr)
 	    	    sec->reserved1 = mo->nr_plt;
+            } else {
+                seg = get_segment(mo, mo->segment[sk]);
             }
             if (seg->vmaddr == -1) {
                 curaddr = (curaddr + SEG_PAGE_SIZE - 1) & -SEG_PAGE_SIZE;
@@ -1565,12 +1520,10 @@ static void macho_write(TCCState *s1, struct macho *mo, FILE *fp)
     }
 
     for (sk = sk_unknown; sk < sk_last; sk++) {
-        //struct segment_command_64 *seg;
         if (skinfo[sk].seg_initial == 0 ||
 	    (s1->output_type == TCC_OUTPUT_EXE && !mo->segment[sk]) ||
 	    !mo->sk_to_sect[sk].s)
           continue;
-        /*seg =*/ get_segment(mo, mo->segment[sk]);
         for (s = mo->sk_to_sect[sk].s; s; s = s->prev) {
             if (s->sh_type != SHT_NOBITS) {
                 while (fileofs < s->sh_offset)
@@ -1642,15 +1595,8 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
         data += (size + 7) & -8;
         segment->size = size;
         segment->page_size = SEG_PAGE_SIZE;
-#if 1
-#define	PTR_64_OFFSET 0
 #define	PTR_64_MASK   0x7FFFFFFFFFFULL
         segment->pointer_format = DYLD_CHAINED_PTR_64;
-#else
-#define	PTR_64_OFFSET 0x100000000ULL
-#define	PTR_64_MASK   0xFFFFFFFFFFFFFFULL
-        segment->pointer_format = DYLD_CHAINED_PTR_64_OFFSET;
-#endif
         segment->segment_offset = seg->fileoff;
         segment->max_valid_pointer = 0;
         segment->page_count = page_count;
@@ -1660,11 +1606,9 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 	for (j = 0; j < page_count; j++) {
 	    addr_t start = seg->vmaddr + j * SEG_PAGE_SIZE;
 	    addr_t end = start + SEG_PAGE_SIZE;
-	    void *last = NULL;
+	    struct dyld_chained_ptr_64_bind *last = NULL;
 	    addr_t last_o = 0;
 	    addr_t cur_o, cur;
-	    struct dyld_chained_ptr_64_rebase *rebase;
-	    struct dyld_chained_ptr_64_bind *bind;
 
 	    segment->page_start[j] = DYLD_CHAINED_PTR_START_NONE;
 	    for (; k < mo->n_bind_rebase; k++) {
@@ -1679,44 +1623,31 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 		if (addr >= end)
 		    break;
 		if (addr >= start) {
+		    void *ptr = s->data + r_offset;
 		    cur_o = addr - start;
-	            if (mo->bind_rebase[k].bind) {
-		        if (segment->page_start[j] == DYLD_CHAINED_PTR_START_NONE)
-			    segment->page_start[j] = cur_o;
-		        else {
-			    bind = (struct dyld_chained_ptr_64_bind *) last;
-			    bind->next = (cur_o - last_o) / 4;
-		        }
-		        bind = (struct dyld_chained_ptr_64_bind *)
-				    (s->data + r_offset);
-		        last = bind;
-		        last_o = cur_o;
-		        bind->ordinal = bind_index;
-		        bind->addend = 0;
-		        bind->reserved = 0;
-		        bind->next = 0;
-		        bind->bind = 1;
-		    }
-		    else {
-		        if (segment->page_start[j] == DYLD_CHAINED_PTR_START_NONE)
-			    segment->page_start[j] = cur_o;
-		        else {
-			    rebase = (struct dyld_chained_ptr_64_rebase *) last;
-			    rebase->next = (cur_o - last_o) / 4;
-		        }
-		        rebase = (struct dyld_chained_ptr_64_rebase *)
-				    (s->data + r_offset);
-		        last = rebase;
-		        last_o = cur_o;
-		        cur = (*(uint64_t *) (s->data + r_offset)) -
-			      PTR_64_OFFSET;
-		        rebase->target = cur & PTR_64_MASK;
-		        rebase->high8 = cur >> (64 - 8);
+		    if (segment->page_start[j] == DYLD_CHAINED_PTR_START_NONE)
+			segment->page_start[j] = cur_o;
+		    else
+			last->next = (cur_o - last_o) / 4;
+		    last = ptr;
+		    last_o = cur_o;
+		    if (mo->bind_rebase[k].bind) {
+			struct dyld_chained_ptr_64_bind *bind = ptr;
+			bind->ordinal = bind_index;
+			bind->addend = 0;
+			bind->reserved = 0;
+			bind->next = 0;
+			bind->bind = 1;
+		    } else {
+			struct dyld_chained_ptr_64_rebase *rebase = ptr;
+			cur = read64le(ptr);
+			rebase->target = cur & PTR_64_MASK;
+			rebase->high8 = cur >> (64 - 8);
 			if (cur != ((uint64_t)rebase->high8 << (64 - 8)) + rebase->target)
 			    tcc_error("rebase error");
-		        rebase->reserved = 0;
-		        rebase->next = 0;
-		        rebase->bind = 0;
+			rebase->reserved = 0;
+			rebase->next = 0;
+			rebase->bind = 0;
 		    }
 		}
 		bind_index += mo->bind_rebase[k].bind;
@@ -1834,6 +1765,19 @@ static uint32_t macho_swap32(uint32_t x)
 #define tbd_parse_tramplespace if(*pos==' ') tbd_parse_trample
 #define tbd_parse_trample *pos++=0
 
+static char *tbd_parse_soname(char **ppos)
+{
+    char *soname, *pos = *ppos;
+    if (!tbd_parse_movepast("install-name: ")) return NULL;
+    tbd_parse_skipws;
+    tbd_parse_tramplequote;
+    soname = pos;
+    if (!tbd_parse_movetoany("\n \"'")) return NULL;
+    tbd_parse_trample;
+    *ppos = pos;
+    return soname;
+}
+
 #ifdef TCC_IS_NATIVE
 /* Looks for the active developer SDK set by xcode-select (or the default
    one set during installation.) */
@@ -1865,17 +1809,11 @@ ST_FUNC void tcc_add_macos_sdkpath(TCCState* s)
 }
 
 ST_FUNC char* macho_tbd_soname(int fd) {
-    char *soname, *data, *pos;
-    char *ret = 0;
+    char *data, *pos, *soname, *ret = NULL;
     pos = data = tcc_load_text(fd);
-    if (!tbd_parse_movepast("install-name: ")) goto the_end;
-    tbd_parse_skipws;
-    tbd_parse_tramplequote;
-    soname = pos;
-    if (!tbd_parse_movetoany("\n \"'")) goto the_end;
-    tbd_parse_trample;
-    ret = tcc_strdup(soname);
-the_end:
+    soname = tbd_parse_soname(&pos);
+    if (soname)
+        ret = tcc_strdup(soname);
     tcc_free(data);
     return ret;
 }
@@ -1887,12 +1825,8 @@ ST_FUNC int macho_load_tbd(TCCState* s1, int fd, const char* filename, int lev)
     int ret = -1;
 
     pos = data = tcc_load_text(fd);
-    if (!tbd_parse_movepast("install-name: ")) goto the_end;
-    tbd_parse_skipws;
-    tbd_parse_tramplequote;
-    soname = pos;
-    if (!tbd_parse_movetoany("\n \"'")) goto the_end;
-    tbd_parse_trample;
+    soname = tbd_parse_soname(&pos);
+    if (!soname) goto the_end;
     ret = 0;
     if (tcc_add_dllref(s1, soname, lev)->found)
         goto the_end;

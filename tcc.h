@@ -1739,6 +1739,8 @@ ST_FUNC void tcc_debug_extern_sym(TCCState *s1, Sym *sym, int sh_num, int sym_bi
 ST_FUNC void tcc_debug_typedef(TCCState *s1, Sym *sym);
 ST_FUNC void tcc_debug_stabn(TCCState *s1, int type, int value);
 ST_FUNC void tcc_debug_fix_forw(TCCState *s1, CType *t);
+ST_FUNC int dwarf_uleb128_size(unsigned long long value);
+ST_FUNC void dwarf_uleb128(Section *s, unsigned long long value);
 
 #ifndef ELF_OBJ_ONLY
 ST_FUNC void tcc_eh_frame_start(TCCState *s1);

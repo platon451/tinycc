@@ -717,8 +717,7 @@ static void dwarf_file(TCCState *s1)
     return;
 }
 
-#if 0
-static int dwarf_uleb128_size (unsigned long long value)
+ST_FUNC int dwarf_uleb128_size (unsigned long long value)
 {
     int size =  0;
 
@@ -728,7 +727,6 @@ static int dwarf_uleb128_size (unsigned long long value)
     } while (value != 0);
     return size;
 }
-#endif
 
 static int dwarf_sleb128_size (long long value)
 {
@@ -745,7 +743,7 @@ static int dwarf_sleb128_size (long long value)
     return size;
 }
 
-static void dwarf_uleb128 (Section *s, unsigned long long value)
+ST_FUNC void dwarf_uleb128 (Section *s, unsigned long long value)
 {
     do {
         unsigned char byte = value & 0x7f;
