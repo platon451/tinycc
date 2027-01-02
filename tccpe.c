@@ -303,6 +303,7 @@ enum {
     sec_tbss ,
     sec_other ,
     sec_rsrc ,
+    sec_custom , /* named sections, not merged */
     sec_debug ,
     sec_reloc ,
     sec_last
@@ -1202,6 +1203,8 @@ static int pe_section_class(Section *s)
     } else if (flags & SHF_ALLOC) {
         if (flags & SHF_TLS)
             return sec_tdata + (type == SHT_NOBITS);
+        if (name[0] != '.' && !(flags & SHF_EXECINSTR))
+            return sec_custom;
         if (type == SHT_PROGBITS
          || type == SHT_INIT_ARRAY
          || type == SHT_FINI_ARRAY) {
@@ -1264,7 +1267,8 @@ static int pe_assign_addresses (struct pe_info *pe)
         if (c == sec_tbss)
             c = sec_tdata;
 
-        if (si && c == si->cls && c != sec_debug) {
+        if (si && c == si->cls && c != sec_debug
+            && (c != sec_custom || 0 == strcmp(si->name, s->name))) {
             /* merge with previous section */
             s->sh_addr = addr = ((addr - 1) | (s->sh_addralign - 1)) + 1;
         } else {

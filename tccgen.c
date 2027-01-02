@@ -3901,6 +3901,9 @@ redo:
         case TOK_ALWAYS_INLINE2:
             ad->f.func_alwinl = 1;
             break;
+#ifdef TCC_TARGET_PE
+        case TOK_ALLOCATE: /* __declspec(allocate("name")) */
+#endif
         case TOK_SECTION1:
         case TOK_SECTION2:
             skip('(');

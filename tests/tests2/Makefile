@@ -10,7 +10,7 @@ TESTS = $(patsubst %.c,%.test,\
 # some tests do not pass on all platforms, remove them for now
 SKIP = 34_array_assignment.test # array assignment is not in C standard
 ifndef CONFIG_WIN32
- SKIP += 194_win32_build.test
+ SKIP += 194_win32_build.test 201_pe_named_sections.test
 endif
 ifeq (,$(filter x86_64,$(ARCH)))
  SKIP += 85_asm-outside-function.test # x86 asm
@@ -197,6 +197,8 @@ endif
 # TLS needs executable and pthread, not -run
 144_tls.test: FLAGS += -pthread
 144_tls.test: NORUN = true
+201_pe_named_sections.test: NORUN = true
+201_pe_named_sections.test: T1 = ( $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe )
 196_tls_exe.test: FLAGS += -pthread
 196_tls_exe.test: NORUN = true # no thread-local storage with -run on Mach-O
 

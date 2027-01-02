@@ -183,6 +183,7 @@
      DEF(TOK_MODE_word, "__word__")
 
      DEF(TOK_THREAD, "thread")
+     DEF(TOK_ALLOCATE, "allocate")
      DEF(TOK_DLLEXPORT, "dllexport")
      DEF(TOK_DLLIMPORT, "dllimport")
      DEF(TOK_NODECORATE, "nodecorate")
