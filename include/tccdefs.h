@@ -279,6 +279,13 @@
     #define __sync_fetch_and_and(p, v) __atomic_fetch_and((p), (v), __ATOMIC_SEQ_CST)
     #define __sync_fetch_and_or(p, v) __atomic_fetch_or((p), (v), __ATOMIC_SEQ_CST)
     #define __sync_fetch_and_xor(p, v) __atomic_fetch_xor((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_add_and_fetch(p, v) __atomic_add_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_sub_and_fetch(p, v) __atomic_sub_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_and_and_fetch(p, v) __atomic_and_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_or_and_fetch(p, v) __atomic_or_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_xor_and_fetch(p, v) __atomic_xor_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_nand_and_fetch(p, v) __atomic_nand_fetch((p), (v), __ATOMIC_SEQ_CST)
+    #define __sync_fetch_and_nand(p, v) __atomic_fetch_nand((p), (v), __ATOMIC_SEQ_CST)
     #undef __BUILTINBC
     #undef __BUILTIN
     #undef __BOUND
