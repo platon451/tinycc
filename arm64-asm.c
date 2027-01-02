@@ -756,6 +756,7 @@ static inline int constraint_priority(const char *str)
         case '&':
             continue;
         case 'r':
+        case 'X':
             pr = 1;
             break;
         case 'w':
@@ -2462,6 +2463,7 @@ ST_FUNC void asm_compute_constraints(ASMOperand *operands,
             reg_mask = REG_IN_MASK | REG_OUT_MASK;
             goto try_next;
         case 'r':
+        case 'X':
             for (reg = 0; reg < 31; reg++) {
                 if (arm64_int_reg_is_allocatable(reg)
                     && !is_reg_allocated(reg))
