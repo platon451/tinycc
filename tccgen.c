@@ -6998,6 +6998,11 @@ ST_FUNC void gexpr(void)
             next();
             expr_eq();
         } while (tok == ',');
+        /* a comma expression is not an lvalue (arrays and structs stay so,
+           as their members and elements are accessed through it) */
+        if ((vtop->r & VT_LVAL) && !(vtop->type.t & VT_ARRAY)
+            && (vtop->type.t & VT_BTYPE) != VT_STRUCT)
+            gv(RC_TYPE(vtop->type.t));
 
         /* convert array & function to pointer */
         vtop->type.t &= ~VT_QUAL;
