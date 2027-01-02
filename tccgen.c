@@ -4506,6 +4506,7 @@ do_decl:
                     break;
             }
             skip('}');
+            parse_attribute(&ad);
 
             if (bt) {
                 t.t = bt;
@@ -4516,9 +4517,17 @@ do_decl:
             /* set integral type of the enum */
             t.t = VT_INT;
             if (nl >= 0) {
-                if (pl != (unsigned)pl)
+                if (ad.a.packed && pl <= 0xff)
+                    t.t = VT_BYTE;
+                else if (ad.a.packed && pl <= 0xffff)
+                    t.t = VT_SHORT;
+                else if (pl != (unsigned)pl)
                     t.t = (LONG_SIZE==8 ? VT_LLONG|VT_LONG : VT_LLONG);
                 t.t |= VT_UNSIGNED;
+            } else if (ad.a.packed && nl >= -0x80 && pl <= 0x7f) {
+                t.t = VT_BYTE;
+            } else if (ad.a.packed && nl >= -0x8000 && pl <= 0x7fff) {
+                t.t = VT_SHORT;
             } else if (pl != (int)pl || nl != (int)nl)
                 t.t = (LONG_SIZE==8 ? VT_LLONG|VT_LONG : VT_LLONG);
 
