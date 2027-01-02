@@ -215,6 +215,7 @@ endif
 202_win32_backtrace.test: FILTER += -e '/???/d' # system DLLs
 126_bound_global.test: NORUN = true
 128_run_atexit.test: FLAGS += -dt
+239_stddef_need.test: FLAGS += -dt
 132_bound_test.test: FLAGS += -b
 140_arm64_extasm.test: GEN = $(GEN-TCC)
 205_eof_member_access.test: GEN = $(GEN-TCC)
