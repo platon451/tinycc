@@ -5475,14 +5475,44 @@ static void expr_type(CType *type, void (*expr_fn)(void))
    type */
 static void parse_expr_type(CType *type)
 {
-    int n;
+    int n, ofs;
+    TokenString *str;
+    CType *t;
     AttributeDef ad;
 
     skip('(');
     if (parse_btype(type, &ad, 0)) {
         type_decl(type, &ad, &n, TYPE_ABSTRACT);
-    } else {
+    } else if (nocode_wanted) {
         expr_type(type, gexpr);
+    } else {
+        skip_or_save_block(&str);
+        unget_tok(0);
+        begin_macro(str, 1);
+        next();
+        ofs = ind;
+        expr_type(type, expr_eq);
+        for (t = type; (t->t & (VT_BTYPE | VT_VLA)) == VT_PTR; )
+            t = &t->ref->type;
+        if ((t->t & VT_VLA) && ind == ofs) {
+            /* an operand of variably modified type is evaluated: parse it
+               again, unless a VLA type in it has generated code already */
+            str->need_spc = 0;
+            macro_ptr = str->str;
+            next();
+            expr_eq();
+            vpop();
+        }
+        if (tok != TOK_EOF)
+            expect(")");
+        end_macro();
+        next();
+        if (tok == ',') { /* never a VLA, as arrays decay */
+            next();
+            expr_type(type, gexpr);
+            type->t &= ~VT_QUAL;
+            convert_parameter_type(type);
+        }
     }
     skip(')');
 }
