@@ -684,6 +684,7 @@ struct TCCState {
     unsigned char option_pthread; /* -pthread option */
     unsigned char enable_new_dtags; /* -Wl,--enable-new-dtags */
     unsigned char pie; /* -pie */
+    unsigned char undef_dynamic; /* -undefined dynamic_lookup (Mach-O) */
     unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, 201710, 202311 */
 
     /* C language options */

@@ -376,3 +376,17 @@ force:
 
 clean :
 	rm -f fred.txt *.output *.o *.a *.exe *.dll *.dylib *.so *.def $(GEN-ALWAYS)
+
+# Mach-O only: -undefined dynamic_lookup binds at run time
+230_macho_dynamic_lookup.test: T1 = ( \
+    $(TCC) -dynamiclib -DLIB $1 -o $*_lib.dylib && \
+    $(TCC) -Wl,-undefined,dynamic_lookup -Wl,-no_pie $1 -o $*.exe && \
+    DYLD_INSERT_LIBRARIES=./$*_lib.dylib ./$*.exe && rm -f $*_lib.dylib $*.exe )
+
+231_macho_linker_options.test: T1 = ( \
+    $(TCC) -c -DLIB $1 -o $*_lib.o && $(TCC_LOCAL) -ar rcs $*_lib.a $*_lib.o && \
+    $(TCC) -Wl,-no_pie -Wl,-single_module -force_load $*_lib.a $1 -o $*.exe && \
+    ./$*.exe && rm -f $*_lib.* $*.exe )
+ifneq ($(CONFIG_OSX),yes)
+ SKIP += 230_macho_dynamic_lookup.test 231_macho_linker_options.test
+endif

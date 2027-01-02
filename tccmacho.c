@@ -418,7 +418,7 @@ static void * add_lc(struct macho *mo, uint32_t cmd, uint32_t cmdsize)
 static struct segment_command_64 * add_segment(struct macho *mo, const char *name)
 {
     struct segment_command_64 *sc = add_lc(mo, LC_SEGMENT_64, sizeof(*sc));
-    strncpy(sc->segname, name, 16);
+    snprintf(sc->segname, sizeof sc->segname, "%s", name);
     mo->seg2lc = MACHO_GROW(mo->seg2lc, mo->nseg);
     mo->seg2lc[mo->nseg++] = mo->nlc - 1;
     return sc;
@@ -432,7 +432,7 @@ static struct segment_command_64 * get_segment(struct macho *mo, int i)
 static int add_section(struct macho *mo, int seg_idx, const char *name)
 {
     struct segment_command_64 *seg = get_segment(mo, seg_idx);
-    int ret = seg->nsects;
+    int ret = seg->nsects, len = strlen(name);
     struct section_64 *sec;
     seg->nsects++;
     seg->cmdsize += sizeof(*sec);
@@ -440,8 +440,9 @@ static int add_section(struct macho *mo, int seg_idx, const char *name)
     mo->lc[mo->seg2lc[seg_idx]] = (struct load_command *)seg;
     sec = (struct section_64*)((char*)seg + sizeof(*seg)) + ret;
     memset(sec, 0, sizeof(*sec));
-    strncpy(sec->sectname, name, 16);
-    strncpy(sec->segname, seg->segname, 16);
+    /* not zero-terminated if 16 bytes long */
+    memcpy(sec->sectname, name, len < 16 ? len : 16);
+    memcpy(sec->segname, seg->segname, sizeof sec->segname);
     return ret;
 }
 
@@ -750,7 +751,7 @@ static int check_symbols(TCCState *s1, struct macho *mo)
             if (mo->iundef == -1)
               mo->iundef = sym_index - 1;
             if (ELFW(ST_BIND)(sym->st_info) == STB_WEAK
-		|| s1->output_type != TCC_OUTPUT_EXE
+		|| s1->output_type != TCC_OUTPUT_EXE || s1->undef_dynamic
                 || find_elf_sym(s1->dynsymtab_section, name)) {
                 /* Mark the symbol as coming from a dylib so that
                    relocate_syms doesn't complain.  Normally bind_exe_dynsyms

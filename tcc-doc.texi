@@ -565,7 +565,15 @@ Use a flat namespace (ignored, accepted for compatibility).
 Use a two-level namespace (default, accepted for compatibility).
 
 @item -undefined @var{treatment}
-Specify how undefined symbols are treated (accepted for compatibility).
+Specify how undefined symbols are treated. @code{dynamic_lookup} leaves
+them unresolved at link time and binds them at run time from the loaded
+images; other values are accepted for compatibility.
+
+@item -force_load @var{file}
+Link all members of the archive @var{file}, also those not needed yet.
+
+@item -single_module
+Accepted for compatibility and ignored.
 
 @item -compatibility_version version
 Set the compatibility version for a dynamic library.

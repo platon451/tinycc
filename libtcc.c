@@ -1476,8 +1476,10 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
         } else if (link_option(&o, "all_load")) {
 	    s->filetype |= AFF_WHOLE_ARCHIVE;
         } else if (link_option(&o, "force_load=")) {
-            args_parser_add_file(s, o.arg, AFF_TYPE_LIB | AFF_WHOLE_ARCHIVE);
-        } else if (link_option(&o, "single_module|search_paths_first|headerpad_max_install_names")) {
+            args_parser_add_file(s, o.arg, AFF_WHOLE_ARCHIVE);
+        } else if (link_option(&o, "undefined=")) {
+            s->undef_dynamic = !strcmp(o.arg, "dynamic_lookup");
+        } else if (link_option(&o, "no_pie|single_module|search_paths_first|headerpad_max_install_names")) {
             ignoring = 1;
 #endif
         } else if (link_option(&o, "as-needed")) {
@@ -1577,6 +1579,8 @@ enum {
     TCC_OPTION_flat_namespace,
     TCC_OPTION_two_levelnamespace,
     TCC_OPTION_undefined,
+    TCC_OPTION_single_module,
+    TCC_OPTION_force_load,
     TCC_OPTION_install_name,
     TCC_OPTION_compatibility_version ,
     TCC_OPTION_current_version,
@@ -1618,6 +1622,8 @@ static const TCCOption tcc_options[] = {
     { "install_name", TCC_OPTION_install_name, TCC_OPTION_HAS_ARG },
     { "two_levelnamespace", TCC_OPTION_two_levelnamespace, 0 },
     { "undefined", TCC_OPTION_undefined, TCC_OPTION_HAS_ARG },
+    { "single_module", TCC_OPTION_single_module, 0 },
+    { "force_load", TCC_OPTION_force_load, TCC_OPTION_HAS_ARG },
 #endif
     { "c", TCC_OPTION_c, 0 },
     { "dumpmachine", TCC_OPTION_dumpmachine, 0},
@@ -2141,7 +2147,13 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
         case TCC_OPTION_two_levelnamespace:
 	     break;
         case TCC_OPTION_undefined:
-	     break;
+            s->undef_dynamic = !strcmp(optarg, "dynamic_lookup");
+            break;
+        case TCC_OPTION_single_module:
+            break;
+        case TCC_OPTION_force_load:
+            args_parser_add_file(s, optarg, AFF_WHOLE_ARCHIVE);
+            break;
         case TCC_OPTION_install_name:
 	    tcc_set_str(&s->install_name, optarg);
             break;
