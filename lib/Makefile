@@ -35,7 +35,8 @@ XFLAGS += -I$(TOP)
 X86_64_O = libtcc1.o $(COMMON_O)
 ARM64_O = $(COMMON_O)
 COMMON_O = stdatomic.o atomic.o builtin.o alloca.o alloca-bt.o
-WIN_O = crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o
+WIN_O = crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o \
+	atexit.o printf.o sprintf.o scanf.o wprintf.o wscanf.o
 LIN_O = dsohandle.o
 OSX_O =
 

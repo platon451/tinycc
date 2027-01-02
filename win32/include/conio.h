@@ -13,20 +13,25 @@ extern "C" {
 #endif
 
   _CRTIMP char *_cgets(char *_Buffer);
-  _CRTIMP int __cdecl _cprintf(const char *_Format,...);
   _CRTIMP int __cdecl _cputs(const char *_Str);
-  _CRTIMP int __cdecl _cscanf(const char *_Format,...);
-  _CRTIMP int __cdecl _cscanf_l(const char *_Format,_locale_t _Locale,...);
   _CRTIMP int __cdecl _getch(void);
   _CRTIMP int __cdecl _getche(void);
-  _CRTIMP int __cdecl _vcprintf(const char *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl _cprintf_p(const char *_Format,...);
-  _CRTIMP int __cdecl _vcprintf_p(const char *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl _cprintf_l(const char *_Format,_locale_t _Locale,...);
-  _CRTIMP int __cdecl _vcprintf_l(const char *_Format,_locale_t _Locale,va_list _ArgList);
-  _CRTIMP int __cdecl _cprintf_p_l(const char *_Format,_locale_t _Locale,...);
-  _CRTIMP int __cdecl _vcprintf_p_l(const char *_Format,_locale_t _Locale,va_list _ArgList);
   _CRTIMP int __cdecl _kbhit(void);
+  int __cdecl __conio_common_vcprintf(unsigned long long _Opt,const char *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __conio_common_vcscanf(unsigned long long _Opt,const char *_Format,_locale_t _Locale,va_list _ArgList);
+  __CRT_INLINE int __cdecl _vcprintf(const char *_Format,va_list _ArgList) {
+    return __conio_common_vcprintf(0, _Format, NULL, _ArgList);
+  }
+  __CRT_INLINE int __cdecl _cprintf(const char *_Format,...) {
+    int r; va_list a;
+    __builtin_va_start(a, _Format); r = _vcprintf(_Format, a); __builtin_va_end(a);
+    return r;
+  }
+  __CRT_INLINE int __cdecl _cscanf(const char *_Format,...) {
+    int r; va_list a;
+    __builtin_va_start(a, _Format); r = __conio_common_vcscanf(0, _Format, NULL, a); __builtin_va_end(a);
+    return r;
+  }
 
   _CRTIMP int __cdecl _putch(int _Ch);
   _CRTIMP int __cdecl _ungetch(int _Ch);
@@ -48,27 +53,33 @@ extern "C" {
   _CRTIMP wint_t __cdecl _putwch(wchar_t _WCh);
   _CRTIMP wint_t __cdecl _ungetwch(wint_t _WCh);
   _CRTIMP int __cdecl _cputws(const wchar_t *_String);
-  _CRTIMP int __cdecl _cwprintf(const wchar_t *_Format,...);
-  _CRTIMP int __cdecl _cwscanf(const wchar_t *_Format,...);
-  _CRTIMP int __cdecl _cwscanf_l(const wchar_t *_Format,_locale_t _Locale,...);
-  _CRTIMP int __cdecl _vcwprintf(const wchar_t *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl _cwprintf_p(const wchar_t *_Format,...);
-  _CRTIMP int __cdecl _vcwprintf_p(const wchar_t *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl _cwprintf_l(const wchar_t *_Format,_locale_t _Locale,...);
-  _CRTIMP int __cdecl _vcwprintf_l(const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
-  _CRTIMP int __cdecl _cwprintf_p_l(const wchar_t *_Format,_locale_t _Locale,...);
-  _CRTIMP int __cdecl _vcwprintf_p_l(const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
   _CRTIMP wint_t __cdecl _putwch_nolock(wchar_t _WCh);
   _CRTIMP wint_t __cdecl _getwch_nolock(void);
   _CRTIMP wint_t __cdecl _getwche_nolock(void);
   _CRTIMP wint_t __cdecl _ungetwch_nolock(wint_t _WCh);
 #endif
 
+  int __cdecl __conio_common_vcwprintf(unsigned long long _Opt,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __conio_common_vcwscanf(unsigned long long _Opt,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
+  __CRT_INLINE int __cdecl _vcwprintf(const wchar_t *_Format,va_list _ArgList) {
+    return __conio_common_vcwprintf(4, _Format, NULL, _ArgList);
+  }
+  __CRT_INLINE int __cdecl _cwprintf(const wchar_t *_Format,...) {
+    int r; va_list a;
+    __builtin_va_start(a, _Format); r = _vcwprintf(_Format, a); __builtin_va_end(a);
+    return r;
+  }
+  __CRT_INLINE int __cdecl _cwscanf(const wchar_t *_Format,...) {
+    int r; va_list a;
+    __builtin_va_start(a, _Format); r = __conio_common_vcwscanf(2, _Format, NULL, a); __builtin_va_end(a);
+    return r;
+  }
+
 #ifndef	NO_OLDNAMES
   char *__cdecl cgets(char *_Buffer);
-  int __cdecl cprintf(const char *_Format,...);
+#define cprintf _cprintf
+#define cscanf _cscanf
   int __cdecl cputs(const char *_Str);
-  int __cdecl cscanf(const char *_Format,...);
   int __cdecl getch(void);
   int __cdecl getche(void);
   int __cdecl kbhit(void);

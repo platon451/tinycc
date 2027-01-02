@@ -17,36 +17,20 @@ extern "C" {
 #ifdef _UNICODE
 
 #define _tprintf_s wprintf_s
-#define _tprintf_s_l _wprintf_s_l
 #define _tcprintf_s _cwprintf_s
-#define _tcprintf_s_l _cwprintf_s_l
 #define _vtcprintf_s _vcwprintf_s
-#define _vtcprintf_s_l _vcwprintf_s_l
 #define _ftprintf_s fwprintf_s
-#define _ftprintf_s_l _fwprintf_s_l
 #define _stprintf_s swprintf_s
-#define _stprintf_s_l _swprintf_s_l
 #define _sntprintf_s _snwprintf_s
-#define _sntprintf_s_l _snwprintf_s_l
 #define _vtprintf_s vwprintf_s
-#define _vtprintf_s_l _vwprintf_s_l
 #define _vftprintf_s vfwprintf_s
-#define _vftprintf_s_l _vfwprintf_s_l
 #define _vstprintf_s vswprintf_s
-#define _vstprintf_s_l _vswprintf_s_l
 #define _vsntprintf_s _vsnwprintf_s
-#define _vsntprintf_s_l _vsnwprintf_s_l
 
 #define _tscanf_s wscanf_s
-#define _tscanf_s_l _wscanf_s_l
 #define _tcscanf_s _cwscanf_s
-#define _tcscanf_s_l _cwscanf_s_l
 #define _ftscanf_s fwscanf_s
-#define _ftscanf_s_l _fwscanf_s_l
 #define _stscanf_s swscanf_s
-#define _stscanf_s_l _swscanf_s_l
-#define _sntscanf_s _snwscanf_s
-#define _sntscanf_s_l _snwscanf_s_l
 
 #define _cgetts_s _cgetws_s
 #define _getts_s _getws_s
@@ -110,35 +94,19 @@ extern "C" {
 #else
 
 #define _tprintf_s printf_s
-#define _tprintf_s_l _printf_s_l
 #define _tcprintf_s _cprintf_s
-#define _tcprintf_s_l _cprintf_s_l
 #define _vtcprintf_s _vcprintf_s
-#define _vtcprintf_s_l _vcprintf_s_l
 #define _ftprintf_s fprintf_s
-#define _ftprintf_s_l _fprintf_s_l
 #define _stprintf_s sprintf_s
-#define _stprintf_s_l _sprintf_s_l
 #define _sntprintf_s _snprintf_s
-#define _sntprintf_s_l _snprintf_s_l
 #define _vtprintf_s vprintf_s
-#define _vtprintf_s_l _vprintf_s_l
 #define _vftprintf_s vfprintf_s
-#define _vftprintf_s_l _vfprintf_s_l
 #define _vstprintf_s vsprintf_s
-#define _vstprintf_s_l _vsprintf_s_l
 #define _vsntprintf_s _vsnprintf_s
-#define _vsntprintf_s_l _vsnprintf_s_l
 #define _tscanf_s scanf_s
-#define _tscanf_s_l _scanf_s_l
 #define _tcscanf_s _cscanf_s
-#define _tcscanf_s_l _cscanf_s_l
 #define _ftscanf_s fscanf_s
-#define _ftscanf_s_l _fscanf_s_l
 #define _stscanf_s sscanf_s
-#define _stscanf_s_l _sscanf_s_l
-#define _sntscanf_s _snscanf_s
-#define _sntscanf_s_l _snscanf_s_l
 
 #define _getts_s gets_s
 #define _cgetts_s _cgets_s

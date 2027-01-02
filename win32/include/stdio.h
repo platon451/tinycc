@@ -17,19 +17,11 @@ extern "C" {
 #define BUFSIZ 512
 #define _NFILE _NSTREAM_
 #define _NSTREAM_ 512
-#define _IOB_ENTRIES 20
 #define EOF (-1)
 
 #ifndef _FILE_DEFINED
   struct _iobuf {
-    char *_ptr;
-    int _cnt;
-    char *_base;
-    int _flag;
-    int _file;
-    int _charbuf;
-    int _bufsiz;
-    char *_tmpfname;
+    void *_Placeholder;
   };
   typedef struct _iobuf FILE;
 #define _FILE_DEFINED
@@ -43,7 +35,7 @@ extern "C" {
 #define _wP_tmpdir L"\\"
 #endif
 
-#define L_tmpnam (sizeof(_P_tmpdir) + 12)
+#define L_tmpnam 260
 
 #ifdef _POSIX_
 #define L_ctermid 9
@@ -61,7 +53,7 @@ extern "C" {
 #define FILENAME_MAX 260
 #define FOPEN_MAX 20
 #define _SYS_OPEN 20
-#define TMP_MAX 32767
+#define TMP_MAX 0x7fffffff
 
 #ifndef NULL
 #ifdef __cplusplus
@@ -91,7 +83,11 @@ extern "C" {
 #endif
 
 #ifndef _STDIO_DEFINED
-  _CRTIMP FILE *__cdecl __iob_func(void);
+  FILE *__cdecl __acrt_iob_func(unsigned _Index);
+  int __cdecl __stdio_common_vfprintf(unsigned long long _Opt,FILE *_File,const char *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vsprintf(unsigned long long _Opt,char *_Dest,size_t _Count,const char *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vfscanf(unsigned long long _Opt,FILE *_File,const char *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vsscanf(unsigned long long _Opt,const char *_Src,size_t _Count,const char *_Format,_locale_t _Locale,va_list _ArgList);
 #endif
 
 #ifndef _FPOS_T_DEFINED
@@ -111,33 +107,17 @@ extern "C" {
 #ifndef _STDSTREAM_DEFINED
 #define _STDSTREAM_DEFINED
 
-#define stdin (&__iob_func()[0])
-#define stdout (&__iob_func()[1])
-#define stderr (&__iob_func()[2])
+#define stdin (__acrt_iob_func(0))
+#define stdout (__acrt_iob_func(1))
+#define stderr (__acrt_iob_func(2))
 #endif
-
-#define _IOREAD 0x0001
-#define _IOWRT 0x0002
 
 #define _IOFBF 0x0000
 #define _IOLBF 0x0040
 #define _IONBF 0x0004
 
-#define _IOMYBUF 0x0008
-#define _IOEOF 0x0010
-#define _IOERR 0x0020
-#define _IOSTRG 0x0040
-#define _IORW 0x0080
-#ifdef _POSIX_
-#define _IOAPPEND 0x0200
-#endif
-
-#define _TWO_DIGIT_EXPONENT 0x1
-
 #ifndef _STDIO_DEFINED
 
-  _CRTIMP int __cdecl _filbuf(FILE *_File);
-  _CRTIMP int __cdecl _flsbuf(int _Ch,FILE *_File);
 #ifdef _POSIX_
   _CRTIMP FILE *__cdecl _fsopen(const char *_Filename,const char *_Mode);
 #else
@@ -218,54 +198,23 @@ extern "C" {
   int __cdecl scanf(const char *_Format,...);
   void __cdecl setbuf(FILE *_File,char *_Buffer);
   _CRTIMP int __cdecl _setmaxstdio(int _Max);
-  _CRTIMP unsigned int __cdecl _set_output_format(unsigned int _Format);
-  _CRTIMP unsigned int __cdecl _get_output_format(void);
   int __cdecl setvbuf(FILE *_File,char *_Buf,int _Mode,size_t _Size);
   _CRTIMP int __cdecl _scprintf(const char *_Format,...);
   int __cdecl sscanf(const char *_Src,const char *_Format,...);
-  _CRTIMP int __cdecl _snscanf(const char *_Src,size_t _MaxCount,const char *_Format,...);
   FILE *__cdecl tmpfile(void);
   char *__cdecl tmpnam(char *_Buffer);
   int __cdecl ungetc(int _Ch,FILE *_File);
   int __cdecl vfprintf(FILE *_File,const char *_Format,va_list _ArgList);
   int __cdecl vprintf(const char *_Format,va_list _ArgList);
-  /* Make sure macros are not defined.  */
-#pragma push_macro("vsnprintf")
-#pragma push_macro("snprintf")
-# undef vsnprintf
-# undef snprintf
-  extern
-  __attribute__((format(gnu_printf, 3, 0))) __attribute__((nonnull (3)))
-  int __mingw_vsnprintf(char *_DstBuf,size_t _MaxCount,const char *_Format,va_list _ArgList);
-  extern
-  __attribute__((format(gnu_printf, 3, 4))) __attribute__((nonnull (3)))
-  int __mingw_snprintf(char* s, size_t n, const char*  format, ...);
   int __cdecl vsnprintf(char *_DstBuf,size_t _MaxCount,const char *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl _snprintf(char *_Dest,size_t _Count,const char *_Format,...);
-  _CRTIMP int __cdecl _vsnprintf(char *_Dest,size_t _Count,const char *_Format,va_list _Args);
+  int __cdecl _snprintf(char *_Dest,size_t _Count,const char *_Format,...);
+  int __cdecl _vsnprintf(char *_Dest,size_t _Count,const char *_Format,va_list _Args);
   int __cdecl sprintf(char *_Dest,const char *_Format,...);
   int __cdecl vsprintf(char *_Dest,const char *_Format,va_list _Args);
-#ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
   int __cdecl snprintf(char* s, size_t n, const char*  format, ...);
-  __CRT_INLINE int __cdecl vsnprintf (char* s, size_t n, const char* format,va_list arg) {
-    return _vsnprintf ( s, n, format, arg);
-  }
   int __cdecl vscanf(const char * Format, va_list argp);
   int __cdecl vfscanf (FILE * fp, const char * Format,va_list argp);
   int __cdecl vsscanf (const char * _Str,const char * Format,va_list argp);
-#endif
-/* Restore may prior defined macros snprintf/vsnprintf.  */
-#pragma pop_macro("snprintf")
-#pragma pop_macro("vsnprintf")
-/* Check if vsnprintf and snprintf are defaulting to gnu-style.  */
-# if defined(USE_MINGW_GNU_SNPRINTF) && USE_MINGW_GNU_SNPRINTF
-# ifndef vsnprint
-# define vsnprintf __mingw_vsnprintf
-# endif
-# ifndef snprintf
-# define snprintf __mingw_snprintf
-# endif
-# endif
   _CRTIMP int __cdecl _vscprintf(const char *_Format,va_list _ArgList);
   _CRTIMP int __cdecl _set_printf_count_output(int _Value);
   _CRTIMP int __cdecl _get_printf_count_output(void);
@@ -299,15 +248,17 @@ extern "C" {
   _CRTIMP int __cdecl _scwprintf(const wchar_t *_Format,...);
   int __cdecl vfwprintf(FILE *_File,const wchar_t *_Format,va_list _ArgList);
   int __cdecl vwprintf(const wchar_t *_Format,va_list _ArgList);
-  _CRTIMP int __cdecl swprintf(wchar_t*, const wchar_t*, ...);
-  _CRTIMP int __cdecl vswprintf(wchar_t*, const wchar_t*,va_list);
-  _CRTIMP int __cdecl _swprintf_c(wchar_t *_DstBuf,size_t _SizeInWords,const wchar_t *_Format,...);
-  _CRTIMP int __cdecl _vswprintf_c(wchar_t *_DstBuf,size_t _SizeInWords,const wchar_t *_Format,va_list _ArgList);
+  int __cdecl swprintf(wchar_t *_Dest,size_t _Count,const wchar_t *_Format,...);
+  int __cdecl vswprintf(wchar_t *_Dest,size_t _Count,const wchar_t *_Format,va_list _ArgList);
+  int __cdecl __stdio_common_vfwprintf(unsigned long long _Opt,FILE *_File,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vswprintf(unsigned long long _Opt,wchar_t *_Dest,size_t _Count,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vfwscanf(unsigned long long _Opt,FILE *_File,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
+  int __cdecl __stdio_common_vswscanf(unsigned long long _Opt,const wchar_t *_Src,size_t _Count,const wchar_t *_Format,_locale_t _Locale,va_list _ArgList);
   _CRTIMP int __cdecl _snwprintf(wchar_t *_Dest,size_t _Count,const wchar_t *_Format,...);
   _CRTIMP int __cdecl _vsnwprintf(wchar_t *_Dest,size_t _Count,const wchar_t *_Format,va_list _Args);
 #ifndef __NO_ISOCEXT  /* externs in libmingwex.a */
-  int __cdecl snwprintf (wchar_t* s, size_t n, const wchar_t*  format, ...);
-  __CRT_INLINE int __cdecl vsnwprintf (wchar_t* s, size_t n, const wchar_t* format, va_list arg) { return _vsnwprintf(s,n,format,arg); }
+#define snwprintf swprintf
+#define vsnwprintf vswprintf
   int __cdecl vwscanf (const wchar_t *, va_list);
   int __cdecl vfwscanf (FILE *,const wchar_t *,va_list);
   int __cdecl vswscanf (const wchar_t *,const wchar_t *,va_list);
@@ -319,20 +270,10 @@ extern "C" {
 #include <vadefs.h>
 #endif
 
-#ifdef _CRT_NON_CONFORMING_SWPRINTFS
-#ifndef __cplusplus
-#define swprintf _swprintf
-#define vswprintf _vswprintf
-#define _swprintf_l __swprintf_l
-#define _vswprintf_l __vswprintf_l
-#endif
-#endif
-
   _CRTIMP wchar_t *__cdecl _wtempnam(const wchar_t *_Directory,const wchar_t *_FilePrefix);
   _CRTIMP int __cdecl _vscwprintf(const wchar_t *_Format,va_list _ArgList);
   int __cdecl fwscanf(FILE *_File,const wchar_t *_Format,...);
   int __cdecl swscanf(const wchar_t *_Src,const wchar_t *_Format,...);
-  _CRTIMP int __cdecl _snwscanf(const wchar_t *_Src,size_t _MaxCount,const wchar_t *_Format,...);
   int __cdecl wscanf(const wchar_t *_Format,...);
   _CRTIMP FILE *__cdecl _wfdopen(int _FileHandle ,const wchar_t *_Mode);
   _CRTIMP FILE *__cdecl _wfopen(const wchar_t *_Filename,const wchar_t *_Mode);
@@ -372,10 +313,10 @@ extern "C" {
 #define _STDIO_DEFINED
 #endif
 
-#define _fgetc_nolock(_stream) (--(_stream)->_cnt >= 0 ? 0xff & *(_stream)->_ptr++ : _filbuf(_stream))
-#define _fputc_nolock(_c,_stream) (--(_stream)->_cnt >= 0 ? 0xff & (*(_stream)->_ptr++ = (char)(_c)) : _flsbuf((_c),(_stream)))
-#define _getc_nolock(_stream) _fgetc_nolock(_stream)
-#define _putc_nolock(_c,_stream) _fputc_nolock(_c,_stream)
+  _CRTIMP int __cdecl _fgetc_nolock(FILE *_File);
+  _CRTIMP int __cdecl _fputc_nolock(int _Ch,FILE *_File);
+  _CRTIMP int __cdecl _getc_nolock(FILE *_File);
+  _CRTIMP int __cdecl _putc_nolock(int _Ch,FILE *_File);
 #define _getchar_nolock() _getc_nolock(stdin)
 #define _putchar_nolock(_c) _putc_nolock((_c),stdout)
 #define _getwchar_nolock() _getwc_nolock(stdin)
