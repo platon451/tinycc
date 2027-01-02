@@ -307,7 +307,7 @@ enum {
 
 struct section_info {
     int cls;
-    char name[32];
+    const char *name;
     ULONGLONG sh_addr;
     DWORD sh_size;
     DWORD pe_flags;
@@ -423,29 +423,38 @@ static void pe_set_datadir(struct pe_header *hdr, int dir, DWORD addr, DWORD siz
 
 static int pe_fwrite(struct pe_info *pe, const void *data, int len)
 {
-    const WORD *p = data;
-    DWORD sum;
-    int ret, i;
-    pe->pos += (ret = fwrite(data, 1, len, pe->op));
-    sum = pe->sum;
-    for (i = len; i > 0; i -= 2) {
-        sum += (i >= 2) ? *p++ : *(BYTE*)p;
+    const BYTE *b = data;
+    const WORD *p;
+    DWORD sum = pe->sum;
+    size_t ret = fwrite(data, 1, len, pe->op);
+    int i = len;
+    if (i > 0 && (pe->pos & 1)) {
+        sum += (DWORD)(*b++) << 8;
+        sum = (sum + (sum >> 16)) & 0xFFFF;
+        --i;
+    }
+    p = (const WORD *)b;
+    for (; i > 0; i -= 2) {
+        sum += (i >= 2) ? *p++ : *(const BYTE *)p;
         sum = (sum + (sum >> 16)) & 0xFFFF;
     }
+    pe->pos += (unsigned)ret;
     pe->sum = sum;
-    return len == ret ? 0 : -1;
+    return (size_t)len == ret ? 0 : -1;
 }
 
-static void pe_fpad(struct pe_info *pe, DWORD new_pos)
+static int pe_fpad(struct pe_info *pe, DWORD new_pos)
 {
     char buf[256];
     int n, diff = new_pos - pe->pos;
     memset(buf, 0, sizeof buf);
     while (diff > 0) {
         diff -= n = umin(diff, sizeof buf);
-        fwrite(buf, n, 1, pe->op);
+        if (fwrite(buf, n, 1, pe->op) != 1)
+            return -1;
     }
     pe->pos = new_pos;
+    return 0;
 }
 
 /*----------------------------------------------------------------------------*/
@@ -515,15 +524,27 @@ static void pe_add_coffsym(struct pe_info *pe)
    and strips the dwarf info and creates a <exename>.pdb file instead */
 static void pe_create_pdb(TCCState *s1, const char *exename)
 {
-    char buf[300]; int r;
-    snprintf(buf, sizeof buf, "cv2pdb.exe \"%s\"", exename);
+    size_t len = strlen(exename);
+    char *buf = tcc_malloc(len * 2 + 32), *p;
+    const char *s;
+    int r;
+
+    p = buf + sprintf(buf, "cv2pdb.exe \"");
+    for (s = exename; *s; ++s) {
+        if (*s == '"')
+            *p++ = '\\';
+        *p++ = *s;
+    }
+    *p++ = '"', *p = 0;
     r = system(buf);
-    strcpy(tcc_fileextension(strcpy(buf, exename)), ".pdb");
+    strcpy(buf, exename);
+    strcpy(tcc_fileextension(buf), ".pdb");
     if (r) {
         tcc_error_noabort("could not create '%s'\n(need working cv2pdb from https://github.com/rainers/cv2pdb)", buf);
     } else if (s1->verbose) {
         printf("<- %s\n", buf);
     }
+    tcc_free(buf);
 }
 
 /*----------------------------------------------------------------------------*/
@@ -677,7 +698,9 @@ static int pe_write(struct pe_info *pe)
         memcpy(psh->Name, sh_name, umin(strlen(sh_name), sizeof psh->Name));
         if (pe->coffstr && strlen(sh_name) > 8) {
             /* long section name, for example ".debug_info" */
-            snprintf((char*)psh->Name, 8, "/%d", put_elf_str(pe->coffstr, sh_name));
+            char tmp[9];
+            snprintf(tmp, sizeof tmp, "/%d", put_elf_str(pe->coffstr, sh_name));
+            memcpy(psh->Name, tmp, 8);
         }
 
         psh->Characteristics = si->pe_flags;
@@ -737,9 +760,11 @@ static int pe_write(struct pe_info *pe)
             = pe->coffsym->data_offset / sizeof (struct syment);
     }
 
-    pe_fwrite(pe, &pe_header, sizeof pe_header);
+    if (pe_fwrite(pe, &pe_header, sizeof pe_header))
+        goto write_err;
     for (i = 0; i < pe->sec_count; ++i)
-        pe_fwrite(pe, &pe->sec_info[i]->ish, sizeof(IMAGE_SECTION_HEADER));
+        if (pe_fwrite(pe, &pe->sec_info[i]->ish, sizeof(IMAGE_SECTION_HEADER)))
+            goto write_err;
 
     file_offset = pe->sizeofheaders;
     for (i = 0; i < pe->sec_count; ++i) {
@@ -748,26 +773,34 @@ static int pe_write(struct pe_info *pe)
         if (!si->data_size)
             continue;
         for (s = si->sec; s; s = s->prev) {
-            pe_fpad(pe, file_offset);
-            pe_fwrite(pe, s->data, s->data_offset);
+            if (pe_fpad(pe, file_offset)
+                || pe_fwrite(pe, s->data, s->data_offset))
+                goto write_err;
             if (s->prev)
                 file_offset += s->prev->sh_addr - s->sh_addr;
         }
         file_offset = si->ish.PointerToRawData + si->ish.SizeOfRawData;
-        pe_fpad(pe, file_offset);
+        if (pe_fpad(pe, file_offset))
+            goto write_err;
     }
 
     if (pe->coffsym) {
-        pe_fwrite(pe, pe->coffsym->data, pe->coffsym->data_offset);
-        pe_fwrite(pe, pe->coffstr->data, pe->coffstr->data_offset);
+        if (pe_fwrite(pe, pe->coffsym->data, pe->coffsym->data_offset)
+            || pe_fwrite(pe, pe->coffstr->data, pe->coffstr->data_offset))
+            goto write_err;
         file_offset = pe->pos;
     }
 
     pe->sum += file_offset;
-    fseek(pe->op, offsetof(struct pe_header, opthdr.CheckSum), SEEK_SET);
-    pe_fwrite(pe, &pe->sum, sizeof (DWORD));
+    if (fseek(pe->op, offsetof(struct pe_header, opthdr.CheckSum), SEEK_SET)
+        || fwrite(&pe->sum, sizeof (DWORD), 1, pe->op) != 1)
+        goto write_err;
 
-    fclose (pe->op);
+    if (fclose(pe->op)) {
+        pe->op = NULL;
+        goto write_err;
+    }
+    pe->op = NULL;
 #ifndef _WIN32
     chmod(pe->filename, 0777);
 #endif
@@ -780,6 +813,13 @@ static int pe_write(struct pe_info *pe)
     if (s1->do_debug & 16)
         pe_create_pdb(s1, pe->filename);
     return 0;
+
+write_err:
+    if (pe->op) {
+        fclose(pe->op);
+        pe->op = NULL;
+    }
+    return tcc_error_noabort("could not write '%s': %s", pe->filename, strerror(errno));
 }
 
 /*----------------------------------------------------------------------------*/
@@ -966,7 +1006,7 @@ static void pe_build_exports(struct pe_info *pe)
     TCCState *s1 = pe->s1;
 
     FILE *op;
-    char buf[260];
+    char *buf;
     const char *dllname;
     const char *name;
 
@@ -1011,7 +1051,8 @@ static void pe_build_exports(struct pe_info *pe)
     put_elf_str(pe->thunk, dllname);
 
     /* automatically write exports to <output-filename>.def */
-    pstrcpy(buf, sizeof buf, pe->filename);
+    buf = tcc_malloc(strlen(pe->filename) + 5);
+    strcpy(buf, pe->filename);
     strcpy(tcc_fileextension(buf), ".def");
     op = fopen(buf, "wb");
     if (NULL == op) {
@@ -1021,6 +1062,7 @@ static void pe_build_exports(struct pe_info *pe)
         if (s1->verbose)
             printf("<- %s (%d symbol%s)\n", buf, sym_count, &"s"[sym_count < 2]);
     }
+    tcc_free(buf);
 
     for (ord = 0; ord < sym_count; ++ord)
     {
@@ -1048,72 +1090,80 @@ static void pe_build_exports(struct pe_info *pe)
 }
 
 /* ------------------------------------------------------------- */
+static int dword_cmp(const void *va, const void *vb)
+{
+    DWORD a = *(const DWORD *)va, b = *(const DWORD *)vb;
+    return (a > b) - (a < b);
+}
+
 static void pe_build_reloc (struct pe_info *pe)
 {
-    DWORD offset, block_ptr, sh_addr, addr;
-    int count, i;
+    DWORD offset, block_ptr, addr, *addrs = NULL;
+    int count, i, naddrs = 0, cap = 0;
     ElfW_Rel *rel, *rel_end;
-    Section *s = NULL, *sr;
+    Section *s, *sr;
     struct pe_reloc_header *hdr;
     TCCState *s1 = pe->s1;
-    int dwarf = 0, n;
 
-    sh_addr = offset = block_ptr = count = i = 0;
-    rel = rel_end = NULL;
-
-    for(;;) {
-        if (rel < rel_end) {
-            int type = ELFW(R_TYPE)(rel->r_info);
-            addr = rel->r_offset + sh_addr;
-            ++ rel;
-            if (type != REL_TYPE_DIRECT)
-                continue;
-            n = ((ElfSym *)s1->symtab->data + ELFW(R_SYM)(rel[-1].r_info))->st_shndx;
-            if (n == SHN_UNDEF) /* weak undefined symbols stay NULL */
-                continue;
-            if (dwarf) { /* don't runtime-relocate dwarf-to-dwarf */
-                if (n >= s1->dwlo && n < s1->dwhi)
-                    continue;
-            }
-            if (count == 0) { /* new block */
-                block_ptr = pe->reloc->data_offset;
-                section_ptr_add(pe->reloc, sizeof(struct pe_reloc_header));
-                offset = addr & 0xFFFFFFFF<<12;
-            }
-            if ((addr -= offset)  < (1<<12)) { /* one block spans 4k addresses */
-                WORD *wp = section_ptr_add(pe->reloc, sizeof (WORD));
-                *wp = addr | IMAGE_REL_BASED_DIR64<<12;
-                ++count;
-                continue;
-            }
-            -- rel;
-
-        } else if (s) {
+    for (i = 0; i < pe->sec_count; ++i) {
+        for (s = pe->sec_info[i]->sec; s; s = s->prev) {
+            int dwarf = s->sh_num >= s1->dwlo && s->sh_num < s1->dwhi;
             sr = s->reloc;
-            if (sr) {
-                rel = (ElfW_Rel *)sr->data;
-                rel_end = (ElfW_Rel *)(sr->data + sr->data_offset);
-                sh_addr = s->sh_addr;
-                dwarf = s->sh_num >= s1->dwlo && s->sh_num < s1->dwhi;
+            if (!sr)
+                continue;
+            rel = (ElfW_Rel *)sr->data;
+            rel_end = (ElfW_Rel *)(sr->data + sr->data_offset);
+            for (; rel < rel_end; ++rel) {
+                int n;
+                if (ELFW(R_TYPE)(rel->r_info) != REL_TYPE_DIRECT)
+                    continue;
+                n = ((ElfSym *)s1->symtab->data + ELFW(R_SYM)(rel->r_info))->st_shndx;
+                if (n == SHN_UNDEF) /* weak undefined symbols stay NULL */
+                    continue;
+                if (dwarf && n >= s1->dwlo && n < s1->dwhi) /* don't runtime-relocate dwarf-to-dwarf */
+                    continue;
+                if (naddrs == cap) {
+                    cap = cap ? cap * 2 : 64;
+                    addrs = tcc_realloc(addrs, cap * sizeof *addrs);
+                }
+                addrs[naddrs++] = rel->r_offset + s->sh_addr;
             }
-            s = s->prev;
+        }
+    }
+
+    if (naddrs > 1)
+        qsort(addrs, naddrs, sizeof *addrs, dword_cmp);
+
+    offset = block_ptr = count = 0;
+    for (i = 0; i < naddrs; ) {
+        addr = addrs[i++];
+        if (count == 0) { /* new block */
+            block_ptr = pe->reloc->data_offset;
+            section_ptr_add(pe->reloc, sizeof(struct pe_reloc_header));
+            offset = addr & ~(DWORD)0xFFF;
+        }
+        if (addr - offset < (1 << 12)) { /* one block spans 4k addresses */
+            WORD *wp = section_ptr_add(pe->reloc, sizeof(WORD));
+            *wp = (addr - offset) | IMAGE_REL_BASED_DIR64 << 12;
+            ++count;
             continue;
-
-        } else if (i < pe->sec_count) {
-            s = pe->sec_info[i]->sec, ++i;
-            continue;
-
-        } else if (!count)
-            break;
-
-        /* fill the last block and ready for a new one */
+        }
+        --i;
         if (count & 1) /* align for DWORDS */
             section_ptr_add(pe->reloc, sizeof(WORD)), ++count;
         hdr = (struct pe_reloc_header *)(pe->reloc->data + block_ptr);
-        hdr -> offset = offset - pe->imagebase;
-        hdr -> size = count * sizeof(WORD) + sizeof(struct pe_reloc_header);
+        hdr->offset = offset - pe->imagebase;
+        hdr->size = count * sizeof(WORD) + sizeof(struct pe_reloc_header);
         count = 0;
     }
+    if (count) {
+        if (count & 1)
+            section_ptr_add(pe->reloc, sizeof(WORD)), ++count;
+        hdr = (struct pe_reloc_header *)(pe->reloc->data + block_ptr);
+        hdr->offset = offset - pe->imagebase;
+        hdr->size = count * sizeof(WORD) + sizeof(struct pe_reloc_header);
+    }
+    tcc_free(addrs);
 }
 
 /* ------------------------------------------------------------- */
@@ -1142,10 +1192,15 @@ static void pe_build_tls(struct pe_info *pe, Section *s)
         s1->tls_start = s->sh_addr;
     d = (void*)(pe->thunk->data + pe->tls_dir);
     d->StartAddressOfRawData = s1->tls_start - data_section->sh_addr;
-    d->EndAddressOfRawData = s->sh_addr + s->data_offset - data_section->sh_addr;
+    if (s->sh_type != SHT_NOBITS) {
+        d->EndAddressOfRawData = s->sh_addr + s->data_offset - data_section->sh_addr;
+    } else {
+        if (0 == d->EndAddressOfRawData)
+            d->EndAddressOfRawData = d->StartAddressOfRawData;
+        d->SizeOfZeroFill += s->data_offset;
+    }
     d->AddressOfIndex = pe->tls_data;
     d->AddressOfCallBacks = pe->tls_data + PTR_SIZE;
-    d->SizeOfZeroFill = 0;
     d->Characteristics = 0;
     /* to reuse logic from linux in xxx-link.c */
     s1->tls_end = s1->tls_start;
@@ -1255,7 +1310,7 @@ static int pe_assign_addresses (struct pe_info *pe)
         si = tcc_mallocz(sizeof *si);
         dynarray_add(&pe->sec_info, &pe->sec_count, si);
 
-        strcpy(si->name, s->name);
+        si->name = s->name;
         si->cls = c;
         si->sh_addr = addr;
 
@@ -1284,7 +1339,7 @@ add_section:
         }
 
         if (s->sh_flags & SHF_TLS) {
-            strcpy(si->name, ".tls");
+            si->name = ".tls";
             pe_build_tls(pe, s);
         }
 
@@ -1313,7 +1368,7 @@ static int pe_check_symbols(struct pe_info *pe)
             struct import_symbol *is;
 
             int _imp_, n;
-            char buffer[200];
+            char *buffer = NULL;
             const char *s;
 
             n = _imp_ = 0;
@@ -1324,7 +1379,10 @@ static int pe_check_symbols(struct pe_info *pe)
                 if (n) {
                     /* second try: */
                     if (s[0] != '_') { /* try non-ansi function */
-                        buffer[0] = '_', strcpy(buffer + 1, s), s = buffer;
+                        size_t len = strlen(s);
+                        buffer = tcc_realloc(buffer, len + 2);
+                        buffer[0] = '_', memcpy(buffer + 1, s, len + 1);
+                        s = buffer;
                     } else if (0 == memcmp(s, "_imp__", 6)) { /* mingw 3.7 */
                         s += 6, _imp_ = 1;
                     } else if (0 == memcmp(s, "__imp_", 6)) { /* mingw 2.0 */
@@ -1335,6 +1393,8 @@ static int pe_check_symbols(struct pe_info *pe)
                 }
                 imp_sym = find_elf_sym(s1->dynsymtab_section, s);
             } while (0 == imp_sym && ++n < 2);
+            tcc_free(buffer);
+            buffer = NULL;
 
             //printf("pe_find_export (%d) %4x %s\n", n, imp_sym, name);
             if (0 == imp_sym)
@@ -1353,11 +1413,14 @@ static int pe_check_symbols(struct pe_info *pe)
 
                     /* add a helper symbol, will be patched later in
                        pe_build_imports */
-                    sprintf(buffer, "IAT.%s", name);
+                    size_t len = strlen(name) + 5;
+                    buffer = tcc_malloc(len);
+                    snprintf(buffer, len, "IAT.%s", name);
                     is->iat_index = put_elf_sym(
                         symtab_section, 0, sizeof(DWORD),
                         ELFW(ST_INFO)(STB_LOCAL, STT_OBJECT),
                         0, SHN_UNDEF, buffer);
+                    tcc_free(buffer);
 
                     offset = text_section->data_offset;
                     is->thk_offset = offset;
@@ -1559,17 +1622,19 @@ ST_FUNC int pe_putimport(TCCState *s1, int dllindex, const char *name, addr_t va
         );
 }
 
-static int read_mem(int fd, unsigned offset, void *buffer, unsigned len)
+static int read_mem(int fd, off_t offset, void *buffer, unsigned len)
 {
-    lseek(fd, offset, SEEK_SET);
-    return len == read(fd, buffer, len);
+    if (lseek(fd, offset, SEEK_SET) != offset)
+        return 0;
+    return (ssize_t)len == read(fd, buffer, len);
 }
 
 /* ------------------------------------------------------------- */
 
 static int get_dllexports(int fd, char **pp)
 {
-    int i, k, l, n, n0, ret;
+    int i, l, n, n0, ret;
+    unsigned k;
     char *p;
 
     IMAGE_SECTION_HEADER ish;
@@ -1579,7 +1644,7 @@ static int get_dllexports(int fd, char **pp)
     DWORD sig, ref, addr;
     DWORD *namep = NULL, p0 = 0, p1;
 
-    int pef_hdroffset, opt_hdroffset, sec_hdroffset;
+    off_t pef_hdroffset, opt_hdroffset, sec_hdroffset;
 
     n = n0 = 0;
     p = NULL;
@@ -1596,8 +1661,11 @@ static int get_dllexports(int fd, char **pp)
     opt_hdroffset = pef_hdroffset + sizeof ih;
     if (ih.Machine == 0x8664 || ih.Machine == 0xAA64) {
         IMAGE_OPTIONAL_HEADER64 oh;
-        sec_hdroffset = opt_hdroffset + sizeof oh;
-        if (!read_mem(fd, opt_hdroffset, &oh, sizeof oh))
+        memset(&oh, 0, sizeof oh);
+        sec_hdroffset = opt_hdroffset + ih.SizeOfOptionalHeader;
+        if (ih.SizeOfOptionalHeader < offsetof(IMAGE_OPTIONAL_HEADER64, DataDirectory))
+            goto the_end;
+        if (!read_mem(fd, opt_hdroffset, &oh, umin(ih.SizeOfOptionalHeader, sizeof oh)))
             goto the_end;
         if (IMAGE_DIRECTORY_ENTRY_EXPORT >= oh.NumberOfRvaAndSizes)
             goto the_end_0;
@@ -1605,6 +1673,8 @@ static int get_dllexports(int fd, char **pp)
     } else
         goto the_end;
 
+    if (!addr)
+        goto the_end_0;
     //printf("addr: %08x\n", addr);
     for (i = 0; i < ih.NumberOfSections; ++i) {
         if (!read_mem(fd, sec_hdroffset + i * sizeof ish, &ish, sizeof ish))
@@ -1620,10 +1690,14 @@ found:
         goto the_end;
     k = ied.NumberOfNames;
     if (k) {
-        namep = tcc_malloc(l = k * sizeof *namep);
-        if (!read_mem(fd, ied.AddressOfNames - ref, namep, l))
+        size_t sz;
+        if (k > (unsigned)-1 / sizeof *namep)
             goto the_end;
-        for (i = l = 0; i < k; ++i) {
+        sz = (size_t)k * sizeof *namep;
+        namep = tcc_malloc(sz);
+        if (!read_mem(fd, ied.AddressOfNames - ref, namep, sz))
+            goto the_end;
+        for (i = l = 0; (unsigned)i < k; ++i) {
             p1 = namep[i] - ref;
             if (p1 != p0)
                 lseek(fd, p0 = p1, SEEK_SET), l = 0;
@@ -1663,15 +1737,23 @@ static int pe_load_res(TCCState *s1, int fd)
     Section *rsrc_section;
     int i, n, sym_index;
     unsigned offs, base[2];
+    off_t fsize;
 
     if (!read_mem(fd, 0, &hdr, sizeof hdr))
         return -1;
     n = hdr.filehdr.NumberOfSections;
     if (hdr.filehdr.Machine != IMAGE_FILE_MACHINE || n < 1 || n > 2)
         return -1;
-    for (i = 0; i < n; ++i)
+    fsize = lseek(fd, 0, SEEK_END);
+    if (fsize < 0)
+        return -1;
+    for (i = 0; i < n; ++i) {
         if (strncmp((char*)sh[i].Name, ".rsrc", 5))
             return -1;
+        if (sh[i].SizeOfRawData > (unsigned long long)fsize
+            || sh[i].PointerToRawData > (unsigned long long)fsize - sh[i].SizeOfRawData)
+            return -1;
+    }
 
     rsrc_section = new_section(s1, ".rsrc", SHT_PROGBITS, SHF_ALLOC);
     for (i = 0; i < n; ++i) {
@@ -1732,7 +1814,7 @@ static char *get_token(char **s, char *f)
 static int pe_load_def(TCCState *s1, int fd)
 {
     int state = 0, ret = -1, dllindex = 0, ord;
-    char dllname[80], *buf, *line, *p, *x, next;
+    char dllname[260], *buf, *line, *p, *x, next;
 
     buf = tcc_load_text(fd);
     if (!buf)
@@ -1763,10 +1845,17 @@ static int pe_load_def(TCCState *s1, int fd)
         default:
             /* get ordinal and will store in sym->st_value */
             ord = 0;
-            if (next == '@') {
+            x = strchr(p, '@');
+            if (x && x > p) {
+                *x = 0;
+                ord = (int)strtol(x + 1, NULL, 10);
+            } else if (next == '@') {
                 x = get_token(&line, &next);
                 ord = (int)strtol(x + 1, &x, 10);
             }
+            x = strchr(p, '=');
+            if (x)
+                *x = 0;
             //printf("token %s ; %s : %d\n", dllname, p, ord);
             pe_putimport(s1, dllindex, p, ord);
             break;
@@ -2095,7 +2184,11 @@ ST_FUNC int pe_output_file(TCCState *s1, const char *filename)
     } else {
         /* -run */
 #ifdef TCC_IS_NATIVE
+        int i;
         pe.thunk = data_section;
+        for (i = 1; i < s1->nb_sections; ++i)
+            if ((s1->sections[i]->sh_flags & SHF_TLS) && 0 == pe.tls_size)
+                pe_build_tls(&pe, NULL);
         pe_build_imports(&pe);
         s1->run_main = pe.start_symbol;
         s1->uw_pdata = find_section(s1, ".pdata");
