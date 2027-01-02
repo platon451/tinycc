@@ -19,6 +19,9 @@ d == 2.5 && d3 == 1.5: ok
 __atomic_compare_exchange(&d, &d2, &d3, 0, 5, 5) && d == 1.5: ok
 s3.a == 3 && s3.b == 4: ok
 r[0] == 5 && r[1] == 5 && r[2] == 5 && i == 6: ok
+_Alignof(struct S) == 4 && sizeof(struct A) == 16: ok
+_Alignof(__typeof__(c4)) == 4: ok
+n == 2: ok
 __builtin_memset(a, 'x', 8) == a && a[7] == 'x': ok
 __builtin_memcpy(b, a, 8) == b && !__builtin_memcmp(a, b, 8): ok
 __builtin_memmove(b + 1, b, 7) == b + 1 && b[1] == 'y': ok

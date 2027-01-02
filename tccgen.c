@@ -3279,6 +3279,9 @@ ST_FUNC int type_size(CType *type, int *a)
         /* struct/union */
         s = type->ref;
         *a = s->r;
+        /* atomic instructions need natural alignment */
+        if ((type->t & VT_ATOMIC) && s->c > *a && s->c <= 8 && !(s->c & (s->c - 1)))
+            *a = s->c;
         return s->c;
     } else if (bt == VT_PTR) {
         if (type->t & VT_ARRAY) {

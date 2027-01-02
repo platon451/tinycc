@@ -74,6 +74,23 @@ static void test_atomic_generic(void)
     CHECK(r[0] == 5 && r[1] == 5 && r[2] == 5 && i == 6);
 }
 
+static void test_atomic_struct(void)
+{
+    struct A { char c; _Atomic struct S s; } a[2];
+    struct S s = { 1, 2 }, s2;
+    _Atomic struct { char c[4]; } c4;
+    int i, n = 0;
+
+    CHECK(_Alignof(struct S) == 4 && sizeof(struct A) == 16);
+    CHECK(_Alignof(__typeof__(c4)) == 4);
+    for (i = 0; i < 2; i++) {
+        __atomic_store((struct S *)&a[i].s, &s, __ATOMIC_SEQ_CST);
+        __atomic_load((struct S *)&a[i].s, &s2, __ATOMIC_SEQ_CST);
+        n += s2.a == 1 && s2.b == 2;
+    }
+    CHECK(n == 2);
+}
+
 static void test_mem(void)
 {
     char a[8], b[8];
@@ -96,6 +113,7 @@ int main(void)
 {
     test_atomic_n();
     test_atomic_generic();
+    test_atomic_struct();
     test_mem();
     return 0;
 }
