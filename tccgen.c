@@ -9453,6 +9453,8 @@ static int decl(int l)
                     if ((type.t & VT_BTYPE) == VT_FUNC) {
                         /* external function definition */
                         /* specific case for func_call attribute */
+                        /* copy, since the type may belong to a typedef */
+                        type.ref = sym_copy(type.ref, local_stack ? &local_stack : &global_stack);
                         merge_funcattr(&type.ref->f, &ad.f);
                     } else if (!(type.t & VT_ARRAY)) {
                         /* not lvalue if array */
