@@ -3449,6 +3449,23 @@ static int *macro_va_opt(Sym **nested_list, const int **pp, Sym *args)
 
 static int *macro_twosharps(const int *ptr0);
 
+/* append tokenized array up to sentinel 'end' */
+static void tok_str_append(TokenString *s, const int *src, int end)
+{
+    const int *p = src;
+    int t, n;
+    CValue cv;
+    while (*p != end)
+        TOK_GET(&t, &p, &cv);
+    n = p - src;
+    if (n) {
+        if (s->len + n >= s->allocated_len)
+            tok_str_realloc(s, s->len + n + 1);
+        memcpy(s->str + s->len, src, n * sizeof(int));
+        s->len += n;
+    }
+}
+
 static int *macro_arg_subst(Sym **nested_list, const int *macro_str, Sym *args)
 {
     int t, t0, t1, t2, n, *opt;
@@ -3511,10 +3528,7 @@ static int *macro_arg_subst(Sym **nested_list, const int *macro_str, Sym *args)
             tok_str_free_str(opt);
         } else if (t == TOK___VA_OPT__ && macro_va_arg(args)) {
             opt = macro_va_opt(nested_list, &macro_str, args);
-            for (st = opt; *st; ) {
-                TOK_GET(&t2, &st, &cval);
-                tok_str_add2(&str, t2, &cval);
-            }
+            tok_str_append(&str, opt, 0);
             if (!*opt) {
                 for (n = 0; macro_str[n] == ' '; )
                     ++n;
@@ -3554,10 +3568,7 @@ static int *macro_arg_subst(Sym **nested_list, const int *macro_str, Sym *args)
             add_var:
                     st = macro_arg_expand(nested_list, s);
                 }
-                while (*st != TOK_EOF) {
-                    TOK_GET(&t2, &st, &cval);
-                    tok_str_add2(&str, t2, &cval);
-                }
+                tok_str_append(&str, st, TOK_EOF);
             } else {
                 tok_str_add(&str, t);
             }
