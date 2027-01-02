@@ -699,8 +699,9 @@ static int pe_write(struct pe_info *pe)
         if (pe->coffstr && strlen(sh_name) > 8) {
             /* long section name, for example ".debug_info" */
             char tmp[9];
-            snprintf(tmp, sizeof tmp, "/%d", put_elf_str(pe->coffstr, sh_name));
-            memcpy(psh->Name, tmp, 8);
+            int n = snprintf(tmp, sizeof tmp, "/%d", put_elf_str(pe->coffstr, sh_name));
+            memset(psh->Name, 0, sizeof psh->Name);
+            memcpy(psh->Name, tmp, umin(n, sizeof psh->Name));
         }
 
         psh->Characteristics = si->pe_flags;
