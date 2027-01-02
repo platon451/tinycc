@@ -7,11 +7,7 @@
 #define _PSAPI_H_
 #include <_mingw_unicode.h>
 #ifndef PSAPI_VERSION
-#if NTDDI_VERSION >= NTDDI_WIN7
 #define PSAPI_VERSION 2
-#else
-#define PSAPI_VERSION 1
-#endif
 #endif
 #if PSAPI_VERSION > 1
 #define EnumProcesses K32EnumProcesses

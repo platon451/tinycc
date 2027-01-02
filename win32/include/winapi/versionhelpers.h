@@ -5,7 +5,6 @@
 #ifndef _INC_VERSIONHELPERS
 #define _INC_VERSIONHELPERS
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP) && !defined(__WIDL__)
 #define VERSIONHELPERAPI FORCEINLINE BOOL
 VERSIONHELPERAPI IsWindowsVersionOrGreater(WORD major, WORD minor, WORD servpack)
 {
@@ -59,5 +58,4 @@ VERSIONHELPERAPI IsWindowsServer(void) {
 OSVERSIONINFOEXW vi = {sizeof(vi),0,0,0,0,{0},0,0,0,VER_NT_WORKSTATION};
 return !VerifyVersionInfoW(&vi, VER_PRODUCT_TYPE, VerSetConditionMask(0, VER_PRODUCT_TYPE, VER_EQUAL));
 }
-#endif
 #endif

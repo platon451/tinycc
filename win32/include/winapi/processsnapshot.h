@@ -253,8 +253,6 @@ void *(WINAPI *AllocRoutine)(void *context, DWORD size);
 void (WINAPI *FreeRoutine)(void *context, void *address);
 } PSS_ALLOCATOR;
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
-#if (NTDDI_VERSION >= NTDDI_WIN8)
 STDAPI_(DWORD) PssCaptureSnapshot(HANDLE ProcessHandle, PSS_CAPTURE_FLAGS CaptureFlags, DWORD ThreadContextFlags, HPSS *SnapshotHandle);
 STDAPI_(DWORD) PssFreeSnapshot(HANDLE ProcessHandle, HPSS SnapshotHandle);
 STDAPI_(DWORD) PssQuerySnapshot(HPSS SnapshotHandle, PSS_QUERY_INFORMATION_CLASS InformationClass, void *Buffer, DWORD BufferLength);
@@ -265,6 +263,4 @@ STDAPI_(DWORD) PssWalkMarkerFree(HPSSWALK WalkMarkerHandle);
 STDAPI_(DWORD) PssWalkMarkerGetPosition(HPSSWALK WalkMarkerHandle, ULONG_PTR *Position);
 STDAPI_(DWORD) PssWalkMarkerSetPosition(HPSSWALK WalkMarkerHandle, ULONG_PTR Position);
 STDAPI_(DWORD) PssWalkMarkerSeekToBeginning(HPSSWALK WalkMarkerHandle);
-#endif
-#endif
 #endif

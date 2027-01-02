@@ -210,7 +210,6 @@ RPC_BINDING_HANDLE Binding,
 RPC_NOTIFICATIONS Notification,
 unsigned __LONG32 *NotificationsQueued
 );
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct tagRPC_CALL_LOCAL_ADDRESS_V1_A {
 unsigned int Version;
 void *Buffer;
@@ -274,7 +273,6 @@ RPC_ERROR_ENUM_HANDLE *EnumHandle,
 ULONG Options,
 HWND ParentWindow
 );
-#endif
 #ifdef __RPC_WIN64__
 #include <poppack.h>
 #endif

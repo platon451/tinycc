@@ -6,11 +6,6 @@
 #ifndef _WS2TCPIP_H_
 #define _WS2TCPIP_H_
 #include <_mingw_unicode.h>
-#ifdef __LP64__
-#pragma push_macro("u_long")
-#undef u_long
-#define u_long __ms_u_long
-#endif
 #include <winsock2.h>
 #include <ws2ipdef.h>
 #include <psdk_inc/_ip_mreq1.h>
@@ -23,11 +18,9 @@
 #define SIOCGIPMSFILTER SIO_GET_MULTICAST_FILTER
 #define SIOCSMSFILTER _IOW('t',126,u_long)
 #define SIOCGMSFILTER _IOW('t',127 | IOC_IN,u_long)
-#if NTDDI_VERSION >= NTDDI_VISTASP1
 #define IDEAL_SEND_BACKLOG_IOCTLS
 #define SIO_IDEAL_SEND_BACKLOG_QUERY _IOR('t',123,u_long)
 #define SIO_IDEAL_SEND_BACKLOG_CHANGE _IO('t',122)
-#endif
 #define UDP_NOCHECKSUM 1
 #define UDP_CHECKSUM_COVERAGE 20
 #include <ws2ipdef.h>
@@ -153,7 +146,6 @@ typedef ADDRINFOA ADDRINFO,*LPADDRINFO;
 #define AI_PASSIVE 0x00000001
 #define AI_CANONNAME 0x00000002
 #define AI_NUMERICHOST 0x00000004
-#if (_WIN32_WINNT >= 0x0600)
 #define AI_NUMERICSERV 0x00000008
 #define AI_ALL 0x00000100
 #define AI_ADDRCONFIG 0x00000400
@@ -161,14 +153,9 @@ typedef ADDRINFOA ADDRINFO,*LPADDRINFO;
 #define AI_NON_AUTHORITATIVE 0x00004000
 #define AI_SECURE 0x00008000
 #define AI_RETURN_PREFERRED_NAMES 0x00010000
-#endif
-#if (_WIN32_WINNT >= 0x0601)
 #define AI_FQDN 0x00020000
 #define AI_FILESERVER 0x00040000
-#endif
-#if (_WIN32_WINNT >= 0x0602)
 #define AI_DISABLE_IDN_ENCODING 0x00080000
-#endif
 #define GetAddrInfo __MINGW_NAME_AW(GetAddrInfo)
 WINSOCK_API_LINKAGE int WSAAPI getaddrinfo(const char *nodename,const char *servname,const struct addrinfo *hints,struct addrinfo **res);
 WINSOCK_API_LINKAGE int WSAAPI GetAddrInfoW(PCWSTR pNodeName,PCWSTR pServiceName,const ADDRINFOW *pHints,PADDRINFOW *ppResult);
@@ -214,7 +201,6 @@ WCHAR *gai_strerrorW(int);
 #define NI_NUMERICSERV 0x08
 #define NI_DGRAM 0x10
 #include <mstcpip.h>
-#if (_WIN32_WINNT >= 0x0600)
 #define ADDRINFOEX __MINGW_NAME_AW(ADDRINFOEX)
 #define PADDRINFOEX __MINGW_NAME_AW(PADDRINFOEX)
 #define GetAddrInfoEx __MINGW_NAME_AW(GetAddrInfoEx)
@@ -340,8 +326,4 @@ WINSOCK_API_LINKAGE LPCSTR WSAAPI InetNtopA(INT Family, LPCVOID pAddr, LPSTR pSt
 WINSOCK_API_LINKAGE INT WSAAPI InetPtonW(INT Family, LPCWSTR pStringBuf, PVOID pAddr);
 WINSOCK_API_LINKAGE INT WSAAPI InetPtonA(INT Family, LPCSTR pStringBuf, PVOID pAddr);
 #define InetPton __MINGW_NAME_AW(InetPton)
-#endif
-#ifdef __LP64__
-#pragma pop_macro("u_long")
-#endif
 #endif

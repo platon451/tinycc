@@ -164,7 +164,6 @@ typedef interface IDataObjectAsyncCapability IDataObjectAsyncCapability;
 #endif
 #include <ocidl.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __DShellFolderViewEvents_FWD_DEFINED__
 #define __DShellFolderViewEvents_FWD_DEFINED__
 typedef interface DShellFolderViewEvents DShellFolderViewEvents;
@@ -239,7 +238,6 @@ interface IFolderViewOC {
 CONST_VTBL IFolderViewOCVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IFolderViewOC_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IFolderViewOC_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IFolderViewOC_Release(This) (This)->lpVtbl->Release(This)
@@ -248,32 +246,6 @@ CONST_VTBL IFolderViewOCVtbl* lpVtbl;
 #define IFolderViewOC_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define IFolderViewOC_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
 #define IFolderViewOC_SetFolderView(This,pdisp) (This)->lpVtbl->SetFolderView(This,pdisp)
-#else
-static inline HRESULT IFolderViewOC_QueryInterface(IFolderViewOC* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IFolderViewOC_AddRef(IFolderViewOC* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IFolderViewOC_Release(IFolderViewOC* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IFolderViewOC_GetTypeInfoCount(IFolderViewOC* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IFolderViewOC_GetTypeInfo(IFolderViewOC* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IFolderViewOC_GetIDsOfNames(IFolderViewOC* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IFolderViewOC_Invoke(IFolderViewOC* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IFolderViewOC_SetFolderView(IFolderViewOC* This,IDispatch *pdisp) {
-return This->lpVtbl->SetFolderView(This,pdisp);
-}
-#endif
 #endif
 #endif
 #ifndef __DShellFolderViewEvents_DISPINTERFACE_DEFINED__
@@ -320,7 +292,6 @@ interface DShellFolderViewEvents {
 CONST_VTBL DShellFolderViewEventsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define DShellFolderViewEvents_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define DShellFolderViewEvents_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define DShellFolderViewEvents_Release(This) (This)->lpVtbl->Release(This)
@@ -328,29 +299,6 @@ CONST_VTBL DShellFolderViewEventsVtbl* lpVtbl;
 #define DShellFolderViewEvents_GetTypeInfo(This,iTInfo,lcid,ppTInfo) (This)->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo)
 #define DShellFolderViewEvents_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define DShellFolderViewEvents_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
-#else
-static inline HRESULT DShellFolderViewEvents_QueryInterface(DShellFolderViewEvents* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG DShellFolderViewEvents_AddRef(DShellFolderViewEvents* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG DShellFolderViewEvents_Release(DShellFolderViewEvents* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT DShellFolderViewEvents_GetTypeInfoCount(DShellFolderViewEvents* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT DShellFolderViewEvents_GetTypeInfo(DShellFolderViewEvents* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT DShellFolderViewEvents_GetIDsOfNames(DShellFolderViewEvents* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT DShellFolderViewEvents_Invoke(DShellFolderViewEvents* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_ShellFolderViewOC, 0x9ba05971, 0xf6a8, 0x11cf, 0xa4,0x42, 0x00,0xa0,0xc9,0x0a,0x8f,0x39);
@@ -404,7 +352,6 @@ interface DFConstraint {
 CONST_VTBL DFConstraintVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define DFConstraint_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define DFConstraint_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define DFConstraint_Release(This) (This)->lpVtbl->Release(This)
@@ -414,35 +361,6 @@ CONST_VTBL DFConstraintVtbl* lpVtbl;
 #define DFConstraint_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
 #define DFConstraint_get_Name(This,pbs) (This)->lpVtbl->get_Name(This,pbs)
 #define DFConstraint_get_Value(This,pv) (This)->lpVtbl->get_Value(This,pv)
-#else
-static inline HRESULT DFConstraint_QueryInterface(DFConstraint* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG DFConstraint_AddRef(DFConstraint* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG DFConstraint_Release(DFConstraint* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT DFConstraint_GetTypeInfoCount(DFConstraint* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT DFConstraint_GetTypeInfo(DFConstraint* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT DFConstraint_GetIDsOfNames(DFConstraint* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT DFConstraint_Invoke(DFConstraint* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT DFConstraint_get_Name(DFConstraint* This,BSTR *pbs) {
-return This->lpVtbl->get_Name(This,pbs);
-}
-static inline HRESULT DFConstraint_get_Value(DFConstraint* This,VARIANT *pv) {
-return This->lpVtbl->get_Value(This,pv);
-}
-#endif
 #endif
 #endif
 #ifndef __Folder_INTERFACE_DEFINED__
@@ -525,7 +443,6 @@ interface Folder {
 CONST_VTBL FolderVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define Folder_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define Folder_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define Folder_Release(This) (This)->lpVtbl->Release(This)
@@ -543,59 +460,6 @@ CONST_VTBL FolderVtbl* lpVtbl;
 #define Folder_MoveHere(This,vItem,vOptions) (This)->lpVtbl->MoveHere(This,vItem,vOptions)
 #define Folder_CopyHere(This,vItem,vOptions) (This)->lpVtbl->CopyHere(This,vItem,vOptions)
 #define Folder_GetDetailsOf(This,vItem,iColumn,pbs) (This)->lpVtbl->GetDetailsOf(This,vItem,iColumn,pbs)
-#else
-static inline HRESULT Folder_QueryInterface(Folder* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG Folder_AddRef(Folder* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG Folder_Release(Folder* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT Folder_GetTypeInfoCount(Folder* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT Folder_GetTypeInfo(Folder* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT Folder_GetIDsOfNames(Folder* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT Folder_Invoke(Folder* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT Folder_get_Title(Folder* This,BSTR *pbs) {
-return This->lpVtbl->get_Title(This,pbs);
-}
-static inline HRESULT Folder_get_Application(Folder* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT Folder_get_Parent(Folder* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT Folder_get_ParentFolder(Folder* This,Folder **ppsf) {
-return This->lpVtbl->get_ParentFolder(This,ppsf);
-}
-static inline HRESULT Folder_Items(Folder* This,FolderItems **ppid) {
-return This->lpVtbl->Items(This,ppid);
-}
-static inline HRESULT Folder_ParseName(Folder* This,BSTR bName,FolderItem **ppid) {
-return This->lpVtbl->ParseName(This,bName,ppid);
-}
-static inline HRESULT Folder_NewFolder(Folder* This,BSTR bName,VARIANT vOptions) {
-return This->lpVtbl->NewFolder(This,bName,vOptions);
-}
-static inline HRESULT Folder_MoveHere(Folder* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->MoveHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder_CopyHere(Folder* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->CopyHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder_GetDetailsOf(Folder* This,VARIANT vItem,int iColumn,BSTR *pbs) {
-return This->lpVtbl->GetDetailsOf(This,vItem,iColumn,pbs);
-}
-#endif
 #endif
 #endif
 #ifndef __Folder2_INTERFACE_DEFINED__
@@ -691,7 +555,6 @@ interface Folder2 {
 CONST_VTBL Folder2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define Folder2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define Folder2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define Folder2_Release(This) (This)->lpVtbl->Release(This)
@@ -714,74 +577,6 @@ CONST_VTBL Folder2Vtbl* lpVtbl;
 #define Folder2_Synchronize(This) (This)->lpVtbl->Synchronize(This)
 #define Folder2_get_HaveToShowWebViewBarricade(This,pbHaveToShowWebViewBarricade) (This)->lpVtbl->get_HaveToShowWebViewBarricade(This,pbHaveToShowWebViewBarricade)
 #define Folder2_DismissedWebViewBarricade(This) (This)->lpVtbl->DismissedWebViewBarricade(This)
-#else
-static inline HRESULT Folder2_QueryInterface(Folder2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG Folder2_AddRef(Folder2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG Folder2_Release(Folder2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT Folder2_GetTypeInfoCount(Folder2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT Folder2_GetTypeInfo(Folder2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT Folder2_GetIDsOfNames(Folder2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT Folder2_Invoke(Folder2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT Folder2_get_Title(Folder2* This,BSTR *pbs) {
-return This->lpVtbl->get_Title(This,pbs);
-}
-static inline HRESULT Folder2_get_Application(Folder2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT Folder2_get_Parent(Folder2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT Folder2_get_ParentFolder(Folder2* This,Folder **ppsf) {
-return This->lpVtbl->get_ParentFolder(This,ppsf);
-}
-static inline HRESULT Folder2_Items(Folder2* This,FolderItems **ppid) {
-return This->lpVtbl->Items(This,ppid);
-}
-static inline HRESULT Folder2_ParseName(Folder2* This,BSTR bName,FolderItem **ppid) {
-return This->lpVtbl->ParseName(This,bName,ppid);
-}
-static inline HRESULT Folder2_NewFolder(Folder2* This,BSTR bName,VARIANT vOptions) {
-return This->lpVtbl->NewFolder(This,bName,vOptions);
-}
-static inline HRESULT Folder2_MoveHere(Folder2* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->MoveHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder2_CopyHere(Folder2* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->CopyHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder2_GetDetailsOf(Folder2* This,VARIANT vItem,int iColumn,BSTR *pbs) {
-return This->lpVtbl->GetDetailsOf(This,vItem,iColumn,pbs);
-}
-static inline HRESULT Folder2_get_Self(Folder2* This,FolderItem **ppfi) {
-return This->lpVtbl->get_Self(This,ppfi);
-}
-static inline HRESULT Folder2_get_OfflineStatus(Folder2* This,LONG *pul) {
-return This->lpVtbl->get_OfflineStatus(This,pul);
-}
-static inline HRESULT Folder2_Synchronize(Folder2* This) {
-return This->lpVtbl->Synchronize(This);
-}
-static inline HRESULT Folder2_get_HaveToShowWebViewBarricade(Folder2* This,VARIANT_BOOL *pbHaveToShowWebViewBarricade) {
-return This->lpVtbl->get_HaveToShowWebViewBarricade(This,pbHaveToShowWebViewBarricade);
-}
-static inline HRESULT Folder2_DismissedWebViewBarricade(Folder2* This) {
-return This->lpVtbl->DismissedWebViewBarricade(This);
-}
-#endif
 #endif
 #endif
 typedef enum OfflineFolderStatus {
@@ -890,7 +685,6 @@ interface Folder3 {
 CONST_VTBL Folder3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define Folder3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define Folder3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define Folder3_Release(This) (This)->lpVtbl->Release(This)
@@ -915,80 +709,6 @@ CONST_VTBL Folder3Vtbl* lpVtbl;
 #define Folder3_DismissedWebViewBarricade(This) (This)->lpVtbl->DismissedWebViewBarricade(This)
 #define Folder3_get_ShowWebViewBarricade(This,pbShowWebViewBarricade) (This)->lpVtbl->get_ShowWebViewBarricade(This,pbShowWebViewBarricade)
 #define Folder3_put_ShowWebViewBarricade(This,bShowWebViewBarricade) (This)->lpVtbl->put_ShowWebViewBarricade(This,bShowWebViewBarricade)
-#else
-static inline HRESULT Folder3_QueryInterface(Folder3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG Folder3_AddRef(Folder3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG Folder3_Release(Folder3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT Folder3_GetTypeInfoCount(Folder3* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT Folder3_GetTypeInfo(Folder3* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT Folder3_GetIDsOfNames(Folder3* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT Folder3_Invoke(Folder3* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT Folder3_get_Title(Folder3* This,BSTR *pbs) {
-return This->lpVtbl->get_Title(This,pbs);
-}
-static inline HRESULT Folder3_get_Application(Folder3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT Folder3_get_Parent(Folder3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT Folder3_get_ParentFolder(Folder3* This,Folder **ppsf) {
-return This->lpVtbl->get_ParentFolder(This,ppsf);
-}
-static inline HRESULT Folder3_Items(Folder3* This,FolderItems **ppid) {
-return This->lpVtbl->Items(This,ppid);
-}
-static inline HRESULT Folder3_ParseName(Folder3* This,BSTR bName,FolderItem **ppid) {
-return This->lpVtbl->ParseName(This,bName,ppid);
-}
-static inline HRESULT Folder3_NewFolder(Folder3* This,BSTR bName,VARIANT vOptions) {
-return This->lpVtbl->NewFolder(This,bName,vOptions);
-}
-static inline HRESULT Folder3_MoveHere(Folder3* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->MoveHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder3_CopyHere(Folder3* This,VARIANT vItem,VARIANT vOptions) {
-return This->lpVtbl->CopyHere(This,vItem,vOptions);
-}
-static inline HRESULT Folder3_GetDetailsOf(Folder3* This,VARIANT vItem,int iColumn,BSTR *pbs) {
-return This->lpVtbl->GetDetailsOf(This,vItem,iColumn,pbs);
-}
-static inline HRESULT Folder3_get_Self(Folder3* This,FolderItem **ppfi) {
-return This->lpVtbl->get_Self(This,ppfi);
-}
-static inline HRESULT Folder3_get_OfflineStatus(Folder3* This,LONG *pul) {
-return This->lpVtbl->get_OfflineStatus(This,pul);
-}
-static inline HRESULT Folder3_Synchronize(Folder3* This) {
-return This->lpVtbl->Synchronize(This);
-}
-static inline HRESULT Folder3_get_HaveToShowWebViewBarricade(Folder3* This,VARIANT_BOOL *pbHaveToShowWebViewBarricade) {
-return This->lpVtbl->get_HaveToShowWebViewBarricade(This,pbHaveToShowWebViewBarricade);
-}
-static inline HRESULT Folder3_DismissedWebViewBarricade(Folder3* This) {
-return This->lpVtbl->DismissedWebViewBarricade(This);
-}
-static inline HRESULT Folder3_get_ShowWebViewBarricade(Folder3* This,VARIANT_BOOL *pbShowWebViewBarricade) {
-return This->lpVtbl->get_ShowWebViewBarricade(This,pbShowWebViewBarricade);
-}
-static inline HRESULT Folder3_put_ShowWebViewBarricade(Folder3* This,VARIANT_BOOL bShowWebViewBarricade) {
-return This->lpVtbl->put_ShowWebViewBarricade(This,bShowWebViewBarricade);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItem_INTERFACE_DEFINED__
@@ -1087,7 +807,6 @@ interface FolderItem {
 CONST_VTBL FolderItemVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItem_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItem_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItem_Release(This) (This)->lpVtbl->Release(This)
@@ -1112,80 +831,6 @@ CONST_VTBL FolderItemVtbl* lpVtbl;
 #define FolderItem_get_Type(This,pbs) (This)->lpVtbl->get_Type(This,pbs)
 #define FolderItem_Verbs(This,ppfic) (This)->lpVtbl->Verbs(This,ppfic)
 #define FolderItem_InvokeVerb(This,vVerb) (This)->lpVtbl->InvokeVerb(This,vVerb)
-#else
-static inline HRESULT FolderItem_QueryInterface(FolderItem* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItem_AddRef(FolderItem* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItem_Release(FolderItem* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItem_GetTypeInfoCount(FolderItem* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItem_GetTypeInfo(FolderItem* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItem_GetIDsOfNames(FolderItem* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItem_Invoke(FolderItem* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItem_get_Application(FolderItem* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItem_get_Parent(FolderItem* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItem_get_Name(FolderItem* This,BSTR *pbs) {
-return This->lpVtbl->get_Name(This,pbs);
-}
-static inline HRESULT FolderItem_put_Name(FolderItem* This,BSTR bs) {
-return This->lpVtbl->put_Name(This,bs);
-}
-static inline HRESULT FolderItem_get_Path(FolderItem* This,BSTR *pbs) {
-return This->lpVtbl->get_Path(This,pbs);
-}
-static inline HRESULT FolderItem_get_GetLink(FolderItem* This,IDispatch **ppid) {
-return This->lpVtbl->get_GetLink(This,ppid);
-}
-static inline HRESULT FolderItem_get_GetFolder(FolderItem* This,IDispatch **ppid) {
-return This->lpVtbl->get_GetFolder(This,ppid);
-}
-static inline HRESULT FolderItem_get_IsLink(FolderItem* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsLink(This,pb);
-}
-static inline HRESULT FolderItem_get_IsFolder(FolderItem* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsFolder(This,pb);
-}
-static inline HRESULT FolderItem_get_IsFileSystem(FolderItem* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsFileSystem(This,pb);
-}
-static inline HRESULT FolderItem_get_IsBrowsable(FolderItem* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsBrowsable(This,pb);
-}
-static inline HRESULT FolderItem_get_ModifyDate(FolderItem* This,DATE *pdt) {
-return This->lpVtbl->get_ModifyDate(This,pdt);
-}
-static inline HRESULT FolderItem_put_ModifyDate(FolderItem* This,DATE dt) {
-return This->lpVtbl->put_ModifyDate(This,dt);
-}
-static inline HRESULT FolderItem_get_Size(FolderItem* This,LONG *pul) {
-return This->lpVtbl->get_Size(This,pul);
-}
-static inline HRESULT FolderItem_get_Type(FolderItem* This,BSTR *pbs) {
-return This->lpVtbl->get_Type(This,pbs);
-}
-static inline HRESULT FolderItem_Verbs(FolderItem* This,FolderItemVerbs **ppfic) {
-return This->lpVtbl->Verbs(This,ppfic);
-}
-static inline HRESULT FolderItem_InvokeVerb(FolderItem* This,VARIANT vVerb) {
-return This->lpVtbl->InvokeVerb(This,vVerb);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItem2_INTERFACE_DEFINED__
@@ -1291,7 +936,6 @@ interface FolderItem2 {
 CONST_VTBL FolderItem2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItem2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItem2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItem2_Release(This) (This)->lpVtbl->Release(This)
@@ -1318,86 +962,6 @@ CONST_VTBL FolderItem2Vtbl* lpVtbl;
 #define FolderItem2_InvokeVerb(This,vVerb) (This)->lpVtbl->InvokeVerb(This,vVerb)
 #define FolderItem2_InvokeVerbEx(This,vVerb,vArgs) (This)->lpVtbl->InvokeVerbEx(This,vVerb,vArgs)
 #define FolderItem2_ExtendedProperty(This,bstrPropName,pvRet) (This)->lpVtbl->ExtendedProperty(This,bstrPropName,pvRet)
-#else
-static inline HRESULT FolderItem2_QueryInterface(FolderItem2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItem2_AddRef(FolderItem2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItem2_Release(FolderItem2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItem2_GetTypeInfoCount(FolderItem2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItem2_GetTypeInfo(FolderItem2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItem2_GetIDsOfNames(FolderItem2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItem2_Invoke(FolderItem2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItem2_get_Application(FolderItem2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItem2_get_Parent(FolderItem2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItem2_get_Name(FolderItem2* This,BSTR *pbs) {
-return This->lpVtbl->get_Name(This,pbs);
-}
-static inline HRESULT FolderItem2_put_Name(FolderItem2* This,BSTR bs) {
-return This->lpVtbl->put_Name(This,bs);
-}
-static inline HRESULT FolderItem2_get_Path(FolderItem2* This,BSTR *pbs) {
-return This->lpVtbl->get_Path(This,pbs);
-}
-static inline HRESULT FolderItem2_get_GetLink(FolderItem2* This,IDispatch **ppid) {
-return This->lpVtbl->get_GetLink(This,ppid);
-}
-static inline HRESULT FolderItem2_get_GetFolder(FolderItem2* This,IDispatch **ppid) {
-return This->lpVtbl->get_GetFolder(This,ppid);
-}
-static inline HRESULT FolderItem2_get_IsLink(FolderItem2* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsLink(This,pb);
-}
-static inline HRESULT FolderItem2_get_IsFolder(FolderItem2* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsFolder(This,pb);
-}
-static inline HRESULT FolderItem2_get_IsFileSystem(FolderItem2* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsFileSystem(This,pb);
-}
-static inline HRESULT FolderItem2_get_IsBrowsable(FolderItem2* This,VARIANT_BOOL *pb) {
-return This->lpVtbl->get_IsBrowsable(This,pb);
-}
-static inline HRESULT FolderItem2_get_ModifyDate(FolderItem2* This,DATE *pdt) {
-return This->lpVtbl->get_ModifyDate(This,pdt);
-}
-static inline HRESULT FolderItem2_put_ModifyDate(FolderItem2* This,DATE dt) {
-return This->lpVtbl->put_ModifyDate(This,dt);
-}
-static inline HRESULT FolderItem2_get_Size(FolderItem2* This,LONG *pul) {
-return This->lpVtbl->get_Size(This,pul);
-}
-static inline HRESULT FolderItem2_get_Type(FolderItem2* This,BSTR *pbs) {
-return This->lpVtbl->get_Type(This,pbs);
-}
-static inline HRESULT FolderItem2_Verbs(FolderItem2* This,FolderItemVerbs **ppfic) {
-return This->lpVtbl->Verbs(This,ppfic);
-}
-static inline HRESULT FolderItem2_InvokeVerb(FolderItem2* This,VARIANT vVerb) {
-return This->lpVtbl->InvokeVerb(This,vVerb);
-}
-static inline HRESULT FolderItem2_InvokeVerbEx(FolderItem2* This,VARIANT vVerb,VARIANT vArgs) {
-return This->lpVtbl->InvokeVerbEx(This,vVerb,vArgs);
-}
-static inline HRESULT FolderItem2_ExtendedProperty(FolderItem2* This,BSTR bstrPropName,VARIANT *pvRet) {
-return This->lpVtbl->ExtendedProperty(This,bstrPropName,pvRet);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_ShellFolderItem, 0x2fe352ea, 0xfd1f, 0x11d2, 0xb1,0xf4, 0x00,0xc0,0x4f,0x8e,0xeb,0x3e);
@@ -1461,7 +1025,6 @@ interface FolderItems {
 CONST_VTBL FolderItemsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItems_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItems_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItems_Release(This) (This)->lpVtbl->Release(This)
@@ -1474,44 +1037,6 @@ CONST_VTBL FolderItemsVtbl* lpVtbl;
 #define FolderItems_get_Parent(This,ppid) (This)->lpVtbl->get_Parent(This,ppid)
 #define FolderItems_Item(This,index,ppid) (This)->lpVtbl->Item(This,index,ppid)
 #define FolderItems__NewEnum(This,ppunk) (This)->lpVtbl->_NewEnum(This,ppunk)
-#else
-static inline HRESULT FolderItems_QueryInterface(FolderItems* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItems_AddRef(FolderItems* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItems_Release(FolderItems* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItems_GetTypeInfoCount(FolderItems* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItems_GetTypeInfo(FolderItems* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItems_GetIDsOfNames(FolderItems* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItems_Invoke(FolderItems* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItems_get_Count(FolderItems* This,LONG *plCount) {
-return This->lpVtbl->get_Count(This,plCount);
-}
-static inline HRESULT FolderItems_get_Application(FolderItems* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItems_get_Parent(FolderItems* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItems_Item(FolderItems* This,VARIANT index,FolderItem **ppid) {
-return This->lpVtbl->Item(This,index,ppid);
-}
-static inline HRESULT FolderItems__NewEnum(FolderItems* This,IUnknown **ppunk) {
-return This->lpVtbl->_NewEnum(This,ppunk);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItems2_INTERFACE_DEFINED__
@@ -1578,7 +1103,6 @@ interface FolderItems2 {
 CONST_VTBL FolderItems2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItems2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItems2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItems2_Release(This) (This)->lpVtbl->Release(This)
@@ -1592,47 +1116,6 @@ CONST_VTBL FolderItems2Vtbl* lpVtbl;
 #define FolderItems2_Item(This,index,ppid) (This)->lpVtbl->Item(This,index,ppid)
 #define FolderItems2__NewEnum(This,ppunk) (This)->lpVtbl->_NewEnum(This,ppunk)
 #define FolderItems2_InvokeVerbEx(This,vVerb,vArgs) (This)->lpVtbl->InvokeVerbEx(This,vVerb,vArgs)
-#else
-static inline HRESULT FolderItems2_QueryInterface(FolderItems2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItems2_AddRef(FolderItems2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItems2_Release(FolderItems2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItems2_GetTypeInfoCount(FolderItems2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItems2_GetTypeInfo(FolderItems2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItems2_GetIDsOfNames(FolderItems2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItems2_Invoke(FolderItems2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItems2_get_Count(FolderItems2* This,LONG *plCount) {
-return This->lpVtbl->get_Count(This,plCount);
-}
-static inline HRESULT FolderItems2_get_Application(FolderItems2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItems2_get_Parent(FolderItems2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItems2_Item(FolderItems2* This,VARIANT index,FolderItem **ppid) {
-return This->lpVtbl->Item(This,index,ppid);
-}
-static inline HRESULT FolderItems2__NewEnum(FolderItems2* This,IUnknown **ppunk) {
-return This->lpVtbl->_NewEnum(This,ppunk);
-}
-static inline HRESULT FolderItems2_InvokeVerbEx(FolderItems2* This,VARIANT vVerb,VARIANT vArgs) {
-return This->lpVtbl->InvokeVerbEx(This,vVerb,vArgs);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItems3_INTERFACE_DEFINED__
@@ -1706,7 +1189,6 @@ interface FolderItems3 {
 CONST_VTBL FolderItems3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItems3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItems3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItems3_Release(This) (This)->lpVtbl->Release(This)
@@ -1722,53 +1204,6 @@ CONST_VTBL FolderItems3Vtbl* lpVtbl;
 #define FolderItems3_InvokeVerbEx(This,vVerb,vArgs) (This)->lpVtbl->InvokeVerbEx(This,vVerb,vArgs)
 #define FolderItems3_Filter(This,grfFlags,bstrFileSpec) (This)->lpVtbl->Filter(This,grfFlags,bstrFileSpec)
 #define FolderItems3_get_Verbs(This,ppfic) (This)->lpVtbl->get_Verbs(This,ppfic)
-#else
-static inline HRESULT FolderItems3_QueryInterface(FolderItems3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItems3_AddRef(FolderItems3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItems3_Release(FolderItems3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItems3_GetTypeInfoCount(FolderItems3* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItems3_GetTypeInfo(FolderItems3* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItems3_GetIDsOfNames(FolderItems3* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItems3_Invoke(FolderItems3* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItems3_get_Count(FolderItems3* This,LONG *plCount) {
-return This->lpVtbl->get_Count(This,plCount);
-}
-static inline HRESULT FolderItems3_get_Application(FolderItems3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItems3_get_Parent(FolderItems3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItems3_Item(FolderItems3* This,VARIANT index,FolderItem **ppid) {
-return This->lpVtbl->Item(This,index,ppid);
-}
-static inline HRESULT FolderItems3__NewEnum(FolderItems3* This,IUnknown **ppunk) {
-return This->lpVtbl->_NewEnum(This,ppunk);
-}
-static inline HRESULT FolderItems3_InvokeVerbEx(FolderItems3* This,VARIANT vVerb,VARIANT vArgs) {
-return This->lpVtbl->InvokeVerbEx(This,vVerb,vArgs);
-}
-static inline HRESULT FolderItems3_Filter(FolderItems3* This,LONG grfFlags,BSTR bstrFileSpec) {
-return This->lpVtbl->Filter(This,grfFlags,bstrFileSpec);
-}
-static inline HRESULT FolderItems3_get_Verbs(FolderItems3* This,FolderItemVerbs **ppfic) {
-return This->lpVtbl->get_Verbs(This,ppfic);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItemVerb_INTERFACE_DEFINED__
@@ -1826,7 +1261,6 @@ interface FolderItemVerb {
 CONST_VTBL FolderItemVerbVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItemVerb_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItemVerb_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItemVerb_Release(This) (This)->lpVtbl->Release(This)
@@ -1838,41 +1272,6 @@ CONST_VTBL FolderItemVerbVtbl* lpVtbl;
 #define FolderItemVerb_get_Parent(This,ppid) (This)->lpVtbl->get_Parent(This,ppid)
 #define FolderItemVerb_get_Name(This,pbs) (This)->lpVtbl->get_Name(This,pbs)
 #define FolderItemVerb_DoIt(This) (This)->lpVtbl->DoIt(This)
-#else
-static inline HRESULT FolderItemVerb_QueryInterface(FolderItemVerb* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItemVerb_AddRef(FolderItemVerb* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItemVerb_Release(FolderItemVerb* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItemVerb_GetTypeInfoCount(FolderItemVerb* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItemVerb_GetTypeInfo(FolderItemVerb* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItemVerb_GetIDsOfNames(FolderItemVerb* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItemVerb_Invoke(FolderItemVerb* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItemVerb_get_Application(FolderItemVerb* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItemVerb_get_Parent(FolderItemVerb* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItemVerb_get_Name(FolderItemVerb* This,BSTR *pbs) {
-return This->lpVtbl->get_Name(This,pbs);
-}
-static inline HRESULT FolderItemVerb_DoIt(FolderItemVerb* This) {
-return This->lpVtbl->DoIt(This);
-}
-#endif
 #endif
 #endif
 #ifndef __FolderItemVerbs_INTERFACE_DEFINED__
@@ -1935,7 +1334,6 @@ interface FolderItemVerbs {
 CONST_VTBL FolderItemVerbsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define FolderItemVerbs_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define FolderItemVerbs_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define FolderItemVerbs_Release(This) (This)->lpVtbl->Release(This)
@@ -1948,44 +1346,6 @@ CONST_VTBL FolderItemVerbsVtbl* lpVtbl;
 #define FolderItemVerbs_get_Parent(This,ppid) (This)->lpVtbl->get_Parent(This,ppid)
 #define FolderItemVerbs_Item(This,index,ppid) (This)->lpVtbl->Item(This,index,ppid)
 #define FolderItemVerbs__NewEnum(This,ppunk) (This)->lpVtbl->_NewEnum(This,ppunk)
-#else
-static inline HRESULT FolderItemVerbs_QueryInterface(FolderItemVerbs* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG FolderItemVerbs_AddRef(FolderItemVerbs* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG FolderItemVerbs_Release(FolderItemVerbs* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT FolderItemVerbs_GetTypeInfoCount(FolderItemVerbs* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT FolderItemVerbs_GetTypeInfo(FolderItemVerbs* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT FolderItemVerbs_GetIDsOfNames(FolderItemVerbs* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT FolderItemVerbs_Invoke(FolderItemVerbs* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT FolderItemVerbs_get_Count(FolderItemVerbs* This,LONG *plCount) {
-return This->lpVtbl->get_Count(This,plCount);
-}
-static inline HRESULT FolderItemVerbs_get_Application(FolderItemVerbs* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT FolderItemVerbs_get_Parent(FolderItemVerbs* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT FolderItemVerbs_Item(FolderItemVerbs* This,VARIANT index,FolderItemVerb **ppid) {
-return This->lpVtbl->Item(This,index,ppid);
-}
-static inline HRESULT FolderItemVerbs__NewEnum(FolderItemVerbs* This,IUnknown **ppunk) {
-return This->lpVtbl->_NewEnum(This,ppunk);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellLinkDual_INTERFACE_DEFINED__
@@ -2082,7 +1442,6 @@ interface IShellLinkDual {
 CONST_VTBL IShellLinkDualVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellLinkDual_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellLinkDual_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellLinkDual_Release(This) (This)->lpVtbl->Release(This)
@@ -2106,77 +1465,6 @@ CONST_VTBL IShellLinkDualVtbl* lpVtbl;
 #define IShellLinkDual_GetIconLocation(This,pbs,piIcon) (This)->lpVtbl->GetIconLocation(This,pbs,piIcon)
 #define IShellLinkDual_SetIconLocation(This,bs,iIcon) (This)->lpVtbl->SetIconLocation(This,bs,iIcon)
 #define IShellLinkDual_Save(This,vWhere) (This)->lpVtbl->Save(This,vWhere)
-#else
-static inline HRESULT IShellLinkDual_QueryInterface(IShellLinkDual* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellLinkDual_AddRef(IShellLinkDual* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellLinkDual_Release(IShellLinkDual* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellLinkDual_GetTypeInfoCount(IShellLinkDual* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellLinkDual_GetTypeInfo(IShellLinkDual* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellLinkDual_GetIDsOfNames(IShellLinkDual* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellLinkDual_Invoke(IShellLinkDual* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellLinkDual_get_Path(IShellLinkDual* This,BSTR *pbs) {
-return This->lpVtbl->get_Path(This,pbs);
-}
-static inline HRESULT IShellLinkDual_put_Path(IShellLinkDual* This,BSTR bs) {
-return This->lpVtbl->put_Path(This,bs);
-}
-static inline HRESULT IShellLinkDual_get_Description(IShellLinkDual* This,BSTR *pbs) {
-return This->lpVtbl->get_Description(This,pbs);
-}
-static inline HRESULT IShellLinkDual_put_Description(IShellLinkDual* This,BSTR bs) {
-return This->lpVtbl->put_Description(This,bs);
-}
-static inline HRESULT IShellLinkDual_get_WorkingDirectory(IShellLinkDual* This,BSTR *pbs) {
-return This->lpVtbl->get_WorkingDirectory(This,pbs);
-}
-static inline HRESULT IShellLinkDual_put_WorkingDirectory(IShellLinkDual* This,BSTR bs) {
-return This->lpVtbl->put_WorkingDirectory(This,bs);
-}
-static inline HRESULT IShellLinkDual_get_Arguments(IShellLinkDual* This,BSTR *pbs) {
-return This->lpVtbl->get_Arguments(This,pbs);
-}
-static inline HRESULT IShellLinkDual_put_Arguments(IShellLinkDual* This,BSTR bs) {
-return This->lpVtbl->put_Arguments(This,bs);
-}
-static inline HRESULT IShellLinkDual_get_Hotkey(IShellLinkDual* This,int *piHK) {
-return This->lpVtbl->get_Hotkey(This,piHK);
-}
-static inline HRESULT IShellLinkDual_put_Hotkey(IShellLinkDual* This,int iHK) {
-return This->lpVtbl->put_Hotkey(This,iHK);
-}
-static inline HRESULT IShellLinkDual_get_ShowCommand(IShellLinkDual* This,int *piShowCommand) {
-return This->lpVtbl->get_ShowCommand(This,piShowCommand);
-}
-static inline HRESULT IShellLinkDual_put_ShowCommand(IShellLinkDual* This,int iShowCommand) {
-return This->lpVtbl->put_ShowCommand(This,iShowCommand);
-}
-static inline HRESULT IShellLinkDual_Resolve(IShellLinkDual* This,int fFlags) {
-return This->lpVtbl->Resolve(This,fFlags);
-}
-static inline HRESULT IShellLinkDual_GetIconLocation(IShellLinkDual* This,BSTR *pbs,int *piIcon) {
-return This->lpVtbl->GetIconLocation(This,pbs,piIcon);
-}
-static inline HRESULT IShellLinkDual_SetIconLocation(IShellLinkDual* This,BSTR bs,int iIcon) {
-return This->lpVtbl->SetIconLocation(This,bs,iIcon);
-}
-static inline HRESULT IShellLinkDual_Save(IShellLinkDual* This,VARIANT vWhere) {
-return This->lpVtbl->Save(This,vWhere);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellLinkDual2_INTERFACE_DEFINED__
@@ -2276,7 +1564,6 @@ interface IShellLinkDual2 {
 CONST_VTBL IShellLinkDual2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellLinkDual2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellLinkDual2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellLinkDual2_Release(This) (This)->lpVtbl->Release(This)
@@ -2301,80 +1588,6 @@ CONST_VTBL IShellLinkDual2Vtbl* lpVtbl;
 #define IShellLinkDual2_SetIconLocation(This,bs,iIcon) (This)->lpVtbl->SetIconLocation(This,bs,iIcon)
 #define IShellLinkDual2_Save(This,vWhere) (This)->lpVtbl->Save(This,vWhere)
 #define IShellLinkDual2_get_Target(This,ppfi) (This)->lpVtbl->get_Target(This,ppfi)
-#else
-static inline HRESULT IShellLinkDual2_QueryInterface(IShellLinkDual2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellLinkDual2_AddRef(IShellLinkDual2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellLinkDual2_Release(IShellLinkDual2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellLinkDual2_GetTypeInfoCount(IShellLinkDual2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellLinkDual2_GetTypeInfo(IShellLinkDual2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellLinkDual2_GetIDsOfNames(IShellLinkDual2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellLinkDual2_Invoke(IShellLinkDual2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellLinkDual2_get_Path(IShellLinkDual2* This,BSTR *pbs) {
-return This->lpVtbl->get_Path(This,pbs);
-}
-static inline HRESULT IShellLinkDual2_put_Path(IShellLinkDual2* This,BSTR bs) {
-return This->lpVtbl->put_Path(This,bs);
-}
-static inline HRESULT IShellLinkDual2_get_Description(IShellLinkDual2* This,BSTR *pbs) {
-return This->lpVtbl->get_Description(This,pbs);
-}
-static inline HRESULT IShellLinkDual2_put_Description(IShellLinkDual2* This,BSTR bs) {
-return This->lpVtbl->put_Description(This,bs);
-}
-static inline HRESULT IShellLinkDual2_get_WorkingDirectory(IShellLinkDual2* This,BSTR *pbs) {
-return This->lpVtbl->get_WorkingDirectory(This,pbs);
-}
-static inline HRESULT IShellLinkDual2_put_WorkingDirectory(IShellLinkDual2* This,BSTR bs) {
-return This->lpVtbl->put_WorkingDirectory(This,bs);
-}
-static inline HRESULT IShellLinkDual2_get_Arguments(IShellLinkDual2* This,BSTR *pbs) {
-return This->lpVtbl->get_Arguments(This,pbs);
-}
-static inline HRESULT IShellLinkDual2_put_Arguments(IShellLinkDual2* This,BSTR bs) {
-return This->lpVtbl->put_Arguments(This,bs);
-}
-static inline HRESULT IShellLinkDual2_get_Hotkey(IShellLinkDual2* This,int *piHK) {
-return This->lpVtbl->get_Hotkey(This,piHK);
-}
-static inline HRESULT IShellLinkDual2_put_Hotkey(IShellLinkDual2* This,int iHK) {
-return This->lpVtbl->put_Hotkey(This,iHK);
-}
-static inline HRESULT IShellLinkDual2_get_ShowCommand(IShellLinkDual2* This,int *piShowCommand) {
-return This->lpVtbl->get_ShowCommand(This,piShowCommand);
-}
-static inline HRESULT IShellLinkDual2_put_ShowCommand(IShellLinkDual2* This,int iShowCommand) {
-return This->lpVtbl->put_ShowCommand(This,iShowCommand);
-}
-static inline HRESULT IShellLinkDual2_Resolve(IShellLinkDual2* This,int fFlags) {
-return This->lpVtbl->Resolve(This,fFlags);
-}
-static inline HRESULT IShellLinkDual2_GetIconLocation(IShellLinkDual2* This,BSTR *pbs,int *piIcon) {
-return This->lpVtbl->GetIconLocation(This,pbs,piIcon);
-}
-static inline HRESULT IShellLinkDual2_SetIconLocation(IShellLinkDual2* This,BSTR bs,int iIcon) {
-return This->lpVtbl->SetIconLocation(This,bs,iIcon);
-}
-static inline HRESULT IShellLinkDual2_Save(IShellLinkDual2* This,VARIANT vWhere) {
-return This->lpVtbl->Save(This,vWhere);
-}
-static inline HRESULT IShellLinkDual2_get_Target(IShellLinkDual2* This,FolderItem **ppfi) {
-return This->lpVtbl->get_Target(This,ppfi);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_ShellLinkObject, 0x11219420, 0x1768, 0x11d1, 0x95,0xbe, 0x00,0x60,0x97,0x97,0xea,0x4f);
@@ -2453,7 +1666,6 @@ interface IShellFolderViewDual {
 CONST_VTBL IShellFolderViewDualVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellFolderViewDual_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellFolderViewDual_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellFolderViewDual_Release(This) (This)->lpVtbl->Release(This)
@@ -2470,56 +1682,6 @@ CONST_VTBL IShellFolderViewDualVtbl* lpVtbl;
 #define IShellFolderViewDual_PopupItemMenu(This,pfi,vx,vy,pbs) (This)->lpVtbl->PopupItemMenu(This,pfi,vx,vy,pbs)
 #define IShellFolderViewDual_get_Script(This,ppDisp) (This)->lpVtbl->get_Script(This,ppDisp)
 #define IShellFolderViewDual_get_ViewOptions(This,plViewOptions) (This)->lpVtbl->get_ViewOptions(This,plViewOptions)
-#else
-static inline HRESULT IShellFolderViewDual_QueryInterface(IShellFolderViewDual* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellFolderViewDual_AddRef(IShellFolderViewDual* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellFolderViewDual_Release(IShellFolderViewDual* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellFolderViewDual_GetTypeInfoCount(IShellFolderViewDual* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellFolderViewDual_GetTypeInfo(IShellFolderViewDual* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellFolderViewDual_GetIDsOfNames(IShellFolderViewDual* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellFolderViewDual_Invoke(IShellFolderViewDual* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellFolderViewDual_get_Application(IShellFolderViewDual* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual_get_Parent(IShellFolderViewDual* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual_get_Folder(IShellFolderViewDual* This,Folder **ppid) {
-return This->lpVtbl->get_Folder(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual_SelectedItems(IShellFolderViewDual* This,FolderItems **ppid) {
-return This->lpVtbl->SelectedItems(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual_get_FocusedItem(IShellFolderViewDual* This,FolderItem **ppid) {
-return This->lpVtbl->get_FocusedItem(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual_SelectItem(IShellFolderViewDual* This,VARIANT *pvfi,int dwFlags) {
-return This->lpVtbl->SelectItem(This,pvfi,dwFlags);
-}
-static inline HRESULT IShellFolderViewDual_PopupItemMenu(IShellFolderViewDual* This,FolderItem *pfi,VARIANT vx,VARIANT vy,BSTR *pbs) {
-return This->lpVtbl->PopupItemMenu(This,pfi,vx,vy,pbs);
-}
-static inline HRESULT IShellFolderViewDual_get_Script(IShellFolderViewDual* This,IDispatch **ppDisp) {
-return This->lpVtbl->get_Script(This,ppDisp);
-}
-static inline HRESULT IShellFolderViewDual_get_ViewOptions(IShellFolderViewDual* This,LONG *plViewOptions) {
-return This->lpVtbl->get_ViewOptions(This,plViewOptions);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellFolderViewDual2_INTERFACE_DEFINED__
@@ -2606,7 +1768,6 @@ interface IShellFolderViewDual2 {
 CONST_VTBL IShellFolderViewDual2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellFolderViewDual2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellFolderViewDual2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellFolderViewDual2_Release(This) (This)->lpVtbl->Release(This)
@@ -2626,65 +1787,6 @@ CONST_VTBL IShellFolderViewDual2Vtbl* lpVtbl;
 #define IShellFolderViewDual2_get_CurrentViewMode(This,pViewMode) (This)->lpVtbl->get_CurrentViewMode(This,pViewMode)
 #define IShellFolderViewDual2_put_CurrentViewMode(This,ViewMode) (This)->lpVtbl->put_CurrentViewMode(This,ViewMode)
 #define IShellFolderViewDual2_SelectItemRelative(This,iRelative) (This)->lpVtbl->SelectItemRelative(This,iRelative)
-#else
-static inline HRESULT IShellFolderViewDual2_QueryInterface(IShellFolderViewDual2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellFolderViewDual2_AddRef(IShellFolderViewDual2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellFolderViewDual2_Release(IShellFolderViewDual2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellFolderViewDual2_GetTypeInfoCount(IShellFolderViewDual2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellFolderViewDual2_GetTypeInfo(IShellFolderViewDual2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellFolderViewDual2_GetIDsOfNames(IShellFolderViewDual2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellFolderViewDual2_Invoke(IShellFolderViewDual2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellFolderViewDual2_get_Application(IShellFolderViewDual2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual2_get_Parent(IShellFolderViewDual2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual2_get_Folder(IShellFolderViewDual2* This,Folder **ppid) {
-return This->lpVtbl->get_Folder(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual2_SelectedItems(IShellFolderViewDual2* This,FolderItems **ppid) {
-return This->lpVtbl->SelectedItems(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual2_get_FocusedItem(IShellFolderViewDual2* This,FolderItem **ppid) {
-return This->lpVtbl->get_FocusedItem(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual2_SelectItem(IShellFolderViewDual2* This,VARIANT *pvfi,int dwFlags) {
-return This->lpVtbl->SelectItem(This,pvfi,dwFlags);
-}
-static inline HRESULT IShellFolderViewDual2_PopupItemMenu(IShellFolderViewDual2* This,FolderItem *pfi,VARIANT vx,VARIANT vy,BSTR *pbs) {
-return This->lpVtbl->PopupItemMenu(This,pfi,vx,vy,pbs);
-}
-static inline HRESULT IShellFolderViewDual2_get_Script(IShellFolderViewDual2* This,IDispatch **ppDisp) {
-return This->lpVtbl->get_Script(This,ppDisp);
-}
-static inline HRESULT IShellFolderViewDual2_get_ViewOptions(IShellFolderViewDual2* This,LONG *plViewOptions) {
-return This->lpVtbl->get_ViewOptions(This,plViewOptions);
-}
-static inline HRESULT IShellFolderViewDual2_get_CurrentViewMode(IShellFolderViewDual2* This,UINT *pViewMode) {
-return This->lpVtbl->get_CurrentViewMode(This,pViewMode);
-}
-static inline HRESULT IShellFolderViewDual2_put_CurrentViewMode(IShellFolderViewDual2* This,UINT ViewMode) {
-return This->lpVtbl->put_CurrentViewMode(This,ViewMode);
-}
-static inline HRESULT IShellFolderViewDual2_SelectItemRelative(IShellFolderViewDual2* This,int iRelative) {
-return This->lpVtbl->SelectItemRelative(This,iRelative);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellFolderViewDual3_INTERFACE_DEFINED__
@@ -2798,7 +1900,6 @@ interface IShellFolderViewDual3 {
 CONST_VTBL IShellFolderViewDual3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellFolderViewDual3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellFolderViewDual3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellFolderViewDual3_Release(This) (This)->lpVtbl->Release(This)
@@ -2827,92 +1928,6 @@ CONST_VTBL IShellFolderViewDual3Vtbl* lpVtbl;
 #define IShellFolderViewDual3_put_IconSize(This,iIconSize) (This)->lpVtbl->put_IconSize(This,iIconSize)
 #define IShellFolderViewDual3_get_IconSize(This,piIconSize) (This)->lpVtbl->get_IconSize(This,piIconSize)
 #define IShellFolderViewDual3_FilterView(This,bstrFilterText) (This)->lpVtbl->FilterView(This,bstrFilterText)
-#else
-static inline HRESULT IShellFolderViewDual3_QueryInterface(IShellFolderViewDual3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellFolderViewDual3_AddRef(IShellFolderViewDual3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellFolderViewDual3_Release(IShellFolderViewDual3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellFolderViewDual3_GetTypeInfoCount(IShellFolderViewDual3* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellFolderViewDual3_GetTypeInfo(IShellFolderViewDual3* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellFolderViewDual3_GetIDsOfNames(IShellFolderViewDual3* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellFolderViewDual3_Invoke(IShellFolderViewDual3* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellFolderViewDual3_get_Application(IShellFolderViewDual3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual3_get_Parent(IShellFolderViewDual3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual3_get_Folder(IShellFolderViewDual3* This,Folder **ppid) {
-return This->lpVtbl->get_Folder(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual3_SelectedItems(IShellFolderViewDual3* This,FolderItems **ppid) {
-return This->lpVtbl->SelectedItems(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual3_get_FocusedItem(IShellFolderViewDual3* This,FolderItem **ppid) {
-return This->lpVtbl->get_FocusedItem(This,ppid);
-}
-static inline HRESULT IShellFolderViewDual3_SelectItem(IShellFolderViewDual3* This,VARIANT *pvfi,int dwFlags) {
-return This->lpVtbl->SelectItem(This,pvfi,dwFlags);
-}
-static inline HRESULT IShellFolderViewDual3_PopupItemMenu(IShellFolderViewDual3* This,FolderItem *pfi,VARIANT vx,VARIANT vy,BSTR *pbs) {
-return This->lpVtbl->PopupItemMenu(This,pfi,vx,vy,pbs);
-}
-static inline HRESULT IShellFolderViewDual3_get_Script(IShellFolderViewDual3* This,IDispatch **ppDisp) {
-return This->lpVtbl->get_Script(This,ppDisp);
-}
-static inline HRESULT IShellFolderViewDual3_get_ViewOptions(IShellFolderViewDual3* This,LONG *plViewOptions) {
-return This->lpVtbl->get_ViewOptions(This,plViewOptions);
-}
-static inline HRESULT IShellFolderViewDual3_get_CurrentViewMode(IShellFolderViewDual3* This,UINT *pViewMode) {
-return This->lpVtbl->get_CurrentViewMode(This,pViewMode);
-}
-static inline HRESULT IShellFolderViewDual3_put_CurrentViewMode(IShellFolderViewDual3* This,UINT ViewMode) {
-return This->lpVtbl->put_CurrentViewMode(This,ViewMode);
-}
-static inline HRESULT IShellFolderViewDual3_SelectItemRelative(IShellFolderViewDual3* This,int iRelative) {
-return This->lpVtbl->SelectItemRelative(This,iRelative);
-}
-static inline HRESULT IShellFolderViewDual3_get_GroupBy(IShellFolderViewDual3* This,BSTR *pbstrGroupBy) {
-return This->lpVtbl->get_GroupBy(This,pbstrGroupBy);
-}
-static inline HRESULT IShellFolderViewDual3_put_GroupBy(IShellFolderViewDual3* This,BSTR bstrGroupBy) {
-return This->lpVtbl->put_GroupBy(This,bstrGroupBy);
-}
-static inline HRESULT IShellFolderViewDual3_get_FolderFlags(IShellFolderViewDual3* This,DWORD *pdwFlags) {
-return This->lpVtbl->get_FolderFlags(This,pdwFlags);
-}
-static inline HRESULT IShellFolderViewDual3_put_FolderFlags(IShellFolderViewDual3* This,DWORD dwFlags) {
-return This->lpVtbl->put_FolderFlags(This,dwFlags);
-}
-static inline HRESULT IShellFolderViewDual3_get_SortColumns(IShellFolderViewDual3* This,BSTR *pbstrSortColumns) {
-return This->lpVtbl->get_SortColumns(This,pbstrSortColumns);
-}
-static inline HRESULT IShellFolderViewDual3_put_SortColumns(IShellFolderViewDual3* This,BSTR bstrSortColumns) {
-return This->lpVtbl->put_SortColumns(This,bstrSortColumns);
-}
-static inline HRESULT IShellFolderViewDual3_put_IconSize(IShellFolderViewDual3* This,int iIconSize) {
-return This->lpVtbl->put_IconSize(This,iIconSize);
-}
-static inline HRESULT IShellFolderViewDual3_get_IconSize(IShellFolderViewDual3* This,int *piIconSize) {
-return This->lpVtbl->get_IconSize(This,piIconSize);
-}
-static inline HRESULT IShellFolderViewDual3_FilterView(IShellFolderViewDual3* This,BSTR bstrFilterText) {
-return This->lpVtbl->FilterView(This,bstrFilterText);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_ShellFolderView, 0x62112aa1, 0xebe4, 0x11cf, 0xa5,0xfb, 0x00,0x20,0xaf,0xe7,0x29,0x2d);
@@ -3028,7 +2043,6 @@ interface IShellDispatch {
 CONST_VTBL IShellDispatchVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch_Release(This) (This)->lpVtbl->Release(This)
@@ -3059,98 +2073,6 @@ CONST_VTBL IShellDispatchVtbl* lpVtbl;
 #define IShellDispatch_FindComputer(This) (This)->lpVtbl->FindComputer(This)
 #define IShellDispatch_RefreshMenu(This) (This)->lpVtbl->RefreshMenu(This)
 #define IShellDispatch_ControlPanelItem(This,bstrDir) (This)->lpVtbl->ControlPanelItem(This,bstrDir)
-#else
-static inline HRESULT IShellDispatch_QueryInterface(IShellDispatch* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch_AddRef(IShellDispatch* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch_Release(IShellDispatch* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch_GetTypeInfoCount(IShellDispatch* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch_GetTypeInfo(IShellDispatch* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch_GetIDsOfNames(IShellDispatch* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch_Invoke(IShellDispatch* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch_get_Application(IShellDispatch* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch_get_Parent(IShellDispatch* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch_NameSpace(IShellDispatch* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch_BrowseForFolder(IShellDispatch* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch_Windows(IShellDispatch* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch_Open(IShellDispatch* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch_Explore(IShellDispatch* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch_MinimizeAll(IShellDispatch* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch_UndoMinimizeALL(IShellDispatch* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch_FileRun(IShellDispatch* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch_CascadeWindows(IShellDispatch* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch_TileVertically(IShellDispatch* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch_TileHorizontally(IShellDispatch* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch_ShutdownWindows(IShellDispatch* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch_Suspend(IShellDispatch* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch_EjectPC(IShellDispatch* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch_SetTime(IShellDispatch* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch_TrayProperties(IShellDispatch* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch_Help(IShellDispatch* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch_FindFiles(IShellDispatch* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch_FindComputer(IShellDispatch* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch_RefreshMenu(IShellDispatch* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch_ControlPanelItem(IShellDispatch* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellDispatch2_INTERFACE_DEFINED__
@@ -3300,7 +2222,6 @@ interface IShellDispatch2 {
 CONST_VTBL IShellDispatch2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch2_Release(This) (This)->lpVtbl->Release(This)
@@ -3340,125 +2261,6 @@ CONST_VTBL IShellDispatch2Vtbl* lpVtbl;
 #define IShellDispatch2_IsServiceRunning(This,ServiceName,pRunning) (This)->lpVtbl->IsServiceRunning(This,ServiceName,pRunning)
 #define IShellDispatch2_CanStartStopService(This,ServiceName,pCanStartStop) (This)->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop)
 #define IShellDispatch2_ShowBrowserBar(This,bstrClsid,bShow,pSuccess) (This)->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess)
-#else
-static inline HRESULT IShellDispatch2_QueryInterface(IShellDispatch2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch2_AddRef(IShellDispatch2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch2_Release(IShellDispatch2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch2_GetTypeInfoCount(IShellDispatch2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch2_GetTypeInfo(IShellDispatch2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch2_GetIDsOfNames(IShellDispatch2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch2_Invoke(IShellDispatch2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch2_get_Application(IShellDispatch2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch2_get_Parent(IShellDispatch2* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch2_NameSpace(IShellDispatch2* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch2_BrowseForFolder(IShellDispatch2* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch2_Windows(IShellDispatch2* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch2_Open(IShellDispatch2* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch2_Explore(IShellDispatch2* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch2_MinimizeAll(IShellDispatch2* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch2_UndoMinimizeALL(IShellDispatch2* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch2_FileRun(IShellDispatch2* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch2_CascadeWindows(IShellDispatch2* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch2_TileVertically(IShellDispatch2* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch2_TileHorizontally(IShellDispatch2* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch2_ShutdownWindows(IShellDispatch2* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch2_Suspend(IShellDispatch2* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch2_EjectPC(IShellDispatch2* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch2_SetTime(IShellDispatch2* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch2_TrayProperties(IShellDispatch2* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch2_Help(IShellDispatch2* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch2_FindFiles(IShellDispatch2* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch2_FindComputer(IShellDispatch2* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch2_RefreshMenu(IShellDispatch2* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch2_ControlPanelItem(IShellDispatch2* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-static inline HRESULT IShellDispatch2_IsRestricted(IShellDispatch2* This,BSTR Group,BSTR Restriction,LONG *plRestrictValue) {
-return This->lpVtbl->IsRestricted(This,Group,Restriction,plRestrictValue);
-}
-static inline HRESULT IShellDispatch2_ShellExecute(IShellDispatch2* This,BSTR File,VARIANT vArgs,VARIANT vDir,VARIANT vOperation,VARIANT vShow) {
-return This->lpVtbl->ShellExecute(This,File,vArgs,vDir,vOperation,vShow);
-}
-static inline HRESULT IShellDispatch2_FindPrinter(IShellDispatch2* This,BSTR name,BSTR location,BSTR model) {
-return This->lpVtbl->FindPrinter(This,name,location,model);
-}
-static inline HRESULT IShellDispatch2_GetSystemInformation(IShellDispatch2* This,BSTR name,VARIANT *pv) {
-return This->lpVtbl->GetSystemInformation(This,name,pv);
-}
-static inline HRESULT IShellDispatch2_ServiceStart(IShellDispatch2* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStart(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch2_ServiceStop(IShellDispatch2* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStop(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch2_IsServiceRunning(IShellDispatch2* This,BSTR ServiceName,VARIANT *pRunning) {
-return This->lpVtbl->IsServiceRunning(This,ServiceName,pRunning);
-}
-static inline HRESULT IShellDispatch2_CanStartStopService(IShellDispatch2* This,BSTR ServiceName,VARIANT *pCanStartStop) {
-return This->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop);
-}
-static inline HRESULT IShellDispatch2_ShowBrowserBar(IShellDispatch2* This,BSTR bstrClsid,VARIANT bShow,VARIANT *pSuccess) {
-return This->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellDispatch3_INTERFACE_DEFINED__
@@ -3612,7 +2414,6 @@ interface IShellDispatch3 {
 CONST_VTBL IShellDispatch3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch3_Release(This) (This)->lpVtbl->Release(This)
@@ -3653,128 +2454,6 @@ CONST_VTBL IShellDispatch3Vtbl* lpVtbl;
 #define IShellDispatch3_CanStartStopService(This,ServiceName,pCanStartStop) (This)->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop)
 #define IShellDispatch3_ShowBrowserBar(This,bstrClsid,bShow,pSuccess) (This)->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess)
 #define IShellDispatch3_AddToRecent(This,varFile,bstrCategory) (This)->lpVtbl->AddToRecent(This,varFile,bstrCategory)
-#else
-static inline HRESULT IShellDispatch3_QueryInterface(IShellDispatch3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch3_AddRef(IShellDispatch3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch3_Release(IShellDispatch3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch3_GetTypeInfoCount(IShellDispatch3* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch3_GetTypeInfo(IShellDispatch3* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch3_GetIDsOfNames(IShellDispatch3* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch3_Invoke(IShellDispatch3* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch3_get_Application(IShellDispatch3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch3_get_Parent(IShellDispatch3* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch3_NameSpace(IShellDispatch3* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch3_BrowseForFolder(IShellDispatch3* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch3_Windows(IShellDispatch3* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch3_Open(IShellDispatch3* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch3_Explore(IShellDispatch3* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch3_MinimizeAll(IShellDispatch3* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch3_UndoMinimizeALL(IShellDispatch3* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch3_FileRun(IShellDispatch3* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch3_CascadeWindows(IShellDispatch3* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch3_TileVertically(IShellDispatch3* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch3_TileHorizontally(IShellDispatch3* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch3_ShutdownWindows(IShellDispatch3* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch3_Suspend(IShellDispatch3* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch3_EjectPC(IShellDispatch3* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch3_SetTime(IShellDispatch3* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch3_TrayProperties(IShellDispatch3* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch3_Help(IShellDispatch3* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch3_FindFiles(IShellDispatch3* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch3_FindComputer(IShellDispatch3* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch3_RefreshMenu(IShellDispatch3* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch3_ControlPanelItem(IShellDispatch3* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-static inline HRESULT IShellDispatch3_IsRestricted(IShellDispatch3* This,BSTR Group,BSTR Restriction,LONG *plRestrictValue) {
-return This->lpVtbl->IsRestricted(This,Group,Restriction,plRestrictValue);
-}
-static inline HRESULT IShellDispatch3_ShellExecute(IShellDispatch3* This,BSTR File,VARIANT vArgs,VARIANT vDir,VARIANT vOperation,VARIANT vShow) {
-return This->lpVtbl->ShellExecute(This,File,vArgs,vDir,vOperation,vShow);
-}
-static inline HRESULT IShellDispatch3_FindPrinter(IShellDispatch3* This,BSTR name,BSTR location,BSTR model) {
-return This->lpVtbl->FindPrinter(This,name,location,model);
-}
-static inline HRESULT IShellDispatch3_GetSystemInformation(IShellDispatch3* This,BSTR name,VARIANT *pv) {
-return This->lpVtbl->GetSystemInformation(This,name,pv);
-}
-static inline HRESULT IShellDispatch3_ServiceStart(IShellDispatch3* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStart(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch3_ServiceStop(IShellDispatch3* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStop(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch3_IsServiceRunning(IShellDispatch3* This,BSTR ServiceName,VARIANT *pRunning) {
-return This->lpVtbl->IsServiceRunning(This,ServiceName,pRunning);
-}
-static inline HRESULT IShellDispatch3_CanStartStopService(IShellDispatch3* This,BSTR ServiceName,VARIANT *pCanStartStop) {
-return This->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop);
-}
-static inline HRESULT IShellDispatch3_ShowBrowserBar(IShellDispatch3* This,BSTR bstrClsid,VARIANT bShow,VARIANT *pSuccess) {
-return This->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess);
-}
-static inline HRESULT IShellDispatch3_AddToRecent(IShellDispatch3* This,VARIANT varFile,BSTR bstrCategory) {
-return This->lpVtbl->AddToRecent(This,varFile,bstrCategory);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellDispatch4_INTERFACE_DEFINED__
@@ -3940,7 +2619,6 @@ interface IShellDispatch4 {
 CONST_VTBL IShellDispatch4Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch4_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch4_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch4_Release(This) (This)->lpVtbl->Release(This)
@@ -3985,140 +2663,6 @@ CONST_VTBL IShellDispatch4Vtbl* lpVtbl;
 #define IShellDispatch4_ToggleDesktop(This) (This)->lpVtbl->ToggleDesktop(This)
 #define IShellDispatch4_ExplorerPolicy(This,bstrPolicyName,pValue) (This)->lpVtbl->ExplorerPolicy(This,bstrPolicyName,pValue)
 #define IShellDispatch4_GetSetting(This,lSetting,pResult) (This)->lpVtbl->GetSetting(This,lSetting,pResult)
-#else
-static inline HRESULT IShellDispatch4_QueryInterface(IShellDispatch4* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch4_AddRef(IShellDispatch4* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch4_Release(IShellDispatch4* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch4_GetTypeInfoCount(IShellDispatch4* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch4_GetTypeInfo(IShellDispatch4* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch4_GetIDsOfNames(IShellDispatch4* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch4_Invoke(IShellDispatch4* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch4_get_Application(IShellDispatch4* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch4_get_Parent(IShellDispatch4* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch4_NameSpace(IShellDispatch4* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch4_BrowseForFolder(IShellDispatch4* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch4_Windows(IShellDispatch4* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch4_Open(IShellDispatch4* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch4_Explore(IShellDispatch4* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch4_MinimizeAll(IShellDispatch4* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch4_UndoMinimizeALL(IShellDispatch4* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch4_FileRun(IShellDispatch4* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch4_CascadeWindows(IShellDispatch4* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch4_TileVertically(IShellDispatch4* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch4_TileHorizontally(IShellDispatch4* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch4_ShutdownWindows(IShellDispatch4* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch4_Suspend(IShellDispatch4* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch4_EjectPC(IShellDispatch4* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch4_SetTime(IShellDispatch4* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch4_TrayProperties(IShellDispatch4* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch4_Help(IShellDispatch4* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch4_FindFiles(IShellDispatch4* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch4_FindComputer(IShellDispatch4* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch4_RefreshMenu(IShellDispatch4* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch4_ControlPanelItem(IShellDispatch4* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-static inline HRESULT IShellDispatch4_IsRestricted(IShellDispatch4* This,BSTR Group,BSTR Restriction,LONG *plRestrictValue) {
-return This->lpVtbl->IsRestricted(This,Group,Restriction,plRestrictValue);
-}
-static inline HRESULT IShellDispatch4_ShellExecute(IShellDispatch4* This,BSTR File,VARIANT vArgs,VARIANT vDir,VARIANT vOperation,VARIANT vShow) {
-return This->lpVtbl->ShellExecute(This,File,vArgs,vDir,vOperation,vShow);
-}
-static inline HRESULT IShellDispatch4_FindPrinter(IShellDispatch4* This,BSTR name,BSTR location,BSTR model) {
-return This->lpVtbl->FindPrinter(This,name,location,model);
-}
-static inline HRESULT IShellDispatch4_GetSystemInformation(IShellDispatch4* This,BSTR name,VARIANT *pv) {
-return This->lpVtbl->GetSystemInformation(This,name,pv);
-}
-static inline HRESULT IShellDispatch4_ServiceStart(IShellDispatch4* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStart(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch4_ServiceStop(IShellDispatch4* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStop(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch4_IsServiceRunning(IShellDispatch4* This,BSTR ServiceName,VARIANT *pRunning) {
-return This->lpVtbl->IsServiceRunning(This,ServiceName,pRunning);
-}
-static inline HRESULT IShellDispatch4_CanStartStopService(IShellDispatch4* This,BSTR ServiceName,VARIANT *pCanStartStop) {
-return This->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop);
-}
-static inline HRESULT IShellDispatch4_ShowBrowserBar(IShellDispatch4* This,BSTR bstrClsid,VARIANT bShow,VARIANT *pSuccess) {
-return This->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess);
-}
-static inline HRESULT IShellDispatch4_AddToRecent(IShellDispatch4* This,VARIANT varFile,BSTR bstrCategory) {
-return This->lpVtbl->AddToRecent(This,varFile,bstrCategory);
-}
-static inline HRESULT IShellDispatch4_WindowsSecurity(IShellDispatch4* This) {
-return This->lpVtbl->WindowsSecurity(This);
-}
-static inline HRESULT IShellDispatch4_ToggleDesktop(IShellDispatch4* This) {
-return This->lpVtbl->ToggleDesktop(This);
-}
-static inline HRESULT IShellDispatch4_ExplorerPolicy(IShellDispatch4* This,BSTR bstrPolicyName,VARIANT *pValue) {
-return This->lpVtbl->ExplorerPolicy(This,bstrPolicyName,pValue);
-}
-static inline HRESULT IShellDispatch4_GetSetting(IShellDispatch4* This,LONG lSetting,VARIANT_BOOL *pResult) {
-return This->lpVtbl->GetSetting(This,lSetting,pResult);
-}
-#endif
 #endif
 #endif
 #ifndef __IShellDispatch5_INTERFACE_DEFINED__
@@ -4286,7 +2830,6 @@ interface IShellDispatch5 {
 CONST_VTBL IShellDispatch5Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch5_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch5_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch5_Release(This) (This)->lpVtbl->Release(This)
@@ -4332,146 +2875,8 @@ CONST_VTBL IShellDispatch5Vtbl* lpVtbl;
 #define IShellDispatch5_ExplorerPolicy(This,bstrPolicyName,pValue) (This)->lpVtbl->ExplorerPolicy(This,bstrPolicyName,pValue)
 #define IShellDispatch5_GetSetting(This,lSetting,pResult) (This)->lpVtbl->GetSetting(This,lSetting,pResult)
 #define IShellDispatch5_WindowSwitcher(This) (This)->lpVtbl->WindowSwitcher(This)
-#else
-static inline HRESULT IShellDispatch5_QueryInterface(IShellDispatch5* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch5_AddRef(IShellDispatch5* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch5_Release(IShellDispatch5* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch5_GetTypeInfoCount(IShellDispatch5* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch5_GetTypeInfo(IShellDispatch5* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch5_GetIDsOfNames(IShellDispatch5* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch5_Invoke(IShellDispatch5* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch5_get_Application(IShellDispatch5* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch5_get_Parent(IShellDispatch5* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch5_NameSpace(IShellDispatch5* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch5_BrowseForFolder(IShellDispatch5* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch5_Windows(IShellDispatch5* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch5_Open(IShellDispatch5* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch5_Explore(IShellDispatch5* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch5_MinimizeAll(IShellDispatch5* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch5_UndoMinimizeALL(IShellDispatch5* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch5_FileRun(IShellDispatch5* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch5_CascadeWindows(IShellDispatch5* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch5_TileVertically(IShellDispatch5* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch5_TileHorizontally(IShellDispatch5* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch5_ShutdownWindows(IShellDispatch5* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch5_Suspend(IShellDispatch5* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch5_EjectPC(IShellDispatch5* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch5_SetTime(IShellDispatch5* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch5_TrayProperties(IShellDispatch5* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch5_Help(IShellDispatch5* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch5_FindFiles(IShellDispatch5* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch5_FindComputer(IShellDispatch5* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch5_RefreshMenu(IShellDispatch5* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch5_ControlPanelItem(IShellDispatch5* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-static inline HRESULT IShellDispatch5_IsRestricted(IShellDispatch5* This,BSTR Group,BSTR Restriction,LONG *plRestrictValue) {
-return This->lpVtbl->IsRestricted(This,Group,Restriction,plRestrictValue);
-}
-static inline HRESULT IShellDispatch5_ShellExecute(IShellDispatch5* This,BSTR File,VARIANT vArgs,VARIANT vDir,VARIANT vOperation,VARIANT vShow) {
-return This->lpVtbl->ShellExecute(This,File,vArgs,vDir,vOperation,vShow);
-}
-static inline HRESULT IShellDispatch5_FindPrinter(IShellDispatch5* This,BSTR name,BSTR location,BSTR model) {
-return This->lpVtbl->FindPrinter(This,name,location,model);
-}
-static inline HRESULT IShellDispatch5_GetSystemInformation(IShellDispatch5* This,BSTR name,VARIANT *pv) {
-return This->lpVtbl->GetSystemInformation(This,name,pv);
-}
-static inline HRESULT IShellDispatch5_ServiceStart(IShellDispatch5* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStart(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch5_ServiceStop(IShellDispatch5* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStop(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch5_IsServiceRunning(IShellDispatch5* This,BSTR ServiceName,VARIANT *pRunning) {
-return This->lpVtbl->IsServiceRunning(This,ServiceName,pRunning);
-}
-static inline HRESULT IShellDispatch5_CanStartStopService(IShellDispatch5* This,BSTR ServiceName,VARIANT *pCanStartStop) {
-return This->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop);
-}
-static inline HRESULT IShellDispatch5_ShowBrowserBar(IShellDispatch5* This,BSTR bstrClsid,VARIANT bShow,VARIANT *pSuccess) {
-return This->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess);
-}
-static inline HRESULT IShellDispatch5_AddToRecent(IShellDispatch5* This,VARIANT varFile,BSTR bstrCategory) {
-return This->lpVtbl->AddToRecent(This,varFile,bstrCategory);
-}
-static inline HRESULT IShellDispatch5_WindowsSecurity(IShellDispatch5* This) {
-return This->lpVtbl->WindowsSecurity(This);
-}
-static inline HRESULT IShellDispatch5_ToggleDesktop(IShellDispatch5* This) {
-return This->lpVtbl->ToggleDesktop(This);
-}
-static inline HRESULT IShellDispatch5_ExplorerPolicy(IShellDispatch5* This,BSTR bstrPolicyName,VARIANT *pValue) {
-return This->lpVtbl->ExplorerPolicy(This,bstrPolicyName,pValue);
-}
-static inline HRESULT IShellDispatch5_GetSetting(IShellDispatch5* This,LONG lSetting,VARIANT_BOOL *pResult) {
-return This->lpVtbl->GetSetting(This,lSetting,pResult);
-}
-static inline HRESULT IShellDispatch5_WindowSwitcher(IShellDispatch5* This) {
-return This->lpVtbl->WindowSwitcher(This);
-}
 #endif
 #endif
-#endif
-#if NTDDI_VERSION >= NTDDI_WIN8
 #ifndef __IShellDispatch6_INTERFACE_DEFINED__
 #define __IShellDispatch6_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IShellDispatch6, 0x286e6f1b, 0x7113, 0x4355, 0x95,0x62, 0x96,0xb7,0xe9,0xd6,0x4c,0x54);
@@ -4639,7 +3044,6 @@ interface IShellDispatch6 {
 CONST_VTBL IShellDispatch6Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IShellDispatch6_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IShellDispatch6_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IShellDispatch6_Release(This) (This)->lpVtbl->Release(This)
@@ -4686,147 +3090,6 @@ CONST_VTBL IShellDispatch6Vtbl* lpVtbl;
 #define IShellDispatch6_GetSetting(This,lSetting,pResult) (This)->lpVtbl->GetSetting(This,lSetting,pResult)
 #define IShellDispatch6_WindowSwitcher(This) (This)->lpVtbl->WindowSwitcher(This)
 #define IShellDispatch6_SearchCommand(This) (This)->lpVtbl->SearchCommand(This)
-#else
-static inline HRESULT IShellDispatch6_QueryInterface(IShellDispatch6* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IShellDispatch6_AddRef(IShellDispatch6* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IShellDispatch6_Release(IShellDispatch6* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IShellDispatch6_GetTypeInfoCount(IShellDispatch6* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IShellDispatch6_GetTypeInfo(IShellDispatch6* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IShellDispatch6_GetIDsOfNames(IShellDispatch6* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IShellDispatch6_Invoke(IShellDispatch6* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IShellDispatch6_get_Application(IShellDispatch6* This,IDispatch **ppid) {
-return This->lpVtbl->get_Application(This,ppid);
-}
-static inline HRESULT IShellDispatch6_get_Parent(IShellDispatch6* This,IDispatch **ppid) {
-return This->lpVtbl->get_Parent(This,ppid);
-}
-static inline HRESULT IShellDispatch6_NameSpace(IShellDispatch6* This,VARIANT vDir,Folder **ppsdf) {
-return This->lpVtbl->NameSpace(This,vDir,ppsdf);
-}
-static inline HRESULT IShellDispatch6_BrowseForFolder(IShellDispatch6* This,LONG Hwnd,BSTR Title,LONG Options,VARIANT RootFolder,Folder **ppsdf) {
-return This->lpVtbl->BrowseForFolder(This,Hwnd,Title,Options,RootFolder,ppsdf);
-}
-static inline HRESULT IShellDispatch6_Windows(IShellDispatch6* This,IDispatch **ppid) {
-return This->lpVtbl->Windows(This,ppid);
-}
-static inline HRESULT IShellDispatch6_Open(IShellDispatch6* This,VARIANT vDir) {
-return This->lpVtbl->Open(This,vDir);
-}
-static inline HRESULT IShellDispatch6_Explore(IShellDispatch6* This,VARIANT vDir) {
-return This->lpVtbl->Explore(This,vDir);
-}
-static inline HRESULT IShellDispatch6_MinimizeAll(IShellDispatch6* This) {
-return This->lpVtbl->MinimizeAll(This);
-}
-static inline HRESULT IShellDispatch6_UndoMinimizeALL(IShellDispatch6* This) {
-return This->lpVtbl->UndoMinimizeALL(This);
-}
-static inline HRESULT IShellDispatch6_FileRun(IShellDispatch6* This) {
-return This->lpVtbl->FileRun(This);
-}
-static inline HRESULT IShellDispatch6_CascadeWindows(IShellDispatch6* This) {
-return This->lpVtbl->CascadeWindows(This);
-}
-static inline HRESULT IShellDispatch6_TileVertically(IShellDispatch6* This) {
-return This->lpVtbl->TileVertically(This);
-}
-static inline HRESULT IShellDispatch6_TileHorizontally(IShellDispatch6* This) {
-return This->lpVtbl->TileHorizontally(This);
-}
-static inline HRESULT IShellDispatch6_ShutdownWindows(IShellDispatch6* This) {
-return This->lpVtbl->ShutdownWindows(This);
-}
-static inline HRESULT IShellDispatch6_Suspend(IShellDispatch6* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IShellDispatch6_EjectPC(IShellDispatch6* This) {
-return This->lpVtbl->EjectPC(This);
-}
-static inline HRESULT IShellDispatch6_SetTime(IShellDispatch6* This) {
-return This->lpVtbl->SetTime(This);
-}
-static inline HRESULT IShellDispatch6_TrayProperties(IShellDispatch6* This) {
-return This->lpVtbl->TrayProperties(This);
-}
-static inline HRESULT IShellDispatch6_Help(IShellDispatch6* This) {
-return This->lpVtbl->Help(This);
-}
-static inline HRESULT IShellDispatch6_FindFiles(IShellDispatch6* This) {
-return This->lpVtbl->FindFiles(This);
-}
-static inline HRESULT IShellDispatch6_FindComputer(IShellDispatch6* This) {
-return This->lpVtbl->FindComputer(This);
-}
-static inline HRESULT IShellDispatch6_RefreshMenu(IShellDispatch6* This) {
-return This->lpVtbl->RefreshMenu(This);
-}
-static inline HRESULT IShellDispatch6_ControlPanelItem(IShellDispatch6* This,BSTR bstrDir) {
-return This->lpVtbl->ControlPanelItem(This,bstrDir);
-}
-static inline HRESULT IShellDispatch6_IsRestricted(IShellDispatch6* This,BSTR Group,BSTR Restriction,LONG *plRestrictValue) {
-return This->lpVtbl->IsRestricted(This,Group,Restriction,plRestrictValue);
-}
-static inline HRESULT IShellDispatch6_ShellExecute(IShellDispatch6* This,BSTR File,VARIANT vArgs,VARIANT vDir,VARIANT vOperation,VARIANT vShow) {
-return This->lpVtbl->ShellExecute(This,File,vArgs,vDir,vOperation,vShow);
-}
-static inline HRESULT IShellDispatch6_FindPrinter(IShellDispatch6* This,BSTR name,BSTR location,BSTR model) {
-return This->lpVtbl->FindPrinter(This,name,location,model);
-}
-static inline HRESULT IShellDispatch6_GetSystemInformation(IShellDispatch6* This,BSTR name,VARIANT *pv) {
-return This->lpVtbl->GetSystemInformation(This,name,pv);
-}
-static inline HRESULT IShellDispatch6_ServiceStart(IShellDispatch6* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStart(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch6_ServiceStop(IShellDispatch6* This,BSTR ServiceName,VARIANT Persistent,VARIANT *pSuccess) {
-return This->lpVtbl->ServiceStop(This,ServiceName,Persistent,pSuccess);
-}
-static inline HRESULT IShellDispatch6_IsServiceRunning(IShellDispatch6* This,BSTR ServiceName,VARIANT *pRunning) {
-return This->lpVtbl->IsServiceRunning(This,ServiceName,pRunning);
-}
-static inline HRESULT IShellDispatch6_CanStartStopService(IShellDispatch6* This,BSTR ServiceName,VARIANT *pCanStartStop) {
-return This->lpVtbl->CanStartStopService(This,ServiceName,pCanStartStop);
-}
-static inline HRESULT IShellDispatch6_ShowBrowserBar(IShellDispatch6* This,BSTR bstrClsid,VARIANT bShow,VARIANT *pSuccess) {
-return This->lpVtbl->ShowBrowserBar(This,bstrClsid,bShow,pSuccess);
-}
-static inline HRESULT IShellDispatch6_AddToRecent(IShellDispatch6* This,VARIANT varFile,BSTR bstrCategory) {
-return This->lpVtbl->AddToRecent(This,varFile,bstrCategory);
-}
-static inline HRESULT IShellDispatch6_WindowsSecurity(IShellDispatch6* This) {
-return This->lpVtbl->WindowsSecurity(This);
-}
-static inline HRESULT IShellDispatch6_ToggleDesktop(IShellDispatch6* This) {
-return This->lpVtbl->ToggleDesktop(This);
-}
-static inline HRESULT IShellDispatch6_ExplorerPolicy(IShellDispatch6* This,BSTR bstrPolicyName,VARIANT *pValue) {
-return This->lpVtbl->ExplorerPolicy(This,bstrPolicyName,pValue);
-}
-static inline HRESULT IShellDispatch6_GetSetting(IShellDispatch6* This,LONG lSetting,VARIANT_BOOL *pResult) {
-return This->lpVtbl->GetSetting(This,lSetting,pResult);
-}
-static inline HRESULT IShellDispatch6_WindowSwitcher(IShellDispatch6* This) {
-return This->lpVtbl->WindowSwitcher(This);
-}
-static inline HRESULT IShellDispatch6_SearchCommand(IShellDispatch6* This) {
-return This->lpVtbl->SearchCommand(This);
-}
-#endif
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_Shell, 0x13709620, 0xc279, 0x11ce, 0xa4,0x9e, 0x44,0x45,0x53,0x54,0x00,0x00);
@@ -4932,7 +3195,6 @@ interface IFileSearchBand {
 CONST_VTBL IFileSearchBandVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IFileSearchBand_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IFileSearchBand_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IFileSearchBand_Release(This) (This)->lpVtbl->Release(This)
@@ -4945,44 +3207,6 @@ CONST_VTBL IFileSearchBandVtbl* lpVtbl;
 #define IFileSearchBand_get_SearchID(This,pbstrSearchID) (This)->lpVtbl->get_SearchID(This,pbstrSearchID)
 #define IFileSearchBand_get_Scope(This,pvarScope) (This)->lpVtbl->get_Scope(This,pvarScope)
 #define IFileSearchBand_get_QueryFile(This,pvarFile) (This)->lpVtbl->get_QueryFile(This,pvarFile)
-#else
-static inline HRESULT IFileSearchBand_QueryInterface(IFileSearchBand* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IFileSearchBand_AddRef(IFileSearchBand* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IFileSearchBand_Release(IFileSearchBand* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IFileSearchBand_GetTypeInfoCount(IFileSearchBand* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IFileSearchBand_GetTypeInfo(IFileSearchBand* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IFileSearchBand_GetIDsOfNames(IFileSearchBand* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IFileSearchBand_Invoke(IFileSearchBand* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IFileSearchBand_SetFocus(IFileSearchBand* This) {
-return This->lpVtbl->SetFocus(This);
-}
-static inline HRESULT IFileSearchBand_SetSearchParameters(IFileSearchBand* This,BSTR *pbstrSearchID,VARIANT_BOOL bNavToResults,VARIANT *pvarScope,VARIANT *pvarQueryFile) {
-return This->lpVtbl->SetSearchParameters(This,pbstrSearchID,bNavToResults,pvarScope,pvarQueryFile);
-}
-static inline HRESULT IFileSearchBand_get_SearchID(IFileSearchBand* This,BSTR *pbstrSearchID) {
-return This->lpVtbl->get_SearchID(This,pbstrSearchID);
-}
-static inline HRESULT IFileSearchBand_get_Scope(IFileSearchBand* This,VARIANT *pvarScope) {
-return This->lpVtbl->get_Scope(This,pvarScope);
-}
-static inline HRESULT IFileSearchBand_get_QueryFile(IFileSearchBand* This,VARIANT *pvarFile) {
-return This->lpVtbl->get_QueryFile(This,pvarFile);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_FileSearchBand, 0xc4ee31f3, 0x4768, 0x11d2, 0xbe,0x5c, 0x00,0xa0,0xc9,0xa8,0x3d,0xa1);
@@ -5059,7 +3283,6 @@ interface IWebWizardHost {
 CONST_VTBL IWebWizardHostVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWebWizardHost_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWebWizardHost_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWebWizardHost_Release(This) (This)->lpVtbl->Release(This)
@@ -5076,56 +3299,6 @@ CONST_VTBL IWebWizardHostVtbl* lpVtbl;
 #define IWebWizardHost_get_Property(This,bstrPropertyName,pvProperty) (This)->lpVtbl->get_Property(This,bstrPropertyName,pvProperty)
 #define IWebWizardHost_SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage) (This)->lpVtbl->SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage)
 #define IWebWizardHost_SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle) (This)->lpVtbl->SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle)
-#else
-static inline HRESULT IWebWizardHost_QueryInterface(IWebWizardHost* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWebWizardHost_AddRef(IWebWizardHost* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWebWizardHost_Release(IWebWizardHost* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWebWizardHost_GetTypeInfoCount(IWebWizardHost* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IWebWizardHost_GetTypeInfo(IWebWizardHost* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IWebWizardHost_GetIDsOfNames(IWebWizardHost* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IWebWizardHost_Invoke(IWebWizardHost* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IWebWizardHost_FinalBack(IWebWizardHost* This) {
-return This->lpVtbl->FinalBack(This);
-}
-static inline HRESULT IWebWizardHost_FinalNext(IWebWizardHost* This) {
-return This->lpVtbl->FinalNext(This);
-}
-static inline HRESULT IWebWizardHost_Cancel(IWebWizardHost* This) {
-return This->lpVtbl->Cancel(This);
-}
-static inline HRESULT IWebWizardHost_put_Caption(IWebWizardHost* This,BSTR bstrCaption) {
-return This->lpVtbl->put_Caption(This,bstrCaption);
-}
-static inline HRESULT IWebWizardHost_get_Caption(IWebWizardHost* This,BSTR *pbstrCaption) {
-return This->lpVtbl->get_Caption(This,pbstrCaption);
-}
-static inline HRESULT IWebWizardHost_put_Property(IWebWizardHost* This,BSTR bstrPropertyName,VARIANT *pvProperty) {
-return This->lpVtbl->put_Property(This,bstrPropertyName,pvProperty);
-}
-static inline HRESULT IWebWizardHost_get_Property(IWebWizardHost* This,BSTR bstrPropertyName,VARIANT *pvProperty) {
-return This->lpVtbl->get_Property(This,bstrPropertyName,pvProperty);
-}
-static inline HRESULT IWebWizardHost_SetWizardButtons(IWebWizardHost* This,VARIANT_BOOL vfEnableBack,VARIANT_BOOL vfEnableNext,VARIANT_BOOL vfLastPage) {
-return This->lpVtbl->SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage);
-}
-static inline HRESULT IWebWizardHost_SetHeaderText(IWebWizardHost* This,BSTR bstrHeaderTitle,BSTR bstrHeaderSubtitle) {
-return This->lpVtbl->SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle);
-}
-#endif
 #endif
 #endif
 #ifndef __INewWDEvents_INTERFACE_DEFINED__
@@ -5205,7 +3378,6 @@ interface INewWDEvents {
 CONST_VTBL INewWDEventsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define INewWDEvents_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define INewWDEvents_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define INewWDEvents_Release(This) (This)->lpVtbl->Release(This)
@@ -5223,59 +3395,6 @@ CONST_VTBL INewWDEventsVtbl* lpVtbl;
 #define INewWDEvents_SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage) (This)->lpVtbl->SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage)
 #define INewWDEvents_SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle) (This)->lpVtbl->SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle)
 #define INewWDEvents_PassportAuthenticate(This,bstrSignInUrl,pvfAuthenitcated) (This)->lpVtbl->PassportAuthenticate(This,bstrSignInUrl,pvfAuthenitcated)
-#else
-static inline HRESULT INewWDEvents_QueryInterface(INewWDEvents* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG INewWDEvents_AddRef(INewWDEvents* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG INewWDEvents_Release(INewWDEvents* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT INewWDEvents_GetTypeInfoCount(INewWDEvents* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT INewWDEvents_GetTypeInfo(INewWDEvents* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT INewWDEvents_GetIDsOfNames(INewWDEvents* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT INewWDEvents_Invoke(INewWDEvents* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT INewWDEvents_FinalBack(INewWDEvents* This) {
-return This->lpVtbl->FinalBack(This);
-}
-static inline HRESULT INewWDEvents_FinalNext(INewWDEvents* This) {
-return This->lpVtbl->FinalNext(This);
-}
-static inline HRESULT INewWDEvents_Cancel(INewWDEvents* This) {
-return This->lpVtbl->Cancel(This);
-}
-static inline HRESULT INewWDEvents_put_Caption(INewWDEvents* This,BSTR bstrCaption) {
-return This->lpVtbl->put_Caption(This,bstrCaption);
-}
-static inline HRESULT INewWDEvents_get_Caption(INewWDEvents* This,BSTR *pbstrCaption) {
-return This->lpVtbl->get_Caption(This,pbstrCaption);
-}
-static inline HRESULT INewWDEvents_put_Property(INewWDEvents* This,BSTR bstrPropertyName,VARIANT *pvProperty) {
-return This->lpVtbl->put_Property(This,bstrPropertyName,pvProperty);
-}
-static inline HRESULT INewWDEvents_get_Property(INewWDEvents* This,BSTR bstrPropertyName,VARIANT *pvProperty) {
-return This->lpVtbl->get_Property(This,bstrPropertyName,pvProperty);
-}
-static inline HRESULT INewWDEvents_SetWizardButtons(INewWDEvents* This,VARIANT_BOOL vfEnableBack,VARIANT_BOOL vfEnableNext,VARIANT_BOOL vfLastPage) {
-return This->lpVtbl->SetWizardButtons(This,vfEnableBack,vfEnableNext,vfLastPage);
-}
-static inline HRESULT INewWDEvents_SetHeaderText(INewWDEvents* This,BSTR bstrHeaderTitle,BSTR bstrHeaderSubtitle) {
-return This->lpVtbl->SetHeaderText(This,bstrHeaderTitle,bstrHeaderSubtitle);
-}
-static inline HRESULT INewWDEvents_PassportAuthenticate(INewWDEvents* This,BSTR bstrSignInUrl,VARIANT_BOOL *pvfAuthenitcated) {
-return This->lpVtbl->PassportAuthenticate(This,bstrSignInUrl,pvfAuthenitcated);
-}
-#endif
 #endif
 #endif
 #endif
@@ -5308,29 +3427,11 @@ interface IAutoComplete {
 CONST_VTBL IAutoCompleteVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAutoComplete_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAutoComplete_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAutoComplete_Release(This) (This)->lpVtbl->Release(This)
 #define IAutoComplete_Init(This,hwndEdit,punkACL,pwszRegKeyPath,pwszQuickComplete) (This)->lpVtbl->Init(This,hwndEdit,punkACL,pwszRegKeyPath,pwszQuickComplete)
 #define IAutoComplete_Enable(This,fEnable) (This)->lpVtbl->Enable(This,fEnable)
-#else
-static inline HRESULT IAutoComplete_QueryInterface(IAutoComplete* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAutoComplete_AddRef(IAutoComplete* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAutoComplete_Release(IAutoComplete* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAutoComplete_Init(IAutoComplete* This,HWND hwndEdit,IUnknown *punkACL,LPCWSTR pwszRegKeyPath,LPCWSTR pwszQuickComplete) {
-return This->lpVtbl->Init(This,hwndEdit,punkACL,pwszRegKeyPath,pwszQuickComplete);
-}
-static inline HRESULT IAutoComplete_Enable(IAutoComplete* This,WINBOOL fEnable) {
-return This->lpVtbl->Enable(This,fEnable);
-}
-#endif
 #endif
 #endif
 #ifndef __IAutoComplete2_INTERFACE_DEFINED__
@@ -5380,7 +3481,6 @@ interface IAutoComplete2 {
 CONST_VTBL IAutoComplete2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAutoComplete2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAutoComplete2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAutoComplete2_Release(This) (This)->lpVtbl->Release(This)
@@ -5388,29 +3488,6 @@ CONST_VTBL IAutoComplete2Vtbl* lpVtbl;
 #define IAutoComplete2_Enable(This,fEnable) (This)->lpVtbl->Enable(This,fEnable)
 #define IAutoComplete2_SetOptions(This,dwFlag) (This)->lpVtbl->SetOptions(This,dwFlag)
 #define IAutoComplete2_GetOptions(This,pdwFlag) (This)->lpVtbl->GetOptions(This,pdwFlag)
-#else
-static inline HRESULT IAutoComplete2_QueryInterface(IAutoComplete2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAutoComplete2_AddRef(IAutoComplete2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAutoComplete2_Release(IAutoComplete2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAutoComplete2_Init(IAutoComplete2* This,HWND hwndEdit,IUnknown *punkACL,LPCWSTR pwszRegKeyPath,LPCWSTR pwszQuickComplete) {
-return This->lpVtbl->Init(This,hwndEdit,punkACL,pwszRegKeyPath,pwszQuickComplete);
-}
-static inline HRESULT IAutoComplete2_Enable(IAutoComplete2* This,WINBOOL fEnable) {
-return This->lpVtbl->Enable(This,fEnable);
-}
-static inline HRESULT IAutoComplete2_SetOptions(IAutoComplete2* This,DWORD dwFlag) {
-return This->lpVtbl->SetOptions(This,dwFlag);
-}
-static inline HRESULT IAutoComplete2_GetOptions(IAutoComplete2* This,DWORD *pdwFlag) {
-return This->lpVtbl->GetOptions(This,pdwFlag);
-}
-#endif
 #endif
 #endif
 #ifndef __IEnumACString_INTERFACE_DEFINED__
@@ -5463,7 +3540,6 @@ interface IEnumACString {
 CONST_VTBL IEnumACStringVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumACString_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumACString_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumACString_Release(This) (This)->lpVtbl->Release(This)
@@ -5474,38 +3550,6 @@ CONST_VTBL IEnumACStringVtbl* lpVtbl;
 #define IEnumACString_NextItem(This,pszUrl,cchMax,pulSortIndex) (This)->lpVtbl->NextItem(This,pszUrl,cchMax,pulSortIndex)
 #define IEnumACString_SetEnumOptions(This,dwOptions) (This)->lpVtbl->SetEnumOptions(This,dwOptions)
 #define IEnumACString_GetEnumOptions(This,pdwOptions) (This)->lpVtbl->GetEnumOptions(This,pdwOptions)
-#else
-static inline HRESULT IEnumACString_QueryInterface(IEnumACString* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumACString_AddRef(IEnumACString* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumACString_Release(IEnumACString* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumACString_Next(IEnumACString* This,ULONG celt,LPOLESTR *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumACString_Skip(IEnumACString* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumACString_Reset(IEnumACString* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumACString_Clone(IEnumACString* This,IEnumString **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-static inline HRESULT IEnumACString_NextItem(IEnumACString* This,LPWSTR pszUrl,ULONG cchMax,ULONG *pulSortIndex) {
-return This->lpVtbl->NextItem(This,pszUrl,cchMax,pulSortIndex);
-}
-static inline HRESULT IEnumACString_SetEnumOptions(IEnumACString* This,DWORD dwOptions) {
-return This->lpVtbl->SetEnumOptions(This,dwOptions);
-}
-static inline HRESULT IEnumACString_GetEnumOptions(IEnumACString* This,DWORD *pdwOptions) {
-return This->lpVtbl->GetEnumOptions(This,pdwOptions);
-}
-#endif
 #endif
 #endif
 #ifndef __IDataObjectAsyncCapability_INTERFACE_DEFINED__
@@ -5544,7 +3588,6 @@ interface IDataObjectAsyncCapability {
 CONST_VTBL IDataObjectAsyncCapabilityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IDataObjectAsyncCapability_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IDataObjectAsyncCapability_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IDataObjectAsyncCapability_Release(This) (This)->lpVtbl->Release(This)
@@ -5553,33 +3596,6 @@ CONST_VTBL IDataObjectAsyncCapabilityVtbl* lpVtbl;
 #define IDataObjectAsyncCapability_StartOperation(This,pbcReserved) (This)->lpVtbl->StartOperation(This,pbcReserved)
 #define IDataObjectAsyncCapability_InOperation(This,pfInAsyncOp) (This)->lpVtbl->InOperation(This,pfInAsyncOp)
 #define IDataObjectAsyncCapability_EndOperation(This,hResult,pbcReserved,dwEffects) (This)->lpVtbl->EndOperation(This,hResult,pbcReserved,dwEffects)
-#else
-static inline HRESULT IDataObjectAsyncCapability_QueryInterface(IDataObjectAsyncCapability* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IDataObjectAsyncCapability_AddRef(IDataObjectAsyncCapability* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IDataObjectAsyncCapability_Release(IDataObjectAsyncCapability* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IDataObjectAsyncCapability_SetAsyncMode(IDataObjectAsyncCapability* This,WINBOOL fDoOpAsync) {
-return This->lpVtbl->SetAsyncMode(This,fDoOpAsync);
-}
-static inline HRESULT IDataObjectAsyncCapability_GetAsyncMode(IDataObjectAsyncCapability* This,WINBOOL *pfIsOpAsync) {
-return This->lpVtbl->GetAsyncMode(This,pfIsOpAsync);
-}
-static inline HRESULT IDataObjectAsyncCapability_StartOperation(IDataObjectAsyncCapability* This,IBindCtx *pbcReserved) {
-return This->lpVtbl->StartOperation(This,pbcReserved);
-}
-static inline HRESULT IDataObjectAsyncCapability_InOperation(IDataObjectAsyncCapability* This,WINBOOL *pfInAsyncOp) {
-return This->lpVtbl->InOperation(This,pfInAsyncOp);
-}
-static inline HRESULT IDataObjectAsyncCapability_EndOperation(IDataObjectAsyncCapability* This,HRESULT hResult,IBindCtx *pbcReserved,DWORD dwEffects) {
-return This->lpVtbl->EndOperation(This,hResult,pbcReserved,dwEffects);
-}
-#endif
-#endif
 #endif
 #endif
 ULONG __RPC_USER BSTR_UserSize (ULONG *, ULONG, BSTR *);

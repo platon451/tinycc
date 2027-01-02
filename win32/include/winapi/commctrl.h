@@ -5,12 +5,8 @@
 #include <winapifamily.h>
 #ifndef _INC_COMMCTRL
 #define _INC_COMMCTRL
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #include <_mingw_unicode.h>
 #ifndef _WINRESRC_
-#ifndef _WIN32_IE
-#define _WIN32_IE 0x0501
-#endif
 #endif
 #ifndef _HRESULT_DEFINED
 #define _HRESULT_DEFINED
@@ -103,11 +99,9 @@ COLORREF clrBtnShadow;
 #define NM_LDOWN (NM_FIRST-20)
 #define NM_RDOWN (NM_FIRST-21)
 #define NM_THEMECHANGED (NM_FIRST-22)
-#if NTDDI_VERSION >= 0x06000000
 #define NM_FONTCHANGED (NM_FIRST-23)
 #define NM_CUSTOMTEXT (NM_FIRST-24)
 #define NM_TVSTATEIMAGECHANGING (NM_FIRST-24)
-#endif
 #ifndef CCSIZEOF_STRUCT
 #define CCSIZEOF_STRUCT(structname,member) (((int)((LPBYTE)(&((structname*)0)->member) - ((LPBYTE)((structname*)0))))+sizeof(((structname*)0)->member))
 #endif
@@ -147,7 +141,6 @@ UINT ch;
 DWORD dwItemPrev;
 DWORD dwItemNext;
 } NMCHAR,*LPNMCHAR;
-#if _WIN32_IE >= 0x0600
 typedef struct tagNMCUSTOMTEXT {
 NMHDR hdr;
 HDC hDC;
@@ -157,7 +150,6 @@ LPRECT lpRect;
 UINT uFormat;
 WINBOOL fLink;
 } NMCUSTOMTEXT,*LPNMCUSTOMTEXT;
-#endif
 #define NM_FIRST (0U- 0U)
 #define NM_LAST (0U- 99U)
 #define LVN_FIRST (0U-100U)
@@ -200,10 +192,8 @@ WINBOOL fLink;
 #endif
 #define BCN_FIRST (0U-1250U)
 #define BCN_LAST (0U-1350U)
-#if NTDDI_VERSION >= 0x06000000
 #define TRBN_FIRST (0U-1501U)
 #define TRBN_LAST (0U-1519U)
-#endif
 #define MSGF_COMMCTRL_BEGINDRAG 0x4200
 #define MSGF_COMMCTRL_SIZEHEADER 0x4201
 #define MSGF_COMMCTRL_DRAGSELECT 0x4202
@@ -237,11 +227,9 @@ WINBOOL fLink;
 #define CDIS_MARKED 0x80
 #define CDIS_INDETERMINATE 0x100
 #define CDIS_SHOWKEYBOARDCUES 0x200
-#if NTDDI_VERSION >= 0x06000000
 #define CDIS_NEARHOT 0x0400
 #define CDIS_OTHERSIDEHOT 0x0800
 #define CDIS_DROPHILITED 0x1000
-#endif
 typedef struct tagNMCUSTOMDRAWINFO {
 NMHDR hdr;
 DWORD dwDrawStage;
@@ -302,10 +290,8 @@ COLORREF crEffect;
 #define ILC_PALETTE 0x800
 #define ILC_MIRROR 0x2000
 #define ILC_PERITEMMIRROR 0x8000
-#if NTDDI_VERSION >= 0x06000000
 #define ILC_ORIGINALSIZE 0x00010000
 #define ILC_HIGHQUALITYSCALE 0x00020000
-#endif
 WINCOMMCTRLAPI HIMAGELIST WINAPI ImageList_Create(int cx,int cy,UINT flags,int cInitial,int cGrow);
 WINCOMMCTRLAPI WINBOOL WINAPI ImageList_Destroy(HIMAGELIST himl);
 WINCOMMCTRLAPI int WINAPI ImageList_GetImageCount(HIMAGELIST himl);
@@ -328,9 +314,7 @@ WINCOMMCTRLAPI WINBOOL WINAPI ImageList_SetOverlayImage(HIMAGELIST himl,int iIma
 #define ILD_PRESERVEALPHA 0x1000
 #define ILD_SCALE 0x2000
 #define ILD_DPISCALE 0x4000
-#if NTDDI_VERSION >= 0x06000000
 #define ILD_ASYNC 0x8000
-#endif
 #define ILD_SELECTED ILD_BLEND50
 #define ILD_FOCUS ILD_BLEND25
 #define ILD_BLEND ILD_BLEND50
@@ -340,11 +324,9 @@ WINCOMMCTRLAPI WINBOOL WINAPI ImageList_SetOverlayImage(HIMAGELIST himl,int iIma
 #define ILS_SHADOW 0x2
 #define ILS_SATURATE 0x4
 #define ILS_ALPHA 0x8
-#if NTDDI_VERSION >= 0x06000000
 #define ILGT_NORMAL 0x0
 #define ILGT_ASYNC 0x1
 #define HBITMAP_CALLBACK ((HBITMAP)-1)
-#endif
 WINCOMMCTRLAPI WINBOOL WINAPI ImageList_Draw(HIMAGELIST himl,int i,HDC hdcDst,int x,int y,UINT fStyle);
 WINCOMMCTRLAPI WINBOOL WINAPI ImageList_Replace(HIMAGELIST himl,int i,HBITMAP hbmImage,HBITMAP hbmMask);
 WINCOMMCTRLAPI int WINAPI ImageList_AddMasked(HIMAGELIST himl,HBITMAP hbmImage,COLORREF crMask);
@@ -406,11 +388,9 @@ WINCOMMCTRLAPI HRESULT WINAPI HIMAGELIST_QueryInterface (HIMAGELIST himl, REFIID
 #define HDS_FULLDRAG 0x80
 #define HDS_FILTERBAR 0x100
 #define HDS_FLAT 0x200
-#if (_WIN32_WINNT >= 0x0600)
 #define HDS_CHECKBOXES 0x400
 #define HDS_NOSIZING 0x800
 #define HDS_OVERFLOW 0x1000
-#endif
 #define HDFT_ISSTRING 0x0
 #define HDFT_ISNUMBER 0x1
 #define HDFT_ISDATE 0x2
@@ -442,9 +422,7 @@ int iImage;
 int iOrder;
 UINT type;
 void *pvFilter;
-#if NTDDI_VERSION >= 0x06000000
 UINT state;
-#endif
 } HDITEMA,*LPHDITEMA;
 #define HDITEMA_V1_SIZE CCSIZEOF_STRUCT(HDITEMA,lParam)
 #define HDITEMW_V1_SIZE CCSIZEOF_STRUCT(HDITEMW,lParam)
@@ -460,9 +438,7 @@ int iImage;
 int iOrder;
 UINT type;
 void *pvFilter;
-#if NTDDI_VERSION >= 0x06000000
 UINT state;
-#endif
 } HDITEMW,*LPHDITEMW;
 #define HDITEM __MINGW_NAME_AW(HDITEM)
 #define LPHDITEM __MINGW_NAME_AW(LPHDITEM)
@@ -477,9 +453,7 @@ UINT state;
 #define HDI_DI_SETITEM 0x40
 #define HDI_ORDER 0x80
 #define HDI_FILTER 0x100
-#if NTDDI_VERSION >= 0x06000000
 #define HDI_STATE 0x0200
-#endif
 #define HDF_LEFT 0x0
 #define HDF_RIGHT 0x1
 #define HDF_CENTER 0x2
@@ -492,13 +466,11 @@ UINT state;
 #define HDF_IMAGE 0x800
 #define HDF_SORTUP 0x400
 #define HDF_SORTDOWN 0x200
-#if NTDDI_VERSION >= 0x06000000
 #define HDF_CHECKBOX 0x40
 #define HDF_CHECKED 0x80
 #define HDF_FIXEDWIDTH 0x100
 #define HDF_SPLITBUTTON 0x1000000
 #define HDIS_FOCUSED 0x1
-#endif
 #define HDM_GETITEMCOUNT (HDM_FIRST+0)
 #define Header_GetItemCount(hwndHD) (int)SNDMSG((hwndHD),HDM_GETITEMCOUNT,(WPARAM)0,(LPARAM)0)
 #define HDM_INSERTITEMA (HDM_FIRST+1)
@@ -532,11 +504,9 @@ WINDOWPOS *pwpos;
 #define HHT_BELOW 0x200
 #define HHT_TORIGHT 0x400
 #define HHT_TOLEFT 0x800
-#if NTDDI_VERSION >= 0x06000000
 #define HHT_ONITEMSTATEICON 0x1000
 #define HHT_ONDROPDOWN 0x2000
 #define HHT_ONOVERFLOW 0x4000
-#endif
 #define HD_HITTESTINFO HDHITTESTINFO
 typedef struct _HD_HITTESTINFO {
 POINT pt;
@@ -574,13 +544,10 @@ int iItem;
 #define Header_SetFilterChangeTimeout(hwnd,i) (int)SNDMSG((hwnd),HDM_SETFILTERCHANGETIMEOUT,0,(LPARAM)(i))
 #define HDM_EDITFILTER (HDM_FIRST+23)
 #define Header_EditFilter(hwnd,i,fDiscardChanges) (int)SNDMSG((hwnd),HDM_EDITFILTER,(WPARAM)(i),MAKELPARAM(fDiscardChanges,0))
-#if _WIN32_IE >= 0x0600
 #define HDM_TRANSLATEACCELERATOR CCM_TRANSLATEACCELERATOR
-#endif
 #define HDM_CLEARFILTER (HDM_FIRST+24)
 #define Header_ClearFilter(hwnd,i) (int)SNDMSG((hwnd),HDM_CLEARFILTER,(WPARAM)(i),0)
 #define Header_ClearAllFilters(hwnd) (int)SNDMSG((hwnd),HDM_CLEARFILTER,(WPARAM)-1,0)
-#if NTDDI_VERSION >= 0x06000000
 #define HDM_GETITEMDROPDOWNRECT (HDM_FIRST+25)
 #define Header_GetItemDropDownRect(hwnd, iItem, lprc) (WINBOOL)SNDMSG ((hwnd), HDM_GETITEMDROPDOWNRECT,(WPARAM) (iItem),(LPARAM) (lprc))
 #define HDM_GETOVERFLOWRECT (HDM_FIRST+26)
@@ -589,7 +556,6 @@ int iItem;
 #define Header_GetFocusedItem(hwnd) (int)SNDMSG ((hwnd), HDM_GETFOCUSEDITEM,(WPARAM) 0,(LPARAM) 0)
 #define HDM_SETFOCUSEDITEM (HDM_FIRST+28)
 #define Header_SetFocusedItem(hwnd, iItem) (WINBOOL)SNDMSG ((hwnd), HDM_SETFOCUSEDITEM,(WPARAM) 0,(LPARAM) (iItem))
-#endif
 #define HDN_ITEMCHANGINGA (HDN_FIRST-0)
 #define HDN_ITEMCHANGINGW (HDN_FIRST-20)
 #define HDN_ITEMCHANGEDA (HDN_FIRST-1)
@@ -612,16 +578,12 @@ int iItem;
 #define HDN_ENDDRAG (HDN_FIRST-11)
 #define HDN_FILTERCHANGE (HDN_FIRST-12)
 #define HDN_FILTERBTNCLICK (HDN_FIRST-13)
-#if _WIN32_IE >= 0x0600
 #define HDN_BEGINFILTEREDIT (HDN_FIRST-14)
 #define HDN_ENDFILTEREDIT (HDN_FIRST-15)
-#endif
-#if NTDDI_VERSION >= 0x06000000
 #define HDN_ITEMSTATEICONCLICK (HDN_FIRST-16)
 #define HDN_ITEMKEYDOWN (HDN_FIRST-17)
 #define HDN_DROPDOWN (HDN_FIRST-18)
 #define HDN_OVERFLOWCLICK (HDN_FIRST-19)
-#endif
 #define HDN_ITEMCHANGING __MINGW_NAME_AW(HDN_ITEMCHANGING)
 #define HDN_ITEMCHANGED __MINGW_NAME_AW(HDN_ITEMCHANGED)
 #define HDN_ITEMCLICK __MINGW_NAME_AW(HDN_ITEMCLICK)
@@ -758,9 +720,7 @@ int iListGap;
 #define TBCDRF_NOETCHEDEFFECT 0x100000
 #define TBCDRF_BLENDICON 0x200000
 #define TBCDRF_NOBACKGROUND 0x400000
-#if NTDDI_VERSION >= 0x06000000
 #define TBCDRF_USECDCOLORS 0x00800000
-#endif
 #define TB_ENABLEBUTTON (WM_USER+1)
 #define TB_CHECKBUTTON (WM_USER+2)
 #define TB_PRESSBUTTON (WM_USER+3)
@@ -787,12 +747,10 @@ UINT_PTR nID;
 #define IDB_VIEW_LARGE_COLOR 5
 #define IDB_HIST_SMALL_COLOR 8
 #define IDB_HIST_LARGE_COLOR 9
-#if NTDDI_VERSION >= 0x06000000
 #define IDB_HIST_NORMAL 12
 #define IDB_HIST_HOT 13
 #define IDB_HIST_DISABLED 14
 #define IDB_HIST_PRESSED 15
-#endif
 #define STD_CUT 0
 #define STD_COPY 1
 #define STD_PASTE 2
@@ -992,11 +950,9 @@ int cyButtonSpacing;
 } TBMETRICS,*LPTBMETRICS;
 #define TB_GETMETRICS (WM_USER+101)
 #define TB_SETMETRICS (WM_USER+102)
-#if NTDDI_VERSION >= 0x0600000
 #define TB_GETITEMDROPDOWNRECT (WM_USER + 103)
 #define TB_SETPRESSEDIMAGELIST (WM_USER + 104)
 #define TB_GETPRESSEDIMAGELIST (WM_USER + 105)
-#endif
 #define TB_SETWINDOWTHEME CCM_SETWINDOWTHEME
 #define TBN_GETBUTTONINFOA (TBN_FIRST-0)
 #define TBN_BEGINDRAG (TBN_FIRST-1)
@@ -1181,10 +1137,8 @@ HANDLE himl;
 #define RBBIM_IDEALSIZE 0x200
 #define RBBIM_LPARAM 0x400
 #define RBBIM_HEADERSIZE 0x800
-#if NTDDI_VERSION >= 0x06000000
 #define RBBIM_CHEVRONLOCATION 0x00001000
 #define RBBIM_CHEVRONSTATE 0x00002000
-#endif
 typedef struct tagREBARBANDINFOA {
 UINT cbSize;
 UINT fMask;
@@ -1206,10 +1160,8 @@ UINT cyIntegral;
 UINT cxIdeal;
 LPARAM lParam;
 UINT cxHeader;
-#if NTDDI_VERSION >= 0x06000000
 RECT rcChevronLocation;
 UINT uChevronState;
-#endif
 } REBARBANDINFOA,*LPREBARBANDINFOA;
 typedef REBARBANDINFOA CONST *LPCREBARBANDINFOA;
 #define REBARBANDINFOA_V3_SIZE CCSIZEOF_STRUCT(REBARBANDINFOA,wID)
@@ -1237,10 +1189,8 @@ UINT cyIntegral;
 UINT cxIdeal;
 LPARAM lParam;
 UINT cxHeader;
-#if NTDDI_VERSION >= 0x06000000
 RECT rcChevronLocation;
 UINT uChevronState;
-#endif
 } REBARBANDINFOW,*LPREBARBANDINFOW;
 typedef REBARBANDINFOW CONST *LPCREBARBANDINFOW;
 #define REBARBANDINFO __MINGW_NAME_AW(REBARBANDINFO)
@@ -1293,14 +1243,10 @@ typedef REBARBANDINFOW CONST *LPCREBARBANDINFOW;
 #define RB_GETUNICODEFORMAT CCM_GETUNICODEFORMAT
 #define RB_GETBANDMARGINS (WM_USER+40)
 #define RB_SETWINDOWTHEME CCM_SETWINDOWTHEME
-#if _WIN32_IE >= 0x0600
 #define RB_SETEXTENDEDSTYLE (WM_USER+41)
 #define RB_GETEXTENDEDSTYLE (WM_USER+42)
-#endif
 #define RB_PUSHCHEVRON (WM_USER+43)
-#if NTDDI_VERSION >= 0x06000000
 #define RB_SETBANDWIDTH (WM_USER + 44)
-#endif
 #define RBN_HEIGHTCHANGE (RBN_FIRST - 0)
 #define RBN_GETOBJECT (RBN_FIRST - 1)
 #define RBN_LAYOUTCHANGED (RBN_FIRST - 2)
@@ -1311,9 +1257,7 @@ typedef REBARBANDINFOW CONST *LPCREBARBANDINFOW;
 #define RBN_DELETEDBAND (RBN_FIRST - 7)
 #define RBN_CHILDSIZE (RBN_FIRST - 8)
 #define RBN_CHEVRONPUSHED (RBN_FIRST - 10)
-#if _WIN32_IE >= 0x0600
 #define RBN_SPLITTERDRAG (RBN_FIRST - 11)
-#endif
 #define RBN_MINMAX (RBN_FIRST - 21)
 #define RBN_AUTOBREAK (RBN_FIRST - 22)
 typedef struct tagNMREBARCHILDSIZE {
@@ -1348,12 +1292,10 @@ LPARAM lParam;
 RECT rc;
 LPARAM lParamNM;
 } NMREBARCHEVRON,*LPNMREBARCHEVRON;
-#if _WIN32_IE >= 0x0600
 typedef struct tagNMREBARSPLITTER {
 NMHDR hdr;
 RECT rcSizing;
 } NMREBARSPLITTER,*LPNMREBARSPLITTER;
-#endif
 #define RBAB_AUTOSIZE 0x1
 #define RBAB_ADDBAND 0x2
 typedef struct tagNMREBARAUTOBREAK {
@@ -1370,9 +1312,7 @@ WINBOOL fAutoBreak;
 #define RBHT_CLIENT 0x3
 #define RBHT_GRABBER 0x4
 #define RBHT_CHEVRON 0x8
-#if _WIN32_IE >= 0x0600
 #define RBHT_SPLITTER 0x10
-#endif
 typedef struct _RB_HITTESTINFO {
 POINT pt;
 UINT flags;
@@ -1427,9 +1367,7 @@ void *lpReserved;
 #define TTS_NOFADE 0x20
 #define TTS_BALLOON 0x40
 #define TTS_CLOSE 0x80
-#if NTDDI_VERSION >= 0x06000000
 #define TTS_USEVISUALSTYLE 0x100
-#endif
 #define TTF_IDISHWND 0x1
 #define TTF_CENTERTIP 0x2
 #define TTF_RTLREADING 0x4
@@ -1447,11 +1385,9 @@ void *lpReserved;
 #define TTI_INFO 1
 #define TTI_WARNING 2
 #define TTI_ERROR 3
-#if NTDDI_VERSION >= 0x06000000
 #define TTI_INFO_LARGE 4
 #define TTI_WARNING_LARGE 5
 #define TTI_ERROR_LARGE 6
-#endif
 #define TTM_ACTIVATE (WM_USER+1)
 #define TTM_SETDELAYTIME (WM_USER+3)
 #define TTM_ADDTOOLA (WM_USER+4)
@@ -1639,12 +1575,8 @@ WINCOMMCTRLAPI void WINAPI GetEffectiveClientRect(HWND hWnd,LPRECT lprc,const IN
 #define TBS_TOOLTIPS 0x100
 #define TBS_REVERSED 0x200
 #define TBS_DOWNISLEFT 0x400
-#if _WIN32_IE >= 0x0600
 #define TBS_NOTIFYBEFOREMOVE 0x800
-#endif
-#if NTDDI_VERSION >= 0x06000000
 #define TBS_TRANSPARENTBKGND 0x1000
-#endif
 #define TBM_GETPOS (WM_USER)
 #define TBM_GETRANGEMIN (WM_USER+1)
 #define TBM_GETRANGEMAX (WM_USER+2)
@@ -1696,14 +1628,12 @@ WINCOMMCTRLAPI void WINAPI GetEffectiveClientRect(HWND hWnd,LPRECT lprc,const IN
 #define TBCD_TICS 0x1
 #define TBCD_THUMB 0x2
 #define TBCD_CHANNEL 0x3
-#if NTDDI_VERSION >= 0x06000000
 #define TRBN_THUMBPOSCHANGING (TRBN_FIRST-1)
 typedef struct tagTRBTHUMBPOSCHANGING {
 NMHDR hdr;
 DWORD dwPos;
 int nReason;
 } NMTRBTHUMBPOSCHANGING;
-#endif
 #endif
 #ifndef NODRAGLIST
 typedef struct tagDRAGLISTINFO {
@@ -1791,7 +1721,6 @@ int iHigh;
 #define PBM_SETBKCOLOR CCM_SETBKCOLOR
 #define PBS_MARQUEE 0x8
 #define PBM_SETMARQUEE (WM_USER+10)
-#if NTDDI_VERSION >= 0x06000000
 #define PBM_GETSTEP (WM_USER+13)
 #define PBM_GETBKCOLOR (WM_USER+14)
 #define PBM_GETBARCOLOR (WM_USER+15)
@@ -1801,7 +1730,6 @@ int iHigh;
 #define PBST_NORMAL 1
 #define PBST_ERROR 2
 #define PBST_PAUSED 3
-#endif
 #endif
 #ifndef NOHOTKEY
 #define HOTKEYF_SHIFT 0x1
@@ -1906,9 +1834,7 @@ LITEM item;
 #define LVIF_NORECOMPUTE 0x800
 #define LVIF_GROUPID 0x100
 #define LVIF_COLUMNS 0x200
-#if NTDDI_VERSION >= 0x06000000
 #define LVIF_COLFMT 0x10000
-#endif
 #define LVIS_FOCUSED 0x1
 #define LVIS_SELECTED 0x2
 #define LVIS_CUT 0x4
@@ -1926,11 +1852,9 @@ LITEM item;
 #define LV_ITEM LVITEM
 #define LVITEMA_V1_SIZE CCSIZEOF_STRUCT(LVITEMA,lParam)
 #define LVITEMW_V1_SIZE CCSIZEOF_STRUCT(LVITEMW,lParam)
-#if NTDDI_VERSION >= 0x06000000
 #define LVITEMA_V5_SIZE CCSIZEOF_STRUCT (LVITEMA, puColumns)
 #define LVITEMW_V5_SIZE CCSIZEOF_STRUCT (LVITEMW, puColumns)
 #define LVITEM_V5_SIZE __MINGW_NAME_AW_EXT(LVITEM,_V5_SIZE)
-#endif
 typedef struct tagLVITEMA {
 UINT mask;
 int iItem;
@@ -1945,10 +1869,8 @@ int iIndent;
 int iGroupId;
 UINT cColumns;
 PUINT puColumns;
-#if NTDDI_VERSION >= 0x06000000
 int *piColFmt;
 int iGroup;
-#endif
 } LVITEMA,*LPLVITEMA;
 typedef struct tagLVITEMW
 {
@@ -1965,10 +1887,8 @@ int iIndent;
 int iGroupId;
 UINT cColumns;
 PUINT puColumns;
-#if NTDDI_VERSION >= 0x06000000
 int *piColFmt;
 int iGroup;
-#endif
 } LVITEMW,*LPLVITEMW;
 #define LVITEM __MINGW_NAME_AW(LVITEM)
 #define LPLVITEM __MINGW_NAME_AW(LPLVITEM)
@@ -2082,9 +2002,7 @@ POINT pt;
 UINT flags;
 int iItem;
 int iSubItem;
-#if NTDDI_VERSION >= 0x06000000
 int iGroup;
-#endif
 } LVHITTESTINFO,*LPLVHITTESTINFO;
 #define LVM_HITTEST (LVM_FIRST+18)
 #define ListView_HitTest(hwndLV,pinfo) (int)SNDMSG((hwndLV),LVM_HITTEST,0,(LPARAM)(LV_HITTESTINFO *)(pinfo))
@@ -2120,11 +2038,9 @@ int cchTextMax;
 int iSubItem;
 int iImage;
 int iOrder;
-#if NTDDI_VERSION >= 0x06000000
 int cxMin;
 int cxDefault;
 int cxIdeal;
-#endif
 } LVCOLUMNA,*LPLVCOLUMNA;
 typedef struct tagLVCOLUMNW {
 UINT mask;
@@ -2135,11 +2051,9 @@ int cchTextMax;
 int iSubItem;
 int iImage;
 int iOrder;
-#if NTDDI_VERSION >= 0x06000000
 int cxMin;
 int cxDefault;
 int cxIdeal;
-#endif
 } LVCOLUMNW,*LPLVCOLUMNW;
 #define LVCOLUMN __MINGW_NAME_AW(LVCOLUMN)
 #define LPLVCOLUMN __MINGW_NAME_AW(LPLVCOLUMN)
@@ -2150,11 +2064,9 @@ int cxIdeal;
 #define LVCF_SUBITEM 0x8
 #define LVCF_IMAGE 0x10
 #define LVCF_ORDER 0x20
-#if NTDDI_VERSION >= 0x06000000
 #define LVCF_MINWIDTH 0x40
 #define LVCF_DEFAULTWIDTH 0x80
 #define LVCF_IDEALWIDTH 0x100
-#endif
 #define LVCFMT_LEFT 0x0
 #define LVCFMT_RIGHT 0x1
 #define LVCFMT_CENTER 0x2
@@ -2162,7 +2074,6 @@ int cxIdeal;
 #define LVCFMT_IMAGE 0x800
 #define LVCFMT_BITMAP_ON_RIGHT 0x1000
 #define LVCFMT_COL_HAS_IMAGES 0x8000
-#if NTDDI_VERSION >= 0x06000000
 #define LVCFMT_FIXED_WIDTH 0x100
 #define LVCFMT_NO_DPI_SCALE 0x40000
 #define LVCFMT_FIXED_RATIO 0x80000
@@ -2172,7 +2083,6 @@ int cxIdeal;
 #define LVCFMT_NO_TITLE 0x800000
 #define LVCFMT_SPLITBUTTON 0x1000000
 #define LVCFMT_TILE_PLACEMENTMASK (LVCFMT_LINE_BREAK|LVCFMT_FILL)
-#endif
 #define LVM_GETCOLUMNA (LVM_FIRST+25)
 #define LVM_GETCOLUMNW (LVM_FIRST+95)
 #define LVM_GETCOLUMN __MINGW_NAME_AW(LVM_GETCOLUMN)
@@ -2275,7 +2185,6 @@ typedef int (CALLBACK *PFNLVCOMPARE)(LPARAM,LPARAM,LPARAM);
 #define LVS_EX_SINGLEROW 0x40000
 #define LVS_EX_SNAPTOGRID 0x80000
 #define LVS_EX_SIMPLESELECT 0x100000
-#if NTDDI_VERSION >= 0x06000000
 #define LVS_EX_JUSTIFYCOLUMNS 0x200000
 #define LVS_EX_TRANSPARENTBKGND 0x400000
 #define LVS_EX_TRANSPARENTSHADOWTEXT 0x800000
@@ -2285,7 +2194,6 @@ typedef int (CALLBACK *PFNLVCOMPARE)(LPARAM,LPARAM,LPARAM);
 #define LVS_EX_AUTOSIZECOLUMNS 0x10000000
 #define LVS_EX_COLUMNSNAPPOINTS 0x40000000
 #define LVS_EX_COLUMNOVERFLOW 0x80000000
-#endif
 #define LVM_GETSUBITEMRECT (LVM_FIRST+56)
 #define ListView_GetSubItemRect(hwnd,iItem,iSubItem,code,prc) (WINBOOL)SNDMSG((hwnd),LVM_GETSUBITEMRECT,(WPARAM)(int)(iItem),((prc) ? ((((LPRECT)(prc))->top = iSubItem),(((LPRECT)(prc))->left = code),(LPARAM)(prc)) : (LPARAM)(LPRECT)NULL))
 #define LVM_SUBITEMHITTEST (LVM_FIRST+57)
@@ -2376,7 +2284,6 @@ int yOffsetPercent;
 #define LVGF_STATE 0x4
 #define LVGF_ALIGN 0x8
 #define LVGF_GROUPID 0x10
-#if NTDDI_VERSION >= 0x06000000
 #define LVGF_SUBTITLE 0x100
 #define LVGF_TASK 0x200
 #define LVGF_DESCRIPTIONTOP 0x400
@@ -2386,7 +2293,6 @@ int yOffsetPercent;
 #define LVGF_ITEMS 0x4000
 #define LVGF_SUBSET 0x00008000
 #define LVGF_SUBSETITEMS 0x10000
-#endif
 #define LVGS_NORMAL 0x0
 #define LVGS_COLLAPSED 0x1
 #define LVGS_HIDDEN 0x2
@@ -2413,7 +2319,6 @@ int iGroupId;
 UINT stateMask;
 UINT state;
 UINT uAlign;
-#if NTDDI_VERSION >= 0x06000000
 #define LVGROUP_V5_SIZE CCSIZEOF_STRUCT (LVGROUP, uAlign)
 LPWSTR pszSubtitle;
 UINT cchSubtitle;
@@ -2429,7 +2334,6 @@ int iFirstItem;
 UINT cItems;
 LPWSTR pszSubsetTitle;
 UINT cchSubsetTitle;
-#endif
 } LVGROUP,*PLVGROUP;
 #define LVM_INSERTGROUP (LVM_FIRST+145)
 #define ListView_InsertGroup(hwnd,index,pgrp) SNDMSG((hwnd),LVM_INSERTGROUP,(WPARAM)index,(LPARAM)pgrp)
@@ -2499,9 +2403,7 @@ LVGROUP lvGroup;
 #define LVTVIF_FIXEDWIDTH 0x1
 #define LVTVIF_FIXEDHEIGHT 0x2
 #define LVTVIF_FIXEDSIZE 0x3
-#if NTDDI_VERSION >= 0x06000000
 #define LVTVIF_EXTENDED 0x4
-#endif
 #define LVTVIM_TILESIZE 0x1
 #define LVTVIM_COLUMNS 0x2
 #define LVTVIM_LABELMARGIN 0x4
@@ -2518,9 +2420,7 @@ UINT cbSize;
 int iItem;
 UINT cColumns;
 PUINT puColumns;
-#if NTDDI_VERSION >= 0x06000000
 int *piColFmt;
-#endif
 } LVTILEINFO,*PLVTILEINFO;
 #define LVTILEINFO_V5_SIZE CCSIZEOF_STRUCT (LVTILEINFO, puColumns)
 #define LVM_SETTILEVIEWINFO (LVM_FIRST+162)
@@ -2575,7 +2475,6 @@ int iSubItem;
 #define ListView_MapIDToIndex(hwnd,id) (UINT)SNDMSG((hwnd),LVM_MAPIDTOINDEX,(WPARAM)id,(LPARAM)0)
 #define LVM_ISITEMVISIBLE (LVM_FIRST+182)
 #define ListView_IsItemVisible(hwnd,index) (UINT)SNDMSG((hwnd),LVM_ISITEMVISIBLE,(WPARAM)(index),(LPARAM)0)
-#if NTDDI_VERSION >= 0x06000000
 #define ListView_SetGroupHeaderImageList(hwnd, himl) (HIMAGELIST)SNDMSG ((hwnd), LVM_SETIMAGELIST,(WPARAM)LVSIL_GROUPHEADER,(LPARAM) (HIMAGELIST) (himl))
 #define ListView_GetGroupHeaderImageList(hwnd) (HIMAGELIST)SNDMSG ((hwnd), LVM_GETIMAGELIST,(WPARAM)LVSIL_GROUPHEADER, __MSABI_LONG (0))
 #define LVM_GETEMPTYTEXT (LVM_FIRST + 204)
@@ -2616,7 +2515,6 @@ int iGroup;
 #define ListView_SetItemIndexState(hwndLV, plvii, data, mask) { LV_ITEM _macro_lvi; _macro_lvi.stateMask = (mask); _macro_lvi.state = (data); SNDMSG ((hwndLV),LVM_SETITEMINDEXSTATE,(WPARAM) (LVITEMINDEX *) (plvii),(LPARAM) (LV_ITEM *) &_macro_lvi); }
 #define LVM_GETNEXTITEMINDEX (LVM_FIRST + 211)
 #define ListView_GetNextItemIndex(hwnd, plvii, flags) (WINBOOL)SNDMSG ((hwnd), LVM_GETNEXTITEMINDEX,(WPARAM) (LVITEMINDEX *) (plvii), MAKELPARAM ((flags), 0))
-#endif
 #define LVBKIMAGE __MINGW_NAME_AW(LVBKIMAGE)
 #define LPLVBKIMAGE __MINGW_NAME_AW(LPLVBKIMAGE)
 #define LVM_SETBKIMAGE __MINGW_NAME_AW(LVM_SETBKIMAGE)
@@ -2758,14 +2656,12 @@ UINT flags;
 } NMLVKEYDOWN,*LPNMLVKEYDOWN;
 #include <poppack.h>
 #define LVN_MARQUEEBEGIN (LVN_FIRST-56)
-#if NTDDI_VERSION >= 0x06000000
 typedef struct tagNMLVLINK {
 NMHDR hdr;
 LITEM link;
 int iItem;
 int iSubItem;
 } NMLVLINK,*PNMLVLINK;
-#endif
 typedef struct tagNMLVGETINFOTIPA {
 NMHDR hdr;
 DWORD dwFlags;
@@ -2796,10 +2692,8 @@ LPARAM lParam;
 #define LVN_INCREMENTALSEARCHA (LVN_FIRST-62)
 #define LVN_INCREMENTALSEARCHW (LVN_FIRST-63)
 #define LVN_INCREMENTALSEARCH __MINGW_NAME_AW(LVN_INCREMENTALSEARCH)
-#if NTDDI_VERSION >= 0x06000000
 #define LVN_COLUMNDROPDOWN (LVN_FIRST-64)
 #define LVN_COLUMNOVERFLOWCLICK (LVN_FIRST-66)
-#endif
 typedef struct tagNMLVSCROLL {
 NMHDR hdr;
 int dx;
@@ -2807,7 +2701,6 @@ int dy;
 } NMLVSCROLL,*LPNMLVSCROLL;
 #define LVN_BEGINSCROLL (LVN_FIRST-80)
 #define LVN_ENDSCROLL (LVN_FIRST-81)
-#if NTDDI_VERSION >= 0x06000000
 #define LVN_LINKCLICK (LVN_FIRST-84)
 #define EMF_CENTERED 0x1
 typedef struct tagNMLVEMPTYMARKUP {
@@ -2816,7 +2709,6 @@ DWORD dwFlags;
 WCHAR szMarkup[L_MAX_URL_LENGTH];
 } NMLVEMPTYMARKUP;
 #define LVN_GETEMPTYMARKUP (LVN_FIRST-87)
-#endif
 #endif
 #ifndef NOTREEVIEW
 #define WC_TREEVIEWA "SysTreeView32"
@@ -2839,7 +2731,6 @@ WCHAR szMarkup[L_MAX_URL_LENGTH];
 #define TVS_NONEVENHEIGHT 0x4000
 #define TVS_NOHSCROLL 0x8000
 #define TVS_EX_NOSINGLECOLLAPSE 0x1
-#if NTDDI_VERSION >= 0x06000000
 #define TVS_EX_MULTISELECT 0x2
 #define TVS_EX_DOUBLEBUFFER 0x4
 #define TVS_EX_NOINDENTSTATE 0x8
@@ -2850,7 +2741,6 @@ WCHAR szMarkup[L_MAX_URL_LENGTH];
 #define TVS_EX_EXCLUSIONCHECKBOXES 0x100
 #define TVS_EX_DIMMEDCHECKBOXES 0x200
 #define TVS_EX_DRAWIMAGEASYNC 0x400
-#endif
 typedef struct _TREEITEM *HTREEITEM;
 #define TVIF_TEXT 0x1
 #define TVIF_IMAGE 0x2
@@ -2860,10 +2750,8 @@ typedef struct _TREEITEM *HTREEITEM;
 #define TVIF_SELECTEDIMAGE 0x20
 #define TVIF_CHILDREN 0x40
 #define TVIF_INTEGRAL 0x80
-#if _WIN32_IE >= 0x0600
 #define TVIF_STATEEX 0x100
 #define TVIF_EXPANDEDIMAGE 0x200
-#endif
 #define TVIS_SELECTED 0x2
 #define TVIS_CUT 0x4
 #define TVIS_DROPHILITED 0x8
@@ -2874,11 +2762,8 @@ typedef struct _TREEITEM *HTREEITEM;
 #define TVIS_OVERLAYMASK 0xf00
 #define TVIS_STATEIMAGEMASK 0xF000
 #define TVIS_USERMASK 0xF000
-#if _WIN32_IE >= 0x0600
 #define TVIS_EX_FLAT 0x1
-#if NTDDI_VERSION >= 0x06000000
 #define TVIS_EX_DISABLED 0x2
-#endif
 #define TVIS_EX_ALL 0x0002
 typedef struct tagNMTVSTATEIMAGECHANGING {
 NMHDR hdr;
@@ -2886,7 +2771,6 @@ HTREEITEM hti;
 int iOldStateImageIndex;
 int iNewStateImageIndex;
 } NMTVSTATEIMAGECHANGING,*LPNMTVSTATEIMAGECHANGING;
-#endif
 #define I_CHILDRENCALLBACK (-1)
 #define I_CHILDRENAUTO (-2)
 #define LPTV_ITEMW LPTVITEMW
@@ -2931,14 +2815,10 @@ int iSelectedImage;
 int cChildren;
 LPARAM lParam;
 int iIntegral;
-#if _WIN32_IE >= 0x0600
 UINT uStateEx;
 HWND hwnd;
 int iExpandedImage;
-#endif
-#if NTDDI_VERSION >= 0x06010000
 int iReserved;
-#endif
 } TVITEMEXA,*LPTVITEMEXA;
 typedef struct tagTVITEMEXW {
 UINT mask;
@@ -2952,14 +2832,10 @@ int iSelectedImage;
 int cChildren;
 LPARAM lParam;
 int iIntegral;
-#if _WIN32_IE >= 0x0600
 UINT uStateEx;
 HWND hwnd;
 int iExpandedImage;
-#endif
-#if NTDDI_VERSION >= 0x06010000
 int iReserved;
-#endif
 } TVITEMEXW,*LPTVITEMEXW;
 __MINGW_TYPEDEF_AW(TVITEMEX)
 __MINGW_TYPEDEF_AW(LPTVITEMEX)
@@ -3037,9 +2913,7 @@ TV_ITEMW item;
 #define TVGN_DROPHILITE 0x8
 #define TVGN_CARET 0x9
 #define TVGN_LASTVISIBLE 0xa
-#if _WIN32_IE >= 0x0600
 #define TVGN_NEXTSELECTED 0xb
-#endif
 #define TVSI_NOSINGLEEXPAND 0x8000
 #define TreeView_GetChild(hwnd,hitem) TreeView_GetNextItem(hwnd,hitem,TVGN_CHILD)
 #define TreeView_GetNextSibling(hwnd,hitem) TreeView_GetNextItem(hwnd,hitem,TVGN_NEXT)
@@ -3052,9 +2926,7 @@ TV_ITEMW item;
 #define TreeView_GetDropHilight(hwnd) TreeView_GetNextItem(hwnd,NULL,TVGN_DROPHILITE)
 #define TreeView_GetRoot(hwnd) TreeView_GetNextItem(hwnd,NULL,TVGN_ROOT)
 #define TreeView_GetLastVisible(hwnd) TreeView_GetNextItem(hwnd,NULL,TVGN_LASTVISIBLE)
-#if _WIN32_IE >= 0x0600
 #define TreeView_GetNextSelected(hwnd, hitem) TreeView_GetNextItem (hwnd, hitem, TVGN_NEXTSELECTED)
-#endif
 #define TVM_SELECTITEM (TV_FIRST+11)
 #define TreeView_Select(hwnd,hitem,code) (WINBOOL)SNDMSG((hwnd),TVM_SELECTITEM,(WPARAM)(code),(LPARAM)(HTREEITEM)(hitem))
 #define TreeView_SelectItem(hwnd,hitem) TreeView_Select(hwnd,hitem,TVGN_CARET)
@@ -3166,7 +3038,6 @@ HTREEITEM hItem;
 #define TreeView_SetHot(hwnd, hitem) SNDMSG ((hwnd), TVM_SETHOT, 0,(LPARAM) (hitem))
 #define TVM_SETAUTOSCROLLINFO (TV_FIRST+59)
 #define TreeView_SetAutoScrollInfo(hwnd, uPixPerSec, uUpdateTime) SNDMSG ((hwnd), TVM_SETAUTOSCROLLINFO,(WPARAM) (uPixPerSec),(LPARAM) (uUpdateTime))
-#if NTDDI_VERSION >= 0x06000000
 #define TVM_GETSELECTEDCOUNT (TV_FIRST+70)
 #define TreeView_GetSelectedCount(hwnd) (DWORD)SNDMSG ((hwnd), TVM_GETSELECTEDCOUNT, 0, 0)
 #define TVM_SHOWINFOTIP (TV_FIRST+71)
@@ -3181,7 +3052,6 @@ TVITEMPART partID;
 } TVGETITEMPARTRECTINFO;
 #define TVM_GETITEMPARTRECT (TV_FIRST+72)
 #define TreeView_GetItemPartRect(hwnd, hitem, prc, partid) { TVGETITEMPARTRECTINFO info; info.hti = (hitem); info.prc = (prc); info.partID = (partid); (WINBOOL)SNDMSG ((hwnd), TVM_GETITEMPARTRECT, 0,(LPARAM) &info); }
-#endif
 typedef int (CALLBACK *PFNTVCOMPARE)(LPARAM lParam1,LPARAM lParam2,LPARAM lParamSort);
 #define LPTV_SORTCB LPTVSORTCB
 #define TV_SORTCB TVSORTCB
@@ -3237,7 +3107,6 @@ TVITEMW item;
 } NMTVDISPINFOW,*LPNMTVDISPINFOW;
 #define NMTVDISPINFO __MINGW_NAME_AW(NMTVDISPINFO)
 #define LPNMTVDISPINFO __MINGW_NAME_AW(LPNMTVDISPINFO)
-#if (_WIN32_IE >= 0x0600)
 typedef struct tagTVDISPINFOEXA {
 NMHDR hdr;
 TVITEMEXA item;
@@ -3251,7 +3120,6 @@ TVITEMEXW item;
 #define TV_DISPINFOEXA NMTVDISPINFOEXA
 #define TV_DISPINFOEXW NMTVDISPINFOEXW
 #define TV_DISPINFOEX NMTVDISPINFOEX
-#endif
 #define TVN_ITEMEXPANDINGA (TVN_FIRST-5)
 #define TVN_ITEMEXPANDINGW (TVN_FIRST-54)
 #define TVN_ITEMEXPANDEDA (TVN_FIRST-6)
@@ -3273,13 +3141,11 @@ TVITEMEXW item;
 #define TVNRET_DEFAULT 0
 #define TVNRET_SKIPOLD 1
 #define TVNRET_SKIPNEW 2
-#if _WIN32_IE >= 0x0600
 #define TVN_ITEMCHANGINGA (TVN_FIRST-16)
 #define TVN_ITEMCHANGINGW (TVN_FIRST-17)
 #define TVN_ITEMCHANGEDA (TVN_FIRST-18)
 #define TVN_ITEMCHANGEDW (TVN_FIRST-19)
 #define TVN_ASYNCDRAW (TVN_FIRST-20)
-#endif
 #define TV_KEYDOWN NMTVKEYDOWN
 #include <pshpack1.h>
 typedef struct tagTVKEYDOWN {
@@ -3324,7 +3190,6 @@ LPARAM lParam;
 #define NMTVGETINFOTIP __MINGW_NAME_AW(NMTVGETINFOTIP)
 #define LPNMTVGETINFOTIP __MINGW_NAME_AW(LPNMTVGETINFOTIP)
 #define TVCDRF_NOIMAGES 0x10000
-#if _WIN32_IE > 0x0600
 typedef struct tagTVITEMCHANGE {
 NMHDR hdr;
 UINT uChanged;
@@ -3344,7 +3209,6 @@ int iRetImageIndex;
 } NMTVASYNCDRAW;
 #define TVN_ITEMCHANGING __MINGW_NAME_AW(TVN_ITEMCHANGING)
 #define TVN_ITEMCHANGED __MINGW_NAME_AW(TVN_ITEMCHANGED)
-#endif
 #endif
 #ifndef NOUSEREXCONTROLS
 #define WC_COMBOBOXEXW L"ComboBoxEx32"
@@ -3412,9 +3276,7 @@ typedef COMBOBOXEXITEMW CONST *PCCOMBOEXITEMW;
 #define CBES_EX_PATHWORDBREAKPROC 0x4
 #define CBES_EX_NOSIZELIMIT 0x8
 #define CBES_EX_CASESENSITIVE 0x10
-#if NTDDI_VERSION >= 0x06000000
 #define CBES_EX_TEXTENDELLIPSIS 0x00000020
-#endif
 typedef struct {
 NMHDR hdr;
 COMBOBOXEXITEMA ceItem;
@@ -3708,20 +3570,16 @@ UINT cbSize;
 POINT pt;
 UINT uHit;
 SYSTEMTIME st;
-#if NTDDI_VERSION >= 0x06000000
 RECT rc;
 int iOffset;
 int iRow;
 int iCol;
-#endif
 } MCHITTESTINFO,*PMCHITTESTINFO;
 #define MCHITTESTINFO_V1_SIZE CCSIZEOF_STRUCT (MCHITTESTINFO, st)
 #define MCHT_TITLE 0x10000
 #define MCHT_CALENDAR 0x20000
 #define MCHT_TODAYLINK 0x30000
-#if NTDDI_VERSION >= 0x06000000
 #define MCHT_CALENDARCONTROL 0x100000
-#endif
 #define MCHT_NEXT 0x1000000
 #define MCHT_PREV 0x2000000
 #define MCHT_NOWHERE 0x0
@@ -3756,7 +3614,6 @@ int iCol;
 #define MonthCal_SetUnicodeFormat(hwnd,fUnicode) (WINBOOL)SNDMSG((hwnd),MCM_SETUNICODEFORMAT,(WPARAM)(fUnicode),0)
 #define MCM_GETUNICODEFORMAT CCM_GETUNICODEFORMAT
 #define MonthCal_GetUnicodeFormat(hwnd) (WINBOOL)SNDMSG((hwnd),MCM_GETUNICODEFORMAT,0,0)
-#if NTDDI_VERSION >= 0x06000000
 #define MCMV_MONTH 0
 #define MCMV_YEAR 1
 #define MCMV_DECADE 2
@@ -3806,7 +3663,6 @@ size_t cchName;
 #define MonthCal_GetCalendarBorder(hmc) (int)SNDMSG (hmc, MCM_GETCALENDARBORDER, 0, 0)
 #define MCM_SETCURRENTVIEW (MCM_FIRST+32)
 #define MonthCal_SetCurrentView(hmc, dwNewView) (WINBOOL)SNDMSG (hmc, MCM_SETCURRENTVIEW, 0,(LPARAM) (dwNewView))
-#endif
 typedef struct tagNMSELCHANGE {
 NMHDR nmhdr;
 SYSTEMTIME stSelStart;
@@ -3833,11 +3689,9 @@ DWORD dwNewView;
 #define MCS_WEEKNUMBERS 0x4
 #define MCS_NOTODAYCIRCLE 0x8
 #define MCS_NOTODAY 0x10
-#if NTDDI_VERSION >= 0x06000000
 #define MCS_NOTRAILINGDATES 0x40
 #define MCS_SHORTDAYSOFWEEK 0x80
 #define MCS_NOSELCHANGEONNAV 0x100
-#endif
 #define GMR_VISIBLE 0
 #define GMR_DAYSTATE 1
 #endif
@@ -3845,7 +3699,6 @@ DWORD dwNewView;
 #define DATETIMEPICK_CLASSW L"SysDateTimePick32"
 #define DATETIMEPICK_CLASSA "SysDateTimePick32"
 #define DATETIMEPICK_CLASS __MINGW_NAME_AW(DATETIMEPICK_CLASS)
-#if NTDDI_VERSION >= 0x06000000
 typedef struct tagDATETIMEPICKERINFO {
 DWORD cbSize;
 RECT rcCheck;
@@ -3856,7 +3709,6 @@ HWND hwndEdit;
 HWND hwndUD;
 HWND hwndDropDown;
 } DATETIMEPICKERINFO,*LPDATETIMEPICKERINFO;
-#endif
 #define DTM_FIRST 0x1000
 #define DTM_GETSYSTEMTIME (DTM_FIRST+1)
 #define DateTime_GetSystemtime(hdp,pst) (DWORD)SNDMSG(hdp,DTM_GETSYSTEMTIME,0,(LPARAM)(pst))
@@ -3880,7 +3732,6 @@ HWND hwndDropDown;
 #define DateTime_SetMonthCalFont(hdp,hfont,fRedraw) SNDMSG(hdp,DTM_SETMCFONT,(WPARAM)(hfont),(LPARAM)(fRedraw))
 #define DTM_GETMCFONT (DTM_FIRST+10)
 #define DateTime_GetMonthCalFont(hdp) SNDMSG(hdp,DTM_GETMCFONT,0,0)
-#if NTDDI_VERSION >= 0x06000000
 #define DTM_SETMCSTYLE (DTM_FIRST+11)
 #define DateTime_SetMonthCalStyle(hdp, dwStyle) SNDMSG (hdp, DTM_SETMCSTYLE, 0,(LPARAM)dwStyle)
 #define DTM_GETMCSTYLE (DTM_FIRST+12)
@@ -3891,7 +3742,6 @@ HWND hwndDropDown;
 #define DateTime_GetDateTimePickerInfo(hdp, pdtpi) SNDMSG (hdp, DTM_GETDATETIMEPICKERINFO, 0,(LPARAM) (pdtpi))
 #define DTM_GETIDEALSIZE (DTM_FIRST+15)
 #define DateTime_GetIdealSize(hdp, psize) (WINBOOL)SNDMSG ((hdp), DTM_GETIDEALSIZE, 0,(LPARAM) (psize))
-#endif
 #define DTS_UPDOWN 0x1
 #define DTS_SHOWNONE 0x2
 #define DTS_SHORTDATEFORMAT 0x0
@@ -4125,7 +3975,6 @@ DWORD dwFlags;
 } NMBCHOTITEM,*LPNMBCHOTITEM;
 #define BCN_HOTITEMCHANGE (BCN_FIRST+0x1)
 #define BST_HOT 0x0200
-#if NTDDI_VERSION >= 0x06000000
 #define BST_DROPDOWNPUSHED 0x0400
 #define BS_SPLITBUTTON __MSABI_LONG (0xc)
 #define BS_DEFSPLITBUTTON __MSABI_LONG (0xd)
@@ -4158,17 +4007,14 @@ SIZE size;
 #define BCM_GETNOTELENGTH (BCM_FIRST+0xb)
 #define Button_GetNoteLength(hwnd) \
 (LRESULT)SNDMSG((hwnd), BCM_GETNOTELENGTH, 0, 0)
-#if NTDDI_VERSION >= 0x06000000
 #define BCM_SETSHIELD (BCM_FIRST+0xc)
 #define Button_SetElevationRequiredState(hwnd, fRequired) (LRESULT)SNDMSG ((hwnd), BCM_SETSHIELD, 0,(LPARAM)fRequired)
-#endif
 #define BCCL_NOGLYPH (HIMAGELIST) (-1)
 typedef struct tagNMBCDROPDOWN {
 NMHDR hdr;
 RECT rcButton;
 } NMBCDROPDOWN,*LPNMBCDROPDOWN;
 #define BCN_DROPDOWN (BCN_FIRST + 0x0002)
-#endif
 #endif
 #ifndef NOSTATIC
 #define WC_STATICA "Static"
@@ -4193,12 +4039,10 @@ INT ttiIcon;
 #define Edit_ShowBalloonTip(hwnd,peditballoontip) (WINBOOL)SNDMSG((hwnd),EM_SHOWBALLOONTIP,0,(LPARAM)(peditballoontip))
 #define EM_HIDEBALLOONTIP (ECM_FIRST+4)
 #define Edit_HideBalloonTip(hwnd) (WINBOOL)SNDMSG((hwnd),EM_HIDEBALLOONTIP,0,0)
-#if NTDDI_VERSION >= 0x06000000
 #define EM_SETHILITE (ECM_FIRST+5)
 #define Edit_SetHilite(hwndCtl, ichStart, ichEnd) ((void)SNDMSG ((hwndCtl), EM_SETHILITE,(ichStart),(ichEnd)))
 #define EM_GETHILITE (ECM_FIRST+6)
 #define Edit_GetHilite(hwndCtl) ((DWORD)SNDMSG ((hwndCtl), EM_GETHILITE, (WPARAM) 0, (LPARAM) 0))
-#endif
 #define EM_NOSETFOCUS (ECM_FIRST+7)
 #define Edit_NoSetFocus(hwndCtl) ((DWORD)SNDMSG ((hwndCtl), EM_NOSETFOCUS, (WPARAM) 0, (LPARAM) 0))
 #define EM_TAKEFOCUS (ECM_FIRST+8)
@@ -4229,12 +4073,10 @@ INT ttiIcon;
 #endif
 #define LWS_TRANSPARENT 0x1
 #define LWS_IGNORERETURN 0x2
-#if NTDDI_VERSION >= 0x06000000
 #define LWS_NOPREFIX 0x4
 #define LWS_USEVISUALSTYLE 0x8
 #define LWS_USECUSTOMTEXT 0x10
 #define LWS_RIGHT 0x20
-#endif
 #define LIF_ITEMINDEX 0x1
 #define LIF_STATE 0x2
 #define LIF_ITEMID 0x4
@@ -4242,15 +4084,12 @@ INT ttiIcon;
 #define LIS_FOCUSED 0x1
 #define LIS_ENABLED 0x2
 #define LIS_VISITED 0x4
-#if NTDDI_VERSION >= 0x06000000
 #define LIS_HOTTRACK 0x8
 #define LIS_DEFAULTCOLORS 0x10
-#endif
 #define LM_HITTEST (WM_USER+0x300)
 #define LM_GETIDEALHEIGHT (WM_USER+0x301)
 #define LM_SETITEM (WM_USER+0x302)
 #define LM_GETITEM (WM_USER+0x303)
-#if NTDDI_VERSION >= 0x06000000
 #ifndef NOTASKDIALOG
 #include <pshpack1.h>
 typedef HRESULT (CALLBACK *PFTASKDIALOGCALLBACK) (HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, LONG_PTR lpRefData);
@@ -4271,9 +4110,7 @@ TDF_POSITION_RELATIVE_TO_WINDOW = 0x1000,
 TDF_RTL_LAYOUT = 0x2000,
 TDF_NO_DEFAULT_RADIO_BUTTON = 0x4000,
 TDF_CAN_BE_MINIMIZED = 0x8000,
-#if NTDDI_VERSION >= 0x06020000
 TDF_NO_SET_FOREGROUND = 0x10000,
-#endif
 TDF_SIZE_TO_CONTENT = 0x1000000
 };
 typedef int TASKDIALOG_FLAGS;
@@ -4370,7 +4207,6 @@ WINCOMMCTRLAPI HRESULT WINAPI TaskDialogIndirect (const TASKDIALOGCONFIG *pTaskC
 WINCOMMCTRLAPI HRESULT WINAPI TaskDialog (HWND hwndOwner, HINSTANCE hInstance, PCWSTR pszWindowTitle, PCWSTR pszMainInstruction, PCWSTR pszContent, TASKDIALOG_COMMON_BUTTON_FLAGS dwCommonButtons, PCWSTR pszIcon, int *pnButton);
 #include <poppack.h>
 #endif
-#endif
 #ifndef NOMUI
 void WINAPI InitMUILanguage(LANGID uiLang);
 LANGID WINAPI GetMUILanguage(void);
@@ -4397,11 +4233,9 @@ WINCOMMCTRLAPI WINBOOL WINAPI DSA_GetItem (HDSA hdsa, int i, void *pitem);
 WINCOMMCTRLAPI WINBOOL WINAPI DSA_SetItem (HDSA hdsa, int i, const void *pitem);
 #define DSA_GetItemCount(hdsa) (*(int *) (hdsa))
 #define DSA_AppendItem(hdsa, pitem) DSA_InsertItem (hdsa, DA_LAST, pitem)
-#if NTDDI_VERSION >= 0x06000000
 WINCOMMCTRLAPI HDSA WINAPI DSA_Clone (HDSA hdsa);
 WINCOMMCTRLAPI ULONGLONG WINAPI DSA_GetSize (HDSA hdsa);
 WINCOMMCTRLAPI WINBOOL WINAPI DSA_Sort (HDSA pdsa, PFNDACOMPARE pfnCompare, LPARAM lParam);
-#endif
 #define DSA_APPEND DA_LAST
 #define DSA_ERR DA_ERR
 #define PFNDSAENUMCALLBACK PFNDAENUMCALLBACK
@@ -4429,9 +4263,7 @@ WINCOMMCTRLAPI int WINAPI DPA_GetPtrIndex (HDPA hdpa, const void *p);
 #define DPA_GetPtrPtr(hdpa) (*((void ***) ((BYTE *) (hdpa) + sizeof (void *))))
 #define DPA_FastGetPtr(hdpa, i) (DPA_GetPtrPtr (hdpa)[i])
 #define DPA_AppendPtr(hdpa, pitem) DPA_InsertPtr (hdpa, DA_LAST, pitem)
-#if NTDDI_VERSION >= 0x06000000
 WINCOMMCTRLAPI ULONGLONG WINAPI DPA_GetSize (HDPA hdpa);
-#endif
 WINCOMMCTRLAPI WINBOOL WINAPI DPA_Sort (HDPA hdpa, PFNDACOMPARE pfnCompare, LPARAM lParam);
 typedef struct _DPASTREAMINFO {
 int iPos;
@@ -4523,14 +4355,11 @@ WINBOOL WINAPI GetWindowSubclass(HWND hWnd,SUBCLASSPROC pfnSubclass,UINT_PTR uId
 WINBOOL WINAPI RemoveWindowSubclass(HWND hWnd,SUBCLASSPROC pfnSubclass,UINT_PTR uIdSubclass);
 LRESULT WINAPI DefSubclassProc(HWND hWnd,UINT uMsg,WPARAM wParam,LPARAM lParam);
 int WINAPI DrawShadowText(HDC hdc,LPCWSTR pszText,UINT cch,RECT *prc,DWORD dwFlags,COLORREF crText,COLORREF crShadow,int ixOffset,int iyOffset);
-#if NTDDI_VERSION >= 0x06000000
 enum _LI_METRIC {
 LIM_SMALL,
 LIM_LARGE
 };
 WINCOMMCTRLAPI HRESULT WINAPI LoadIconMetric (HINSTANCE hinst, PCWSTR pszName, int lims, HICON *phico);
 WINCOMMCTRLAPI HRESULT WINAPI LoadIconWithScaleDown (HINSTANCE hinst, PCWSTR pszName, int cx, int cy, HICON *phico);
-#endif
-#endif
 #endif
 #endif

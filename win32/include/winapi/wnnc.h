@@ -5,7 +5,6 @@
 #ifndef _WNNC_
 #define _WNNC_
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #define WNNC_NET_MSNET 0x00010000
 #define WNNC_NET_LANMAN WNNC_NET_SMB
 #define WNNC_NET_SMB 0x00020000
@@ -75,5 +74,4 @@
 #define WNNC_NET_GOOGLE 0x00430000
 #define WNNC_NET_NDFS 0x00440000
 #define WNNC_CRED_MANAGER 0xffff0000
-#endif
 #endif

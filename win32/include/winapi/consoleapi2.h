@@ -12,7 +12,6 @@
 #include <minwindef.h>
 #include <wincontypes.h>
 #include <windef.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #define FOREGROUND_BLUE 0x0001
 #define FOREGROUND_GREEN 0x0002
 #define FOREGROUND_RED 0x0004
@@ -94,13 +93,10 @@ WINBASEAPI WINBOOL WINAPI ReadConsoleOutputW(HANDLE console_output, PCHAR_INFO b
 WINBASEAPI DWORD WINAPI GetConsoleTitleA(LPSTR console_title, DWORD size);
 WINBASEAPI DWORD WINAPI GetConsoleTitleW(LPWSTR console_title, DWORD size);
 #define GetConsoleTitle __MINGW_NAME_AW(GetConsoleTitle)
-#if (_WIN32_WINNT >= 0x0600)
 WINBASEAPI DWORD WINAPI GetConsoleOriginalTitleA(LPSTR console_title, DWORD size);
 WINBASEAPI DWORD WINAPI GetConsoleOriginalTitleW(LPWSTR console_title, DWORD size);
 #define GetConsoleOriginalTitle __MINGW_NAME_AW(GetConsoleOriginalTitle)
-#endif
 WINBASEAPI WINBOOL WINAPI SetConsoleTitleA(LPCSTR console_title);
 WINBASEAPI WINBOOL WINAPI SetConsoleTitleW(LPCWSTR console_title);
 #define SetConsoleTitle __MINGW_NAME_AW(SetConsoleTitle)
-#endif
 #endif

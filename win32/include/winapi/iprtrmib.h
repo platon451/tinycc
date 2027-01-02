@@ -6,7 +6,6 @@
 #ifndef __ROUTING_IPRTRMIB_H__
 #define __ROUTING_IPRTRMIB_H__
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #include <mprapi.h>
 #include <ipmib.h>
 #include <ipifcons.h>
@@ -652,5 +651,4 @@ TCPIP_OWNER_MODULE_INFO_BASIC
 #define MIB_INFO_SIZE_IN_DWORDS(S) ((MIB_INFO_SIZE(S))/sizeof(DWORD) + 1)
 #define DEFINE_MIB_BUFFER(X,Y,Z) DWORD __rgdwBuff[MIB_INFO_SIZE_IN_DWORDS(Y)]; PMIB_OPAQUE_INFO X = (PMIB_OPAQUE_INFO)__rgdwBuff; Y *Z = (Y *)(X->rgbyData)
 #define CAST_MIB_INFO(X,Y,Z) Z = (Y)(X->rgbyData)
-#endif
 #endif

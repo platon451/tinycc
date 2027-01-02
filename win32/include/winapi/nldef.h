@@ -5,7 +5,6 @@
 #ifndef _NLDEF_
 #define _NLDEF_
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP) || _WIN32_WINNT >= 0x0A00
 typedef enum {
 NldsInvalid,
 NldsTentative,
@@ -158,5 +157,4 @@ BOOLEAN BandwidthPeaked;
 #define NlpoRouterAdvertisement IpPrefixOriginRouterAdvertisement
 #define NL_MAX_METRIC_COMPONENT ((((ULONG) 1) << 31) - 1)
 #define NET_IF_CURRENT_SESSION ((ULONG)-1)
-#endif
 #endif

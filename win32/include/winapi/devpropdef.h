@@ -18,7 +18,6 @@
  *
  */
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _DEVPROPDEF_H_
 #define _DEVPROPDEF_H_
 typedef ULONG DEVPROPTYPE, *PDEVPROPTYPE;
@@ -80,5 +79,4 @@ DEVPROPID pid;
 #endif
 #ifndef IsEqualDevPropKey
 #define IsEqualDevPropKey(a, b) (((a).pid == (b).pid) && IsEqualIID(&(a).fmtid, &(b).fmtid))
-#endif
 #endif

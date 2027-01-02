@@ -92,7 +92,6 @@ typedef interface IPropertyBag IPropertyBag;
 #endif
 #include <objidl.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ICreateTypeInfo_FWD_DEFINED__
 #define __ICreateTypeInfo_FWD_DEFINED__
 typedef interface ICreateTypeInfo ICreateTypeInfo;
@@ -109,8 +108,6 @@ typedef interface ICreateTypeLib ICreateTypeLib;
 #define __ICreateTypeLib2_FWD_DEFINED__
 typedef interface ICreateTypeLib2 ICreateTypeLib2;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IDispatch_FWD_DEFINED__
 #define __IDispatch_FWD_DEFINED__
 typedef interface IDispatch IDispatch;
@@ -123,8 +120,6 @@ typedef interface IEnumVARIANT IEnumVARIANT;
 #define __ITypeComp_FWD_DEFINED__
 typedef interface ITypeComp ITypeComp;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ITypeInfo_FWD_DEFINED__
 #define __ITypeInfo_FWD_DEFINED__
 typedef interface ITypeInfo ITypeInfo;
@@ -169,8 +164,6 @@ typedef interface ITypeMarshal ITypeMarshal;
 #define __IRecordInfo_FWD_DEFINED__
 typedef interface IRecordInfo IRecordInfo;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IOleAutomationTypes_INTERFACE_DEFINED__
 #define __IOleAutomationTypes_INTERFACE_DEFINED__
 extern RPC_IF_HANDLE IOleAutomationTypes_v1_0_c_ifspec;
@@ -346,13 +339,9 @@ DECIMAL decVal;
 typedef VARIANT *LPVARIANT;
 typedef VARIANT VARIANTARG;
 typedef VARIANT *LPVARIANTARG;
-#if 0
-typedef const VARIANT *REFVARIANT;
-#else
 #ifndef _REFVARIANT_DEFINED
 #define _REFVARIANT_DEFINED
 #define REFVARIANT const VARIANT * __MIDL_CONST
-#endif
 #endif
 struct _wireBRECORD {
 ULONG fFlags;
@@ -469,12 +458,6 @@ typedef struct tagIDLDESC *LPIDLDESC;
 #define IDLFLAG_FOUT (PARAMFLAG_FOUT)
 #define IDLFLAG_FLCID (PARAMFLAG_FLCID)
 #define IDLFLAG_FRETVAL (PARAMFLAG_FRETVAL)
-#if 0
-typedef struct tagELEMDESC {
-TYPEDESC tdesc;
-PARAMDESC paramdesc;
-} ELEMDESC;
-#else
 typedef struct tagELEMDESC {
 TYPEDESC tdesc;
 __C89_NAMELESS union {
@@ -482,7 +465,6 @@ IDLDESC idldesc;
 PARAMDESC paramdesc;
 } DUMMYUNIONNAME;
 } ELEMDESC,*LPELEMDESC;
-#endif
 typedef struct tagTYPEATTR {
 GUID guid;
 LCID lcid;
@@ -510,19 +492,6 @@ DISPID *rgdispidNamedArgs;
 UINT cArgs;
 UINT cNamedArgs;
 } DISPPARAMS;
-#if 0
-typedef struct tagEXCEPINFO {
-WORD wCode;
-WORD wReserved;
-BSTR bstrSource;
-BSTR bstrDescription;
-BSTR bstrHelpFile;
-DWORD dwHelpContext;
-ULONG_PTR pvReserved;
-ULONG_PTR pfnDeferredFillIn;
-SCODE scode;
-} EXCEPINFO;
-#else
 typedef struct tagEXCEPINFO {
 WORD wCode;
 WORD wReserved;
@@ -534,7 +503,6 @@ PVOID pvReserved;
 HRESULT (__stdcall *pfnDeferredFillIn)(struct tagEXCEPINFO *);
 SCODE scode;
 } EXCEPINFO, *LPEXCEPINFO;
-#endif
 typedef enum tagCALLCONV {
 CC_FASTCALL = 0,
 CC_CDECL = 1,
@@ -661,8 +629,6 @@ LPCUSTDATAITEM prgCustData;
 } CUSTDATA;
 typedef struct tagCUSTDATA *LPCUSTDATA;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ICreateTypeInfo_INTERFACE_DEFINED__
 #define __ICreateTypeInfo_INTERFACE_DEFINED__
 typedef ICreateTypeInfo *LPCREATETYPEINFO;
@@ -767,7 +733,6 @@ interface ICreateTypeInfo {
 CONST_VTBL ICreateTypeInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateTypeInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateTypeInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateTypeInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -794,86 +759,6 @@ CONST_VTBL ICreateTypeInfoVtbl* lpVtbl;
 #define ICreateTypeInfo_SetMops(This,index,bstrMops) (This)->lpVtbl->SetMops(This,index,bstrMops)
 #define ICreateTypeInfo_SetTypeIdldesc(This,pIdlDesc) (This)->lpVtbl->SetTypeIdldesc(This,pIdlDesc)
 #define ICreateTypeInfo_LayOut(This) (This)->lpVtbl->LayOut(This)
-#else
-static inline HRESULT ICreateTypeInfo_QueryInterface(ICreateTypeInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateTypeInfo_AddRef(ICreateTypeInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateTypeInfo_Release(ICreateTypeInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateTypeInfo_SetGuid(ICreateTypeInfo* This,REFGUID guid) {
-return This->lpVtbl->SetGuid(This,guid);
-}
-static inline HRESULT ICreateTypeInfo_SetTypeFlags(ICreateTypeInfo* This,UINT uTypeFlags) {
-return This->lpVtbl->SetTypeFlags(This,uTypeFlags);
-}
-static inline HRESULT ICreateTypeInfo_SetDocString(ICreateTypeInfo* This,LPOLESTR pStrDoc) {
-return This->lpVtbl->SetDocString(This,pStrDoc);
-}
-static inline HRESULT ICreateTypeInfo_SetHelpContext(ICreateTypeInfo* This,DWORD dwHelpContext) {
-return This->lpVtbl->SetHelpContext(This,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo_SetVersion(ICreateTypeInfo* This,WORD wMajorVerNum,WORD wMinorVerNum) {
-return This->lpVtbl->SetVersion(This,wMajorVerNum,wMinorVerNum);
-}
-static inline HRESULT ICreateTypeInfo_AddRefTypeInfo(ICreateTypeInfo* This,ITypeInfo *pTInfo,HREFTYPE *phRefType) {
-return This->lpVtbl->AddRefTypeInfo(This,pTInfo,phRefType);
-}
-static inline HRESULT ICreateTypeInfo_AddFuncDesc(ICreateTypeInfo* This,UINT index,FUNCDESC *pFuncDesc) {
-return This->lpVtbl->AddFuncDesc(This,index,pFuncDesc);
-}
-static inline HRESULT ICreateTypeInfo_AddImplType(ICreateTypeInfo* This,UINT index,HREFTYPE hRefType) {
-return This->lpVtbl->AddImplType(This,index,hRefType);
-}
-static inline HRESULT ICreateTypeInfo_SetImplTypeFlags(ICreateTypeInfo* This,UINT index,INT implTypeFlags) {
-return This->lpVtbl->SetImplTypeFlags(This,index,implTypeFlags);
-}
-static inline HRESULT ICreateTypeInfo_SetAlignment(ICreateTypeInfo* This,WORD cbAlignment) {
-return This->lpVtbl->SetAlignment(This,cbAlignment);
-}
-static inline HRESULT ICreateTypeInfo_SetSchema(ICreateTypeInfo* This,LPOLESTR pStrSchema) {
-return This->lpVtbl->SetSchema(This,pStrSchema);
-}
-static inline HRESULT ICreateTypeInfo_AddVarDesc(ICreateTypeInfo* This,UINT index,VARDESC *pVarDesc) {
-return This->lpVtbl->AddVarDesc(This,index,pVarDesc);
-}
-static inline HRESULT ICreateTypeInfo_SetFuncAndParamNames(ICreateTypeInfo* This,UINT index,LPOLESTR *rgszNames,UINT cNames) {
-return This->lpVtbl->SetFuncAndParamNames(This,index,rgszNames,cNames);
-}
-static inline HRESULT ICreateTypeInfo_SetVarName(ICreateTypeInfo* This,UINT index,LPOLESTR szName) {
-return This->lpVtbl->SetVarName(This,index,szName);
-}
-static inline HRESULT ICreateTypeInfo_SetTypeDescAlias(ICreateTypeInfo* This,TYPEDESC *pTDescAlias) {
-return This->lpVtbl->SetTypeDescAlias(This,pTDescAlias);
-}
-static inline HRESULT ICreateTypeInfo_DefineFuncAsDllEntry(ICreateTypeInfo* This,UINT index,LPOLESTR szDllName,LPOLESTR szProcName) {
-return This->lpVtbl->DefineFuncAsDllEntry(This,index,szDllName,szProcName);
-}
-static inline HRESULT ICreateTypeInfo_SetFuncDocString(ICreateTypeInfo* This,UINT index,LPOLESTR szDocString) {
-return This->lpVtbl->SetFuncDocString(This,index,szDocString);
-}
-static inline HRESULT ICreateTypeInfo_SetVarDocString(ICreateTypeInfo* This,UINT index,LPOLESTR szDocString) {
-return This->lpVtbl->SetVarDocString(This,index,szDocString);
-}
-static inline HRESULT ICreateTypeInfo_SetFuncHelpContext(ICreateTypeInfo* This,UINT index,DWORD dwHelpContext) {
-return This->lpVtbl->SetFuncHelpContext(This,index,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo_SetVarHelpContext(ICreateTypeInfo* This,UINT index,DWORD dwHelpContext) {
-return This->lpVtbl->SetVarHelpContext(This,index,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo_SetMops(ICreateTypeInfo* This,UINT index,BSTR bstrMops) {
-return This->lpVtbl->SetMops(This,index,bstrMops);
-}
-static inline HRESULT ICreateTypeInfo_SetTypeIdldesc(ICreateTypeInfo* This,IDLDESC *pIdlDesc) {
-return This->lpVtbl->SetTypeIdldesc(This,pIdlDesc);
-}
-static inline HRESULT ICreateTypeInfo_LayOut(ICreateTypeInfo* This) {
-return This->lpVtbl->LayOut(This);
-}
-#endif
 #endif
 #endif
 #ifndef __ICreateTypeInfo2_INTERFACE_DEFINED__
@@ -1037,7 +922,6 @@ interface ICreateTypeInfo2 {
 CONST_VTBL ICreateTypeInfo2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateTypeInfo2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateTypeInfo2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateTypeInfo2_Release(This) (This)->lpVtbl->Release(This)
@@ -1079,131 +963,6 @@ CONST_VTBL ICreateTypeInfo2Vtbl* lpVtbl;
 #define ICreateTypeInfo2_SetVarHelpStringContext(This,index,dwHelpStringContext) (This)->lpVtbl->SetVarHelpStringContext(This,index,dwHelpStringContext)
 #define ICreateTypeInfo2_Invalidate(This) (This)->lpVtbl->Invalidate(This)
 #define ICreateTypeInfo2_SetName(This,szName) (This)->lpVtbl->SetName(This,szName)
-#else
-static inline HRESULT ICreateTypeInfo2_QueryInterface(ICreateTypeInfo2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateTypeInfo2_AddRef(ICreateTypeInfo2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateTypeInfo2_Release(ICreateTypeInfo2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateTypeInfo2_SetGuid(ICreateTypeInfo2* This,REFGUID guid) {
-return This->lpVtbl->SetGuid(This,guid);
-}
-static inline HRESULT ICreateTypeInfo2_SetTypeFlags(ICreateTypeInfo2* This,UINT uTypeFlags) {
-return This->lpVtbl->SetTypeFlags(This,uTypeFlags);
-}
-static inline HRESULT ICreateTypeInfo2_SetDocString(ICreateTypeInfo2* This,LPOLESTR pStrDoc) {
-return This->lpVtbl->SetDocString(This,pStrDoc);
-}
-static inline HRESULT ICreateTypeInfo2_SetHelpContext(ICreateTypeInfo2* This,DWORD dwHelpContext) {
-return This->lpVtbl->SetHelpContext(This,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo2_SetVersion(ICreateTypeInfo2* This,WORD wMajorVerNum,WORD wMinorVerNum) {
-return This->lpVtbl->SetVersion(This,wMajorVerNum,wMinorVerNum);
-}
-static inline HRESULT ICreateTypeInfo2_AddRefTypeInfo(ICreateTypeInfo2* This,ITypeInfo *pTInfo,HREFTYPE *phRefType) {
-return This->lpVtbl->AddRefTypeInfo(This,pTInfo,phRefType);
-}
-static inline HRESULT ICreateTypeInfo2_AddFuncDesc(ICreateTypeInfo2* This,UINT index,FUNCDESC *pFuncDesc) {
-return This->lpVtbl->AddFuncDesc(This,index,pFuncDesc);
-}
-static inline HRESULT ICreateTypeInfo2_AddImplType(ICreateTypeInfo2* This,UINT index,HREFTYPE hRefType) {
-return This->lpVtbl->AddImplType(This,index,hRefType);
-}
-static inline HRESULT ICreateTypeInfo2_SetImplTypeFlags(ICreateTypeInfo2* This,UINT index,INT implTypeFlags) {
-return This->lpVtbl->SetImplTypeFlags(This,index,implTypeFlags);
-}
-static inline HRESULT ICreateTypeInfo2_SetAlignment(ICreateTypeInfo2* This,WORD cbAlignment) {
-return This->lpVtbl->SetAlignment(This,cbAlignment);
-}
-static inline HRESULT ICreateTypeInfo2_SetSchema(ICreateTypeInfo2* This,LPOLESTR pStrSchema) {
-return This->lpVtbl->SetSchema(This,pStrSchema);
-}
-static inline HRESULT ICreateTypeInfo2_AddVarDesc(ICreateTypeInfo2* This,UINT index,VARDESC *pVarDesc) {
-return This->lpVtbl->AddVarDesc(This,index,pVarDesc);
-}
-static inline HRESULT ICreateTypeInfo2_SetFuncAndParamNames(ICreateTypeInfo2* This,UINT index,LPOLESTR *rgszNames,UINT cNames) {
-return This->lpVtbl->SetFuncAndParamNames(This,index,rgszNames,cNames);
-}
-static inline HRESULT ICreateTypeInfo2_SetVarName(ICreateTypeInfo2* This,UINT index,LPOLESTR szName) {
-return This->lpVtbl->SetVarName(This,index,szName);
-}
-static inline HRESULT ICreateTypeInfo2_SetTypeDescAlias(ICreateTypeInfo2* This,TYPEDESC *pTDescAlias) {
-return This->lpVtbl->SetTypeDescAlias(This,pTDescAlias);
-}
-static inline HRESULT ICreateTypeInfo2_DefineFuncAsDllEntry(ICreateTypeInfo2* This,UINT index,LPOLESTR szDllName,LPOLESTR szProcName) {
-return This->lpVtbl->DefineFuncAsDllEntry(This,index,szDllName,szProcName);
-}
-static inline HRESULT ICreateTypeInfo2_SetFuncDocString(ICreateTypeInfo2* This,UINT index,LPOLESTR szDocString) {
-return This->lpVtbl->SetFuncDocString(This,index,szDocString);
-}
-static inline HRESULT ICreateTypeInfo2_SetVarDocString(ICreateTypeInfo2* This,UINT index,LPOLESTR szDocString) {
-return This->lpVtbl->SetVarDocString(This,index,szDocString);
-}
-static inline HRESULT ICreateTypeInfo2_SetFuncHelpContext(ICreateTypeInfo2* This,UINT index,DWORD dwHelpContext) {
-return This->lpVtbl->SetFuncHelpContext(This,index,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo2_SetVarHelpContext(ICreateTypeInfo2* This,UINT index,DWORD dwHelpContext) {
-return This->lpVtbl->SetVarHelpContext(This,index,dwHelpContext);
-}
-static inline HRESULT ICreateTypeInfo2_SetMops(ICreateTypeInfo2* This,UINT index,BSTR bstrMops) {
-return This->lpVtbl->SetMops(This,index,bstrMops);
-}
-static inline HRESULT ICreateTypeInfo2_SetTypeIdldesc(ICreateTypeInfo2* This,IDLDESC *pIdlDesc) {
-return This->lpVtbl->SetTypeIdldesc(This,pIdlDesc);
-}
-static inline HRESULT ICreateTypeInfo2_LayOut(ICreateTypeInfo2* This) {
-return This->lpVtbl->LayOut(This);
-}
-static inline HRESULT ICreateTypeInfo2_DeleteFuncDesc(ICreateTypeInfo2* This,UINT index) {
-return This->lpVtbl->DeleteFuncDesc(This,index);
-}
-static inline HRESULT ICreateTypeInfo2_DeleteFuncDescByMemId(ICreateTypeInfo2* This,MEMBERID memid,INVOKEKIND invKind) {
-return This->lpVtbl->DeleteFuncDescByMemId(This,memid,invKind);
-}
-static inline HRESULT ICreateTypeInfo2_DeleteVarDesc(ICreateTypeInfo2* This,UINT index) {
-return This->lpVtbl->DeleteVarDesc(This,index);
-}
-static inline HRESULT ICreateTypeInfo2_DeleteVarDescByMemId(ICreateTypeInfo2* This,MEMBERID memid) {
-return This->lpVtbl->DeleteVarDescByMemId(This,memid);
-}
-static inline HRESULT ICreateTypeInfo2_DeleteImplType(ICreateTypeInfo2* This,UINT index) {
-return This->lpVtbl->DeleteImplType(This,index);
-}
-static inline HRESULT ICreateTypeInfo2_SetCustData(ICreateTypeInfo2* This,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetCustData(This,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeInfo2_SetFuncCustData(ICreateTypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetFuncCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeInfo2_SetParamCustData(ICreateTypeInfo2* This,UINT indexFunc,UINT indexParam,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetParamCustData(This,indexFunc,indexParam,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeInfo2_SetVarCustData(ICreateTypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetVarCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeInfo2_SetImplTypeCustData(ICreateTypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetImplTypeCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeInfo2_SetHelpStringContext(ICreateTypeInfo2* This,ULONG dwHelpStringContext) {
-return This->lpVtbl->SetHelpStringContext(This,dwHelpStringContext);
-}
-static inline HRESULT ICreateTypeInfo2_SetFuncHelpStringContext(ICreateTypeInfo2* This,UINT index,ULONG dwHelpStringContext) {
-return This->lpVtbl->SetFuncHelpStringContext(This,index,dwHelpStringContext);
-}
-static inline HRESULT ICreateTypeInfo2_SetVarHelpStringContext(ICreateTypeInfo2* This,UINT index,ULONG dwHelpStringContext) {
-return This->lpVtbl->SetVarHelpStringContext(This,index,dwHelpStringContext);
-}
-static inline HRESULT ICreateTypeInfo2_Invalidate(ICreateTypeInfo2* This) {
-return This->lpVtbl->Invalidate(This);
-}
-static inline HRESULT ICreateTypeInfo2_SetName(ICreateTypeInfo2* This,LPOLESTR szName) {
-return This->lpVtbl->SetName(This,szName);
-}
-#endif
 #endif
 #endif
 #ifndef __ICreateTypeLib_INTERFACE_DEFINED__
@@ -1258,7 +1017,6 @@ interface ICreateTypeLib {
 CONST_VTBL ICreateTypeLibVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateTypeLib_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateTypeLib_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateTypeLib_Release(This) (This)->lpVtbl->Release(This)
@@ -1272,47 +1030,6 @@ CONST_VTBL ICreateTypeLibVtbl* lpVtbl;
 #define ICreateTypeLib_SetLcid(This,lcid) (This)->lpVtbl->SetLcid(This,lcid)
 #define ICreateTypeLib_SetLibFlags(This,uLibFlags) (This)->lpVtbl->SetLibFlags(This,uLibFlags)
 #define ICreateTypeLib_SaveAllChanges(This) (This)->lpVtbl->SaveAllChanges(This)
-#else
-static inline HRESULT ICreateTypeLib_QueryInterface(ICreateTypeLib* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateTypeLib_AddRef(ICreateTypeLib* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateTypeLib_Release(ICreateTypeLib* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateTypeLib_CreateTypeInfo(ICreateTypeLib* This,LPOLESTR szName,TYPEKIND tkind,ICreateTypeInfo **ppCTInfo) {
-return This->lpVtbl->CreateTypeInfo(This,szName,tkind,ppCTInfo);
-}
-static inline HRESULT ICreateTypeLib_SetName(ICreateTypeLib* This,LPOLESTR szName) {
-return This->lpVtbl->SetName(This,szName);
-}
-static inline HRESULT ICreateTypeLib_SetVersion(ICreateTypeLib* This,WORD wMajorVerNum,WORD wMinorVerNum) {
-return This->lpVtbl->SetVersion(This,wMajorVerNum,wMinorVerNum);
-}
-static inline HRESULT ICreateTypeLib_SetGuid(ICreateTypeLib* This,REFGUID guid) {
-return This->lpVtbl->SetGuid(This,guid);
-}
-static inline HRESULT ICreateTypeLib_SetDocString(ICreateTypeLib* This,LPOLESTR szDoc) {
-return This->lpVtbl->SetDocString(This,szDoc);
-}
-static inline HRESULT ICreateTypeLib_SetHelpFileName(ICreateTypeLib* This,LPOLESTR szHelpFileName) {
-return This->lpVtbl->SetHelpFileName(This,szHelpFileName);
-}
-static inline HRESULT ICreateTypeLib_SetHelpContext(ICreateTypeLib* This,DWORD dwHelpContext) {
-return This->lpVtbl->SetHelpContext(This,dwHelpContext);
-}
-static inline HRESULT ICreateTypeLib_SetLcid(ICreateTypeLib* This,LCID lcid) {
-return This->lpVtbl->SetLcid(This,lcid);
-}
-static inline HRESULT ICreateTypeLib_SetLibFlags(ICreateTypeLib* This,UINT uLibFlags) {
-return This->lpVtbl->SetLibFlags(This,uLibFlags);
-}
-static inline HRESULT ICreateTypeLib_SaveAllChanges(ICreateTypeLib* This) {
-return This->lpVtbl->SaveAllChanges(This);
-}
-#endif
 #endif
 #endif
 #ifndef __ICreateTypeLib2_INTERFACE_DEFINED__
@@ -1380,7 +1097,6 @@ interface ICreateTypeLib2 {
 CONST_VTBL ICreateTypeLib2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateTypeLib2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateTypeLib2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateTypeLib2_Release(This) (This)->lpVtbl->Release(This)
@@ -1398,63 +1114,8 @@ CONST_VTBL ICreateTypeLib2Vtbl* lpVtbl;
 #define ICreateTypeLib2_SetCustData(This,guid,pVarVal) (This)->lpVtbl->SetCustData(This,guid,pVarVal)
 #define ICreateTypeLib2_SetHelpStringContext(This,dwHelpStringContext) (This)->lpVtbl->SetHelpStringContext(This,dwHelpStringContext)
 #define ICreateTypeLib2_SetHelpStringDll(This,szFileName) (This)->lpVtbl->SetHelpStringDll(This,szFileName)
-#else
-static inline HRESULT ICreateTypeLib2_QueryInterface(ICreateTypeLib2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateTypeLib2_AddRef(ICreateTypeLib2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateTypeLib2_Release(ICreateTypeLib2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateTypeLib2_CreateTypeInfo(ICreateTypeLib2* This,LPOLESTR szName,TYPEKIND tkind,ICreateTypeInfo **ppCTInfo) {
-return This->lpVtbl->CreateTypeInfo(This,szName,tkind,ppCTInfo);
-}
-static inline HRESULT ICreateTypeLib2_SetName(ICreateTypeLib2* This,LPOLESTR szName) {
-return This->lpVtbl->SetName(This,szName);
-}
-static inline HRESULT ICreateTypeLib2_SetVersion(ICreateTypeLib2* This,WORD wMajorVerNum,WORD wMinorVerNum) {
-return This->lpVtbl->SetVersion(This,wMajorVerNum,wMinorVerNum);
-}
-static inline HRESULT ICreateTypeLib2_SetGuid(ICreateTypeLib2* This,REFGUID guid) {
-return This->lpVtbl->SetGuid(This,guid);
-}
-static inline HRESULT ICreateTypeLib2_SetDocString(ICreateTypeLib2* This,LPOLESTR szDoc) {
-return This->lpVtbl->SetDocString(This,szDoc);
-}
-static inline HRESULT ICreateTypeLib2_SetHelpFileName(ICreateTypeLib2* This,LPOLESTR szHelpFileName) {
-return This->lpVtbl->SetHelpFileName(This,szHelpFileName);
-}
-static inline HRESULT ICreateTypeLib2_SetHelpContext(ICreateTypeLib2* This,DWORD dwHelpContext) {
-return This->lpVtbl->SetHelpContext(This,dwHelpContext);
-}
-static inline HRESULT ICreateTypeLib2_SetLcid(ICreateTypeLib2* This,LCID lcid) {
-return This->lpVtbl->SetLcid(This,lcid);
-}
-static inline HRESULT ICreateTypeLib2_SetLibFlags(ICreateTypeLib2* This,UINT uLibFlags) {
-return This->lpVtbl->SetLibFlags(This,uLibFlags);
-}
-static inline HRESULT ICreateTypeLib2_SaveAllChanges(ICreateTypeLib2* This) {
-return This->lpVtbl->SaveAllChanges(This);
-}
-static inline HRESULT ICreateTypeLib2_DeleteTypeInfo(ICreateTypeLib2* This,LPOLESTR szName) {
-return This->lpVtbl->DeleteTypeInfo(This,szName);
-}
-static inline HRESULT ICreateTypeLib2_SetCustData(ICreateTypeLib2* This,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->SetCustData(This,guid,pVarVal);
-}
-static inline HRESULT ICreateTypeLib2_SetHelpStringContext(ICreateTypeLib2* This,ULONG dwHelpStringContext) {
-return This->lpVtbl->SetHelpStringContext(This,dwHelpStringContext);
-}
-static inline HRESULT ICreateTypeLib2_SetHelpStringDll(ICreateTypeLib2* This,LPOLESTR szFileName) {
-return This->lpVtbl->SetHelpStringDll(This,szFileName);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IDispatch_INTERFACE_DEFINED__
 #define __IDispatch_INTERFACE_DEFINED__
 typedef IDispatch *LPDISPATCH;
@@ -1508,7 +1169,6 @@ interface IDispatch {
 CONST_VTBL IDispatchVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IDispatch_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IDispatch_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IDispatch_Release(This) (This)->lpVtbl->Release(This)
@@ -1516,29 +1176,6 @@ CONST_VTBL IDispatchVtbl* lpVtbl;
 #define IDispatch_GetTypeInfo(This,iTInfo,lcid,ppTInfo) (This)->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo)
 #define IDispatch_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define IDispatch_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
-#else
-static inline HRESULT IDispatch_QueryInterface(IDispatch* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IDispatch_AddRef(IDispatch* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IDispatch_Release(IDispatch* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IDispatch_GetTypeInfoCount(IDispatch* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IDispatch_GetTypeInfo(IDispatch* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IDispatch_GetIDsOfNames(IDispatch* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IDispatch_Invoke(IDispatch* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IDispatch_RemoteInvoke_Proxy(
 IDispatch* This,
@@ -1615,7 +1252,6 @@ interface IEnumVARIANT {
 CONST_VTBL IEnumVARIANTVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumVARIANT_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumVARIANT_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumVARIANT_Release(This) (This)->lpVtbl->Release(This)
@@ -1623,29 +1259,6 @@ CONST_VTBL IEnumVARIANTVtbl* lpVtbl;
 #define IEnumVARIANT_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumVARIANT_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumVARIANT_Clone(This,ppEnum) (This)->lpVtbl->Clone(This,ppEnum)
-#else
-static inline HRESULT IEnumVARIANT_QueryInterface(IEnumVARIANT* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumVARIANT_AddRef(IEnumVARIANT* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumVARIANT_Release(IEnumVARIANT* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumVARIANT_Next(IEnumVARIANT* This,ULONG celt,VARIANT *rgVar,ULONG *pCeltFetched) {
-return This->lpVtbl->Next(This,celt,rgVar,pCeltFetched);
-}
-static inline HRESULT IEnumVARIANT_Skip(IEnumVARIANT* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumVARIANT_Reset(IEnumVARIANT* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumVARIANT_Clone(IEnumVARIANT* This,IEnumVARIANT **ppEnum) {
-return This->lpVtbl->Clone(This,ppEnum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumVARIANT_RemoteNext_Proxy(
 IEnumVARIANT* This,
@@ -1716,29 +1329,11 @@ interface ITypeComp {
 CONST_VTBL ITypeCompVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeComp_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeComp_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeComp_Release(This) (This)->lpVtbl->Release(This)
 #define ITypeComp_Bind(This,szName,lHashVal,wFlags,ppTInfo,pDescKind,pBindPtr) (This)->lpVtbl->Bind(This,szName,lHashVal,wFlags,ppTInfo,pDescKind,pBindPtr)
 #define ITypeComp_BindType(This,szName,lHashVal,ppTInfo,ppTComp) (This)->lpVtbl->BindType(This,szName,lHashVal,ppTInfo,ppTComp)
-#else
-static inline HRESULT ITypeComp_QueryInterface(ITypeComp* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeComp_AddRef(ITypeComp* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeComp_Release(ITypeComp* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeComp_Bind(ITypeComp* This,LPOLESTR szName,ULONG lHashVal,WORD wFlags,ITypeInfo **ppTInfo,DESCKIND *pDescKind,BINDPTR *pBindPtr) {
-return This->lpVtbl->Bind(This,szName,lHashVal,wFlags,ppTInfo,pDescKind,pBindPtr);
-}
-static inline HRESULT ITypeComp_BindType(ITypeComp* This,LPOLESTR szName,ULONG lHashVal,ITypeInfo **ppTInfo,ITypeComp **ppTComp) {
-return This->lpVtbl->BindType(This,szName,lHashVal,ppTInfo,ppTComp);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ITypeComp_RemoteBind_Proxy(
 ITypeComp* This,
@@ -1797,8 +1392,6 @@ LPOLESTR szName,
 ULONG lHashVal,
 ITypeInfo **ppTInfo);
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ITypeInfo_INTERFACE_DEFINED__
 #define __ITypeInfo_INTERFACE_DEFINED__
 typedef ITypeInfo *LPTYPEINFO;
@@ -1906,7 +1499,6 @@ interface ITypeInfo {
 CONST_VTBL ITypeInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -1929,74 +1521,6 @@ CONST_VTBL ITypeInfoVtbl* lpVtbl;
 #define ITypeInfo_ReleaseTypeAttr(This,pTypeAttr) (This)->lpVtbl->ReleaseTypeAttr(This,pTypeAttr)
 #define ITypeInfo_ReleaseFuncDesc(This,pFuncDesc) (This)->lpVtbl->ReleaseFuncDesc(This,pFuncDesc)
 #define ITypeInfo_ReleaseVarDesc(This,pVarDesc) (This)->lpVtbl->ReleaseVarDesc(This,pVarDesc)
-#else
-static inline HRESULT ITypeInfo_QueryInterface(ITypeInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeInfo_AddRef(ITypeInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeInfo_Release(ITypeInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeInfo_GetTypeAttr(ITypeInfo* This,TYPEATTR **ppTypeAttr) {
-return This->lpVtbl->GetTypeAttr(This,ppTypeAttr);
-}
-static inline HRESULT ITypeInfo_GetTypeComp(ITypeInfo* This,ITypeComp **ppTComp) {
-return This->lpVtbl->GetTypeComp(This,ppTComp);
-}
-static inline HRESULT ITypeInfo_GetFuncDesc(ITypeInfo* This,UINT index,FUNCDESC **ppFuncDesc) {
-return This->lpVtbl->GetFuncDesc(This,index,ppFuncDesc);
-}
-static inline HRESULT ITypeInfo_GetVarDesc(ITypeInfo* This,UINT index,VARDESC **ppVarDesc) {
-return This->lpVtbl->GetVarDesc(This,index,ppVarDesc);
-}
-static inline HRESULT ITypeInfo_GetNames(ITypeInfo* This,MEMBERID memid,BSTR *rgBstrNames,UINT cMaxNames,UINT *pcNames) {
-return This->lpVtbl->GetNames(This,memid,rgBstrNames,cMaxNames,pcNames);
-}
-static inline HRESULT ITypeInfo_GetRefTypeOfImplType(ITypeInfo* This,UINT index,HREFTYPE *pRefType) {
-return This->lpVtbl->GetRefTypeOfImplType(This,index,pRefType);
-}
-static inline HRESULT ITypeInfo_GetImplTypeFlags(ITypeInfo* This,UINT index,INT *pImplTypeFlags) {
-return This->lpVtbl->GetImplTypeFlags(This,index,pImplTypeFlags);
-}
-static inline HRESULT ITypeInfo_GetIDsOfNames(ITypeInfo* This,LPOLESTR *rgszNames,UINT cNames,MEMBERID *pMemId) {
-return This->lpVtbl->GetIDsOfNames(This,rgszNames,cNames,pMemId);
-}
-static inline HRESULT ITypeInfo_Invoke(ITypeInfo* This,PVOID pvInstance,MEMBERID memid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,pvInstance,memid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT ITypeInfo_GetDocumentation(ITypeInfo* This,MEMBERID memid,BSTR *pBstrName,BSTR *pBstrDocString,DWORD *pdwHelpContext,BSTR *pBstrHelpFile) {
-return This->lpVtbl->GetDocumentation(This,memid,pBstrName,pBstrDocString,pdwHelpContext,pBstrHelpFile);
-}
-static inline HRESULT ITypeInfo_GetDllEntry(ITypeInfo* This,MEMBERID memid,INVOKEKIND invKind,BSTR *pBstrDllName,BSTR *pBstrName,WORD *pwOrdinal) {
-return This->lpVtbl->GetDllEntry(This,memid,invKind,pBstrDllName,pBstrName,pwOrdinal);
-}
-static inline HRESULT ITypeInfo_GetRefTypeInfo(ITypeInfo* This,HREFTYPE hRefType,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetRefTypeInfo(This,hRefType,ppTInfo);
-}
-static inline HRESULT ITypeInfo_AddressOfMember(ITypeInfo* This,MEMBERID memid,INVOKEKIND invKind,PVOID *ppv) {
-return This->lpVtbl->AddressOfMember(This,memid,invKind,ppv);
-}
-static inline HRESULT ITypeInfo_CreateInstance(ITypeInfo* This,IUnknown *pUnkOuter,REFIID riid,PVOID *ppvObj) {
-return This->lpVtbl->CreateInstance(This,pUnkOuter,riid,ppvObj);
-}
-static inline HRESULT ITypeInfo_GetMops(ITypeInfo* This,MEMBERID memid,BSTR *pBstrMops) {
-return This->lpVtbl->GetMops(This,memid,pBstrMops);
-}
-static inline HRESULT ITypeInfo_GetContainingTypeLib(ITypeInfo* This,ITypeLib **ppTLib,UINT *pIndex) {
-return This->lpVtbl->GetContainingTypeLib(This,ppTLib,pIndex);
-}
-static inline void ITypeInfo_ReleaseTypeAttr(ITypeInfo* This,TYPEATTR *pTypeAttr) {
-This->lpVtbl->ReleaseTypeAttr(This,pTypeAttr);
-}
-static inline void ITypeInfo_ReleaseFuncDesc(ITypeInfo* This,FUNCDESC *pFuncDesc) {
-This->lpVtbl->ReleaseFuncDesc(This,pFuncDesc);
-}
-static inline void ITypeInfo_ReleaseVarDesc(ITypeInfo* This,VARDESC *pVarDesc) {
-This->lpVtbl->ReleaseVarDesc(This,pVarDesc);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ITypeInfo_RemoteGetTypeAttr_Proxy(
 ITypeInfo* This,
@@ -2423,7 +1947,6 @@ interface ITypeInfo2 {
 CONST_VTBL ITypeInfo2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeInfo2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeInfo2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeInfo2_Release(This) (This)->lpVtbl->Release(This)
@@ -2461,119 +1984,6 @@ CONST_VTBL ITypeInfo2Vtbl* lpVtbl;
 #define ITypeInfo2_GetAllParamCustData(This,indexFunc,indexParam,pCustData) (This)->lpVtbl->GetAllParamCustData(This,indexFunc,indexParam,pCustData)
 #define ITypeInfo2_GetAllVarCustData(This,index,pCustData) (This)->lpVtbl->GetAllVarCustData(This,index,pCustData)
 #define ITypeInfo2_GetAllImplTypeCustData(This,index,pCustData) (This)->lpVtbl->GetAllImplTypeCustData(This,index,pCustData)
-#else
-static inline HRESULT ITypeInfo2_QueryInterface(ITypeInfo2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeInfo2_AddRef(ITypeInfo2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeInfo2_Release(ITypeInfo2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeInfo2_GetTypeAttr(ITypeInfo2* This,TYPEATTR **ppTypeAttr) {
-return This->lpVtbl->GetTypeAttr(This,ppTypeAttr);
-}
-static inline HRESULT ITypeInfo2_GetTypeComp(ITypeInfo2* This,ITypeComp **ppTComp) {
-return This->lpVtbl->GetTypeComp(This,ppTComp);
-}
-static inline HRESULT ITypeInfo2_GetFuncDesc(ITypeInfo2* This,UINT index,FUNCDESC **ppFuncDesc) {
-return This->lpVtbl->GetFuncDesc(This,index,ppFuncDesc);
-}
-static inline HRESULT ITypeInfo2_GetVarDesc(ITypeInfo2* This,UINT index,VARDESC **ppVarDesc) {
-return This->lpVtbl->GetVarDesc(This,index,ppVarDesc);
-}
-static inline HRESULT ITypeInfo2_GetNames(ITypeInfo2* This,MEMBERID memid,BSTR *rgBstrNames,UINT cMaxNames,UINT *pcNames) {
-return This->lpVtbl->GetNames(This,memid,rgBstrNames,cMaxNames,pcNames);
-}
-static inline HRESULT ITypeInfo2_GetRefTypeOfImplType(ITypeInfo2* This,UINT index,HREFTYPE *pRefType) {
-return This->lpVtbl->GetRefTypeOfImplType(This,index,pRefType);
-}
-static inline HRESULT ITypeInfo2_GetImplTypeFlags(ITypeInfo2* This,UINT index,INT *pImplTypeFlags) {
-return This->lpVtbl->GetImplTypeFlags(This,index,pImplTypeFlags);
-}
-static inline HRESULT ITypeInfo2_GetIDsOfNames(ITypeInfo2* This,LPOLESTR *rgszNames,UINT cNames,MEMBERID *pMemId) {
-return This->lpVtbl->GetIDsOfNames(This,rgszNames,cNames,pMemId);
-}
-static inline HRESULT ITypeInfo2_Invoke(ITypeInfo2* This,PVOID pvInstance,MEMBERID memid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,pvInstance,memid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT ITypeInfo2_GetDocumentation(ITypeInfo2* This,MEMBERID memid,BSTR *pBstrName,BSTR *pBstrDocString,DWORD *pdwHelpContext,BSTR *pBstrHelpFile) {
-return This->lpVtbl->GetDocumentation(This,memid,pBstrName,pBstrDocString,pdwHelpContext,pBstrHelpFile);
-}
-static inline HRESULT ITypeInfo2_GetDllEntry(ITypeInfo2* This,MEMBERID memid,INVOKEKIND invKind,BSTR *pBstrDllName,BSTR *pBstrName,WORD *pwOrdinal) {
-return This->lpVtbl->GetDllEntry(This,memid,invKind,pBstrDllName,pBstrName,pwOrdinal);
-}
-static inline HRESULT ITypeInfo2_GetRefTypeInfo(ITypeInfo2* This,HREFTYPE hRefType,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetRefTypeInfo(This,hRefType,ppTInfo);
-}
-static inline HRESULT ITypeInfo2_AddressOfMember(ITypeInfo2* This,MEMBERID memid,INVOKEKIND invKind,PVOID *ppv) {
-return This->lpVtbl->AddressOfMember(This,memid,invKind,ppv);
-}
-static inline HRESULT ITypeInfo2_CreateInstance(ITypeInfo2* This,IUnknown *pUnkOuter,REFIID riid,PVOID *ppvObj) {
-return This->lpVtbl->CreateInstance(This,pUnkOuter,riid,ppvObj);
-}
-static inline HRESULT ITypeInfo2_GetMops(ITypeInfo2* This,MEMBERID memid,BSTR *pBstrMops) {
-return This->lpVtbl->GetMops(This,memid,pBstrMops);
-}
-static inline HRESULT ITypeInfo2_GetContainingTypeLib(ITypeInfo2* This,ITypeLib **ppTLib,UINT *pIndex) {
-return This->lpVtbl->GetContainingTypeLib(This,ppTLib,pIndex);
-}
-static inline void ITypeInfo2_ReleaseTypeAttr(ITypeInfo2* This,TYPEATTR *pTypeAttr) {
-This->lpVtbl->ReleaseTypeAttr(This,pTypeAttr);
-}
-static inline void ITypeInfo2_ReleaseFuncDesc(ITypeInfo2* This,FUNCDESC *pFuncDesc) {
-This->lpVtbl->ReleaseFuncDesc(This,pFuncDesc);
-}
-static inline void ITypeInfo2_ReleaseVarDesc(ITypeInfo2* This,VARDESC *pVarDesc) {
-This->lpVtbl->ReleaseVarDesc(This,pVarDesc);
-}
-static inline HRESULT ITypeInfo2_GetTypeKind(ITypeInfo2* This,TYPEKIND *pTypeKind) {
-return This->lpVtbl->GetTypeKind(This,pTypeKind);
-}
-static inline HRESULT ITypeInfo2_GetTypeFlags(ITypeInfo2* This,ULONG *pTypeFlags) {
-return This->lpVtbl->GetTypeFlags(This,pTypeFlags);
-}
-static inline HRESULT ITypeInfo2_GetFuncIndexOfMemId(ITypeInfo2* This,MEMBERID memid,INVOKEKIND invKind,UINT *pFuncIndex) {
-return This->lpVtbl->GetFuncIndexOfMemId(This,memid,invKind,pFuncIndex);
-}
-static inline HRESULT ITypeInfo2_GetVarIndexOfMemId(ITypeInfo2* This,MEMBERID memid,UINT *pVarIndex) {
-return This->lpVtbl->GetVarIndexOfMemId(This,memid,pVarIndex);
-}
-static inline HRESULT ITypeInfo2_GetCustData(ITypeInfo2* This,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetCustData(This,guid,pVarVal);
-}
-static inline HRESULT ITypeInfo2_GetFuncCustData(ITypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetFuncCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ITypeInfo2_GetParamCustData(ITypeInfo2* This,UINT indexFunc,UINT indexParam,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetParamCustData(This,indexFunc,indexParam,guid,pVarVal);
-}
-static inline HRESULT ITypeInfo2_GetVarCustData(ITypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetVarCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ITypeInfo2_GetImplTypeCustData(ITypeInfo2* This,UINT index,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetImplTypeCustData(This,index,guid,pVarVal);
-}
-static inline HRESULT ITypeInfo2_GetDocumentation2(ITypeInfo2* This,MEMBERID memid,LCID lcid,BSTR *pbstrHelpString,DWORD *pdwHelpStringContext,BSTR *pbstrHelpStringDll) {
-return This->lpVtbl->GetDocumentation2(This,memid,lcid,pbstrHelpString,pdwHelpStringContext,pbstrHelpStringDll);
-}
-static inline HRESULT ITypeInfo2_GetAllCustData(ITypeInfo2* This,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllCustData(This,pCustData);
-}
-static inline HRESULT ITypeInfo2_GetAllFuncCustData(ITypeInfo2* This,UINT index,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllFuncCustData(This,index,pCustData);
-}
-static inline HRESULT ITypeInfo2_GetAllParamCustData(ITypeInfo2* This,UINT indexFunc,UINT indexParam,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllParamCustData(This,indexFunc,indexParam,pCustData);
-}
-static inline HRESULT ITypeInfo2_GetAllVarCustData(ITypeInfo2* This,UINT index,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllVarCustData(This,index,pCustData);
-}
-static inline HRESULT ITypeInfo2_GetAllImplTypeCustData(ITypeInfo2* This,UINT index,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllImplTypeCustData(This,index,pCustData);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ITypeInfo2_RemoteGetDocumentation2_Proxy(
 ITypeInfo2* This,
@@ -2604,8 +2014,6 @@ BSTR *pbstrHelpString,
 DWORD *pdwHelpStringContext,
 BSTR *pbstrHelpStringDll);
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __ITypeLib_INTERFACE_DEFINED__
 #define __ITypeLib_INTERFACE_DEFINED__
 typedef enum tagSYSKIND {
@@ -2689,7 +2097,6 @@ interface ITypeLib {
 CONST_VTBL ITypeLibVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeLib_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeLib_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeLib_Release(This) (This)->lpVtbl->Release(This)
@@ -2703,47 +2110,6 @@ CONST_VTBL ITypeLibVtbl* lpVtbl;
 #define ITypeLib_IsName(This,szNameBuf,lHashVal,pfName) (This)->lpVtbl->IsName(This,szNameBuf,lHashVal,pfName)
 #define ITypeLib_FindName(This,szNameBuf,lHashVal,ppTInfo,rgMemId,pcFound) (This)->lpVtbl->FindName(This,szNameBuf,lHashVal,ppTInfo,rgMemId,pcFound)
 #define ITypeLib_ReleaseTLibAttr(This,pTLibAttr) (This)->lpVtbl->ReleaseTLibAttr(This,pTLibAttr)
-#else
-static inline HRESULT ITypeLib_QueryInterface(ITypeLib* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeLib_AddRef(ITypeLib* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeLib_Release(ITypeLib* This) {
-return This->lpVtbl->Release(This);
-}
-static inline UINT ITypeLib_GetTypeInfoCount(ITypeLib* This) {
-return This->lpVtbl->GetTypeInfoCount(This);
-}
-static inline HRESULT ITypeLib_GetTypeInfo(ITypeLib* This,UINT index,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,index,ppTInfo);
-}
-static inline HRESULT ITypeLib_GetTypeInfoType(ITypeLib* This,UINT index,TYPEKIND *pTKind) {
-return This->lpVtbl->GetTypeInfoType(This,index,pTKind);
-}
-static inline HRESULT ITypeLib_GetTypeInfoOfGuid(ITypeLib* This,REFGUID guid,ITypeInfo **ppTinfo) {
-return This->lpVtbl->GetTypeInfoOfGuid(This,guid,ppTinfo);
-}
-static inline HRESULT ITypeLib_GetLibAttr(ITypeLib* This,TLIBATTR **ppTLibAttr) {
-return This->lpVtbl->GetLibAttr(This,ppTLibAttr);
-}
-static inline HRESULT ITypeLib_GetTypeComp(ITypeLib* This,ITypeComp **ppTComp) {
-return This->lpVtbl->GetTypeComp(This,ppTComp);
-}
-static inline HRESULT ITypeLib_GetDocumentation(ITypeLib* This,INT index,BSTR *pBstrName,BSTR *pBstrDocString,DWORD *pdwHelpContext,BSTR *pBstrHelpFile) {
-return This->lpVtbl->GetDocumentation(This,index,pBstrName,pBstrDocString,pdwHelpContext,pBstrHelpFile);
-}
-static inline HRESULT ITypeLib_IsName(ITypeLib* This,LPOLESTR szNameBuf,ULONG lHashVal,WINBOOL *pfName) {
-return This->lpVtbl->IsName(This,szNameBuf,lHashVal,pfName);
-}
-static inline HRESULT ITypeLib_FindName(ITypeLib* This,LPOLESTR szNameBuf,ULONG lHashVal,ITypeInfo **ppTInfo,MEMBERID *rgMemId,USHORT *pcFound) {
-return This->lpVtbl->FindName(This,szNameBuf,lHashVal,ppTInfo,rgMemId,pcFound);
-}
-static inline void ITypeLib_ReleaseTLibAttr(ITypeLib* This,TLIBATTR *pTLibAttr) {
-This->lpVtbl->ReleaseTLibAttr(This,pTLibAttr);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ITypeLib_RemoteGetTypeInfoCount_Proxy(
 ITypeLib* This,
@@ -2865,8 +2231,6 @@ TLIBATTR *pTLibAttr);
 HRESULT __RPC_STUB ITypeLib_ReleaseTLibAttr_Stub(
 ITypeLib* This);
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ITypeLib2_INTERFACE_DEFINED__
 #define __ITypeLib2_INTERFACE_DEFINED__
 typedef ITypeLib2 *LPTYPELIB2;
@@ -2947,7 +2311,6 @@ interface ITypeLib2 {
 CONST_VTBL ITypeLib2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeLib2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeLib2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeLib2_Release(This) (This)->lpVtbl->Release(This)
@@ -2965,59 +2328,6 @@ CONST_VTBL ITypeLib2Vtbl* lpVtbl;
 #define ITypeLib2_GetLibStatistics(This,pcUniqueNames,pcchUniqueNames) (This)->lpVtbl->GetLibStatistics(This,pcUniqueNames,pcchUniqueNames)
 #define ITypeLib2_GetDocumentation2(This,index,lcid,pbstrHelpString,pdwHelpStringContext,pbstrHelpStringDll) (This)->lpVtbl->GetDocumentation2(This,index,lcid,pbstrHelpString,pdwHelpStringContext,pbstrHelpStringDll)
 #define ITypeLib2_GetAllCustData(This,pCustData) (This)->lpVtbl->GetAllCustData(This,pCustData)
-#else
-static inline HRESULT ITypeLib2_QueryInterface(ITypeLib2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeLib2_AddRef(ITypeLib2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeLib2_Release(ITypeLib2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline UINT ITypeLib2_GetTypeInfoCount(ITypeLib2* This) {
-return This->lpVtbl->GetTypeInfoCount(This);
-}
-static inline HRESULT ITypeLib2_GetTypeInfo(ITypeLib2* This,UINT index,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,index,ppTInfo);
-}
-static inline HRESULT ITypeLib2_GetTypeInfoType(ITypeLib2* This,UINT index,TYPEKIND *pTKind) {
-return This->lpVtbl->GetTypeInfoType(This,index,pTKind);
-}
-static inline HRESULT ITypeLib2_GetTypeInfoOfGuid(ITypeLib2* This,REFGUID guid,ITypeInfo **ppTinfo) {
-return This->lpVtbl->GetTypeInfoOfGuid(This,guid,ppTinfo);
-}
-static inline HRESULT ITypeLib2_GetLibAttr(ITypeLib2* This,TLIBATTR **ppTLibAttr) {
-return This->lpVtbl->GetLibAttr(This,ppTLibAttr);
-}
-static inline HRESULT ITypeLib2_GetTypeComp(ITypeLib2* This,ITypeComp **ppTComp) {
-return This->lpVtbl->GetTypeComp(This,ppTComp);
-}
-static inline HRESULT ITypeLib2_GetDocumentation(ITypeLib2* This,INT index,BSTR *pBstrName,BSTR *pBstrDocString,DWORD *pdwHelpContext,BSTR *pBstrHelpFile) {
-return This->lpVtbl->GetDocumentation(This,index,pBstrName,pBstrDocString,pdwHelpContext,pBstrHelpFile);
-}
-static inline HRESULT ITypeLib2_IsName(ITypeLib2* This,LPOLESTR szNameBuf,ULONG lHashVal,WINBOOL *pfName) {
-return This->lpVtbl->IsName(This,szNameBuf,lHashVal,pfName);
-}
-static inline HRESULT ITypeLib2_FindName(ITypeLib2* This,LPOLESTR szNameBuf,ULONG lHashVal,ITypeInfo **ppTInfo,MEMBERID *rgMemId,USHORT *pcFound) {
-return This->lpVtbl->FindName(This,szNameBuf,lHashVal,ppTInfo,rgMemId,pcFound);
-}
-static inline void ITypeLib2_ReleaseTLibAttr(ITypeLib2* This,TLIBATTR *pTLibAttr) {
-This->lpVtbl->ReleaseTLibAttr(This,pTLibAttr);
-}
-static inline HRESULT ITypeLib2_GetCustData(ITypeLib2* This,REFGUID guid,VARIANT *pVarVal) {
-return This->lpVtbl->GetCustData(This,guid,pVarVal);
-}
-static inline HRESULT ITypeLib2_GetLibStatistics(ITypeLib2* This,ULONG *pcUniqueNames,ULONG *pcchUniqueNames) {
-return This->lpVtbl->GetLibStatistics(This,pcUniqueNames,pcchUniqueNames);
-}
-static inline HRESULT ITypeLib2_GetDocumentation2(ITypeLib2* This,INT index,LCID lcid,BSTR *pbstrHelpString,DWORD *pdwHelpStringContext,BSTR *pbstrHelpStringDll) {
-return This->lpVtbl->GetDocumentation2(This,index,lcid,pbstrHelpString,pdwHelpStringContext,pbstrHelpStringDll);
-}
-static inline HRESULT ITypeLib2_GetAllCustData(ITypeLib2* This,CUSTDATA *pCustData) {
-return This->lpVtbl->GetAllCustData(This,pCustData);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ITypeLib2_RemoteGetLibStatistics_Proxy(
 ITypeLib2* This,
@@ -3106,29 +2416,11 @@ interface ITypeChangeEvents {
 CONST_VTBL ITypeChangeEventsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeChangeEvents_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeChangeEvents_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeChangeEvents_Release(This) (This)->lpVtbl->Release(This)
 #define ITypeChangeEvents_RequestTypeChange(This,changeKind,pTInfoBefore,pStrName,pfCancel) (This)->lpVtbl->RequestTypeChange(This,changeKind,pTInfoBefore,pStrName,pfCancel)
 #define ITypeChangeEvents_AfterTypeChange(This,changeKind,pTInfoAfter,pStrName) (This)->lpVtbl->AfterTypeChange(This,changeKind,pTInfoAfter,pStrName)
-#else
-static inline HRESULT ITypeChangeEvents_QueryInterface(ITypeChangeEvents* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeChangeEvents_AddRef(ITypeChangeEvents* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeChangeEvents_Release(ITypeChangeEvents* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeChangeEvents_RequestTypeChange(ITypeChangeEvents* This,CHANGEKIND changeKind,ITypeInfo *pTInfoBefore,LPOLESTR pStrName,INT *pfCancel) {
-return This->lpVtbl->RequestTypeChange(This,changeKind,pTInfoBefore,pStrName,pfCancel);
-}
-static inline HRESULT ITypeChangeEvents_AfterTypeChange(ITypeChangeEvents* This,CHANGEKIND changeKind,ITypeInfo *pTInfoAfter,LPOLESTR pStrName) {
-return This->lpVtbl->AfterTypeChange(This,changeKind,pTInfoAfter,pStrName);
-}
-#endif
 #endif
 #endif
 #ifndef __IErrorInfo_INTERFACE_DEFINED__
@@ -3166,7 +2458,6 @@ interface IErrorInfo {
 CONST_VTBL IErrorInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IErrorInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IErrorInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IErrorInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -3175,32 +2466,6 @@ CONST_VTBL IErrorInfoVtbl* lpVtbl;
 #define IErrorInfo_GetDescription(This,pBstrDescription) (This)->lpVtbl->GetDescription(This,pBstrDescription)
 #define IErrorInfo_GetHelpFile(This,pBstrHelpFile) (This)->lpVtbl->GetHelpFile(This,pBstrHelpFile)
 #define IErrorInfo_GetHelpContext(This,pdwHelpContext) (This)->lpVtbl->GetHelpContext(This,pdwHelpContext)
-#else
-static inline HRESULT IErrorInfo_QueryInterface(IErrorInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IErrorInfo_AddRef(IErrorInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IErrorInfo_Release(IErrorInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IErrorInfo_GetGUID(IErrorInfo* This,GUID *pGUID) {
-return This->lpVtbl->GetGUID(This,pGUID);
-}
-static inline HRESULT IErrorInfo_GetSource(IErrorInfo* This,BSTR *pBstrSource) {
-return This->lpVtbl->GetSource(This,pBstrSource);
-}
-static inline HRESULT IErrorInfo_GetDescription(IErrorInfo* This,BSTR *pBstrDescription) {
-return This->lpVtbl->GetDescription(This,pBstrDescription);
-}
-static inline HRESULT IErrorInfo_GetHelpFile(IErrorInfo* This,BSTR *pBstrHelpFile) {
-return This->lpVtbl->GetHelpFile(This,pBstrHelpFile);
-}
-static inline HRESULT IErrorInfo_GetHelpContext(IErrorInfo* This,DWORD *pdwHelpContext) {
-return This->lpVtbl->GetHelpContext(This,pdwHelpContext);
-}
-#endif
 #endif
 #endif
 #ifndef __ICreateErrorInfo_INTERFACE_DEFINED__
@@ -3238,7 +2503,6 @@ interface ICreateErrorInfo {
 CONST_VTBL ICreateErrorInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateErrorInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateErrorInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateErrorInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -3247,32 +2511,6 @@ CONST_VTBL ICreateErrorInfoVtbl* lpVtbl;
 #define ICreateErrorInfo_SetDescription(This,szDescription) (This)->lpVtbl->SetDescription(This,szDescription)
 #define ICreateErrorInfo_SetHelpFile(This,szHelpFile) (This)->lpVtbl->SetHelpFile(This,szHelpFile)
 #define ICreateErrorInfo_SetHelpContext(This,dwHelpContext) (This)->lpVtbl->SetHelpContext(This,dwHelpContext)
-#else
-static inline HRESULT ICreateErrorInfo_QueryInterface(ICreateErrorInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateErrorInfo_AddRef(ICreateErrorInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateErrorInfo_Release(ICreateErrorInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateErrorInfo_SetGUID(ICreateErrorInfo* This,REFGUID rguid) {
-return This->lpVtbl->SetGUID(This,rguid);
-}
-static inline HRESULT ICreateErrorInfo_SetSource(ICreateErrorInfo* This,LPOLESTR szSource) {
-return This->lpVtbl->SetSource(This,szSource);
-}
-static inline HRESULT ICreateErrorInfo_SetDescription(ICreateErrorInfo* This,LPOLESTR szDescription) {
-return This->lpVtbl->SetDescription(This,szDescription);
-}
-static inline HRESULT ICreateErrorInfo_SetHelpFile(ICreateErrorInfo* This,LPOLESTR szHelpFile) {
-return This->lpVtbl->SetHelpFile(This,szHelpFile);
-}
-static inline HRESULT ICreateErrorInfo_SetHelpContext(ICreateErrorInfo* This,DWORD dwHelpContext) {
-return This->lpVtbl->SetHelpContext(This,dwHelpContext);
-}
-#endif
 #endif
 #endif
 #ifndef __ISupportErrorInfo_INTERFACE_DEFINED__
@@ -3298,25 +2536,10 @@ interface ISupportErrorInfo {
 CONST_VTBL ISupportErrorInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISupportErrorInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISupportErrorInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISupportErrorInfo_Release(This) (This)->lpVtbl->Release(This)
 #define ISupportErrorInfo_InterfaceSupportsErrorInfo(This,riid) (This)->lpVtbl->InterfaceSupportsErrorInfo(This,riid)
-#else
-static inline HRESULT ISupportErrorInfo_QueryInterface(ISupportErrorInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISupportErrorInfo_AddRef(ISupportErrorInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISupportErrorInfo_Release(ISupportErrorInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISupportErrorInfo_InterfaceSupportsErrorInfo(ISupportErrorInfo* This,REFIID riid) {
-return This->lpVtbl->InterfaceSupportsErrorInfo(This,riid);
-}
-#endif
 #endif
 #endif
 #ifndef __ITypeFactory_INTERFACE_DEFINED__
@@ -3343,25 +2566,10 @@ interface ITypeFactory {
 CONST_VTBL ITypeFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeFactory_Release(This) (This)->lpVtbl->Release(This)
 #define ITypeFactory_CreateFromTypeInfo(This,pTypeInfo,riid,ppv) (This)->lpVtbl->CreateFromTypeInfo(This,pTypeInfo,riid,ppv)
-#else
-static inline HRESULT ITypeFactory_QueryInterface(ITypeFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeFactory_AddRef(ITypeFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeFactory_Release(ITypeFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeFactory_CreateFromTypeInfo(ITypeFactory* This,ITypeInfo *pTypeInfo,REFIID riid,IUnknown **ppv) {
-return This->lpVtbl->CreateFromTypeInfo(This,pTypeInfo,riid,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __ITypeMarshal_INTERFACE_DEFINED__
@@ -3407,7 +2615,6 @@ interface ITypeMarshal {
 CONST_VTBL ITypeMarshalVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ITypeMarshal_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ITypeMarshal_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ITypeMarshal_Release(This) (This)->lpVtbl->Release(This)
@@ -3415,29 +2622,6 @@ CONST_VTBL ITypeMarshalVtbl* lpVtbl;
 #define ITypeMarshal_Marshal(This,pvType,dwDestContext,pvDestContext,cbBufferLength,pBuffer,pcbWritten) (This)->lpVtbl->Marshal(This,pvType,dwDestContext,pvDestContext,cbBufferLength,pBuffer,pcbWritten)
 #define ITypeMarshal_Unmarshal(This,pvType,dwFlags,cbBufferLength,pBuffer,pcbRead) (This)->lpVtbl->Unmarshal(This,pvType,dwFlags,cbBufferLength,pBuffer,pcbRead)
 #define ITypeMarshal_Free(This,pvType) (This)->lpVtbl->Free(This,pvType)
-#else
-static inline HRESULT ITypeMarshal_QueryInterface(ITypeMarshal* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ITypeMarshal_AddRef(ITypeMarshal* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ITypeMarshal_Release(ITypeMarshal* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ITypeMarshal_Size(ITypeMarshal* This,PVOID pvType,DWORD dwDestContext,PVOID pvDestContext,ULONG *pSize) {
-return This->lpVtbl->Size(This,pvType,dwDestContext,pvDestContext,pSize);
-}
-static inline HRESULT ITypeMarshal_Marshal(ITypeMarshal* This,PVOID pvType,DWORD dwDestContext,PVOID pvDestContext,ULONG cbBufferLength,BYTE *pBuffer,ULONG *pcbWritten) {
-return This->lpVtbl->Marshal(This,pvType,dwDestContext,pvDestContext,cbBufferLength,pBuffer,pcbWritten);
-}
-static inline HRESULT ITypeMarshal_Unmarshal(ITypeMarshal* This,PVOID pvType,DWORD dwFlags,ULONG cbBufferLength,BYTE *pBuffer,ULONG *pcbRead) {
-return This->lpVtbl->Unmarshal(This,pvType,dwFlags,cbBufferLength,pBuffer,pcbRead);
-}
-static inline HRESULT ITypeMarshal_Free(ITypeMarshal* This,PVOID pvType) {
-return This->lpVtbl->Free(This,pvType);
-}
-#endif
 #endif
 #endif
 #ifndef __IRecordInfo_INTERFACE_DEFINED__
@@ -3521,7 +2705,6 @@ interface IRecordInfo {
 CONST_VTBL IRecordInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRecordInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRecordInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRecordInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -3541,65 +2724,6 @@ CONST_VTBL IRecordInfoVtbl* lpVtbl;
 #define IRecordInfo_RecordCreate(This) (This)->lpVtbl->RecordCreate(This)
 #define IRecordInfo_RecordCreateCopy(This,pvSource,ppvDest) (This)->lpVtbl->RecordCreateCopy(This,pvSource,ppvDest)
 #define IRecordInfo_RecordDestroy(This,pvRecord) (This)->lpVtbl->RecordDestroy(This,pvRecord)
-#else
-static inline HRESULT IRecordInfo_QueryInterface(IRecordInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRecordInfo_AddRef(IRecordInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRecordInfo_Release(IRecordInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRecordInfo_RecordInit(IRecordInfo* This,PVOID pvNew) {
-return This->lpVtbl->RecordInit(This,pvNew);
-}
-static inline HRESULT IRecordInfo_RecordClear(IRecordInfo* This,PVOID pvExisting) {
-return This->lpVtbl->RecordClear(This,pvExisting);
-}
-static inline HRESULT IRecordInfo_RecordCopy(IRecordInfo* This,PVOID pvExisting,PVOID pvNew) {
-return This->lpVtbl->RecordCopy(This,pvExisting,pvNew);
-}
-static inline HRESULT IRecordInfo_GetGuid(IRecordInfo* This,GUID *pguid) {
-return This->lpVtbl->GetGuid(This,pguid);
-}
-static inline HRESULT IRecordInfo_GetName(IRecordInfo* This,BSTR *pbstrName) {
-return This->lpVtbl->GetName(This,pbstrName);
-}
-static inline HRESULT IRecordInfo_GetSize(IRecordInfo* This,ULONG *pcbSize) {
-return This->lpVtbl->GetSize(This,pcbSize);
-}
-static inline HRESULT IRecordInfo_GetTypeInfo(IRecordInfo* This,ITypeInfo **ppTypeInfo) {
-return This->lpVtbl->GetTypeInfo(This,ppTypeInfo);
-}
-static inline HRESULT IRecordInfo_GetField(IRecordInfo* This,PVOID pvData,LPCOLESTR szFieldName,VARIANT *pvarField) {
-return This->lpVtbl->GetField(This,pvData,szFieldName,pvarField);
-}
-static inline HRESULT IRecordInfo_GetFieldNoCopy(IRecordInfo* This,PVOID pvData,LPCOLESTR szFieldName,VARIANT *pvarField,PVOID *ppvDataCArray) {
-return This->lpVtbl->GetFieldNoCopy(This,pvData,szFieldName,pvarField,ppvDataCArray);
-}
-static inline HRESULT IRecordInfo_PutField(IRecordInfo* This,ULONG wFlags,PVOID pvData,LPCOLESTR szFieldName,VARIANT *pvarField) {
-return This->lpVtbl->PutField(This,wFlags,pvData,szFieldName,pvarField);
-}
-static inline HRESULT IRecordInfo_PutFieldNoCopy(IRecordInfo* This,ULONG wFlags,PVOID pvData,LPCOLESTR szFieldName,VARIANT *pvarField) {
-return This->lpVtbl->PutFieldNoCopy(This,wFlags,pvData,szFieldName,pvarField);
-}
-static inline HRESULT IRecordInfo_GetFieldNames(IRecordInfo* This,ULONG *pcNames,BSTR *rgBstrNames) {
-return This->lpVtbl->GetFieldNames(This,pcNames,rgBstrNames);
-}
-static inline WINBOOL IRecordInfo_IsMatchingType(IRecordInfo* This,IRecordInfo *pRecordInfo) {
-return This->lpVtbl->IsMatchingType(This,pRecordInfo);
-}
-static inline PVOID IRecordInfo_RecordCreate(IRecordInfo* This) {
-return This->lpVtbl->RecordCreate(This);
-}
-static inline HRESULT IRecordInfo_RecordCreateCopy(IRecordInfo* This,PVOID pvSource,PVOID *ppvDest) {
-return This->lpVtbl->RecordCreateCopy(This,pvSource,ppvDest);
-}
-static inline HRESULT IRecordInfo_RecordDestroy(IRecordInfo* This,PVOID pvRecord) {
-return This->lpVtbl->RecordDestroy(This,pvRecord);
-}
-#endif
 #endif
 #endif
 #ifndef __IErrorLog_INTERFACE_DEFINED__
@@ -3626,25 +2750,10 @@ interface IErrorLog {
 CONST_VTBL IErrorLogVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IErrorLog_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IErrorLog_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IErrorLog_Release(This) (This)->lpVtbl->Release(This)
 #define IErrorLog_AddError(This,pszPropName,pExcepInfo) (This)->lpVtbl->AddError(This,pszPropName,pExcepInfo)
-#else
-static inline HRESULT IErrorLog_QueryInterface(IErrorLog* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IErrorLog_AddRef(IErrorLog* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IErrorLog_Release(IErrorLog* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IErrorLog_AddError(IErrorLog* This,LPCOLESTR pszPropName,EXCEPINFO *pExcepInfo) {
-return This->lpVtbl->AddError(This,pszPropName,pExcepInfo);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyBag_INTERFACE_DEFINED__
@@ -3676,29 +2785,11 @@ interface IPropertyBag {
 CONST_VTBL IPropertyBagVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyBag_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyBag_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyBag_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertyBag_Read(This,pszPropName,pVar,pErrorLog) (This)->lpVtbl->Read(This,pszPropName,pVar,pErrorLog)
 #define IPropertyBag_Write(This,pszPropName,pVar) (This)->lpVtbl->Write(This,pszPropName,pVar)
-#else
-static inline HRESULT IPropertyBag_QueryInterface(IPropertyBag* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyBag_AddRef(IPropertyBag* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyBag_Release(IPropertyBag* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyBag_Read(IPropertyBag* This,LPCOLESTR pszPropName,VARIANT *pVar,IErrorLog *pErrorLog) {
-return This->lpVtbl->Read(This,pszPropName,pVar,pErrorLog);
-}
-static inline HRESULT IPropertyBag_Write(IPropertyBag* This,LPCOLESTR pszPropName,VARIANT *pVar) {
-return This->lpVtbl->Write(This,pszPropName,pVar);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IPropertyBag_RemoteRead_Proxy(
 IPropertyBag* This,
@@ -3724,7 +2815,6 @@ VARIANT *pVar,
 IErrorLog *pErrorLog,
 DWORD varType,
 IUnknown *pUnkObj);
-#endif
 #endif
 ULONG __RPC_USER VARIANT_UserSize (ULONG *, ULONG, VARIANT *);
 unsigned char * __RPC_USER VARIANT_UserMarshal (ULONG *, unsigned char *, VARIANT *);

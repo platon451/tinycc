@@ -369,7 +369,6 @@ WINADVAPI WINBOOL WINAPI StartServiceCtrlDispatcherW(CONST SERVICE_TABLE_ENTRYW 
 WINADVAPI WINBOOL WINAPI StartServiceA(SC_HANDLE hService,DWORD dwNumServiceArgs,LPCSTR *lpServiceArgVectors);
 WINADVAPI WINBOOL WINAPI StartServiceW(SC_HANDLE hService,DWORD dwNumServiceArgs,LPCWSTR *lpServiceArgVectors);
 WINADVAPI WINBOOL WINAPI UnlockServiceDatabase(SC_LOCK ScLock);
-#if (_WIN32_WINNT >= 0x0600)
 typedef VOID( CALLBACK * PFN_SC_NOTIFY_CALLBACK ) (
 PVOID pParameter
 );
@@ -486,5 +485,4 @@ SC_HANDLE hService,
 DWORD dwNotifyMask,
 PSERVICE_NOTIFYW pNotifyBuffer
 );
-#endif
 #endif

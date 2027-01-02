@@ -16,7 +16,6 @@ typedef interface IServiceProvider IServiceProvider;
 #endif
 #include <objidl.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IServiceProvider_FWD_DEFINED__
 #define __IServiceProvider_FWD_DEFINED__
 typedef interface IServiceProvider IServiceProvider;
@@ -46,25 +45,10 @@ interface IServiceProvider {
 CONST_VTBL IServiceProviderVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IServiceProvider_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IServiceProvider_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IServiceProvider_Release(This) (This)->lpVtbl->Release(This)
 #define IServiceProvider_QueryService(This,guidService,riid,ppvObject) (This)->lpVtbl->QueryService(This,guidService,riid,ppvObject)
-#else
-static inline HRESULT IServiceProvider_QueryInterface(IServiceProvider* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IServiceProvider_AddRef(IServiceProvider* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IServiceProvider_Release(IServiceProvider* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IServiceProvider_QueryService(IServiceProvider* This,REFGUID guidService,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryService(This,guidService,riid,ppvObject);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IServiceProvider_RemoteQueryService_Proxy(
 IServiceProvider* This,
@@ -86,6 +70,5 @@ IServiceProvider* This,
 REFGUID guidService,
 REFIID riid,
 IUnknown **ppvObject);
-#endif
 #endif
 #endif

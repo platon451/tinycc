@@ -4,7 +4,6 @@
  */
 #include <winapifamily.h>
 #include <_mingw_unicode.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #ifndef NTLMSP_NAME_A
 #define NTLMSP_NAME_A "NTLM"
 #define NTLMSP_NAME L"NTLM"
@@ -34,5 +33,4 @@
 #endif
 #if ISSP_LEVEL == 16
 #include <issper16.h>
-#endif
 #endif

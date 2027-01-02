@@ -477,7 +477,6 @@ RPCRTAPI RPC_STATUS RPC_ENTRY RpcMgmtSetAuthorizationFn(RPC_MGMT_AUTHORIZATION_F
 #define RPC_IF_ALLOW_CALLBACKS_WITH_NO_AUTH 0x0010
 #define RPC_IF_ALLOW_LOCAL_ONLY 0x0020
 #define RPC_IF_SEC_NO_CACHE 0x0040
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct _RPC_BINDING_HANDLE_OPTIONS_V1 {
 unsigned __LONG32 Version;
 unsigned __LONG32 Flags;
@@ -522,6 +521,5 @@ RPC_BINDING_HANDLE *Binding
 RPC_STATUS RpcServerInqBindingHandle(
 RPC_BINDING_HANDLE *Binding
 );
-#endif
 #include <rpcdcep.h>
 #endif

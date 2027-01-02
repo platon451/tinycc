@@ -8,7 +8,6 @@
 #include <apiset.h>
 #include <apisetcconv.h>
 #include <mmsyscom.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _MCIERROR_
 #define _MCIERROR_
 typedef DWORD MCIERROR;
@@ -708,5 +707,4 @@ WINBOOL APIENTRY mciSetDriverData(MCIDEVICEID wDeviceID, DWORD_PTR dwData);
 UINT APIENTRY mciDriverYield(MCIDEVICEID wDeviceID);
 WINBOOL APIENTRY mciDriverNotify(HANDLE hwndCallback, MCIDEVICEID wDeviceID, UINT uStatus);
 WINBOOL APIENTRY mciFreeCommandResource(UINT wTable);
-#endif
 #endif

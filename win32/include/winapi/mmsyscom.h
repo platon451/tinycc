@@ -7,7 +7,6 @@
 #ifndef _INC_MMSYSCOM
 #define _INC_MMSYSCOM
 #include <pshpack1.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _WINMM_
 #define WINMMAPI DECLSPEC_IMPORT
 #else
@@ -153,6 +152,5 @@ DECLARE_HANDLE(HDRVR);
 typedef void (CALLBACK DRVCALLBACK)(HDRVR hdrvr, UINT uMsg, DWORD_PTR dwUser, DWORD_PTR dw1, DWORD_PTR dw2);
 typedef DRVCALLBACK *LPDRVCALLBACK;
 typedef DRVCALLBACK *PDRVCALLBACK;
-#endif
 #include <poppack.h>
 #endif

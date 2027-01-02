@@ -5,7 +5,6 @@
 #ifndef _WINNETWK_
 #define _WINNETWK_
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #include <_mingw_unicode.h>
 #include <wnnc.h>
 #define RESOURCE_CONNECTED 0x00000001
@@ -74,9 +73,7 @@ __MINGW_TYPEDEF_AW(LPNETRESOURCE)
 #define CONNECT_RESERVED 0xFF000000
 #define CONNECT_COMMANDLINE 0x00000800
 #define CONNECT_CMD_SAVECRED 0x00001000
-#if WINVER >= 0x0600
 #define CONNECT_CRED_RESET 0x00002000
-#endif
 #define WNetAddConnection __MINGW_NAME_AW(WNetAddConnection)
 #define WNetAddConnection2 __MINGW_NAME_AW(WNetAddConnection2)
 #define WNetAddConnection3 __MINGW_NAME_AW(WNetAddConnection3)
@@ -102,11 +99,7 @@ DWORD WINAPI WNetUseConnectionA(HWND hwndOwner,LPNETRESOURCEA lpNetResource,LPCS
 DWORD WINAPI WNetUseConnectionW(HWND hwndOwner,LPNETRESOURCEW lpNetResource,LPCWSTR lpPassword,LPCWSTR lpUserID,DWORD dwFlags,LPWSTR lpAccessName,LPDWORD lpBufferSize,LPDWORD lpResult);
 DWORD WINAPI WNetConnectionDialog(HWND hwnd,DWORD dwType);
 DWORD WINAPI WNetDisconnectDialog(HWND hwnd,DWORD dwType);
-#if (_WIN32_WINNT >= _WIN32_WINNT_LONGHORN)
 DWORD WINAPI WNetRestoreSingleConnectionW(HWND hwndParent, LPCWSTR lpDevice, WINBOOL fUseUI);
-#else
-DWORD WINAPI WNetRestoreConnectionW(HWND hwndParent,LPCWSTR lpDevice);
-#endif
 typedef struct _CONNECTDLGSTRUCTA {
 DWORD cbStructure;
 HWND hwndOwner;
@@ -288,5 +281,4 @@ DWORD dwOptDataSize;
 #define MultinetGetConnectionPerformance __MINGW_NAME_AW(MultinetGetConnectionPerformance)
 DWORD WINAPI MultinetGetConnectionPerformanceA(LPNETRESOURCEA lpNetResource,LPNETCONNECTINFOSTRUCT lpNetConnectInfoStruct);
 DWORD WINAPI MultinetGetConnectionPerformanceW(LPNETRESOURCEW lpNetResource,LPNETCONNECTINFOSTRUCT lpNetConnectInfoStruct);
-#endif
 #endif

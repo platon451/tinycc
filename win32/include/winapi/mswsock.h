@@ -25,10 +25,6 @@
 #define TCP_BSDURGENT 0x7000
 #define SIO_UDP_CONNRESET _WSAIOW(IOC_VENDOR,12)
 #define SIO_UDP_NETRESET _WSAIOW(IOC_VENDOR,15)
-#if (_WIN32_WINNT < 0x0600) && (_WIN32_WINNT >= 0x0501)
-#define SIO_SOCKET_CLOSE_NOTIFY _WSAIOW(IOC_VENDOR,13)
-#endif
-#if (_WIN32_WINNT >= 0x0600)
 #define SIO_BSP_HANDLE _WSAIOR(IOC_WS2,27)
 #define SIO_BSP_HANDLE_SELECT _WSAIOR(IOC_WS2,28)
 #define SIO_BSP_HANDLE_POLL _WSAIOR(IOC_WS2,29)
@@ -36,7 +32,6 @@
 #define SIO_EXT_POLL _WSAIORW(IOC_WS2,31)
 #define SIO_EXT_SENDMSG _WSAIORW(IOC_WS2,32)
 #define SIO_BASE_HANDLE _WSAIOR(IOC_WS2,34)
-#endif
 #ifndef __MSWSOCK_WS1_SHARED
 int WINAPI WSARecvEx(SOCKET s,char *buf,int len,int *flags);
 #endif
@@ -128,17 +123,13 @@ WCHAR sharedAdapterName[256];
 } ICS;
 } data;
 } NLA_BLOB,*PNLA_BLOB,*LPNLA_BLOB;
-#if (_WIN32_WINNT >= 0x0600)
 #define _WSACMSGHDR cmsghdr
-#endif
 typedef struct _WSACMSGHDR {
 SIZE_T cmsg_len;
 INT cmsg_level;
 INT cmsg_type;
 } WSACMSGHDR,*PWSACMSGHDR,*LPWSACMSGHDR;
-#if (_WIN32_WINNT >= 0x0600)
 typedef WSACMSGHDR CMSGHDR, *PCMSGHDR;
-#endif
 #define WSA_CMSGHDR_ALIGN(length) (((length) + TYPE_ALIGNMENT(WSACMSGHDR)-1) & (~(TYPE_ALIGNMENT(WSACMSGHDR)-1)))
 #define WSA_CMSGDATA_ALIGN(length) (((length) + MAX_NATURAL_ALIGNMENT-1) & (~(MAX_NATURAL_ALIGNMENT-1)))
 #define WSA_CMSG_FIRSTHDR(msg) (((msg)->Control.len >= sizeof(WSACMSGHDR)) ? (LPWSACMSGHDR)(msg)->Control.buf : (LPWSACMSGHDR)NULL)
@@ -146,14 +137,12 @@ typedef WSACMSGHDR CMSGHDR, *PCMSGHDR;
 #define WSA_CMSG_DATA(cmsg) ((u_char *)(cmsg) + WSA_CMSGDATA_ALIGN(sizeof(WSACMSGHDR)))
 #define WSA_CMSG_SPACE(length) (WSA_CMSGDATA_ALIGN(sizeof(WSACMSGHDR) + WSA_CMSGHDR_ALIGN(length)))
 #define WSA_CMSG_LEN(length) (WSA_CMSGDATA_ALIGN(sizeof(WSACMSGHDR)) + length)
-#if (_WIN32_WINNT >= 0x0600)
 #define CMSGHDR_ALIGN WSA_CMSGHDR_ALIGN
 #define CMSGDATA_ALIGN WSA_CMSGDATA_ALIGN
 #define CMSG_FIRSTHDR WSA_CMSG_FIRSTHDR
 #define CMSG_NXTHDR WSA_CMSG_NXTHDR
 #define CMSG_SPACE WSA_CMSG_SPACE
 #define CMSG_LEN WSA_CMSG_LEN
-#endif
 #define MSG_TRUNC 0x0100
 #define MSG_CTRUNC 0x0200
 #define MSG_BCAST 0x0400
@@ -163,7 +152,6 @@ LPDWORD lpdwNumberOfBytesRecvd,
 LPWSAOVERLAPPED lpOverlapped,
 LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine);
 #define WSAID_WSARECVMSG {0xf689d7c8,0x6f1f,0x436b,{0x8a,0x53,0xe5,0x4f,0xe3,0x51,0xc3,0x22}}
-#if(_WIN32_WINNT >= 0x0600)
 typedef struct {
 int result;
 ULONG fds;
@@ -184,5 +172,4 @@ LPDWORD lpNumberOfBytesSent,
 LPWSAOVERLAPPED lpOverlapped,
 LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine);
 #define WSAID_WSASENDMSG {0xa441e712,0x754f,0x43ca,{0x84,0xa7,0x0d,0xee,0x44,0xcf,0x60,0x6d}}
-#endif
 #endif

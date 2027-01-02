@@ -6,7 +6,6 @@
 #ifndef _RAS_H_
 #define _RAS_H_
 #include <_mingw_unicode.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #include <inaddr.h>
 #include <in6addr.h>
 #include <naptypes.h>
@@ -109,9 +108,7 @@ WCHAR szPassword[PWLEN + 1 ];
 WCHAR szDomain[DNLEN + 1 ];
 DWORD dwSubEntry;
 ULONG_PTR dwCallbackId;
-#if _WIN32_WINNT >= 0x0601
 DWORD dwIfIndex;
-#endif
 };
 #define RASDIALPARAMSA struct tagRASDIALPARAMSA
 RASDIALPARAMSA {
@@ -124,9 +121,7 @@ CHAR szPassword[PWLEN + 1 ];
 CHAR szDomain[DNLEN + 1 ];
 DWORD dwSubEntry;
 ULONG_PTR dwCallbackId;
-#if _WIN32_WINNT >= 0x0601
 DWORD dwIfIndex;
-#endif
 };
 #define RASDIALPARAMS __MINGW_NAME_AW(RASDIALPARAMS)
 #define LPRASDIALPARAMSW RASDIALPARAMSW*
@@ -852,7 +847,6 @@ DWORD WINAPI RasDeleteSubEntryW(LPCWSTR pszPhonebook,LPCWSTR pszEntry,DWORD dwSu
 #define RasGetEapUserIdentity __MINGW_NAME_AW(RasGetEapUserIdentity)
 #define RasFreeEapUserIdentity __MINGW_NAME_AW(RasFreeEapUserIdentity)
 #define RasDeleteSubEntry __MINGW_NAME_AW(RasDeleteSubEntry)
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct _tagRasNapState {
 DWORD dwSize;
 DWORD dwFlags;
@@ -871,8 +865,6 @@ DWORD rasgetnapstatus(
 HRASCONN hRasConn,
 LPRASNAPSTATE pNapState
 );
-#endif
-#if (_WIN32_WINNT >= 0x0601)
 typedef enum {
 RASAPIVERSION_500 = 1,
 RASAPIVERSION_501 = 2,
@@ -894,7 +886,5 @@ DWORD dwIfIndex;
 RASTUNNELENDPOINT localEndPoint;
 RASTUNNELENDPOINT remoteEndPoint;
 } RASUPDATECONN, *LPRASUPDATECONN;
-#endif
 #include <poppack.h>
-#endif
 #endif

@@ -19,6 +19,3 @@ __extension__
 #endif
 typedef unsigned long long u_int64;
 #endif
-#if defined (__LP64__) && defined (u_long)
-typedef unsigned __LONG32 u_long;
-#endif

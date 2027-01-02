@@ -58,11 +58,6 @@ DWORD dwReserved0;
 DWORD dwReserved1;
 CHAR cFileName[MAX_PATH];
 CHAR cAlternateFileName[14];
-#ifdef _MAC
-DWORD dwFileType;
-DWORD dwCreatorType;
-WORD wFinderFlags;
-#endif
 } WIN32_FIND_DATAA, *PWIN32_FIND_DATAA, *LPWIN32_FIND_DATAA;
 typedef struct _WIN32_FIND_DATAW {
 DWORD dwFileAttributes;
@@ -75,16 +70,10 @@ DWORD dwReserved0;
 DWORD dwReserved1;
 WCHAR cFileName[MAX_PATH];
 WCHAR cAlternateFileName[14];
-#ifdef _MAC
-DWORD dwFileType;
-DWORD dwCreatorType;
-WORD wFinderFlags;
-#endif
 } WIN32_FIND_DATAW, *PWIN32_FIND_DATAW, *LPWIN32_FIND_DATAW;
 __MINGW_TYPEDEF_AW(WIN32_FIND_DATA)
 __MINGW_TYPEDEF_AW(PWIN32_FIND_DATA)
 __MINGW_TYPEDEF_AW(LPWIN32_FIND_DATA)
-#if _WIN32_WINNT >= 0x0400
 typedef enum _FINDEX_INFO_LEVELS {
 FindExInfoStandard,
 FindExInfoBasic,
@@ -92,33 +81,23 @@ FindExInfoMaxInfoLevel
 } FINDEX_INFO_LEVELS;
 #define FIND_FIRST_EX_CASE_SENSITIVE 0x00000001
 #define FIND_FIRST_EX_LARGE_FETCH 0x00000002
-#if NTDDI_VERSION >= 0x0A000005
 #define FIND_FIRST_EX_ON_DISK_ENTRIES_ONLY 0x00000004
-#endif
 typedef enum _FINDEX_SEARCH_OPS {
 FindExSearchNameMatch,
 FindExSearchLimitToDirectories,
 FindExSearchLimitToDevices,
 FindExSearchMaxSearchOp
 } FINDEX_SEARCH_OPS;
-#endif
-#if _WIN32_WINNT >= 0x0400
-#if NTDDI_VERSION >= NTDDI_WIN10_RS3
 typedef enum _READ_DIRECTORY_NOTIFY_INFORMATION_CLASS {
 ReadDirectoryNotifyInformation = 1,
 ReadDirectoryNotifyExtendedInformation = 2
-#if NTDDI_VERSION >= NTDDI_WIN10_NI
 ,ReadDirectoryNotifyFullInformation
-#endif
 ,ReadDirectoryNotifyMaximumInformation
 } READ_DIRECTORY_NOTIFY_INFORMATION_CLASS, *PREAD_DIRECTORY_NOTIFY_INFORMATION_CLASS;
-#endif
-#endif
 typedef enum _GET_FILEEX_INFO_LEVELS {
 GetFileExInfoStandard,
 GetFileExMaxInfoLevel
 } GET_FILEEX_INFO_LEVELS;
-#if _WIN32_WINNT >= 0x0600
 typedef enum _FILE_INFO_BY_HANDLE_CLASS {
 FileBasicInfo ,
 FileStandardInfo,
@@ -136,25 +115,17 @@ FileIoPriorityHintInfo,
 FileRemoteProtocolInfo,
 FileFullDirectoryInfo,
 FileFullDirectoryRestartInfo,
-#if _WIN32_WINNT >= 0x0602
 FileStorageInfo,
 FileAlignmentInfo,
 FileIdInfo,
 FileIdExtdDirectoryInfo,
 FileIdExtdDirectoryRestartInfo,
-#endif
-#if NTDDI_VERSION >= 0x0A000002
 FileDispositionInfoEx,
 FileRenameInfoEx,
-#endif
-#if NTDDI_VERSION >= 0x0A000007
 FileCaseSensitiveInfo,
 FileNormalizedNameInfo,
-#endif
 MaximumFileInfoByHandleClass
 } FILE_INFO_BY_HANDLE_CLASS, *PFILE_INFO_BY_HANDLE_CLASS;
-#endif
-#if NTDDI_VERSION >= NTDDI_WIN11_ZN
 typedef enum _FILE_INFO_BY_NAME_CLASS {
 FileStatByNameInfo,
 FileStatLxByNameInfo,
@@ -162,7 +133,6 @@ FileCaseSensitiveByNameInfo,
 FileStatBasicByNameInfo,
 MaximumFileInfoByNameClass
 } FILE_INFO_BY_NAME_CLASS, *PFILE_INFO_BY_NAME_CLASS;
-#endif
 typedef RTL_CRITICAL_SECTION CRITICAL_SECTION;
 typedef PRTL_CRITICAL_SECTION PCRITICAL_SECTION;
 typedef PRTL_CRITICAL_SECTION LPCRITICAL_SECTION;

@@ -6,7 +6,6 @@
 #ifndef _WINCONTYPES_
 #define _WINCONTYPES_
 #include <minwindef.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef struct _COORD {
 SHORT X;
 SHORT Y;
@@ -59,9 +58,7 @@ DWORD dwEventFlags;
 #define MOUSE_MOVED 0x0001
 #define DOUBLE_CLICK 0x0002
 #define MOUSE_WHEELED 0x0004
-#if (_WIN32_WINNT >= 0x0600)
 #define MOUSE_HWHEELED 0x0008
-#endif
 typedef struct _WINDOW_BUFFER_SIZE_RECORD {
 COORD dwSize;
 } WINDOW_BUFFER_SIZE_RECORD, *PWINDOW_BUFFER_SIZE_RECORD;
@@ -98,5 +95,4 @@ DWORD nFont;
 COORD dwFontSize;
 } CONSOLE_FONT_INFO, *PCONSOLE_FONT_INFO;
 typedef VOID *HPCON;
-#endif
 #endif

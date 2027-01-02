@@ -57,7 +57,6 @@ WINBOOL _fastcall wIsEqualGUID (REFGUID rguid1, REFGUID rguid2);
 #define __INLINE_ISEQUAL_GUID
 #endif
 #endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 WINOLEAPI_(DWORD) CoBuildVersion (VOID);
 WINOLEAPI CoInitialize (LPVOID pvReserved);
 WINOLEAPI CoRegisterMallocSpy (LPMALLOCSPY pMallocSpy);
@@ -90,8 +89,6 @@ WINOLEAPI CoTreatAsClass (REFCLSID clsidOld, REFCLSID clsidNew);
 WINOLEAPI CreateDataAdviseHolder (LPDATAADVISEHOLDER *ppDAHolder);
 WINOLEAPI CreateDataCache (LPUNKNOWN pUnkOuter, REFCLSID rclsid, REFIID iid, LPVOID *ppv);
 WINOLEAPI StgOpenLayoutDocfile (OLECHAR const *pwcsDfName, DWORD grfMode, DWORD reserved, IStorage **ppstgOpen);
-#endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 WINOLEAPI StgCreateDocfile (const WCHAR *pwcsName, DWORD grfMode, DWORD reserved, IStorage **ppstgOpen);
 WINOLEAPI StgCreateDocfileOnILockBytes (ILockBytes *plkbyt, DWORD grfMode, DWORD reserved, IStorage **ppstgOpen);
 WINOLEAPI StgOpenStorage (const WCHAR *pwcsName, IStorage *pstgPriority, DWORD grfMode, SNB snbExclude, DWORD reserved, IStorage **ppstgOpen);
@@ -102,7 +99,6 @@ WINOLEAPI StgSetTimes (const WCHAR *lpszName, const FILETIME *pctime, const FILE
 WINOLEAPI StgOpenAsyncDocfileOnIFillLockBytes (IFillLockBytes *pflb, DWORD grfMode, DWORD asyncFlags, IStorage **ppstgOpen);
 WINOLEAPI StgGetIFillLockBytesOnILockBytes (ILockBytes *pilb, IFillLockBytes **ppflb);
 WINOLEAPI StgGetIFillLockBytesOnFile (OLECHAR const *pwcsName, IFillLockBytes **ppflb);
-#endif
 #define STGOPTIONS_VERSION 2
 typedef struct tagSTGOPTIONS {
 USHORT usVersion;
@@ -112,7 +108,6 @@ ULONG ulSectorSize;
 const WCHAR *pwcsTemplateFile;
 #endif
 } STGOPTIONS;
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 WINOLEAPI StgCreateStorageEx (const WCHAR *pwcsName, DWORD grfMode, DWORD stgfmt, DWORD grfAttrs, STGOPTIONS *pStgOptions, PSECURITY_DESCRIPTOR pSecurityDescriptor, REFIID riid, void **ppObjectOpen);
 WINOLEAPI StgOpenStorageEx (const WCHAR *pwcsName, DWORD grfMode, DWORD stgfmt, DWORD grfAttrs, STGOPTIONS *pStgOptions, PSECURITY_DESCRIPTOR pSecurityDescriptor, REFIID riid, void **ppObjectOpen);
 WINOLEAPI BindMoniker (LPMONIKER pmk, DWORD grfOpt, REFIID iidResult, LPVOID *ppvResult);
@@ -129,15 +124,10 @@ WINOLEAPI CreateItemMoniker (LPCOLESTR lpszDelim, LPCOLESTR lpszItem, LPMONIKER 
 WINOLEAPI CreateAntiMoniker (LPMONIKER *ppmk);
 WINOLEAPI CreatePointerMoniker (LPUNKNOWN punk, LPMONIKER *ppmk);
 WINOLEAPI CreateObjrefMoniker (LPUNKNOWN punk, LPMONIKER *ppmk);
-#endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 WINOLEAPI CoInstall (IBindCtx *pbc, DWORD dwFlags, uCLSSPEC *pClassSpec, QUERYCONTEXT *pQuery, LPWSTR pszCodeBase);
 WINOLEAPI GetRunningObjectTable (DWORD reserved, LPRUNNINGOBJECTTABLE *pprot);
-#endif
 #include <urlmon.h>
 #include <propidl.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 WINOLEAPI CreateStdProgressIndicator (HWND hwndParent, LPCOLESTR pszTitle, IBindStatusCallback *pIbscCaller, IBindStatusCallback **ppIbsc);
-#endif
 #include <poppack.h>
 #endif

@@ -5,7 +5,6 @@
  */
 #ifndef _INC_TCPESTATS
 #define _INC_TCPESTATS
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct _TCP_ESTATS_BANDWIDTH_ROD_v0 {
 ULONG64 OutboundBandwidth;
 ULONG64 InboundBandwidth;
@@ -176,5 +175,4 @@ TcpConnectionEstatsBandwidth,
 TcpConnectionEstatsFineRtt,
 TcpConnectionEstatsMaximum
 } TCP_ESTATS_TYPE;
-#endif
 #endif

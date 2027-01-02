@@ -5,7 +5,6 @@
 #ifndef _WINBER_DEFINED_
 #define _WINBER_DEFINED_
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #ifndef _WINBER_
 #define WINBERAPI DECLSPEC_IMPORT
 #else
@@ -34,5 +33,4 @@ WINBERAPI ULONG BERAPI ber_next_element (BerElement *pBerElement, ULONG *pLen, C
 WINBERAPI INT BERAPI ber_flatten (BerElement *pBerElement, PBERVAL *pBerVal);
 WINBERAPI INT BERAPI ber_printf (BerElement *pBerElement, PSTR fmt,...);
 WINBERAPI ULONG BERAPI ber_scanf (BerElement *pBerElement, PSTR fmt,...);
-#endif
 #endif

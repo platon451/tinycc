@@ -14,10 +14,8 @@ WINBASEAPI PSLIST_ENTRY WINAPI InterlockedPopEntrySList (PSLIST_HEADER ListHead)
 WINBASEAPI PSLIST_ENTRY WINAPI InterlockedPushEntrySList (PSLIST_HEADER ListHead, PSLIST_ENTRY ListEntry);
 WINBASEAPI PSLIST_ENTRY WINAPI InterlockedFlushSList (PSLIST_HEADER ListHead);
 WINBASEAPI USHORT WINAPI QueryDepthSList (PSLIST_HEADER ListHead);
-#if NTDDI_VERSION >= 0x06020000
 #define InterlockedPushListSList InterlockedPushListSListEx
 WINBASEAPI PSLIST_ENTRY WINAPI InterlockedPushListSListEx (PSLIST_HEADER ListHead, PSLIST_ENTRY List, PSLIST_ENTRY ListEnd, ULONG Count);
-#endif
 #endif
 #endif
 #endif

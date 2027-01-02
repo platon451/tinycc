@@ -8,7 +8,6 @@
 #include <apiset.h>
 #include <apisetcconv.h>
 #include <mmsyscom.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef MMNOJOY
 #define JOYERR_NOERROR (0)
 #define JOYERR_PARMS (JOYERR_BASE+5)
@@ -239,6 +238,5 @@ WINMMAPI MMRESULT WINAPI joyReleaseCapture(UINT uJoyID);
 WINMMAPI MMRESULT WINAPI joySetCapture(HWND hwnd, UINT uJoyID, UINT uPeriod, WINBOOL fChanged);
 WINMMAPI MMRESULT WINAPI joySetThreshold(UINT uJoyID, UINT uThreshold);
 WINMMAPI MMRESULT WINAPI joyConfigChanged(DWORD dwFlags);
-#endif
 #endif
 #endif

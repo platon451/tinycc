@@ -16,28 +16,6 @@
 #define __IWinTypesBase_INTERFACE_DEFINED__
 extern RPC_IF_HANDLE IWinTypesBase_v0_1_c_ifspec;
 extern RPC_IF_HANDLE IWinTypesBase_v0_1_s_ifspec;
-#if 0
-typedef byte BYTE;
-typedef unsigned short WORD;
-typedef unsigned int UINT;
-typedef int INT;
-typedef LONG WINBOOL;
-typedef LONG LONG;
-typedef ULONG DWORD;
-typedef void *HANDLE;
-typedef WORD *LPWORD;
-typedef DWORD *LPDWORD;
-typedef char CHAR;
-typedef CHAR *LPSTR;
-typedef const CHAR *LPCSTR;
-typedef wchar_t WCHAR;
-typedef WCHAR TCHAR;
-typedef WCHAR *LPWSTR;
-typedef TCHAR *LPTSTR;
-typedef const WCHAR *LPCWSTR;
-typedef const TCHAR *LPCTSTR;
-typedef HANDLE *LPHANDLE;
-#endif
 #if !defined(OLE2ANSI)
 typedef WCHAR OLECHAR;
 typedef OLECHAR *LPOLESTR;
@@ -70,15 +48,6 @@ typedef INT64 LONGLONG;
 typedef UINT64 ULONGLONG;
 typedef LONGLONG *PLONGLONG;
 typedef ULONGLONG *PULONGLONG;
-#endif
-#if 0
-typedef struct _LARGE_INTEGER {
-LONGLONG QuadPart;
-} LARGE_INTEGER;
-typedef LARGE_INTEGER *PLARGE_INTEGER;
-typedef struct _ULARGE_INTEGER {
-ULONGLONG QuadPart;
-} ULARGE_INTEGER;
 #endif
 #ifndef _WINBASE_
 #ifndef _FILETIME_
@@ -170,11 +139,6 @@ typedef struct _OBJECTID {
 GUID Lineage;
 ULONG Uniquifier;
 } OBJECTID;
-#endif
-#if 0
-typedef GUID *REFGUID;
-typedef IID *REFIID;
-typedef CLSID *REFCLSID;
 #endif
 typedef enum tagMEMCTX {
 MEMCTX_TASK = 1,

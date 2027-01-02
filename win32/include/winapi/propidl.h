@@ -30,7 +30,6 @@ typedef interface IEnumSTATPROPSETSTG IEnumSTATPROPSETSTG;
 #include <objidl.h>
 #include <oaidl.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IPropertyStorage_FWD_DEFINED__
 #define __IPropertyStorage_FWD_DEFINED__
 typedef interface IPropertyStorage IPropertyStorage;
@@ -54,11 +53,7 @@ typedef struct tagVersionedStream *LPVERSIONEDSTREAM;
 #define PROPSETFLAG_UNBUFFERED (4)
 #define PROPSETFLAG_CASE_SENSITIVE (8)
 #define PROPSET_BEHAVIOR_CASE_SENSITIVE (1)
-#if 0
-typedef struct tag_inner_PROPVARIANT PROPVARIANT;
-#else
 typedef struct tagPROPVARIANT PROPVARIANT;
-#endif
 typedef struct tagCAC {
 ULONG cElems;
 CHAR *pElems;
@@ -147,16 +142,10 @@ typedef struct tagCACLSID {
 ULONG cElems;
 CLSID *pElems;
 } CACLSID;
-#if 0
-typedef BYTE PROPVAR_PAD1;
-typedef BYTE PROPVAR_PAD2;
-typedef ULONG PROPVAR_PAD3;
-#else
 typedef WORD PROPVAR_PAD1;
 typedef WORD PROPVAR_PAD2;
 typedef WORD PROPVAR_PAD3;
 #define tag_inner_PROPVARIANT
-#endif
 struct tagPROPVARIANT {
 __C89_NAMELESS union {
 __C89_NAMELESS
@@ -243,15 +232,10 @@ PROPVARIANT *pvarVal;
 DECIMAL decVal;
 };
 };
-#if 0
-typedef struct tag_inner_PROPVARIANT *LPPROPVARIANT;
-typedef const PROPVARIANT *REFPROPVARIANT;
-#else
 typedef struct tagPROPVARIANT * LPPROPVARIANT;
 #ifndef _REFPROPVARIANT_DEFINED
 #define _REFPROPVARIANT_DEFINED
 #define REFPROPVARIANT const PROPVARIANT * __MIDL_CONST
-#endif
 #endif
 #define PID_DICTIONARY (0x0)
 #define PID_CODEPAGE (0x1)
@@ -264,8 +248,6 @@ typedef struct tagPROPVARIANT * LPPROPVARIANT;
 #define PID_ILLEGAL (0xffffffff)
 #define PID_MIN_READONLY (0x80000000)
 #define PID_MAX_READONLY (0xbfffffff)
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #define PIDDI_THUMBNAIL 0x2L
 #define PIDSI_TITLE 0x2L
 #define PIDSI_SUBJECT 0x3L
@@ -322,8 +304,6 @@ PIDMSI_STATUS_PROOF = 7,
 PIDMSI_STATUS_FINAL = 8,
 PIDMSI_STATUS_OTHER = 0x7fff
 };
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #define PRSPEC_INVALID (0xffffffff)
 #define PRSPEC_LPWSTR (0)
 #define PRSPEC_PROPID (1)
@@ -419,7 +399,6 @@ interface IPropertyStorage {
 CONST_VTBL IPropertyStorageVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyStorage_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyStorage_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyStorage_Release(This) (This)->lpVtbl->Release(This)
@@ -435,53 +414,6 @@ CONST_VTBL IPropertyStorageVtbl* lpVtbl;
 #define IPropertyStorage_SetTimes(This,pctime,patime,pmtime) (This)->lpVtbl->SetTimes(This,pctime,patime,pmtime)
 #define IPropertyStorage_SetClass(This,clsid) (This)->lpVtbl->SetClass(This,clsid)
 #define IPropertyStorage_Stat(This,pstatpsstg) (This)->lpVtbl->Stat(This,pstatpsstg)
-#else
-static inline HRESULT IPropertyStorage_QueryInterface(IPropertyStorage* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyStorage_AddRef(IPropertyStorage* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyStorage_Release(IPropertyStorage* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyStorage_ReadMultiple(IPropertyStorage* This,ULONG cpspec,const PROPSPEC rgpspec[],PROPVARIANT rgpropvar[]) {
-return This->lpVtbl->ReadMultiple(This,cpspec,rgpspec,rgpropvar);
-}
-static inline HRESULT IPropertyStorage_WriteMultiple(IPropertyStorage* This,ULONG cpspec,const PROPSPEC rgpspec[],const PROPVARIANT rgpropvar[],PROPID propidNameFirst) {
-return This->lpVtbl->WriteMultiple(This,cpspec,rgpspec,rgpropvar,propidNameFirst);
-}
-static inline HRESULT IPropertyStorage_DeleteMultiple(IPropertyStorage* This,ULONG cpspec,const PROPSPEC rgpspec[]) {
-return This->lpVtbl->DeleteMultiple(This,cpspec,rgpspec);
-}
-static inline HRESULT IPropertyStorage_ReadPropertyNames(IPropertyStorage* This,ULONG cpropid,const PROPID rgpropid[],LPOLESTR rglpwstrName[]) {
-return This->lpVtbl->ReadPropertyNames(This,cpropid,rgpropid,rglpwstrName);
-}
-static inline HRESULT IPropertyStorage_WritePropertyNames(IPropertyStorage* This,ULONG cpropid,const PROPID rgpropid[],const LPOLESTR rglpwstrName[]) {
-return This->lpVtbl->WritePropertyNames(This,cpropid,rgpropid,rglpwstrName);
-}
-static inline HRESULT IPropertyStorage_DeletePropertyNames(IPropertyStorage* This,ULONG cpropid,const PROPID rgpropid[]) {
-return This->lpVtbl->DeletePropertyNames(This,cpropid,rgpropid);
-}
-static inline HRESULT IPropertyStorage_Commit(IPropertyStorage* This,DWORD grfCommitFlags) {
-return This->lpVtbl->Commit(This,grfCommitFlags);
-}
-static inline HRESULT IPropertyStorage_Revert(IPropertyStorage* This) {
-return This->lpVtbl->Revert(This);
-}
-static inline HRESULT IPropertyStorage_Enum(IPropertyStorage* This,IEnumSTATPROPSTG **ppenum) {
-return This->lpVtbl->Enum(This,ppenum);
-}
-static inline HRESULT IPropertyStorage_SetTimes(IPropertyStorage* This,const FILETIME *pctime,const FILETIME *patime,const FILETIME *pmtime) {
-return This->lpVtbl->SetTimes(This,pctime,patime,pmtime);
-}
-static inline HRESULT IPropertyStorage_SetClass(IPropertyStorage* This,REFCLSID clsid) {
-return This->lpVtbl->SetClass(This,clsid);
-}
-static inline HRESULT IPropertyStorage_Stat(IPropertyStorage* This,STATPROPSETSTG *pstatpsstg) {
-return This->lpVtbl->Stat(This,pstatpsstg);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertySetStorage_INTERFACE_DEFINED__
@@ -522,7 +454,6 @@ interface IPropertySetStorage {
 CONST_VTBL IPropertySetStorageVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertySetStorage_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertySetStorage_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertySetStorage_Release(This) (This)->lpVtbl->Release(This)
@@ -530,29 +461,6 @@ CONST_VTBL IPropertySetStorageVtbl* lpVtbl;
 #define IPropertySetStorage_Open(This,rfmtid,grfMode,ppprstg) (This)->lpVtbl->Open(This,rfmtid,grfMode,ppprstg)
 #define IPropertySetStorage_Delete(This,rfmtid) (This)->lpVtbl->Delete(This,rfmtid)
 #define IPropertySetStorage_Enum(This,ppenum) (This)->lpVtbl->Enum(This,ppenum)
-#else
-static inline HRESULT IPropertySetStorage_QueryInterface(IPropertySetStorage* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertySetStorage_AddRef(IPropertySetStorage* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertySetStorage_Release(IPropertySetStorage* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertySetStorage_Create(IPropertySetStorage* This,REFFMTID rfmtid,const CLSID *pclsid,DWORD grfFlags,DWORD grfMode,IPropertyStorage **ppprstg) {
-return This->lpVtbl->Create(This,rfmtid,pclsid,grfFlags,grfMode,ppprstg);
-}
-static inline HRESULT IPropertySetStorage_Open(IPropertySetStorage* This,REFFMTID rfmtid,DWORD grfMode,IPropertyStorage **ppprstg) {
-return This->lpVtbl->Open(This,rfmtid,grfMode,ppprstg);
-}
-static inline HRESULT IPropertySetStorage_Delete(IPropertySetStorage* This,REFFMTID rfmtid) {
-return This->lpVtbl->Delete(This,rfmtid);
-}
-static inline HRESULT IPropertySetStorage_Enum(IPropertySetStorage* This,IEnumSTATPROPSETSTG **ppenum) {
-return This->lpVtbl->Enum(This,ppenum);
-}
-#endif
 #endif
 #endif
 #ifndef __IEnumSTATPROPSTG_INTERFACE_DEFINED__
@@ -588,7 +496,6 @@ interface IEnumSTATPROPSTG {
 CONST_VTBL IEnumSTATPROPSTGVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumSTATPROPSTG_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumSTATPROPSTG_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumSTATPROPSTG_Release(This) (This)->lpVtbl->Release(This)
@@ -596,29 +503,6 @@ CONST_VTBL IEnumSTATPROPSTGVtbl* lpVtbl;
 #define IEnumSTATPROPSTG_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumSTATPROPSTG_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumSTATPROPSTG_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumSTATPROPSTG_QueryInterface(IEnumSTATPROPSTG* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumSTATPROPSTG_AddRef(IEnumSTATPROPSTG* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumSTATPROPSTG_Release(IEnumSTATPROPSTG* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumSTATPROPSTG_Next(IEnumSTATPROPSTG* This,ULONG celt,STATPROPSTG *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumSTATPROPSTG_Skip(IEnumSTATPROPSTG* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumSTATPROPSTG_Reset(IEnumSTATPROPSTG* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumSTATPROPSTG_Clone(IEnumSTATPROPSTG* This,IEnumSTATPROPSTG **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumSTATPROPSTG_RemoteNext_Proxy(
 IEnumSTATPROPSTG* This,
@@ -674,7 +558,6 @@ interface IEnumSTATPROPSETSTG {
 CONST_VTBL IEnumSTATPROPSETSTGVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumSTATPROPSETSTG_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumSTATPROPSETSTG_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumSTATPROPSETSTG_Release(This) (This)->lpVtbl->Release(This)
@@ -682,29 +565,6 @@ CONST_VTBL IEnumSTATPROPSETSTGVtbl* lpVtbl;
 #define IEnumSTATPROPSETSTG_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumSTATPROPSETSTG_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumSTATPROPSETSTG_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumSTATPROPSETSTG_QueryInterface(IEnumSTATPROPSETSTG* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumSTATPROPSETSTG_AddRef(IEnumSTATPROPSETSTG* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumSTATPROPSETSTG_Release(IEnumSTATPROPSETSTG* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumSTATPROPSETSTG_Next(IEnumSTATPROPSETSTG* This,ULONG celt,STATPROPSETSTG *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumSTATPROPSETSTG_Skip(IEnumSTATPROPSETSTG* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumSTATPROPSETSTG_Reset(IEnumSTATPROPSETSTG* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumSTATPROPSETSTG_Clone(IEnumSTATPROPSETSTG* This,IEnumSTATPROPSETSTG **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumSTATPROPSETSTG_RemoteNext_Proxy(
 IEnumSTATPROPSETSTG* This,
@@ -748,10 +608,7 @@ DWORD dwType;
 BYTE rgb[1];
 } SERIALIZEDPROPERTYVALUE;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 EXTERN_C SERIALIZEDPROPERTYVALUE * __stdcall StgConvertVariantToProperty(const PROPVARIANT *pvar, USHORT CodePage, SERIALIZEDPROPERTYVALUE *pprop, ULONG *pcb, PROPID pid, BOOLEAN fReserved, ULONG *pcIndirect);
-#endif
 ULONG __RPC_USER BSTR_UserSize (ULONG *, ULONG, BSTR *);
 unsigned char * __RPC_USER BSTR_UserMarshal (ULONG *, unsigned char *, BSTR *);
 unsigned char * __RPC_USER BSTR_UserUnmarshal(ULONG *, unsigned char *, BSTR *);

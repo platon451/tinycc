@@ -15,9 +15,7 @@
 #ifndef NOGDI
 #include <wingdi.h>
 #endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 WINBASEAPI WINBOOL WINAPI GetNumberOfConsoleMouseButtons(LPDWORD number_of_mouse_buttons);
-#if (_WIN32_WINNT >= 0x0500)
 WINBASEAPI COORD WINAPI GetConsoleFontSize(HANDLE console_output, DWORD font);
 WINBASEAPI WINBOOL WINAPI GetCurrentConsoleFont(HANDLE console_output, WINBOOL maximum_window, PCONSOLE_FONT_INFO console_current_font);
 #ifndef NOGDI
@@ -59,8 +57,6 @@ WINBASEAPI WINBOOL APIENTRY GetConsoleDisplayMode(LPDWORD mode_flags);
 #define CONSOLE_WINDOWED_MODE 2
 WINBASEAPI WINBOOL APIENTRY SetConsoleDisplayMode(HANDLE console_output, DWORD flags, PCOORD new_screen_buffer_dimensions);
 WINBASEAPI HWND APIENTRY GetConsoleWindow(void);
-#endif
-#if (_WIN32_WINNT >= 0x0501)
 WINBASEAPI WINBOOL APIENTRY AddConsoleAliasA(LPSTR source, LPSTR target, LPSTR exe_name);
 WINBASEAPI WINBOOL APIENTRY AddConsoleAliasW(LPWSTR source, LPWSTR target, LPWSTR exe_name);
 #define AddConsoleAlias __MINGW_NAME_AW(AddConsoleAlias)
@@ -79,7 +75,6 @@ WINBASEAPI DWORD APIENTRY GetConsoleAliasesW(LPWSTR alias_buffer, DWORD alias_bu
 WINBASEAPI DWORD APIENTRY GetConsoleAliasExesA(LPSTR exe_name_buffer, DWORD exe_name_buffer_length);
 WINBASEAPI DWORD APIENTRY GetConsoleAliasExesW(LPWSTR exe_name_buffer, DWORD exe_name_buffer_length);
 #define GetConsoleAliasExes __MINGW_NAME_AW(GetConsoleAliasExes)
-#endif
 WINBASEAPI void APIENTRY ExpungeConsoleCommandHistoryA(LPSTR exe_name);
 WINBASEAPI void APIENTRY ExpungeConsoleCommandHistoryW(LPWSTR exe_name);
 #define ExpungeConsoleCommandHistory __MINGW_NAME_AW(ExpungeConsoleCommandHistory)
@@ -92,8 +87,5 @@ WINBASEAPI DWORD APIENTRY GetConsoleCommandHistoryLengthW(LPWSTR exe_name);
 WINBASEAPI DWORD APIENTRY GetConsoleCommandHistoryA(LPSTR commands, DWORD command_buffer_length, LPSTR exe_name);
 WINBASEAPI DWORD APIENTRY GetConsoleCommandHistoryW(LPWSTR commands, DWORD command_buffer_length, LPWSTR exe_name);
 #define GetConsoleCommandHistory __MINGW_NAME_AW(GetConsoleCommandHistory)
-#if (_WIN32_WINNT >= 0x0501)
 WINBASEAPI DWORD APIENTRY GetConsoleProcessList(LPDWORD process_list, DWORD process_count);
-#endif
-#endif
 #endif

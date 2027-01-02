@@ -7,7 +7,6 @@
 #include <_mingw_unicode.h>
 #include <wtypes.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #define AccFree LocalFree
 typedef enum _SE_OBJECT_TYPE {
 SE_UNKNOWN_OBJECT_TYPE = 0,
@@ -333,16 +332,12 @@ __MINGW_TYPEDEF_AW(ACTRL_CONTROL_INFO)
 __MINGW_TYPEDEF_AW(PACTRL_CONTROL_INFO)
 #define ACTRL_ACCESS_NO_OPTIONS 0x0
 #define ACTRL_ACCESS_SUPPORTS_OBJECT_ENTRIES 0x1
-#if NTDDI_VERSION >= 0x06000000
 #define TREE_SEC_INFO_SET 0x00000001
 #define TREE_SEC_INFO_RESET 0x00000002
 #define TREE_SEC_INFO_RESET_KEEP_EXPLICIT 0x00000003
-#endif
 typedef enum _PROGRESS_INVOKE_SETTING {
 ProgressInvokeNever = 1, ProgressInvokeEveryObject, ProgressInvokeOnError, ProgressCancelOperation, ProgressRetryOperation
-#if NTDDI_VERSION >= 0x06000000
 , ProgressInvokePrePostError
-#endif
 } PROG_INVOKE_SETTING, *PPROG_INVOKE_SETTING;
 typedef struct _FN_OBJECT_MGR_FUNCTIONS {
 ULONG Placeholder;
@@ -357,5 +352,4 @@ LPWSTR AncestorName;
 } INHERITED_FROMW, *PINHERITED_FROMW;
 __MINGW_TYPEDEF_AW(INHERITED_FROM)
 __MINGW_TYPEDEF_AW(PINHERITED_FROM)
-#endif
 #endif

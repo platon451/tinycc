@@ -8,7 +8,6 @@
 #define _INC_MMSYSTEM
 #include <mmsyscom.h>
 #include <pshpack1.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef MMNOMCI
 #include <mciapi.h>
 #endif
@@ -28,7 +27,6 @@
 #define DIBINDEX(n) MAKELONG((n),0x10FF)
 #ifndef SC_SCREENSAVE
 #define SC_SCREENSAVE 0xF140
-#endif
 #endif
 #include <poppack.h>
 #endif

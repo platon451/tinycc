@@ -227,7 +227,6 @@ typedef interface IBindCallbackRedirect IBindCallbackRedirect;
 #include <servprov.h>
 #include <msxml.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IPersistMoniker_FWD_DEFINED__
 #define __IPersistMoniker_FWD_DEFINED__
 typedef interface IPersistMoniker IPersistMoniker;
@@ -329,9 +328,7 @@ STDAPI CreateURLMoniker(LPMONIKER pMkCtx, LPCWSTR szURL, LPMONIKER *ppmk);
 STDAPI CreateURLMonikerEx(LPMONIKER pMkCtx, LPCWSTR szURL, LPMONIKER *ppmk, DWORD dwFlags);
 STDAPI GetClassURL(LPCWSTR szURL, CLSID *pClsID);
 STDAPI CreateAsyncBindCtx(DWORD reserved, IBindStatusCallback *pBSCb, IEnumFORMATETC *pEFetc, IBindCtx **ppBC);
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 STDAPI CreateURLMonikerEx2(LPMONIKER pMkCtx, IUri *pUri, LPMONIKER *ppmk, DWORD dwFlags);
-#endif
 STDAPI CreateAsyncBindCtxEx(IBindCtx *pbc, DWORD dwOptions, IBindStatusCallback *pBSCb, IEnumFORMATETC *pEnum, IBindCtx **ppBC, DWORD reserved);
 STDAPI MkParseDisplayNameEx(IBindCtx *pbc, LPCWSTR szDisplayName, ULONG *pchEaten, LPMONIKER *ppmk);
 STDAPI RegisterBindStatusCallback(LPBC pBC, IBindStatusCallback *pBSCb, IBindStatusCallback **ppBSCBPrev, DWORD dwReserved);
@@ -359,10 +356,8 @@ STDAPI UrlMkGetSessionOption(DWORD dwOption, LPVOID pBuffer, DWORD dwBufferLengt
 STDAPI FindMimeFromData(LPBC pBC, LPCWSTR pwzUrl, LPVOID pBuffer, DWORD cbSize, LPCWSTR pwzMimeProposed, DWORD dwMimeFlags, LPWSTR *ppwzMimeOut, DWORD dwReserved);
 #define FMFD_DEFAULT 0x0
 #define FMFD_URLASFILENAME 0x1
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define FMFD_ENABLEMIMESNIFFING 0x2
 #define FMFD_IGNOREMIMETEXTPLAIN 0x4
-#endif
 #define FMFD_SERVERMIME 0x8
 #define FMFD_RESPECTTEXTPLAIN 0x10
 #define FMFD_RETURNUPDATEDIMGMIMES 0x20
@@ -373,14 +368,8 @@ STDAPI CompatFlagsFromClsid(CLSID *pclsid, LPDWORD pdwCompatFlags, LPDWORD pdwMi
 #define URLMON_OPTION_USERAGENT 0x10000001
 #define URLMON_OPTION_USERAGENT_REFRESH 0x10000002
 #define URLMON_OPTION_URL_ENCODING 0x10000004
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define URLMON_OPTION_USE_BINDSTRINGCREDS 0x10000008
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define URLMON_OPTION_USE_BROWSERAPPSDOCUMENTS 0x10000010
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #define CF_NULL 0
 #define CFSTR_MIME_NULL NULL
 #define CFSTR_MIME_TEXT (TEXT("text/plain"))
@@ -459,9 +448,7 @@ STDAPI CompatFlagsFromClsid(CLSID *pclsid, LPDWORD pdwCompatFlags, LPDWORD pdwMi
 #define INET_E_CODE_DOWNLOAD_DECLINED _HRESULT_TYPEDEF_(0x800C0100L)
 #define INET_E_RESULT_DISPATCHED _HRESULT_TYPEDEF_(0x800C0200L)
 #define INET_E_CANNOT_REPLACE_SFP_FILE _HRESULT_TYPEDEF_(0x800C0300L)
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define INET_E_CODE_INSTALL_SUPPRESSED _HRESULT_TYPEDEF_(0x800C0400L)
-#endif
 #define INET_E_CODE_INSTALL_BLOCKED_BY_HASH_POLICY _HRESULT_TYPEDEF_(0x800C0500L)
 #define INET_E_DOWNLOAD_BLOCKED_BY_INPRIVATE _HRESULT_TYPEDEF_(0x800C0501L)
 #define INET_E_CODE_INSTALL_BLOCKED_IMMERSIVE _HRESULT_TYPEDEF_(0x800C0502L)
@@ -469,8 +456,6 @@ STDAPI CompatFlagsFromClsid(CLSID *pclsid, LPDWORD pdwCompatFlags, LPDWORD pdwMi
 #define INET_E_CODE_INSTALL_BLOCKED_ARM _HRESULT_TYPEDEF_(0x800C0504L)
 #define INET_E_BLOCKED_PLUGGABLE_PROTOCOL _HRESULT_TYPEDEF_(0x800C0505L)
 #define INET_E_ERROR_LAST INET_E_BLOCKED_PLUGGABLE_PROTOCOL
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _LPPERSISTMONIKER_DEFINED
 #define _LPPERSISTMONIKER_DEFINED
 #ifndef __IPersistMoniker_INTERFACE_DEFINED__
@@ -516,7 +501,6 @@ interface IPersistMoniker {
 CONST_VTBL IPersistMonikerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPersistMoniker_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPersistMoniker_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPersistMoniker_Release(This) (This)->lpVtbl->Release(This)
@@ -526,35 +510,6 @@ CONST_VTBL IPersistMonikerVtbl* lpVtbl;
 #define IPersistMoniker_Save(This,pimkName,pbc,fRemember) (This)->lpVtbl->Save(This,pimkName,pbc,fRemember)
 #define IPersistMoniker_SaveCompleted(This,pimkName,pibc) (This)->lpVtbl->SaveCompleted(This,pimkName,pibc)
 #define IPersistMoniker_GetCurMoniker(This,ppimkName) (This)->lpVtbl->GetCurMoniker(This,ppimkName)
-#else
-static inline HRESULT IPersistMoniker_QueryInterface(IPersistMoniker* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPersistMoniker_AddRef(IPersistMoniker* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPersistMoniker_Release(IPersistMoniker* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPersistMoniker_GetClassID(IPersistMoniker* This,CLSID *pClassID) {
-return This->lpVtbl->GetClassID(This,pClassID);
-}
-static inline HRESULT IPersistMoniker_IsDirty(IPersistMoniker* This) {
-return This->lpVtbl->IsDirty(This);
-}
-static inline HRESULT IPersistMoniker_Load(IPersistMoniker* This,WINBOOL fFullyAvailable,IMoniker *pimkName,LPBC pibc,DWORD grfMode) {
-return This->lpVtbl->Load(This,fFullyAvailable,pimkName,pibc,grfMode);
-}
-static inline HRESULT IPersistMoniker_Save(IPersistMoniker* This,IMoniker *pimkName,LPBC pbc,WINBOOL fRemember) {
-return This->lpVtbl->Save(This,pimkName,pbc,fRemember);
-}
-static inline HRESULT IPersistMoniker_SaveCompleted(IPersistMoniker* This,IMoniker *pimkName,LPBC pibc) {
-return This->lpVtbl->SaveCompleted(This,pimkName,pibc);
-}
-static inline HRESULT IPersistMoniker_GetCurMoniker(IPersistMoniker* This,IMoniker **ppimkName) {
-return This->lpVtbl->GetCurMoniker(This,ppimkName);
-}
-#endif
 #endif
 #endif
 #endif
@@ -591,25 +546,10 @@ interface IMonikerProp {
 CONST_VTBL IMonikerPropVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMonikerProp_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMonikerProp_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMonikerProp_Release(This) (This)->lpVtbl->Release(This)
 #define IMonikerProp_PutProperty(This,mkp,val) (This)->lpVtbl->PutProperty(This,mkp,val)
-#else
-static inline HRESULT IMonikerProp_QueryInterface(IMonikerProp* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMonikerProp_AddRef(IMonikerProp* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMonikerProp_Release(IMonikerProp* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IMonikerProp_PutProperty(IMonikerProp* This,MONIKERPROPERTY mkp,LPCWSTR val) {
-return This->lpVtbl->PutProperty(This,mkp,val);
-}
-#endif
 #endif
 #endif
 #endif
@@ -640,25 +580,10 @@ interface IBindProtocol {
 CONST_VTBL IBindProtocolVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBindProtocol_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBindProtocol_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBindProtocol_Release(This) (This)->lpVtbl->Release(This)
 #define IBindProtocol_CreateBinding(This,szUrl,pbc,ppb) (This)->lpVtbl->CreateBinding(This,szUrl,pbc,ppb)
-#else
-static inline HRESULT IBindProtocol_QueryInterface(IBindProtocol* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBindProtocol_AddRef(IBindProtocol* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBindProtocol_Release(IBindProtocol* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBindProtocol_CreateBinding(IBindProtocol* This,LPCWSTR szUrl,IBindCtx *pbc,IBinding **ppb) {
-return This->lpVtbl->CreateBinding(This,szUrl,pbc,ppb);
-}
-#endif
 #endif
 #endif
 #endif
@@ -702,7 +627,6 @@ interface IBinding {
 CONST_VTBL IBindingVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBinding_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBinding_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBinding_Release(This) (This)->lpVtbl->Release(This)
@@ -712,35 +636,6 @@ CONST_VTBL IBindingVtbl* lpVtbl;
 #define IBinding_SetPriority(This,nPriority) (This)->lpVtbl->SetPriority(This,nPriority)
 #define IBinding_GetPriority(This,pnPriority) (This)->lpVtbl->GetPriority(This,pnPriority)
 #define IBinding_GetBindResult(This,pclsidProtocol,pdwResult,pszResult,pdwReserved) (This)->lpVtbl->GetBindResult(This,pclsidProtocol,pdwResult,pszResult,pdwReserved)
-#else
-static inline HRESULT IBinding_QueryInterface(IBinding* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBinding_AddRef(IBinding* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBinding_Release(IBinding* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBinding_Abort(IBinding* This) {
-return This->lpVtbl->Abort(This);
-}
-static inline HRESULT IBinding_Suspend(IBinding* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IBinding_Resume(IBinding* This) {
-return This->lpVtbl->Resume(This);
-}
-static inline HRESULT IBinding_SetPriority(IBinding* This,LONG nPriority) {
-return This->lpVtbl->SetPriority(This,nPriority);
-}
-static inline HRESULT IBinding_GetPriority(IBinding* This,LONG *pnPriority) {
-return This->lpVtbl->GetPriority(This,pnPriority);
-}
-static inline HRESULT IBinding_GetBindResult(IBinding* This,CLSID *pclsidProtocol,DWORD *pdwResult,LPOLESTR *pszResult,DWORD *pdwReserved) {
-return This->lpVtbl->GetBindResult(This,pclsidProtocol,pdwResult,pszResult,pdwReserved);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IBinding_RemoteGetBindResult_Proxy(
 IBinding* This,
@@ -767,8 +662,6 @@ LPOLESTR *pszResult,
 DWORD dwReserved);
 #endif
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef _LPBINDSTATUSCALLBACK_DEFINED
 #define _LPBINDSTATUSCALLBACK_DEFINED
 #ifndef __IBindStatusCallback_INTERFACE_DEFINED__
@@ -1016,7 +909,6 @@ interface IBindStatusCallback {
 CONST_VTBL IBindStatusCallbackVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBindStatusCallback_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBindStatusCallback_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBindStatusCallback_Release(This) (This)->lpVtbl->Release(This)
@@ -1028,41 +920,6 @@ CONST_VTBL IBindStatusCallbackVtbl* lpVtbl;
 #define IBindStatusCallback_GetBindInfo(This,grfBINDF,pbindinfo) (This)->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo)
 #define IBindStatusCallback_OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed) (This)->lpVtbl->OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed)
 #define IBindStatusCallback_OnObjectAvailable(This,riid,punk) (This)->lpVtbl->OnObjectAvailable(This,riid,punk)
-#else
-static inline HRESULT IBindStatusCallback_QueryInterface(IBindStatusCallback* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBindStatusCallback_AddRef(IBindStatusCallback* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBindStatusCallback_Release(IBindStatusCallback* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBindStatusCallback_OnStartBinding(IBindStatusCallback* This,DWORD dwReserved,IBinding *pib) {
-return This->lpVtbl->OnStartBinding(This,dwReserved,pib);
-}
-static inline HRESULT IBindStatusCallback_GetPriority(IBindStatusCallback* This,LONG *pnPriority) {
-return This->lpVtbl->GetPriority(This,pnPriority);
-}
-static inline HRESULT IBindStatusCallback_OnLowResource(IBindStatusCallback* This,DWORD reserved) {
-return This->lpVtbl->OnLowResource(This,reserved);
-}
-static inline HRESULT IBindStatusCallback_OnProgress(IBindStatusCallback* This,ULONG ulProgress,ULONG ulProgressMax,ULONG ulStatusCode,LPCWSTR szStatusText) {
-return This->lpVtbl->OnProgress(This,ulProgress,ulProgressMax,ulStatusCode,szStatusText);
-}
-static inline HRESULT IBindStatusCallback_OnStopBinding(IBindStatusCallback* This,HRESULT hresult,LPCWSTR szError) {
-return This->lpVtbl->OnStopBinding(This,hresult,szError);
-}
-static inline HRESULT IBindStatusCallback_GetBindInfo(IBindStatusCallback* This,DWORD *grfBINDF,BINDINFO *pbindinfo) {
-return This->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo);
-}
-static inline HRESULT IBindStatusCallback_OnDataAvailable(IBindStatusCallback* This,DWORD grfBSCF,DWORD dwSize,FORMATETC *pformatetc,STGMEDIUM *pstgmed) {
-return This->lpVtbl->OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed);
-}
-static inline HRESULT IBindStatusCallback_OnObjectAvailable(IBindStatusCallback* This,REFIID riid,IUnknown *punk) {
-return This->lpVtbl->OnObjectAvailable(This,riid,punk);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IBindStatusCallback_RemoteGetBindInfo_Proxy(
 IBindStatusCallback* This,
@@ -1108,8 +965,6 @@ RemFORMATETC *pformatetc,
 RemSTGMEDIUM *pstgmed);
 #endif
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _LPBINDSTATUSCALLBACKEX_DEFINED
 #define _LPBINDSTATUSCALLBACKEX_DEFINED
 #ifndef __IBindStatusCallbackEx_INTERFACE_DEFINED__
@@ -1197,7 +1052,6 @@ interface IBindStatusCallbackEx {
 CONST_VTBL IBindStatusCallbackExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBindStatusCallbackEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBindStatusCallbackEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBindStatusCallbackEx_Release(This) (This)->lpVtbl->Release(This)
@@ -1210,44 +1064,6 @@ CONST_VTBL IBindStatusCallbackExVtbl* lpVtbl;
 #define IBindStatusCallbackEx_OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed) (This)->lpVtbl->OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed)
 #define IBindStatusCallbackEx_OnObjectAvailable(This,riid,punk) (This)->lpVtbl->OnObjectAvailable(This,riid,punk)
 #define IBindStatusCallbackEx_GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved) (This)->lpVtbl->GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved)
-#else
-static inline HRESULT IBindStatusCallbackEx_QueryInterface(IBindStatusCallbackEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBindStatusCallbackEx_AddRef(IBindStatusCallbackEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBindStatusCallbackEx_Release(IBindStatusCallbackEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBindStatusCallbackEx_OnStartBinding(IBindStatusCallbackEx* This,DWORD dwReserved,IBinding *pib) {
-return This->lpVtbl->OnStartBinding(This,dwReserved,pib);
-}
-static inline HRESULT IBindStatusCallbackEx_GetPriority(IBindStatusCallbackEx* This,LONG *pnPriority) {
-return This->lpVtbl->GetPriority(This,pnPriority);
-}
-static inline HRESULT IBindStatusCallbackEx_OnLowResource(IBindStatusCallbackEx* This,DWORD reserved) {
-return This->lpVtbl->OnLowResource(This,reserved);
-}
-static inline HRESULT IBindStatusCallbackEx_OnProgress(IBindStatusCallbackEx* This,ULONG ulProgress,ULONG ulProgressMax,ULONG ulStatusCode,LPCWSTR szStatusText) {
-return This->lpVtbl->OnProgress(This,ulProgress,ulProgressMax,ulStatusCode,szStatusText);
-}
-static inline HRESULT IBindStatusCallbackEx_OnStopBinding(IBindStatusCallbackEx* This,HRESULT hresult,LPCWSTR szError) {
-return This->lpVtbl->OnStopBinding(This,hresult,szError);
-}
-static inline HRESULT IBindStatusCallbackEx_GetBindInfo(IBindStatusCallbackEx* This,DWORD *grfBINDF,BINDINFO *pbindinfo) {
-return This->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo);
-}
-static inline HRESULT IBindStatusCallbackEx_OnDataAvailable(IBindStatusCallbackEx* This,DWORD grfBSCF,DWORD dwSize,FORMATETC *pformatetc,STGMEDIUM *pstgmed) {
-return This->lpVtbl->OnDataAvailable(This,grfBSCF,dwSize,pformatetc,pstgmed);
-}
-static inline HRESULT IBindStatusCallbackEx_OnObjectAvailable(IBindStatusCallbackEx* This,REFIID riid,IUnknown *punk) {
-return This->lpVtbl->OnObjectAvailable(This,riid,punk);
-}
-static inline HRESULT IBindStatusCallbackEx_GetBindInfoEx(IBindStatusCallbackEx* This,DWORD *grfBINDF,BINDINFO *pbindinfo,DWORD *grfBINDF2,DWORD *pdwReserved) {
-return This->lpVtbl->GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IBindStatusCallbackEx_RemoteGetBindInfoEx_Proxy(
 IBindStatusCallbackEx* This,
@@ -1303,25 +1119,10 @@ interface IAuthenticate {
 CONST_VTBL IAuthenticateVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAuthenticate_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAuthenticate_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAuthenticate_Release(This) (This)->lpVtbl->Release(This)
 #define IAuthenticate_Authenticate(This,phwnd,pszUsername,pszPassword) (This)->lpVtbl->Authenticate(This,phwnd,pszUsername,pszPassword)
-#else
-static inline HRESULT IAuthenticate_QueryInterface(IAuthenticate* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAuthenticate_AddRef(IAuthenticate* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAuthenticate_Release(IAuthenticate* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAuthenticate_Authenticate(IAuthenticate* This,HWND *phwnd,LPWSTR *pszUsername,LPWSTR *pszPassword) {
-return This->lpVtbl->Authenticate(This,phwnd,pszUsername,pszPassword);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1367,29 +1168,11 @@ interface IAuthenticateEx {
 CONST_VTBL IAuthenticateExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAuthenticateEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAuthenticateEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAuthenticateEx_Release(This) (This)->lpVtbl->Release(This)
 #define IAuthenticateEx_Authenticate(This,phwnd,pszUsername,pszPassword) (This)->lpVtbl->Authenticate(This,phwnd,pszUsername,pszPassword)
 #define IAuthenticateEx_AuthenticateEx(This,phwnd,pszUsername,pszPassword,pauthinfo) (This)->lpVtbl->AuthenticateEx(This,phwnd,pszUsername,pszPassword,pauthinfo)
-#else
-static inline HRESULT IAuthenticateEx_QueryInterface(IAuthenticateEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAuthenticateEx_AddRef(IAuthenticateEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAuthenticateEx_Release(IAuthenticateEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAuthenticateEx_Authenticate(IAuthenticateEx* This,HWND *phwnd,LPWSTR *pszUsername,LPWSTR *pszPassword) {
-return This->lpVtbl->Authenticate(This,phwnd,pszUsername,pszPassword);
-}
-static inline HRESULT IAuthenticateEx_AuthenticateEx(IAuthenticateEx* This,HWND *phwnd,LPWSTR *pszUsername,LPWSTR *pszPassword,AUTHENTICATEINFO *pauthinfo) {
-return This->lpVtbl->AuthenticateEx(This,phwnd,pszUsername,pszPassword,pauthinfo);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1427,29 +1210,11 @@ interface IHttpNegotiate {
 CONST_VTBL IHttpNegotiateVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IHttpNegotiate_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IHttpNegotiate_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IHttpNegotiate_Release(This) (This)->lpVtbl->Release(This)
 #define IHttpNegotiate_BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders) (This)->lpVtbl->BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders)
 #define IHttpNegotiate_OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders) (This)->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders)
-#else
-static inline HRESULT IHttpNegotiate_QueryInterface(IHttpNegotiate* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IHttpNegotiate_AddRef(IHttpNegotiate* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IHttpNegotiate_Release(IHttpNegotiate* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IHttpNegotiate_BeginningTransaction(IHttpNegotiate* This,LPCWSTR szURL,LPCWSTR szHeaders,DWORD dwReserved,LPWSTR *pszAdditionalHeaders) {
-return This->lpVtbl->BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders);
-}
-static inline HRESULT IHttpNegotiate_OnResponse(IHttpNegotiate* This,DWORD dwResponseCode,LPCWSTR szResponseHeaders,LPCWSTR szRequestHeaders,LPWSTR *pszAdditionalRequestHeaders) {
-return This->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1492,33 +1257,12 @@ interface IHttpNegotiate2 {
 CONST_VTBL IHttpNegotiate2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IHttpNegotiate2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IHttpNegotiate2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IHttpNegotiate2_Release(This) (This)->lpVtbl->Release(This)
 #define IHttpNegotiate2_BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders) (This)->lpVtbl->BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders)
 #define IHttpNegotiate2_OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders) (This)->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders)
 #define IHttpNegotiate2_GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved) (This)->lpVtbl->GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved)
-#else
-static inline HRESULT IHttpNegotiate2_QueryInterface(IHttpNegotiate2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IHttpNegotiate2_AddRef(IHttpNegotiate2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IHttpNegotiate2_Release(IHttpNegotiate2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IHttpNegotiate2_BeginningTransaction(IHttpNegotiate2* This,LPCWSTR szURL,LPCWSTR szHeaders,DWORD dwReserved,LPWSTR *pszAdditionalHeaders) {
-return This->lpVtbl->BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders);
-}
-static inline HRESULT IHttpNegotiate2_OnResponse(IHttpNegotiate2* This,DWORD dwResponseCode,LPCWSTR szResponseHeaders,LPCWSTR szRequestHeaders,LPWSTR *pszAdditionalRequestHeaders) {
-return This->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders);
-}
-static inline HRESULT IHttpNegotiate2_GetRootSecurityId(IHttpNegotiate2* This,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1565,7 +1309,6 @@ interface IHttpNegotiate3 {
 CONST_VTBL IHttpNegotiate3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IHttpNegotiate3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IHttpNegotiate3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IHttpNegotiate3_Release(This) (This)->lpVtbl->Release(This)
@@ -1573,29 +1316,6 @@ CONST_VTBL IHttpNegotiate3Vtbl* lpVtbl;
 #define IHttpNegotiate3_OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders) (This)->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders)
 #define IHttpNegotiate3_GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved) (This)->lpVtbl->GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved)
 #define IHttpNegotiate3_GetSerializedClientCertContext(This,ppbCert,pcbCert) (This)->lpVtbl->GetSerializedClientCertContext(This,ppbCert,pcbCert)
-#else
-static inline HRESULT IHttpNegotiate3_QueryInterface(IHttpNegotiate3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IHttpNegotiate3_AddRef(IHttpNegotiate3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IHttpNegotiate3_Release(IHttpNegotiate3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IHttpNegotiate3_BeginningTransaction(IHttpNegotiate3* This,LPCWSTR szURL,LPCWSTR szHeaders,DWORD dwReserved,LPWSTR *pszAdditionalHeaders) {
-return This->lpVtbl->BeginningTransaction(This,szURL,szHeaders,dwReserved,pszAdditionalHeaders);
-}
-static inline HRESULT IHttpNegotiate3_OnResponse(IHttpNegotiate3* This,DWORD dwResponseCode,LPCWSTR szResponseHeaders,LPCWSTR szRequestHeaders,LPWSTR *pszAdditionalRequestHeaders) {
-return This->lpVtbl->OnResponse(This,dwResponseCode,szResponseHeaders,szRequestHeaders,pszAdditionalRequestHeaders);
-}
-static inline HRESULT IHttpNegotiate3_GetRootSecurityId(IHttpNegotiate3* This,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetRootSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IHttpNegotiate3_GetSerializedClientCertContext(IHttpNegotiate3* This,BYTE **ppbCert,DWORD *pcbCert) {
-return This->lpVtbl->GetSerializedClientCertContext(This,ppbCert,pcbCert);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1628,29 +1348,11 @@ interface IWinInetFileStream {
 CONST_VTBL IWinInetFileStreamVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetFileStream_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetFileStream_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetFileStream_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetFileStream_SetHandleForUnlock(This,hWinInetLockHandle,dwReserved) (This)->lpVtbl->SetHandleForUnlock(This,hWinInetLockHandle,dwReserved)
 #define IWinInetFileStream_SetDeleteFile(This,dwReserved) (This)->lpVtbl->SetDeleteFile(This,dwReserved)
-#else
-static inline HRESULT IWinInetFileStream_QueryInterface(IWinInetFileStream* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetFileStream_AddRef(IWinInetFileStream* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetFileStream_Release(IWinInetFileStream* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetFileStream_SetHandleForUnlock(IWinInetFileStream* This,DWORD_PTR hWinInetLockHandle,DWORD_PTR dwReserved) {
-return This->lpVtbl->SetHandleForUnlock(This,hWinInetLockHandle,dwReserved);
-}
-static inline HRESULT IWinInetFileStream_SetDeleteFile(IWinInetFileStream* This,DWORD_PTR dwReserved) {
-return This->lpVtbl->SetDeleteFile(This,dwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1680,25 +1382,10 @@ interface IWindowForBindingUI {
 CONST_VTBL IWindowForBindingUIVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWindowForBindingUI_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWindowForBindingUI_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWindowForBindingUI_Release(This) (This)->lpVtbl->Release(This)
 #define IWindowForBindingUI_GetWindow(This,rguidReason,phwnd) (This)->lpVtbl->GetWindow(This,rguidReason,phwnd)
-#else
-static inline HRESULT IWindowForBindingUI_QueryInterface(IWindowForBindingUI* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWindowForBindingUI_AddRef(IWindowForBindingUI* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWindowForBindingUI_Release(IWindowForBindingUI* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWindowForBindingUI_GetWindow(IWindowForBindingUI* This,REFGUID rguidReason,HWND *phwnd) {
-return This->lpVtbl->GetWindow(This,rguidReason,phwnd);
-}
-#endif
 #endif
 #endif
 #endif
@@ -1746,37 +1433,16 @@ interface ICodeInstall {
 CONST_VTBL ICodeInstallVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICodeInstall_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICodeInstall_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICodeInstall_Release(This) (This)->lpVtbl->Release(This)
 #define ICodeInstall_GetWindow(This,rguidReason,phwnd) (This)->lpVtbl->GetWindow(This,rguidReason,phwnd)
 #define ICodeInstall_OnCodeInstallProblem(This,ulStatusCode,szDestination,szSource,dwReserved) (This)->lpVtbl->OnCodeInstallProblem(This,ulStatusCode,szDestination,szSource,dwReserved)
-#else
-static inline HRESULT ICodeInstall_QueryInterface(ICodeInstall* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICodeInstall_AddRef(ICodeInstall* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICodeInstall_Release(ICodeInstall* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICodeInstall_GetWindow(ICodeInstall* This,REFGUID rguidReason,HWND *phwnd) {
-return This->lpVtbl->GetWindow(This,rguidReason,phwnd);
-}
-static inline HRESULT ICodeInstall_OnCodeInstallProblem(ICodeInstall* This,ULONG ulStatusCode,LPCWSTR szDestination,LPCWSTR szSource,DWORD dwReserved) {
-return This->lpVtbl->OnCodeInstallProblem(This,ulStatusCode,szDestination,szSource,dwReserved);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #ifndef _LPUri_DEFINED
 #define _LPUri_DEFINED
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IUri_INTERFACE_DEFINED__
 #define __IUri_INTERFACE_DEFINED__
 typedef enum __WIDL_urlmon_generated_name_00000019 {
@@ -1911,7 +1577,6 @@ interface IUri {
 CONST_VTBL IUriVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IUri_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IUri_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IUri_Release(This) (This)->lpVtbl->Release(This)
@@ -1940,102 +1605,12 @@ CONST_VTBL IUriVtbl* lpVtbl;
 #define IUri_GetZone(This,pdwZone) (This)->lpVtbl->GetZone(This,pdwZone)
 #define IUri_GetProperties(This,pdwFlags) (This)->lpVtbl->GetProperties(This,pdwFlags)
 #define IUri_IsEqual(This,pUri,pfEqual) (This)->lpVtbl->IsEqual(This,pUri,pfEqual)
-#else
-static inline HRESULT IUri_QueryInterface(IUri* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IUri_AddRef(IUri* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IUri_Release(IUri* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IUri_GetPropertyBSTR(IUri* This,Uri_PROPERTY uriProp,BSTR *pbstrProperty,DWORD dwFlags) {
-return This->lpVtbl->GetPropertyBSTR(This,uriProp,pbstrProperty,dwFlags);
-}
-static inline HRESULT IUri_GetPropertyLength(IUri* This,Uri_PROPERTY uriProp,DWORD *pcchProperty,DWORD dwFlags) {
-return This->lpVtbl->GetPropertyLength(This,uriProp,pcchProperty,dwFlags);
-}
-static inline HRESULT IUri_GetPropertyDWORD(IUri* This,Uri_PROPERTY uriProp,DWORD *pdwProperty,DWORD dwFlags) {
-return This->lpVtbl->GetPropertyDWORD(This,uriProp,pdwProperty,dwFlags);
-}
-static inline HRESULT IUri_HasProperty(IUri* This,Uri_PROPERTY uriProp,WINBOOL *pfHasProperty) {
-return This->lpVtbl->HasProperty(This,uriProp,pfHasProperty);
-}
-static inline HRESULT IUri_GetAbsoluteUri(IUri* This,BSTR *pbstrAbsoluteUri) {
-return This->lpVtbl->GetAbsoluteUri(This,pbstrAbsoluteUri);
-}
-static inline HRESULT IUri_GetAuthority(IUri* This,BSTR *pbstrAuthority) {
-return This->lpVtbl->GetAuthority(This,pbstrAuthority);
-}
-static inline HRESULT IUri_GetDisplayUri(IUri* This,BSTR *pbstrDisplayString) {
-return This->lpVtbl->GetDisplayUri(This,pbstrDisplayString);
-}
-static inline HRESULT IUri_GetDomain(IUri* This,BSTR *pbstrDomain) {
-return This->lpVtbl->GetDomain(This,pbstrDomain);
-}
-static inline HRESULT IUri_GetExtension(IUri* This,BSTR *pbstrExtension) {
-return This->lpVtbl->GetExtension(This,pbstrExtension);
-}
-static inline HRESULT IUri_GetFragment(IUri* This,BSTR *pbstrFragment) {
-return This->lpVtbl->GetFragment(This,pbstrFragment);
-}
-static inline HRESULT IUri_GetHost(IUri* This,BSTR *pbstrHost) {
-return This->lpVtbl->GetHost(This,pbstrHost);
-}
-static inline HRESULT IUri_GetPassword(IUri* This,BSTR *pbstrPassword) {
-return This->lpVtbl->GetPassword(This,pbstrPassword);
-}
-static inline HRESULT IUri_GetPath(IUri* This,BSTR *pbstrPath) {
-return This->lpVtbl->GetPath(This,pbstrPath);
-}
-static inline HRESULT IUri_GetPathAndQuery(IUri* This,BSTR *pbstrPathAndQuery) {
-return This->lpVtbl->GetPathAndQuery(This,pbstrPathAndQuery);
-}
-static inline HRESULT IUri_GetQuery(IUri* This,BSTR *pbstrQuery) {
-return This->lpVtbl->GetQuery(This,pbstrQuery);
-}
-static inline HRESULT IUri_GetRawUri(IUri* This,BSTR *pbstrRawUri) {
-return This->lpVtbl->GetRawUri(This,pbstrRawUri);
-}
-static inline HRESULT IUri_GetSchemeName(IUri* This,BSTR *pbstrSchemeName) {
-return This->lpVtbl->GetSchemeName(This,pbstrSchemeName);
-}
-static inline HRESULT IUri_GetUserInfo(IUri* This,BSTR *pbstrUserInfo) {
-return This->lpVtbl->GetUserInfo(This,pbstrUserInfo);
-}
-static inline HRESULT IUri_GetUserName(IUri* This,BSTR *pbstrUserName) {
-return This->lpVtbl->GetUserName(This,pbstrUserName);
-}
-static inline HRESULT IUri_GetHostType(IUri* This,DWORD *pdwHostType) {
-return This->lpVtbl->GetHostType(This,pdwHostType);
-}
-static inline HRESULT IUri_GetPort(IUri* This,DWORD *pdwPort) {
-return This->lpVtbl->GetPort(This,pdwPort);
-}
-static inline HRESULT IUri_GetScheme(IUri* This,DWORD *pdwScheme) {
-return This->lpVtbl->GetScheme(This,pdwScheme);
-}
-static inline HRESULT IUri_GetZone(IUri* This,DWORD *pdwZone) {
-return This->lpVtbl->GetZone(This,pdwZone);
-}
-static inline HRESULT IUri_GetProperties(IUri* This,LPDWORD pdwFlags) {
-return This->lpVtbl->GetProperties(This,pdwFlags);
-}
-static inline HRESULT IUri_IsEqual(IUri* This,IUri *pUri,WINBOOL *pfEqual) {
-return This->lpVtbl->IsEqual(This,pUri,pfEqual);
-}
-#endif
 #endif
 #endif
 STDAPI CreateUri(LPCWSTR pwzURI, DWORD dwFlags, DWORD_PTR dwReserved, IUri **ppURI);
 STDAPI CreateUriWithFragment(
 LPCWSTR pwzURI, LPCWSTR pwzFragment, DWORD dwFlags, DWORD_PTR dwReserved, IUri **ppURI);
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 STDAPI CreateUriFromMultiByteString(LPCSTR pszANSIInputUri, DWORD dwEncodingFlags, DWORD dwCodePage, DWORD dwCreateFlags, DWORD_PTR dwReserved, IUri **ppUri);
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #define Uri_HAS_ABSOLUTE_URI (1 << Uri_PROPERTY_ABSOLUTE_URI)
 #define Uri_HAS_AUTHORITY (1 << Uri_PROPERTY_AUTHORITY)
 #define Uri_HAS_DISPLAY_URI (1 << Uri_PROPERTY_DISPLAY_URI)
@@ -2087,8 +1662,6 @@ STDAPI CreateUriFromMultiByteString(LPCSTR pszANSIInputUri, DWORD dwEncodingFlag
 #define Uri_ENCODING_RFC (Uri_ENCODING_USER_INFO_AND_PATH_IS_PERCENT_ENCODED_UTF8 | Uri_ENCODING_HOST_IS_PERCENT_ENCODED_UTF8 | Uri_ENCODING_QUERY_AND_FRAGMENT_IS_PERCENT_ENCODED_UTF8)
 #define UriBuilder_USE_ORIGINAL_FLAGS 0x1
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IUriContainer_INTERFACE_DEFINED__
 #define __IUriContainer_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IUriContainer, 0xa158a630, 0xed6f, 0x45fb, 0xb9,0x87, 0xf6,0x86,0x76,0xf5,0x77,0x52);
@@ -2111,25 +1684,10 @@ interface IUriContainer {
 CONST_VTBL IUriContainerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IUriContainer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IUriContainer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IUriContainer_Release(This) (This)->lpVtbl->Release(This)
 #define IUriContainer_GetIUri(This,ppIUri) (This)->lpVtbl->GetIUri(This,ppIUri)
-#else
-static inline HRESULT IUriContainer_QueryInterface(IUriContainer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IUriContainer_AddRef(IUriContainer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IUriContainer_Release(IUriContainer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IUriContainer_GetIUri(IUriContainer* This,IUri **ppIUri) {
-return This->lpVtbl->GetIUri(This,ppIUri);
-}
-#endif
 #endif
 #endif
 #ifndef __IUriBuilder_INTERFACE_DEFINED__
@@ -2238,7 +1796,6 @@ interface IUriBuilder {
 CONST_VTBL IUriBuilderVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IUriBuilder_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IUriBuilder_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IUriBuilder_Release(This) (This)->lpVtbl->Release(This)
@@ -2265,86 +1822,6 @@ CONST_VTBL IUriBuilderVtbl* lpVtbl;
 #define IUriBuilder_SetUserName(This,pwzNewValue) (This)->lpVtbl->SetUserName(This,pwzNewValue)
 #define IUriBuilder_RemoveProperties(This,dwPropertyMask) (This)->lpVtbl->RemoveProperties(This,dwPropertyMask)
 #define IUriBuilder_HasBeenModified(This,pfModified) (This)->lpVtbl->HasBeenModified(This,pfModified)
-#else
-static inline HRESULT IUriBuilder_QueryInterface(IUriBuilder* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IUriBuilder_AddRef(IUriBuilder* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IUriBuilder_Release(IUriBuilder* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IUriBuilder_CreateUriSimple(IUriBuilder* This,DWORD dwAllowEncodingPropertyMask,DWORD_PTR dwReserved,IUri **ppIUri) {
-return This->lpVtbl->CreateUriSimple(This,dwAllowEncodingPropertyMask,dwReserved,ppIUri);
-}
-static inline HRESULT IUriBuilder_CreateUri(IUriBuilder* This,DWORD dwCreateFlags,DWORD dwAllowEncodingPropertyMask,DWORD_PTR dwReserved,IUri **ppIUri) {
-return This->lpVtbl->CreateUri(This,dwCreateFlags,dwAllowEncodingPropertyMask,dwReserved,ppIUri);
-}
-static inline HRESULT IUriBuilder_CreateUriWithFlags(IUriBuilder* This,DWORD dwCreateFlags,DWORD dwUriBuilderFlags,DWORD dwAllowEncodingPropertyMask,DWORD_PTR dwReserved,IUri **ppIUri) {
-return This->lpVtbl->CreateUriWithFlags(This,dwCreateFlags,dwUriBuilderFlags,dwAllowEncodingPropertyMask,dwReserved,ppIUri);
-}
-static inline HRESULT IUriBuilder_GetIUri(IUriBuilder* This,IUri **ppIUri) {
-return This->lpVtbl->GetIUri(This,ppIUri);
-}
-static inline HRESULT IUriBuilder_SetIUri(IUriBuilder* This,IUri *pIUri) {
-return This->lpVtbl->SetIUri(This,pIUri);
-}
-static inline HRESULT IUriBuilder_GetFragment(IUriBuilder* This,DWORD *pcchFragment,LPCWSTR *ppwzFragment) {
-return This->lpVtbl->GetFragment(This,pcchFragment,ppwzFragment);
-}
-static inline HRESULT IUriBuilder_GetHost(IUriBuilder* This,DWORD *pcchHost,LPCWSTR *ppwzHost) {
-return This->lpVtbl->GetHost(This,pcchHost,ppwzHost);
-}
-static inline HRESULT IUriBuilder_GetPassword(IUriBuilder* This,DWORD *pcchPassword,LPCWSTR *ppwzPassword) {
-return This->lpVtbl->GetPassword(This,pcchPassword,ppwzPassword);
-}
-static inline HRESULT IUriBuilder_GetPath(IUriBuilder* This,DWORD *pcchPath,LPCWSTR *ppwzPath) {
-return This->lpVtbl->GetPath(This,pcchPath,ppwzPath);
-}
-static inline HRESULT IUriBuilder_GetPort(IUriBuilder* This,WINBOOL *pfHasPort,DWORD *pdwPort) {
-return This->lpVtbl->GetPort(This,pfHasPort,pdwPort);
-}
-static inline HRESULT IUriBuilder_GetQuery(IUriBuilder* This,DWORD *pcchQuery,LPCWSTR *ppwzQuery) {
-return This->lpVtbl->GetQuery(This,pcchQuery,ppwzQuery);
-}
-static inline HRESULT IUriBuilder_GetSchemeName(IUriBuilder* This,DWORD *pcchSchemeName,LPCWSTR *ppwzSchemeName) {
-return This->lpVtbl->GetSchemeName(This,pcchSchemeName,ppwzSchemeName);
-}
-static inline HRESULT IUriBuilder_GetUserName(IUriBuilder* This,DWORD *pcchUserName,LPCWSTR *ppwzUserName) {
-return This->lpVtbl->GetUserName(This,pcchUserName,ppwzUserName);
-}
-static inline HRESULT IUriBuilder_SetFragment(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetFragment(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetHost(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetHost(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetPassword(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetPassword(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetPath(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetPath(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetPort(IUriBuilder* This,WINBOOL fHasPort,DWORD dwNewValue) {
-return This->lpVtbl->SetPort(This,fHasPort,dwNewValue);
-}
-static inline HRESULT IUriBuilder_SetQuery(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetQuery(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetSchemeName(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetSchemeName(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_SetUserName(IUriBuilder* This,LPCWSTR pwzNewValue) {
-return This->lpVtbl->SetUserName(This,pwzNewValue);
-}
-static inline HRESULT IUriBuilder_RemoveProperties(IUriBuilder* This,DWORD dwPropertyMask) {
-return This->lpVtbl->RemoveProperties(This,dwPropertyMask);
-}
-static inline HRESULT IUriBuilder_HasBeenModified(IUriBuilder* This,WINBOOL *pfModified) {
-return This->lpVtbl->HasBeenModified(This,pfModified);
-}
-#endif
 #endif
 #endif
 #ifndef __IUriBuilderFactory_INTERFACE_DEFINED__
@@ -2376,35 +1853,14 @@ interface IUriBuilderFactory {
 CONST_VTBL IUriBuilderFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IUriBuilderFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IUriBuilderFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IUriBuilderFactory_Release(This) (This)->lpVtbl->Release(This)
 #define IUriBuilderFactory_CreateIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder) (This)->lpVtbl->CreateIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder)
 #define IUriBuilderFactory_CreateInitializedIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder) (This)->lpVtbl->CreateInitializedIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder)
-#else
-static inline HRESULT IUriBuilderFactory_QueryInterface(IUriBuilderFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IUriBuilderFactory_AddRef(IUriBuilderFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IUriBuilderFactory_Release(IUriBuilderFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IUriBuilderFactory_CreateIUriBuilder(IUriBuilderFactory* This,DWORD dwFlags,DWORD_PTR dwReserved,IUriBuilder **ppIUriBuilder) {
-return This->lpVtbl->CreateIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder);
-}
-static inline HRESULT IUriBuilderFactory_CreateInitializedIUriBuilder(IUriBuilderFactory* This,DWORD dwFlags,DWORD_PTR dwReserved,IUriBuilder **ppIUriBuilder) {
-return This->lpVtbl->CreateInitializedIUriBuilder(This,dwFlags,dwReserved,ppIUriBuilder);
-}
-#endif
 #endif
 #endif
 STDAPI CreateIUriBuilder(IUri *pIUri, DWORD dwFlags, DWORD_PTR dwReserved, IUriBuilder **ppIUriBuilder);
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _LPWININETINFO_DEFINED
 #define _LPWININETINFO_DEFINED
 #ifndef __IWinInetInfo_INTERFACE_DEFINED__
@@ -2432,25 +1888,10 @@ interface IWinInetInfo {
 CONST_VTBL IWinInetInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetInfo_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetInfo_QueryOption(This,dwOption,pBuffer,pcbBuf) (This)->lpVtbl->QueryOption(This,dwOption,pBuffer,pcbBuf)
-#else
-static inline HRESULT IWinInetInfo_QueryInterface(IWinInetInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetInfo_AddRef(IWinInetInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetInfo_Release(IWinInetInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetInfo_QueryOption(IWinInetInfo* This,DWORD dwOption,LPVOID pBuffer,DWORD *pcbBuf) {
-return This->lpVtbl->QueryOption(This,dwOption,pBuffer,pcbBuf);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IWinInetInfo_RemoteQueryOption_Proxy(
 IWinInetInfo* This,
@@ -2504,29 +1945,11 @@ interface IHttpSecurity {
 CONST_VTBL IHttpSecurityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IHttpSecurity_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IHttpSecurity_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IHttpSecurity_Release(This) (This)->lpVtbl->Release(This)
 #define IHttpSecurity_GetWindow(This,rguidReason,phwnd) (This)->lpVtbl->GetWindow(This,rguidReason,phwnd)
 #define IHttpSecurity_OnSecurityProblem(This,dwProblem) (This)->lpVtbl->OnSecurityProblem(This,dwProblem)
-#else
-static inline HRESULT IHttpSecurity_QueryInterface(IHttpSecurity* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IHttpSecurity_AddRef(IHttpSecurity* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IHttpSecurity_Release(IHttpSecurity* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IHttpSecurity_GetWindow(IHttpSecurity* This,REFGUID rguidReason,HWND *phwnd) {
-return This->lpVtbl->GetWindow(This,rguidReason,phwnd);
-}
-static inline HRESULT IHttpSecurity_OnSecurityProblem(IHttpSecurity* This,DWORD dwProblem) {
-return This->lpVtbl->OnSecurityProblem(This,dwProblem);
-}
-#endif
 #endif
 #endif
 #endif
@@ -2564,29 +1987,11 @@ interface IWinInetHttpInfo {
 CONST_VTBL IWinInetHttpInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetHttpInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetHttpInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetHttpInfo_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetHttpInfo_QueryOption(This,dwOption,pBuffer,pcbBuf) (This)->lpVtbl->QueryOption(This,dwOption,pBuffer,pcbBuf)
 #define IWinInetHttpInfo_QueryInfo(This,dwOption,pBuffer,pcbBuf,pdwFlags,pdwReserved) (This)->lpVtbl->QueryInfo(This,dwOption,pBuffer,pcbBuf,pdwFlags,pdwReserved)
-#else
-static inline HRESULT IWinInetHttpInfo_QueryInterface(IWinInetHttpInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetHttpInfo_AddRef(IWinInetHttpInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetHttpInfo_Release(IWinInetHttpInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetHttpInfo_QueryOption(IWinInetHttpInfo* This,DWORD dwOption,LPVOID pBuffer,DWORD *pcbBuf) {
-return This->lpVtbl->QueryOption(This,dwOption,pBuffer,pcbBuf);
-}
-static inline HRESULT IWinInetHttpInfo_QueryInfo(IWinInetHttpInfo* This,DWORD dwOption,LPVOID pBuffer,DWORD *pcbBuf,DWORD *pdwFlags,DWORD *pdwReserved) {
-return This->lpVtbl->QueryInfo(This,dwOption,pBuffer,pcbBuf,pdwFlags,pdwReserved);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IWinInetHttpInfo_RemoteQueryInfo_Proxy(
 IWinInetHttpInfo* This,
@@ -2642,29 +2047,13 @@ interface IWinInetHttpTimeouts {
 CONST_VTBL IWinInetHttpTimeoutsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetHttpTimeouts_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetHttpTimeouts_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetHttpTimeouts_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetHttpTimeouts_GetRequestTimeouts(This,pdwConnectTimeout,pdwSendTimeout,pdwReceiveTimeout) (This)->lpVtbl->GetRequestTimeouts(This,pdwConnectTimeout,pdwSendTimeout,pdwReceiveTimeout)
-#else
-static inline HRESULT IWinInetHttpTimeouts_QueryInterface(IWinInetHttpTimeouts* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetHttpTimeouts_AddRef(IWinInetHttpTimeouts* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetHttpTimeouts_Release(IWinInetHttpTimeouts* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetHttpTimeouts_GetRequestTimeouts(IWinInetHttpTimeouts* This,DWORD *pdwConnectTimeout,DWORD *pdwSendTimeout,DWORD *pdwReceiveTimeout) {
-return This->lpVtbl->GetRequestTimeouts(This,pdwConnectTimeout,pdwSendTimeout,pdwReceiveTimeout);
-}
 #endif
 #endif
 #endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #ifndef _LPWININETCACHEHINTS_DEFINED
 #define _LPWININETCACHEHINTS_DEFINED
 #ifndef __IWinInetCacheHints_INTERFACE_DEFINED__
@@ -2694,30 +2083,13 @@ interface IWinInetCacheHints {
 CONST_VTBL IWinInetCacheHintsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetCacheHints_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetCacheHints_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetCacheHints_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetCacheHints_SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved) (This)->lpVtbl->SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved)
-#else
-static inline HRESULT IWinInetCacheHints_QueryInterface(IWinInetCacheHints* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetCacheHints_AddRef(IWinInetCacheHints* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetCacheHints_Release(IWinInetCacheHints* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetCacheHints_SetCacheExtension(IWinInetCacheHints* This,LPCWSTR pwzExt,LPVOID pszCacheFile,DWORD *pcbCacheFile,DWORD *pdwWinInetError,DWORD *pdwReserved) {
-return This->lpVtbl->SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #ifndef _LPWININETCACHEHINTS2_DEFINED
 #define _LPWININETCACHEHINTS2_DEFINED
 #ifndef __IWinInetCacheHints2_INTERFACE_DEFINED__
@@ -2754,30 +2126,11 @@ interface IWinInetCacheHints2 {
 CONST_VTBL IWinInetCacheHints2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWinInetCacheHints2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWinInetCacheHints2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWinInetCacheHints2_Release(This) (This)->lpVtbl->Release(This)
 #define IWinInetCacheHints2_SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved) (This)->lpVtbl->SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved)
 #define IWinInetCacheHints2_SetCacheExtension2(This,pwzExt,pwzCacheFile,pcchCacheFile,pdwWinInetError,pdwReserved) (This)->lpVtbl->SetCacheExtension2(This,pwzExt,pwzCacheFile,pcchCacheFile,pdwWinInetError,pdwReserved)
-#else
-static inline HRESULT IWinInetCacheHints2_QueryInterface(IWinInetCacheHints2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWinInetCacheHints2_AddRef(IWinInetCacheHints2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWinInetCacheHints2_Release(IWinInetCacheHints2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWinInetCacheHints2_SetCacheExtension(IWinInetCacheHints2* This,LPCWSTR pwzExt,LPVOID pszCacheFile,DWORD *pcbCacheFile,DWORD *pdwWinInetError,DWORD *pdwReserved) {
-return This->lpVtbl->SetCacheExtension(This,pwzExt,pszCacheFile,pcbCacheFile,pdwWinInetError,pdwReserved);
-}
-static inline HRESULT IWinInetCacheHints2_SetCacheExtension2(IWinInetCacheHints2* This,LPCWSTR pwzExt,WCHAR *pwzCacheFile,DWORD *pcchCacheFile,DWORD *pdwWinInetError,DWORD *pdwReserved) {
-return This->lpVtbl->SetCacheExtension2(This,pwzExt,pwzCacheFile,pcchCacheFile,pdwWinInetError,pdwReserved);
-}
-#endif
-#endif
 #endif
 #endif
 #endif
@@ -2826,33 +2179,12 @@ interface IBindHost {
 CONST_VTBL IBindHostVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBindHost_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBindHost_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBindHost_Release(This) (This)->lpVtbl->Release(This)
 #define IBindHost_CreateMoniker(This,szName,pBC,ppmk,dwReserved) (This)->lpVtbl->CreateMoniker(This,szName,pBC,ppmk,dwReserved)
 #define IBindHost_MonikerBindToStorage(This,pMk,pBC,pBSC,riid,ppvObj) (This)->lpVtbl->MonikerBindToStorage(This,pMk,pBC,pBSC,riid,ppvObj)
 #define IBindHost_MonikerBindToObject(This,pMk,pBC,pBSC,riid,ppvObj) (This)->lpVtbl->MonikerBindToObject(This,pMk,pBC,pBSC,riid,ppvObj)
-#else
-static inline HRESULT IBindHost_QueryInterface(IBindHost* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBindHost_AddRef(IBindHost* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBindHost_Release(IBindHost* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBindHost_CreateMoniker(IBindHost* This,LPOLESTR szName,IBindCtx *pBC,IMoniker **ppmk,DWORD dwReserved) {
-return This->lpVtbl->CreateMoniker(This,szName,pBC,ppmk,dwReserved);
-}
-static inline HRESULT IBindHost_MonikerBindToStorage(IBindHost* This,IMoniker *pMk,IBindCtx *pBC,IBindStatusCallback *pBSC,REFIID riid,void **ppvObj) {
-return This->lpVtbl->MonikerBindToStorage(This,pMk,pBC,pBSC,riid,ppvObj);
-}
-static inline HRESULT IBindHost_MonikerBindToObject(IBindHost* This,IMoniker *pMk,IBindCtx *pBC,IBindStatusCallback *pBSC,REFIID riid,void **ppvObj) {
-return This->lpVtbl->MonikerBindToObject(This,pMk,pBC,pBSC,riid,ppvObj);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IBindHost_RemoteMonikerBindToStorage_Proxy(
 IBindHost* This,
@@ -2996,21 +2328,9 @@ interface IInternet {
 CONST_VTBL IInternetVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternet_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternet_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternet_Release(This) (This)->lpVtbl->Release(This)
-#else
-static inline HRESULT IInternet_QueryInterface(IInternet* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternet_AddRef(IInternet* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternet_Release(IInternet* This) {
-return This->lpVtbl->Release(This);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3071,29 +2391,11 @@ interface IInternetBindInfo {
 CONST_VTBL IInternetBindInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetBindInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetBindInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetBindInfo_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetBindInfo_GetBindInfo(This,grfBINDF,pbindinfo) (This)->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo)
 #define IInternetBindInfo_GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched) (This)->lpVtbl->GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched)
-#else
-static inline HRESULT IInternetBindInfo_QueryInterface(IInternetBindInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetBindInfo_AddRef(IInternetBindInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetBindInfo_Release(IInternetBindInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetBindInfo_GetBindInfo(IInternetBindInfo* This,DWORD *grfBINDF,BINDINFO *pbindinfo) {
-return This->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo);
-}
-static inline HRESULT IInternetBindInfo_GetBindString(IInternetBindInfo* This,ULONG ulStringType,LPOLESTR *ppwzStr,ULONG cEl,ULONG *pcElFetched) {
-return This->lpVtbl->GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3135,33 +2437,12 @@ interface IInternetBindInfoEx {
 CONST_VTBL IInternetBindInfoExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetBindInfoEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetBindInfoEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetBindInfoEx_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetBindInfoEx_GetBindInfo(This,grfBINDF,pbindinfo) (This)->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo)
 #define IInternetBindInfoEx_GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched) (This)->lpVtbl->GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched)
 #define IInternetBindInfoEx_GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved) (This)->lpVtbl->GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved)
-#else
-static inline HRESULT IInternetBindInfoEx_QueryInterface(IInternetBindInfoEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetBindInfoEx_AddRef(IInternetBindInfoEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetBindInfoEx_Release(IInternetBindInfoEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetBindInfoEx_GetBindInfo(IInternetBindInfoEx* This,DWORD *grfBINDF,BINDINFO *pbindinfo) {
-return This->lpVtbl->GetBindInfo(This,grfBINDF,pbindinfo);
-}
-static inline HRESULT IInternetBindInfoEx_GetBindString(IInternetBindInfoEx* This,ULONG ulStringType,LPOLESTR *ppwzStr,ULONG cEl,ULONG *pcElFetched) {
-return This->lpVtbl->GetBindString(This,ulStringType,ppwzStr,cEl,pcElFetched);
-}
-static inline HRESULT IInternetBindInfoEx_GetBindInfoEx(IInternetBindInfoEx* This,DWORD *grfBINDF,BINDINFO *pbindinfo,DWORD *grfBINDF2,DWORD *pdwReserved) {
-return This->lpVtbl->GetBindInfoEx(This,grfBINDF,pbindinfo,grfBINDF2,pdwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3236,7 +2517,6 @@ interface IInternetProtocolRoot {
 CONST_VTBL IInternetProtocolRootVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocolRoot_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocolRoot_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocolRoot_Release(This) (This)->lpVtbl->Release(This)
@@ -3246,35 +2526,6 @@ CONST_VTBL IInternetProtocolRootVtbl* lpVtbl;
 #define IInternetProtocolRoot_Terminate(This,dwOptions) (This)->lpVtbl->Terminate(This,dwOptions)
 #define IInternetProtocolRoot_Suspend(This) (This)->lpVtbl->Suspend(This)
 #define IInternetProtocolRoot_Resume(This) (This)->lpVtbl->Resume(This)
-#else
-static inline HRESULT IInternetProtocolRoot_QueryInterface(IInternetProtocolRoot* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocolRoot_AddRef(IInternetProtocolRoot* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocolRoot_Release(IInternetProtocolRoot* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocolRoot_Start(IInternetProtocolRoot* This,LPCWSTR szUrl,IInternetProtocolSink *pOIProtSink,IInternetBindInfo *pOIBindInfo,DWORD grfPI,HANDLE_PTR dwReserved) {
-return This->lpVtbl->Start(This,szUrl,pOIProtSink,pOIBindInfo,grfPI,dwReserved);
-}
-static inline HRESULT IInternetProtocolRoot_Continue(IInternetProtocolRoot* This,PROTOCOLDATA *pProtocolData) {
-return This->lpVtbl->Continue(This,pProtocolData);
-}
-static inline HRESULT IInternetProtocolRoot_Abort(IInternetProtocolRoot* This,HRESULT hrReason,DWORD dwOptions) {
-return This->lpVtbl->Abort(This,hrReason,dwOptions);
-}
-static inline HRESULT IInternetProtocolRoot_Terminate(IInternetProtocolRoot* This,DWORD dwOptions) {
-return This->lpVtbl->Terminate(This,dwOptions);
-}
-static inline HRESULT IInternetProtocolRoot_Suspend(IInternetProtocolRoot* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IInternetProtocolRoot_Resume(IInternetProtocolRoot* This) {
-return This->lpVtbl->Resume(This);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3336,7 +2587,6 @@ interface IInternetProtocol {
 CONST_VTBL IInternetProtocolVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocol_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocol_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocol_Release(This) (This)->lpVtbl->Release(This)
@@ -3350,51 +2600,9 @@ CONST_VTBL IInternetProtocolVtbl* lpVtbl;
 #define IInternetProtocol_Seek(This,dlibMove,dwOrigin,plibNewPosition) (This)->lpVtbl->Seek(This,dlibMove,dwOrigin,plibNewPosition)
 #define IInternetProtocol_LockRequest(This,dwOptions) (This)->lpVtbl->LockRequest(This,dwOptions)
 #define IInternetProtocol_UnlockRequest(This) (This)->lpVtbl->UnlockRequest(This)
-#else
-static inline HRESULT IInternetProtocol_QueryInterface(IInternetProtocol* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocol_AddRef(IInternetProtocol* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocol_Release(IInternetProtocol* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocol_Start(IInternetProtocol* This,LPCWSTR szUrl,IInternetProtocolSink *pOIProtSink,IInternetBindInfo *pOIBindInfo,DWORD grfPI,HANDLE_PTR dwReserved) {
-return This->lpVtbl->Start(This,szUrl,pOIProtSink,pOIBindInfo,grfPI,dwReserved);
-}
-static inline HRESULT IInternetProtocol_Continue(IInternetProtocol* This,PROTOCOLDATA *pProtocolData) {
-return This->lpVtbl->Continue(This,pProtocolData);
-}
-static inline HRESULT IInternetProtocol_Abort(IInternetProtocol* This,HRESULT hrReason,DWORD dwOptions) {
-return This->lpVtbl->Abort(This,hrReason,dwOptions);
-}
-static inline HRESULT IInternetProtocol_Terminate(IInternetProtocol* This,DWORD dwOptions) {
-return This->lpVtbl->Terminate(This,dwOptions);
-}
-static inline HRESULT IInternetProtocol_Suspend(IInternetProtocol* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IInternetProtocol_Resume(IInternetProtocol* This) {
-return This->lpVtbl->Resume(This);
-}
-static inline HRESULT IInternetProtocol_Read(IInternetProtocol* This,void *pv,ULONG cb,ULONG *pcbRead) {
-return This->lpVtbl->Read(This,pv,cb,pcbRead);
-}
-static inline HRESULT IInternetProtocol_Seek(IInternetProtocol* This,LARGE_INTEGER dlibMove,DWORD dwOrigin,ULARGE_INTEGER *plibNewPosition) {
-return This->lpVtbl->Seek(This,dlibMove,dwOrigin,plibNewPosition);
-}
-static inline HRESULT IInternetProtocol_LockRequest(IInternetProtocol* This,DWORD dwOptions) {
-return This->lpVtbl->LockRequest(This,dwOptions);
-}
-static inline HRESULT IInternetProtocol_UnlockRequest(IInternetProtocol* This) {
-return This->lpVtbl->UnlockRequest(This);
-}
 #endif
 #endif
 #endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #ifndef _LPIINTERNETPROTOCOLEX_DEFINED
 #define _LPIINTERNETPROTOCOLEX_DEFINED
 #ifndef __IInternetProtocolEx_INTERFACE_DEFINED__
@@ -3459,7 +2667,6 @@ interface IInternetProtocolEx {
 CONST_VTBL IInternetProtocolExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocolEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocolEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocolEx_Release(This) (This)->lpVtbl->Release(This)
@@ -3474,51 +2681,6 @@ CONST_VTBL IInternetProtocolExVtbl* lpVtbl;
 #define IInternetProtocolEx_LockRequest(This,dwOptions) (This)->lpVtbl->LockRequest(This,dwOptions)
 #define IInternetProtocolEx_UnlockRequest(This) (This)->lpVtbl->UnlockRequest(This)
 #define IInternetProtocolEx_StartEx(This,pUri,pOIProtSink,pOIBindInfo,grfPI,dwReserved) (This)->lpVtbl->StartEx(This,pUri,pOIProtSink,pOIBindInfo,grfPI,dwReserved)
-#else
-static inline HRESULT IInternetProtocolEx_QueryInterface(IInternetProtocolEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocolEx_AddRef(IInternetProtocolEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocolEx_Release(IInternetProtocolEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocolEx_Start(IInternetProtocolEx* This,LPCWSTR szUrl,IInternetProtocolSink *pOIProtSink,IInternetBindInfo *pOIBindInfo,DWORD grfPI,HANDLE_PTR dwReserved) {
-return This->lpVtbl->Start(This,szUrl,pOIProtSink,pOIBindInfo,grfPI,dwReserved);
-}
-static inline HRESULT IInternetProtocolEx_Continue(IInternetProtocolEx* This,PROTOCOLDATA *pProtocolData) {
-return This->lpVtbl->Continue(This,pProtocolData);
-}
-static inline HRESULT IInternetProtocolEx_Abort(IInternetProtocolEx* This,HRESULT hrReason,DWORD dwOptions) {
-return This->lpVtbl->Abort(This,hrReason,dwOptions);
-}
-static inline HRESULT IInternetProtocolEx_Terminate(IInternetProtocolEx* This,DWORD dwOptions) {
-return This->lpVtbl->Terminate(This,dwOptions);
-}
-static inline HRESULT IInternetProtocolEx_Suspend(IInternetProtocolEx* This) {
-return This->lpVtbl->Suspend(This);
-}
-static inline HRESULT IInternetProtocolEx_Resume(IInternetProtocolEx* This) {
-return This->lpVtbl->Resume(This);
-}
-static inline HRESULT IInternetProtocolEx_Read(IInternetProtocolEx* This,void *pv,ULONG cb,ULONG *pcbRead) {
-return This->lpVtbl->Read(This,pv,cb,pcbRead);
-}
-static inline HRESULT IInternetProtocolEx_Seek(IInternetProtocolEx* This,LARGE_INTEGER dlibMove,DWORD dwOrigin,ULARGE_INTEGER *plibNewPosition) {
-return This->lpVtbl->Seek(This,dlibMove,dwOrigin,plibNewPosition);
-}
-static inline HRESULT IInternetProtocolEx_LockRequest(IInternetProtocolEx* This,DWORD dwOptions) {
-return This->lpVtbl->LockRequest(This,dwOptions);
-}
-static inline HRESULT IInternetProtocolEx_UnlockRequest(IInternetProtocolEx* This) {
-return This->lpVtbl->UnlockRequest(This);
-}
-static inline HRESULT IInternetProtocolEx_StartEx(IInternetProtocolEx* This,IUri *pUri,IInternetProtocolSink *pOIProtSink,IInternetBindInfo *pOIBindInfo,DWORD grfPI,HANDLE_PTR dwReserved) {
-return This->lpVtbl->StartEx(This,pUri,pOIProtSink,pOIBindInfo,grfPI,dwReserved);
-}
-#endif
-#endif
 #endif
 #endif
 #endif
@@ -3561,7 +2723,6 @@ interface IInternetProtocolSink {
 CONST_VTBL IInternetProtocolSinkVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocolSink_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocolSink_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocolSink_Release(This) (This)->lpVtbl->Release(This)
@@ -3569,29 +2730,6 @@ CONST_VTBL IInternetProtocolSinkVtbl* lpVtbl;
 #define IInternetProtocolSink_ReportProgress(This,ulStatusCode,szStatusText) (This)->lpVtbl->ReportProgress(This,ulStatusCode,szStatusText)
 #define IInternetProtocolSink_ReportData(This,grfBSCF,ulProgress,ulProgressMax) (This)->lpVtbl->ReportData(This,grfBSCF,ulProgress,ulProgressMax)
 #define IInternetProtocolSink_ReportResult(This,hrResult,dwError,szResult) (This)->lpVtbl->ReportResult(This,hrResult,dwError,szResult)
-#else
-static inline HRESULT IInternetProtocolSink_QueryInterface(IInternetProtocolSink* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocolSink_AddRef(IInternetProtocolSink* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocolSink_Release(IInternetProtocolSink* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocolSink_Switch(IInternetProtocolSink* This,PROTOCOLDATA *pProtocolData) {
-return This->lpVtbl->Switch(This,pProtocolData);
-}
-static inline HRESULT IInternetProtocolSink_ReportProgress(IInternetProtocolSink* This,ULONG ulStatusCode,LPCWSTR szStatusText) {
-return This->lpVtbl->ReportProgress(This,ulStatusCode,szStatusText);
-}
-static inline HRESULT IInternetProtocolSink_ReportData(IInternetProtocolSink* This,DWORD grfBSCF,ULONG ulProgress,ULONG ulProgressMax) {
-return This->lpVtbl->ReportData(This,grfBSCF,ulProgress,ulProgressMax);
-}
-static inline HRESULT IInternetProtocolSink_ReportResult(IInternetProtocolSink* This,HRESULT hrResult,DWORD dwError,LPCWSTR szResult) {
-return This->lpVtbl->ReportResult(This,hrResult,dwError,szResult);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3624,33 +2762,12 @@ interface IInternetProtocolSinkStackable {
 CONST_VTBL IInternetProtocolSinkStackableVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocolSinkStackable_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocolSinkStackable_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocolSinkStackable_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetProtocolSinkStackable_SwitchSink(This,pOIProtSink) (This)->lpVtbl->SwitchSink(This,pOIProtSink)
 #define IInternetProtocolSinkStackable_CommitSwitch(This) (This)->lpVtbl->CommitSwitch(This)
 #define IInternetProtocolSinkStackable_RollbackSwitch(This) (This)->lpVtbl->RollbackSwitch(This)
-#else
-static inline HRESULT IInternetProtocolSinkStackable_QueryInterface(IInternetProtocolSinkStackable* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocolSinkStackable_AddRef(IInternetProtocolSinkStackable* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocolSinkStackable_Release(IInternetProtocolSinkStackable* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocolSinkStackable_SwitchSink(IInternetProtocolSinkStackable* This,IInternetProtocolSink *pOIProtSink) {
-return This->lpVtbl->SwitchSink(This,pOIProtSink);
-}
-static inline HRESULT IInternetProtocolSinkStackable_CommitSwitch(IInternetProtocolSinkStackable* This) {
-return This->lpVtbl->CommitSwitch(This);
-}
-static inline HRESULT IInternetProtocolSinkStackable_RollbackSwitch(IInternetProtocolSinkStackable* This) {
-return This->lpVtbl->RollbackSwitch(This);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3721,7 +2838,6 @@ interface IInternetSession {
 CONST_VTBL IInternetSessionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetSession_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetSession_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetSession_Release(This) (This)->lpVtbl->Release(This)
@@ -3732,38 +2848,6 @@ CONST_VTBL IInternetSessionVtbl* lpVtbl;
 #define IInternetSession_CreateBinding(This,pBC,szUrl,pUnkOuter,ppUnk,ppOInetProt,dwOption) (This)->lpVtbl->CreateBinding(This,pBC,szUrl,pUnkOuter,ppUnk,ppOInetProt,dwOption)
 #define IInternetSession_SetSessionOption(This,dwOption,pBuffer,dwBufferLength,dwReserved) (This)->lpVtbl->SetSessionOption(This,dwOption,pBuffer,dwBufferLength,dwReserved)
 #define IInternetSession_GetSessionOption(This,dwOption,pBuffer,pdwBufferLength,dwReserved) (This)->lpVtbl->GetSessionOption(This,dwOption,pBuffer,pdwBufferLength,dwReserved)
-#else
-static inline HRESULT IInternetSession_QueryInterface(IInternetSession* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetSession_AddRef(IInternetSession* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetSession_Release(IInternetSession* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetSession_RegisterNameSpace(IInternetSession* This,IClassFactory *pCF,REFCLSID rclsid,LPCWSTR pwzProtocol,ULONG cPatterns,const LPCWSTR *ppwzPatterns,DWORD dwReserved) {
-return This->lpVtbl->RegisterNameSpace(This,pCF,rclsid,pwzProtocol,cPatterns,ppwzPatterns,dwReserved);
-}
-static inline HRESULT IInternetSession_UnregisterNameSpace(IInternetSession* This,IClassFactory *pCF,LPCWSTR pszProtocol) {
-return This->lpVtbl->UnregisterNameSpace(This,pCF,pszProtocol);
-}
-static inline HRESULT IInternetSession_RegisterMimeFilter(IInternetSession* This,IClassFactory *pCF,REFCLSID rclsid,LPCWSTR pwzType) {
-return This->lpVtbl->RegisterMimeFilter(This,pCF,rclsid,pwzType);
-}
-static inline HRESULT IInternetSession_UnregisterMimeFilter(IInternetSession* This,IClassFactory *pCF,LPCWSTR pwzType) {
-return This->lpVtbl->UnregisterMimeFilter(This,pCF,pwzType);
-}
-static inline HRESULT IInternetSession_CreateBinding(IInternetSession* This,LPBC pBC,LPCWSTR szUrl,IUnknown *pUnkOuter,IUnknown **ppUnk,IInternetProtocol **ppOInetProt,DWORD dwOption) {
-return This->lpVtbl->CreateBinding(This,pBC,szUrl,pUnkOuter,ppUnk,ppOInetProt,dwOption);
-}
-static inline HRESULT IInternetSession_SetSessionOption(IInternetSession* This,DWORD dwOption,LPVOID pBuffer,DWORD dwBufferLength,DWORD dwReserved) {
-return This->lpVtbl->SetSessionOption(This,dwOption,pBuffer,dwBufferLength,dwReserved);
-}
-static inline HRESULT IInternetSession_GetSessionOption(IInternetSession* This,DWORD dwOption,LPVOID pBuffer,DWORD *pdwBufferLength,DWORD dwReserved) {
-return This->lpVtbl->GetSessionOption(This,dwOption,pBuffer,pdwBufferLength,dwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3793,29 +2877,11 @@ interface IInternetThreadSwitch {
 CONST_VTBL IInternetThreadSwitchVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetThreadSwitch_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetThreadSwitch_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetThreadSwitch_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetThreadSwitch_Prepare(This) (This)->lpVtbl->Prepare(This)
 #define IInternetThreadSwitch_Continue(This) (This)->lpVtbl->Continue(This)
-#else
-static inline HRESULT IInternetThreadSwitch_QueryInterface(IInternetThreadSwitch* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetThreadSwitch_AddRef(IInternetThreadSwitch* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetThreadSwitch_Release(IInternetThreadSwitch* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetThreadSwitch_Prepare(IInternetThreadSwitch* This) {
-return This->lpVtbl->Prepare(This);
-}
-static inline HRESULT IInternetThreadSwitch_Continue(IInternetThreadSwitch* This) {
-return This->lpVtbl->Continue(This);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3847,29 +2913,11 @@ interface IInternetPriority {
 CONST_VTBL IInternetPriorityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetPriority_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetPriority_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetPriority_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetPriority_SetPriority(This,nPriority) (This)->lpVtbl->SetPriority(This,nPriority)
 #define IInternetPriority_GetPriority(This,pnPriority) (This)->lpVtbl->GetPriority(This,pnPriority)
-#else
-static inline HRESULT IInternetPriority_QueryInterface(IInternetPriority* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetPriority_AddRef(IInternetPriority* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetPriority_Release(IInternetPriority* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetPriority_SetPriority(IInternetPriority* This,LONG nPriority) {
-return This->lpVtbl->SetPriority(This,nPriority);
-}
-static inline HRESULT IInternetPriority_GetPriority(IInternetPriority* This,LONG *pnPriority) {
-return This->lpVtbl->GetPriority(This,pnPriority);
-}
-#endif
 #endif
 #endif
 #endif
@@ -3970,7 +3018,6 @@ interface IInternetProtocolInfo {
 CONST_VTBL IInternetProtocolInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetProtocolInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetProtocolInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetProtocolInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -3978,29 +3025,6 @@ CONST_VTBL IInternetProtocolInfoVtbl* lpVtbl;
 #define IInternetProtocolInfo_CombineUrl(This,pwzBaseUrl,pwzRelativeUrl,dwCombineFlags,pwzResult,cchResult,pcchResult,dwReserved) (This)->lpVtbl->CombineUrl(This,pwzBaseUrl,pwzRelativeUrl,dwCombineFlags,pwzResult,cchResult,pcchResult,dwReserved)
 #define IInternetProtocolInfo_CompareUrl(This,pwzUrl1,pwzUrl2,dwCompareFlags) (This)->lpVtbl->CompareUrl(This,pwzUrl1,pwzUrl2,dwCompareFlags)
 #define IInternetProtocolInfo_QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBuffer,pcbBuf,dwReserved) (This)->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBuffer,pcbBuf,dwReserved)
-#else
-static inline HRESULT IInternetProtocolInfo_QueryInterface(IInternetProtocolInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetProtocolInfo_AddRef(IInternetProtocolInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetProtocolInfo_Release(IInternetProtocolInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetProtocolInfo_ParseUrl(IInternetProtocolInfo* This,LPCWSTR pwzUrl,PARSEACTION ParseAction,DWORD dwParseFlags,LPWSTR pwzResult,DWORD cchResult,DWORD *pcchResult,DWORD dwReserved) {
-return This->lpVtbl->ParseUrl(This,pwzUrl,ParseAction,dwParseFlags,pwzResult,cchResult,pcchResult,dwReserved);
-}
-static inline HRESULT IInternetProtocolInfo_CombineUrl(IInternetProtocolInfo* This,LPCWSTR pwzBaseUrl,LPCWSTR pwzRelativeUrl,DWORD dwCombineFlags,LPWSTR pwzResult,DWORD cchResult,DWORD *pcchResult,DWORD dwReserved) {
-return This->lpVtbl->CombineUrl(This,pwzBaseUrl,pwzRelativeUrl,dwCombineFlags,pwzResult,cchResult,pcchResult,dwReserved);
-}
-static inline HRESULT IInternetProtocolInfo_CompareUrl(IInternetProtocolInfo* This,LPCWSTR pwzUrl1,LPCWSTR pwzUrl2,DWORD dwCompareFlags) {
-return This->lpVtbl->CompareUrl(This,pwzUrl1,pwzUrl2,dwCompareFlags);
-}
-static inline HRESULT IInternetProtocolInfo_QueryInfo(IInternetProtocolInfo* This,LPCWSTR pwzUrl,QUERYOPTION OueryOption,DWORD dwQueryFlags,LPVOID pBuffer,DWORD cbBuffer,DWORD *pcbBuf,DWORD dwReserved) {
-return This->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBuffer,pcbBuf,dwReserved);
-}
-#endif
 #endif
 #endif
 #ifndef URLMON_STRICT
@@ -4013,9 +3037,7 @@ return This->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBu
 #define IOInetBindInfoEx IInternetBindInfoEx
 #define IOInetProtocolRoot IInternetProtocolRoot
 #define IOInetProtocol IInternetProtocol
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define IOInetProtocolEx IInternetProtocolEx
-#endif
 #define IOInetProtocolSink IInternetProtocolSink
 #define IOInetProtocolInfo IInternetProtocolInfo
 #define IOInetSession IInternetSession
@@ -4027,9 +3049,7 @@ return This->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBu
 #define LPOINETBINDINFO LPIINTERNETBINDINFO
 #define LPOINETPROTOCOLROOT LPIINTERNETPROTOCOLROOT
 #define LPOINETPROTOCOL LPIINTERNETPROTOCOL
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define LPOINETPROTOCOLEX LPIINTERNETPROTOCOLEX
-#endif
 #define LPOINETPROTOCOLSINK LPIINTERNETPROTOCOLSINK
 #define LPOINETSESSION LPIINTERNETSESSION
 #define LPOINETTHREADSWITCH LPIINTERNETTHREADSWITCH
@@ -4041,9 +3061,7 @@ return This->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBu
 #define IID_IOInetBindInfoEx IID_IInternetBindInfoEx
 #define IID_IOInetProtocolRoot IID_IInternetProtocolRoot
 #define IID_IOInetProtocol IID_IInternetProtocol
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define IID_IOInetProtocolEx IID_IInternetProtocolEx
-#endif
 #define IID_IOInetProtocolSink IID_IInternetProtocolSink
 #define IID_IOInetProtocolInfo IID_IInternetProtocolInfo
 #define IID_IOInetSession IID_IInternetSession
@@ -4051,24 +3069,17 @@ return This->lpVtbl->QueryInfo(This,pwzUrl,OueryOption,dwQueryFlags,pBuffer,cbBu
 #define IID_IOInetThreadSwitch IID_IInternetThreadSwitch
 #define IID_IOInetProtocolSinkStackable IID_IInternetProtocolSinkStackable
 STDAPI CoInternetParseUrl(LPCWSTR pwzUrl, PARSEACTION ParseAction, DWORD dwFlags, LPWSTR pszResult, DWORD cchResult, DWORD *pcchResult, DWORD dwReserved);
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 STDAPI CoInternetParseIUri(IUri *pIUri, PARSEACTION ParseAction, DWORD dwFlags, LPWSTR pwzResult, DWORD cchResult, DWORD *pcchResult, DWORD_PTR dwReserved);
-#endif
 STDAPI CoInternetCombineUrl(LPCWSTR pwzBaseUrl, LPCWSTR pwzRelativeUrl, DWORD dwCombineFlags, LPWSTR pszResult, DWORD cchResult, DWORD *pcchResult, DWORD dwReserved);
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 STDAPI CoInternetCombineUrlEx(IUri *pBaseUri, LPCWSTR pwzRelativeUrl, DWORD dwCombineFlags, IUri **ppCombinedUri, DWORD_PTR dwReserved);
 STDAPI CoInternetCombineIUri (IUri *pBaseUri, IUri *pRelativeUri, DWORD dwCombineFlags, IUri **ppCombinedUri, DWORD_PTR dwReserved);
-#endif
 STDAPI CoInternetCompareUrl(LPCWSTR pwzUrl1, LPCWSTR pwzUrl2, DWORD dwFlags);
 STDAPI CoInternetGetProtocolFlags(LPCWSTR pwzUrl, DWORD *pdwFlags, DWORD dwReserved);
 STDAPI CoInternetQueryInfo(LPCWSTR pwzUrl, QUERYOPTION QueryOptions, DWORD dwQueryFlags, LPVOID pvBuffer, DWORD cbBuffer, DWORD *pcbBuffer, DWORD dwReserved);
 STDAPI CoInternetGetSession(DWORD dwSessionMode, IInternetSession **ppIInternetSession, DWORD dwReserved);
 STDAPI CoInternetGetSecurityUrl(LPCWSTR pwszUrl, LPWSTR *ppwszSecUrl, PSUACTION psuAction, DWORD dwReserved);
 STDAPI AsyncInstallDistributionUnit(LPCWSTR szDistUnit, LPCWSTR szTYPE, LPCWSTR szExt, DWORD dwFileVersionMS, DWORD dwFileVersionLS, LPCWSTR szURL,IBindCtx *pbc, LPVOID pvReserved,DWORD flags);
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 STDAPI CoInternetGetSecurityUrlEx(IUri *pUri, IUri **ppSecUri, PSUACTION psuAction, DWORD_PTR dwReserved);
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #ifndef _INTERNETFEATURELIST_DEFINED
 #define _INTERNETFEATURELIST_DEFINED
 typedef enum _tagINTERNETFEATURELIST {
@@ -4124,7 +3135,6 @@ STDAPI CoInternetIsFeatureEnabled(INTERNETFEATURELIST FeatureEntry, DWORD dwFlag
 STDAPI CoInternetIsFeatureEnabledForUrl(INTERNETFEATURELIST FeatureEntry, DWORD dwFlags, LPCWSTR szURL, IInternetSecurityManager *pSecMgr);
 STDAPI CoInternetIsFeatureEnabledForIUri(INTERNETFEATURELIST FeatureEntry, DWORD dwFlags, IUri *pIUri, IInternetSecurityManagerEx2 *pSecMgr);
 STDAPI CoInternetIsFeatureZoneElevationEnabled(LPCWSTR szFromURL, LPCWSTR szToURL, IInternetSecurityManager *pSecMgr, DWORD dwFlags);
-#endif
 STDAPI CopyStgMedium(const STGMEDIUM *pcstgmedSrc, STGMEDIUM *pstgmedDest);
 STDAPI CopyBindInfo(const BINDINFO *pcbiSrc, BINDINFO *pbiDest);
 STDAPI_(void) ReleaseBindInfo(BINDINFO *pbindinfo);
@@ -4135,10 +3145,8 @@ STDAPI_(void) ReleaseBindInfo(BINDINFO *pbindinfo);
 #define INET_E_REDIRECTING _HRESULT_TYPEDEF_(0x800C0014L)
 #define OInetParseUrl CoInternetParseUrl
 #define OInetCombineUrl CoInternetCombineUrl
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define OInetCombineUrlEx CoInternetCombineUrlEx
 #define OInetCombineIUri CoInternetCombineIUri
-#endif
 #define OInetCompareUrl CoInternetCompareUrl
 #define OInetQueryInfo CoInternetQueryInfo
 #define OInetGetSession CoInternetGetSession
@@ -4148,16 +3156,10 @@ STDAPI CoInternetCreateSecurityManager(IServiceProvider *pSP, IInternetSecurityM
 STDAPI CoInternetCreateZoneManager(IServiceProvider *pSP, IInternetZoneManager **ppZM, DWORD dwReserved);
 EXTERN_C const IID CLSID_InternetSecurityManager;
 EXTERN_C const IID CLSID_InternetZoneManager;
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 EXTERN_C const IID CLSID_PersistentZoneIdentifier;
-#endif
 #define SID_SInternetSecurityManager IID_IInternetSecurityManager
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define SID_SInternetSecurityManagerEx IID_IInternetSecurityManagerEx
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define SID_SInternetSecurityManagerEx2 IID_IInternetSecurityManagerEx2
-#endif
 #define SID_SInternetHostSecurityManager IID_IInternetHostSecurityManager
 #ifndef _LPINTERNETSECURITYMGRSITE_DEFINED
 #define _LPINTERNETSECURITYMGRSITE_DEFINED
@@ -4186,29 +3188,11 @@ interface IInternetSecurityMgrSite {
 CONST_VTBL IInternetSecurityMgrSiteVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetSecurityMgrSite_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetSecurityMgrSite_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetSecurityMgrSite_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetSecurityMgrSite_GetWindow(This,phwnd) (This)->lpVtbl->GetWindow(This,phwnd)
 #define IInternetSecurityMgrSite_EnableModeless(This,fEnable) (This)->lpVtbl->EnableModeless(This,fEnable)
-#else
-static inline HRESULT IInternetSecurityMgrSite_QueryInterface(IInternetSecurityMgrSite* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetSecurityMgrSite_AddRef(IInternetSecurityMgrSite* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetSecurityMgrSite_Release(IInternetSecurityMgrSite* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetSecurityMgrSite_GetWindow(IInternetSecurityMgrSite* This,HWND *phwnd) {
-return This->lpVtbl->GetWindow(This,phwnd);
-}
-static inline HRESULT IInternetSecurityMgrSite_EnableModeless(IInternetSecurityMgrSite* This,WINBOOL fEnable) {
-return This->lpVtbl->EnableModeless(This,fEnable);
-}
-#endif
 #endif
 #endif
 #endif
@@ -4321,7 +3305,6 @@ interface IInternetSecurityManager {
 CONST_VTBL IInternetSecurityManagerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetSecurityManager_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetSecurityManager_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetSecurityManager_Release(This) (This)->lpVtbl->Release(This)
@@ -4333,45 +3316,9 @@ CONST_VTBL IInternetSecurityManagerVtbl* lpVtbl;
 #define IInternetSecurityManager_QueryCustomPolicy(This,pwszUrl,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved) (This)->lpVtbl->QueryCustomPolicy(This,pwszUrl,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved)
 #define IInternetSecurityManager_SetZoneMapping(This,dwZone,lpszPattern,dwFlags) (This)->lpVtbl->SetZoneMapping(This,dwZone,lpszPattern,dwFlags)
 #define IInternetSecurityManager_GetZoneMappings(This,dwZone,ppenumString,dwFlags) (This)->lpVtbl->GetZoneMappings(This,dwZone,ppenumString,dwFlags)
-#else
-static inline HRESULT IInternetSecurityManager_QueryInterface(IInternetSecurityManager* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetSecurityManager_AddRef(IInternetSecurityManager* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetSecurityManager_Release(IInternetSecurityManager* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetSecurityManager_SetSecuritySite(IInternetSecurityManager* This,IInternetSecurityMgrSite *pSite) {
-return This->lpVtbl->SetSecuritySite(This,pSite);
-}
-static inline HRESULT IInternetSecurityManager_GetSecuritySite(IInternetSecurityManager* This,IInternetSecurityMgrSite **ppSite) {
-return This->lpVtbl->GetSecuritySite(This,ppSite);
-}
-static inline HRESULT IInternetSecurityManager_MapUrlToZone(IInternetSecurityManager* This,LPCWSTR pwszUrl,DWORD *pdwZone,DWORD dwFlags) {
-return This->lpVtbl->MapUrlToZone(This,pwszUrl,pdwZone,dwFlags);
-}
-static inline HRESULT IInternetSecurityManager_GetSecurityId(IInternetSecurityManager* This,LPCWSTR pwszUrl,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetSecurityId(This,pwszUrl,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IInternetSecurityManager_ProcessUrlAction(IInternetSecurityManager* This,LPCWSTR pwszUrl,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved) {
-return This->lpVtbl->ProcessUrlAction(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved);
-}
-static inline HRESULT IInternetSecurityManager_QueryCustomPolicy(IInternetSecurityManager* This,LPCWSTR pwszUrl,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwReserved) {
-return This->lpVtbl->QueryCustomPolicy(This,pwszUrl,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved);
-}
-static inline HRESULT IInternetSecurityManager_SetZoneMapping(IInternetSecurityManager* This,DWORD dwZone,LPCWSTR lpszPattern,DWORD dwFlags) {
-return This->lpVtbl->SetZoneMapping(This,dwZone,lpszPattern,dwFlags);
-}
-static inline HRESULT IInternetSecurityManager_GetZoneMappings(IInternetSecurityManager* This,DWORD dwZone,IEnumString **ppenumString,DWORD dwFlags) {
-return This->lpVtbl->GetZoneMappings(This,dwZone,ppenumString,dwFlags);
-}
 #endif
 #endif
 #endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #ifndef _LPINTERNETSECURITYMANANGEREX_DEFINED
 #define _LPINTERNETSECURITYMANANGEREX_DEFINED
 #ifndef __IInternetSecurityManagerEx_INTERFACE_DEFINED__
@@ -4450,7 +3397,6 @@ interface IInternetSecurityManagerEx {
 CONST_VTBL IInternetSecurityManagerExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetSecurityManagerEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetSecurityManagerEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetSecurityManagerEx_Release(This) (This)->lpVtbl->Release(This)
@@ -4463,49 +3409,9 @@ CONST_VTBL IInternetSecurityManagerExVtbl* lpVtbl;
 #define IInternetSecurityManagerEx_SetZoneMapping(This,dwZone,lpszPattern,dwFlags) (This)->lpVtbl->SetZoneMapping(This,dwZone,lpszPattern,dwFlags)
 #define IInternetSecurityManagerEx_GetZoneMappings(This,dwZone,ppenumString,dwFlags) (This)->lpVtbl->GetZoneMappings(This,dwZone,ppenumString,dwFlags)
 #define IInternetSecurityManagerEx_ProcessUrlActionEx(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags) (This)->lpVtbl->ProcessUrlActionEx(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags)
-#else
-static inline HRESULT IInternetSecurityManagerEx_QueryInterface(IInternetSecurityManagerEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetSecurityManagerEx_AddRef(IInternetSecurityManagerEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetSecurityManagerEx_Release(IInternetSecurityManagerEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetSecurityManagerEx_SetSecuritySite(IInternetSecurityManagerEx* This,IInternetSecurityMgrSite *pSite) {
-return This->lpVtbl->SetSecuritySite(This,pSite);
-}
-static inline HRESULT IInternetSecurityManagerEx_GetSecuritySite(IInternetSecurityManagerEx* This,IInternetSecurityMgrSite **ppSite) {
-return This->lpVtbl->GetSecuritySite(This,ppSite);
-}
-static inline HRESULT IInternetSecurityManagerEx_MapUrlToZone(IInternetSecurityManagerEx* This,LPCWSTR pwszUrl,DWORD *pdwZone,DWORD dwFlags) {
-return This->lpVtbl->MapUrlToZone(This,pwszUrl,pdwZone,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx_GetSecurityId(IInternetSecurityManagerEx* This,LPCWSTR pwszUrl,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetSecurityId(This,pwszUrl,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx_ProcessUrlAction(IInternetSecurityManagerEx* This,LPCWSTR pwszUrl,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved) {
-return This->lpVtbl->ProcessUrlAction(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx_QueryCustomPolicy(IInternetSecurityManagerEx* This,LPCWSTR pwszUrl,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwReserved) {
-return This->lpVtbl->QueryCustomPolicy(This,pwszUrl,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx_SetZoneMapping(IInternetSecurityManagerEx* This,DWORD dwZone,LPCWSTR lpszPattern,DWORD dwFlags) {
-return This->lpVtbl->SetZoneMapping(This,dwZone,lpszPattern,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx_GetZoneMappings(IInternetSecurityManagerEx* This,DWORD dwZone,IEnumString **ppenumString,DWORD dwFlags) {
-return This->lpVtbl->GetZoneMappings(This,dwZone,ppenumString,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx_ProcessUrlActionEx(IInternetSecurityManagerEx* This,LPCWSTR pwszUrl,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved,DWORD *pdwOutFlags) {
-return This->lpVtbl->ProcessUrlActionEx(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #ifndef _LPINTERNETSECURITYMANANGEREx2_DEFINED
 #define _LPINTERNETSECURITYMANANGEREx2_DEFINED
 #ifndef __IInternetSecurityManagerEx2_INTERFACE_DEFINED__
@@ -4617,7 +3523,6 @@ interface IInternetSecurityManagerEx2 {
 CONST_VTBL IInternetSecurityManagerEx2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetSecurityManagerEx2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetSecurityManagerEx2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetSecurityManagerEx2_Release(This) (This)->lpVtbl->Release(This)
@@ -4634,61 +3539,9 @@ CONST_VTBL IInternetSecurityManagerEx2Vtbl* lpVtbl;
 #define IInternetSecurityManagerEx2_ProcessUrlActionEx2(This,pUri,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags) (This)->lpVtbl->ProcessUrlActionEx2(This,pUri,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags)
 #define IInternetSecurityManagerEx2_GetSecurityIdEx2(This,pUri,pbSecurityId,pcbSecurityId,dwReserved) (This)->lpVtbl->GetSecurityIdEx2(This,pUri,pbSecurityId,pcbSecurityId,dwReserved)
 #define IInternetSecurityManagerEx2_QueryCustomPolicyEx2(This,pUri,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved) (This)->lpVtbl->QueryCustomPolicyEx2(This,pUri,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved)
-#else
-static inline HRESULT IInternetSecurityManagerEx2_QueryInterface(IInternetSecurityManagerEx2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetSecurityManagerEx2_AddRef(IInternetSecurityManagerEx2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetSecurityManagerEx2_Release(IInternetSecurityManagerEx2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetSecurityManagerEx2_SetSecuritySite(IInternetSecurityManagerEx2* This,IInternetSecurityMgrSite *pSite) {
-return This->lpVtbl->SetSecuritySite(This,pSite);
-}
-static inline HRESULT IInternetSecurityManagerEx2_GetSecuritySite(IInternetSecurityManagerEx2* This,IInternetSecurityMgrSite **ppSite) {
-return This->lpVtbl->GetSecuritySite(This,ppSite);
-}
-static inline HRESULT IInternetSecurityManagerEx2_MapUrlToZone(IInternetSecurityManagerEx2* This,LPCWSTR pwszUrl,DWORD *pdwZone,DWORD dwFlags) {
-return This->lpVtbl->MapUrlToZone(This,pwszUrl,pdwZone,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_GetSecurityId(IInternetSecurityManagerEx2* This,LPCWSTR pwszUrl,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetSecurityId(This,pwszUrl,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx2_ProcessUrlAction(IInternetSecurityManagerEx2* This,LPCWSTR pwszUrl,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved) {
-return This->lpVtbl->ProcessUrlAction(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx2_QueryCustomPolicy(IInternetSecurityManagerEx2* This,LPCWSTR pwszUrl,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwReserved) {
-return This->lpVtbl->QueryCustomPolicy(This,pwszUrl,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx2_SetZoneMapping(IInternetSecurityManagerEx2* This,DWORD dwZone,LPCWSTR lpszPattern,DWORD dwFlags) {
-return This->lpVtbl->SetZoneMapping(This,dwZone,lpszPattern,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_GetZoneMappings(IInternetSecurityManagerEx2* This,DWORD dwZone,IEnumString **ppenumString,DWORD dwFlags) {
-return This->lpVtbl->GetZoneMappings(This,dwZone,ppenumString,dwFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_ProcessUrlActionEx(IInternetSecurityManagerEx2* This,LPCWSTR pwszUrl,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved,DWORD *pdwOutFlags) {
-return This->lpVtbl->ProcessUrlActionEx(This,pwszUrl,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_MapUrlToZoneEx2(IInternetSecurityManagerEx2* This,IUri *pUri,DWORD *pdwZone,DWORD dwFlags,LPWSTR *ppwszMappedUrl,DWORD *pdwOutFlags) {
-return This->lpVtbl->MapUrlToZoneEx2(This,pUri,pdwZone,dwFlags,ppwszMappedUrl,pdwOutFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_ProcessUrlActionEx2(IInternetSecurityManagerEx2* This,IUri *pUri,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD_PTR dwReserved,DWORD *pdwOutFlags) {
-return This->lpVtbl->ProcessUrlActionEx2(This,pUri,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved,pdwOutFlags);
-}
-static inline HRESULT IInternetSecurityManagerEx2_GetSecurityIdEx2(IInternetSecurityManagerEx2* This,IUri *pUri,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetSecurityIdEx2(This,pUri,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IInternetSecurityManagerEx2_QueryCustomPolicyEx2(IInternetSecurityManagerEx2* This,IUri *pUri,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,BYTE *pContext,DWORD cbContext,DWORD_PTR dwReserved) {
-return This->lpVtbl->QueryCustomPolicyEx2(This,pUri,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #ifndef __IZoneIdentifier_INTERFACE_DEFINED__
 #define __IZoneIdentifier_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IZoneIdentifier, 0xcd45f185, 0x1b21, 0x48e2, 0x96,0x7b, 0xea,0xd7,0x43,0xa8,0x91,0x4e);
@@ -4716,34 +3569,12 @@ interface IZoneIdentifier {
 CONST_VTBL IZoneIdentifierVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IZoneIdentifier_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IZoneIdentifier_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IZoneIdentifier_Release(This) (This)->lpVtbl->Release(This)
 #define IZoneIdentifier_GetId(This,pdwZone) (This)->lpVtbl->GetId(This,pdwZone)
 #define IZoneIdentifier_SetId(This,dwZone) (This)->lpVtbl->SetId(This,dwZone)
 #define IZoneIdentifier_Remove(This) (This)->lpVtbl->Remove(This)
-#else
-static inline HRESULT IZoneIdentifier_QueryInterface(IZoneIdentifier* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IZoneIdentifier_AddRef(IZoneIdentifier* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IZoneIdentifier_Release(IZoneIdentifier* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IZoneIdentifier_GetId(IZoneIdentifier* This,DWORD *pdwZone) {
-return This->lpVtbl->GetId(This,pdwZone);
-}
-static inline HRESULT IZoneIdentifier_SetId(IZoneIdentifier* This,DWORD dwZone) {
-return This->lpVtbl->SetId(This,dwZone);
-}
-static inline HRESULT IZoneIdentifier_Remove(IZoneIdentifier* This) {
-return This->lpVtbl->Remove(This);
-}
-#endif
-#endif
 #endif
 #endif
 #ifndef _LPINTERNETHOSTSECURITYMANANGER_DEFINED
@@ -4789,33 +3620,12 @@ interface IInternetHostSecurityManager {
 CONST_VTBL IInternetHostSecurityManagerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetHostSecurityManager_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetHostSecurityManager_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetHostSecurityManager_Release(This) (This)->lpVtbl->Release(This)
 #define IInternetHostSecurityManager_GetSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved) (This)->lpVtbl->GetSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved)
 #define IInternetHostSecurityManager_ProcessUrlAction(This,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved) (This)->lpVtbl->ProcessUrlAction(This,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved)
 #define IInternetHostSecurityManager_QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved) (This)->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved)
-#else
-static inline HRESULT IInternetHostSecurityManager_QueryInterface(IInternetHostSecurityManager* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetHostSecurityManager_AddRef(IInternetHostSecurityManager* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetHostSecurityManager_Release(IInternetHostSecurityManager* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetHostSecurityManager_GetSecurityId(IInternetHostSecurityManager* This,BYTE *pbSecurityId,DWORD *pcbSecurityId,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetSecurityId(This,pbSecurityId,pcbSecurityId,dwReserved);
-}
-static inline HRESULT IInternetHostSecurityManager_ProcessUrlAction(IInternetHostSecurityManager* This,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwFlags,DWORD dwReserved) {
-return This->lpVtbl->ProcessUrlAction(This,dwAction,pPolicy,cbPolicy,pContext,cbContext,dwFlags,dwReserved);
-}
-static inline HRESULT IInternetHostSecurityManager_QueryCustomPolicy(IInternetHostSecurityManager* This,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,BYTE *pContext,DWORD cbContext,DWORD dwReserved) {
-return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,cbContext,dwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -4880,7 +3690,6 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define URLACTION_SHELL_VERB 0x1804
 #define URLACTION_SHELL_WEBVIEW_VERB 0x1805
 #define URLACTION_SHELL_SHELLEXECUTE 0x1806
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define URLACTION_SHELL_EXECUTE_HIGHRISK 0x1806
 #define URLACTION_SHELL_EXECUTE_MODRISK 0x1807
 #define URLACTION_SHELL_EXECUTE_LOWRISK 0x1808
@@ -4889,13 +3698,10 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define URLACTION_SHELL_ENHANCED_DRAGDROP_SECURITY 0x180B
 #define URLACTION_SHELL_EXTENSIONSECURITY 0x180C
 #define URLACTION_SHELL_SECURE_DRAGSOURCE 0x180D
-#endif
-#if (_WIN32_IE >= _WIN32_IE_WIN7)
 #define URLACTION_SHELL_REMOTEQUERY 0x180E
 #define URLACTION_SHELL_PREVIEW 0x180F
 #define URLACTION_SHELL_SHARE 0x1810
 #define URLACTION_SHELL_ALLOW_CROSS_SITE_SHARE 0x1811
-#endif
 #define URLACTION_SHELL_CURR_MAX 0x1811
 #define URLACTION_SHELL_MAX 0x19ff
 #define URLACTION_NETWORK_MIN 0x1A00
@@ -4941,10 +3747,7 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define URLPOLICY_CHANNEL_SOFTDIST_PRECACHE 0x20000
 #define URLPOLICY_CHANNEL_SOFTDIST_AUTOINSTALL 0x30000
 #define URLACTION_CHANNEL_SOFTDIST_MAX 0x1Eff
-#if (_WIN32_IE >= _WIN32_IE_IE80)
 #define URLACTION_DOTNET_USERCONTROLS 0x2005
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #define URLACTION_BEHAVIOR_MIN 0x2000
 #define URLACTION_BEHAVIOR_RUN 0x2000
 #define URLPOLICY_BEHAVIOR_CHECK_LIST 0x10000
@@ -4961,8 +3764,6 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define URLACTION_AUTOMATIC_DOWNLOAD_UI 0x2200
 #define URLACTION_AUTOMATIC_ACTIVEX_UI 0x2201
 #define URLACTION_ALLOW_RESTRICTEDPROTOCOLS 0x2300
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #define URLACTION_ALLOW_APEVALUATION 0x2301
 #define URLACTION_ALLOW_XHR_EVALUATION 0x2302
 #define URLACTION_WINDOWS_BROWSER_APPLICATIONS 0x2400
@@ -4971,7 +3772,6 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define URLACTION_LOWRIGHTS 0x2500
 #define URLACTION_WINFX_SETUP 0x2600
 #define URLACTION_INPRIVATE_BLOCKING 0x2700
-#endif
 #define URLACTION_ALLOW_AUDIO_VIDEO 0x2701
 #define URLACTION_ALLOW_ACTIVEX_FILTERING 0x2702
 #define URLACTION_ALLOW_STRUCTURED_STORAGE_SNIFFING 0x2703
@@ -4993,9 +3793,7 @@ return This->lpVtbl->QueryCustomPolicy(This,guidKey,ppPolicy,pcbPolicy,pContext,
 #define GetUrlPolicyPermissions(dw) (dw & URLPOLICY_MASK_PERMISSIONS)
 #define SetUrlPolicyPermissions(dw,dw2) ((dw) = ((dw) & ~(URLPOLICY_MASK_PERMISSIONS)) | (dw2))
 #define URLPOLICY_DONTCHECKDLGBOX 0x100
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 EXTERN_C const GUID GUID_CUSTOM_LOCALMACHINEZONEUNLOCKED;
-#endif
 #ifndef _LPINTERNETZONEMANAGER_DEFINED
 #define _LPINTERNETZONEMANAGER_DEFINED
 #ifndef __IInternetZoneManager_INTERFACE_DEFINED__
@@ -5142,7 +3940,6 @@ interface IInternetZoneManager {
 CONST_VTBL IInternetZoneManagerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetZoneManager_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetZoneManager_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetZoneManager_Release(This) (This)->lpVtbl->Release(This)
@@ -5158,57 +3955,9 @@ CONST_VTBL IInternetZoneManagerVtbl* lpVtbl;
 #define IInternetZoneManager_GetZoneAt(This,dwEnum,dwIndex,pdwZone) (This)->lpVtbl->GetZoneAt(This,dwEnum,dwIndex,pdwZone)
 #define IInternetZoneManager_DestroyZoneEnumerator(This,dwEnum) (This)->lpVtbl->DestroyZoneEnumerator(This,dwEnum)
 #define IInternetZoneManager_CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved) (This)->lpVtbl->CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved)
-#else
-static inline HRESULT IInternetZoneManager_QueryInterface(IInternetZoneManager* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetZoneManager_AddRef(IInternetZoneManager* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetZoneManager_Release(IInternetZoneManager* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetZoneManager_GetZoneAttributes(IInternetZoneManager* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->GetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManager_SetZoneAttributes(IInternetZoneManager* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->SetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManager_GetZoneCustomPolicy(IInternetZoneManager* This,DWORD dwZone,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneCustomPolicy(This,dwZone,guidKey,ppPolicy,pcbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManager_SetZoneCustomPolicy(IInternetZoneManager* This,DWORD dwZone,REFGUID guidKey,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneCustomPolicy(This,dwZone,guidKey,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManager_GetZoneActionPolicy(IInternetZoneManager* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManager_SetZoneActionPolicy(IInternetZoneManager* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManager_PromptAction(IInternetZoneManager* This,DWORD dwAction,HWND hwndParent,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwPromptFlags) {
-return This->lpVtbl->PromptAction(This,dwAction,hwndParent,pwszUrl,pwszText,dwPromptFlags);
-}
-static inline HRESULT IInternetZoneManager_LogAction(IInternetZoneManager* This,DWORD dwAction,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwLogFlags) {
-return This->lpVtbl->LogAction(This,dwAction,pwszUrl,pwszText,dwLogFlags);
-}
-static inline HRESULT IInternetZoneManager_CreateZoneEnumerator(IInternetZoneManager* This,DWORD *pdwEnum,DWORD *pdwCount,DWORD dwFlags) {
-return This->lpVtbl->CreateZoneEnumerator(This,pdwEnum,pdwCount,dwFlags);
-}
-static inline HRESULT IInternetZoneManager_GetZoneAt(IInternetZoneManager* This,DWORD dwEnum,DWORD dwIndex,DWORD *pdwZone) {
-return This->lpVtbl->GetZoneAt(This,dwEnum,dwIndex,pdwZone);
-}
-static inline HRESULT IInternetZoneManager_DestroyZoneEnumerator(IInternetZoneManager* This,DWORD dwEnum) {
-return This->lpVtbl->DestroyZoneEnumerator(This,dwEnum);
-}
-static inline HRESULT IInternetZoneManager_CopyTemplatePoliciesToZone(IInternetZoneManager* This,DWORD dwTemplate,DWORD dwZone,DWORD dwReserved) {
-return This->lpVtbl->CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved);
-}
 #endif
 #endif
 #endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE60SP2)
 #ifndef _LPINTERNETZONEMANAGEREX_DEFINED
 #define _LPINTERNETZONEMANAGEREX_DEFINED
 #ifndef __IInternetZoneManagerEx_INTERFACE_DEFINED__
@@ -5313,7 +4062,6 @@ interface IInternetZoneManagerEx {
 CONST_VTBL IInternetZoneManagerExVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetZoneManagerEx_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetZoneManagerEx_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetZoneManagerEx_Release(This) (This)->lpVtbl->Release(This)
@@ -5331,64 +4079,9 @@ CONST_VTBL IInternetZoneManagerExVtbl* lpVtbl;
 #define IInternetZoneManagerEx_CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved) (This)->lpVtbl->CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved)
 #define IInternetZoneManagerEx_GetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags) (This)->lpVtbl->GetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags)
 #define IInternetZoneManagerEx_SetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags) (This)->lpVtbl->SetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags)
-#else
-static inline HRESULT IInternetZoneManagerEx_QueryInterface(IInternetZoneManagerEx* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetZoneManagerEx_AddRef(IInternetZoneManagerEx* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetZoneManagerEx_Release(IInternetZoneManagerEx* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetZoneManagerEx_GetZoneAttributes(IInternetZoneManagerEx* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->GetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManagerEx_SetZoneAttributes(IInternetZoneManagerEx* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->SetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManagerEx_GetZoneCustomPolicy(IInternetZoneManagerEx* This,DWORD dwZone,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneCustomPolicy(This,dwZone,guidKey,ppPolicy,pcbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx_SetZoneCustomPolicy(IInternetZoneManagerEx* This,DWORD dwZone,REFGUID guidKey,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneCustomPolicy(This,dwZone,guidKey,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx_GetZoneActionPolicy(IInternetZoneManagerEx* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx_SetZoneActionPolicy(IInternetZoneManagerEx* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx_PromptAction(IInternetZoneManagerEx* This,DWORD dwAction,HWND hwndParent,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwPromptFlags) {
-return This->lpVtbl->PromptAction(This,dwAction,hwndParent,pwszUrl,pwszText,dwPromptFlags);
-}
-static inline HRESULT IInternetZoneManagerEx_LogAction(IInternetZoneManagerEx* This,DWORD dwAction,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwLogFlags) {
-return This->lpVtbl->LogAction(This,dwAction,pwszUrl,pwszText,dwLogFlags);
-}
-static inline HRESULT IInternetZoneManagerEx_CreateZoneEnumerator(IInternetZoneManagerEx* This,DWORD *pdwEnum,DWORD *pdwCount,DWORD dwFlags) {
-return This->lpVtbl->CreateZoneEnumerator(This,pdwEnum,pdwCount,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx_GetZoneAt(IInternetZoneManagerEx* This,DWORD dwEnum,DWORD dwIndex,DWORD *pdwZone) {
-return This->lpVtbl->GetZoneAt(This,dwEnum,dwIndex,pdwZone);
-}
-static inline HRESULT IInternetZoneManagerEx_DestroyZoneEnumerator(IInternetZoneManagerEx* This,DWORD dwEnum) {
-return This->lpVtbl->DestroyZoneEnumerator(This,dwEnum);
-}
-static inline HRESULT IInternetZoneManagerEx_CopyTemplatePoliciesToZone(IInternetZoneManagerEx* This,DWORD dwTemplate,DWORD dwZone,DWORD dwReserved) {
-return This->lpVtbl->CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved);
-}
-static inline HRESULT IInternetZoneManagerEx_GetZoneActionPolicyEx(IInternetZoneManagerEx* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg,DWORD dwFlags) {
-return This->lpVtbl->GetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx_SetZoneActionPolicyEx(IInternetZoneManagerEx* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg,DWORD dwFlags) {
-return This->lpVtbl->SetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if (_WIN32_IE >= _WIN32_IE_IE70)
 #ifndef _LPINTERNETZONEMANAGEREX2_DEFINED
 #define _LPINTERNETZONEMANAGEREX2_DEFINED
 #define SECURITY_IE_STATE_GREEN 0x0
@@ -5514,7 +4207,6 @@ interface IInternetZoneManagerEx2 {
 CONST_VTBL IInternetZoneManagerEx2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternetZoneManagerEx2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternetZoneManagerEx2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternetZoneManagerEx2_Release(This) (This)->lpVtbl->Release(This)
@@ -5536,72 +4228,6 @@ CONST_VTBL IInternetZoneManagerEx2Vtbl* lpVtbl;
 #define IInternetZoneManagerEx2_GetZoneSecurityState(This,dwZoneIndex,fRespectPolicy,pdwState,pfPolicyEncountered) (This)->lpVtbl->GetZoneSecurityState(This,dwZoneIndex,fRespectPolicy,pdwState,pfPolicyEncountered)
 #define IInternetZoneManagerEx2_GetIESecurityState(This,fRespectPolicy,pdwState,pfPolicyEncountered,fNoCache) (This)->lpVtbl->GetIESecurityState(This,fRespectPolicy,pdwState,pfPolicyEncountered,fNoCache)
 #define IInternetZoneManagerEx2_FixUnsecureSettings(This) (This)->lpVtbl->FixUnsecureSettings(This)
-#else
-static inline HRESULT IInternetZoneManagerEx2_QueryInterface(IInternetZoneManagerEx2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternetZoneManagerEx2_AddRef(IInternetZoneManagerEx2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternetZoneManagerEx2_Release(IInternetZoneManagerEx2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneAttributes(IInternetZoneManagerEx2* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->GetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManagerEx2_SetZoneAttributes(IInternetZoneManagerEx2* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes) {
-return This->lpVtbl->SetZoneAttributes(This,dwZone,pZoneAttributes);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneCustomPolicy(IInternetZoneManagerEx2* This,DWORD dwZone,REFGUID guidKey,BYTE **ppPolicy,DWORD *pcbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneCustomPolicy(This,dwZone,guidKey,ppPolicy,pcbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx2_SetZoneCustomPolicy(IInternetZoneManagerEx2* This,DWORD dwZone,REFGUID guidKey,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneCustomPolicy(This,dwZone,guidKey,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneActionPolicy(IInternetZoneManagerEx2* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->GetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx2_SetZoneActionPolicy(IInternetZoneManagerEx2* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg) {
-return This->lpVtbl->SetZoneActionPolicy(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg);
-}
-static inline HRESULT IInternetZoneManagerEx2_PromptAction(IInternetZoneManagerEx2* This,DWORD dwAction,HWND hwndParent,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwPromptFlags) {
-return This->lpVtbl->PromptAction(This,dwAction,hwndParent,pwszUrl,pwszText,dwPromptFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_LogAction(IInternetZoneManagerEx2* This,DWORD dwAction,LPCWSTR pwszUrl,LPCWSTR pwszText,DWORD dwLogFlags) {
-return This->lpVtbl->LogAction(This,dwAction,pwszUrl,pwszText,dwLogFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_CreateZoneEnumerator(IInternetZoneManagerEx2* This,DWORD *pdwEnum,DWORD *pdwCount,DWORD dwFlags) {
-return This->lpVtbl->CreateZoneEnumerator(This,pdwEnum,pdwCount,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneAt(IInternetZoneManagerEx2* This,DWORD dwEnum,DWORD dwIndex,DWORD *pdwZone) {
-return This->lpVtbl->GetZoneAt(This,dwEnum,dwIndex,pdwZone);
-}
-static inline HRESULT IInternetZoneManagerEx2_DestroyZoneEnumerator(IInternetZoneManagerEx2* This,DWORD dwEnum) {
-return This->lpVtbl->DestroyZoneEnumerator(This,dwEnum);
-}
-static inline HRESULT IInternetZoneManagerEx2_CopyTemplatePoliciesToZone(IInternetZoneManagerEx2* This,DWORD dwTemplate,DWORD dwZone,DWORD dwReserved) {
-return This->lpVtbl->CopyTemplatePoliciesToZone(This,dwTemplate,dwZone,dwReserved);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneActionPolicyEx(IInternetZoneManagerEx2* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg,DWORD dwFlags) {
-return This->lpVtbl->GetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_SetZoneActionPolicyEx(IInternetZoneManagerEx2* This,DWORD dwZone,DWORD dwAction,BYTE *pPolicy,DWORD cbPolicy,URLZONEREG urlZoneReg,DWORD dwFlags) {
-return This->lpVtbl->SetZoneActionPolicyEx(This,dwZone,dwAction,pPolicy,cbPolicy,urlZoneReg,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneAttributesEx(IInternetZoneManagerEx2* This,DWORD dwZone,ZONEATTRIBUTES *pZoneAttributes,DWORD dwFlags) {
-return This->lpVtbl->GetZoneAttributesEx(This,dwZone,pZoneAttributes,dwFlags);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetZoneSecurityState(IInternetZoneManagerEx2* This,DWORD dwZoneIndex,WINBOOL fRespectPolicy,LPDWORD pdwState,WINBOOL *pfPolicyEncountered) {
-return This->lpVtbl->GetZoneSecurityState(This,dwZoneIndex,fRespectPolicy,pdwState,pfPolicyEncountered);
-}
-static inline HRESULT IInternetZoneManagerEx2_GetIESecurityState(IInternetZoneManagerEx2* This,WINBOOL fRespectPolicy,LPDWORD pdwState,WINBOOL *pfPolicyEncountered,WINBOOL fNoCache) {
-return This->lpVtbl->GetIESecurityState(This,fRespectPolicy,pdwState,pfPolicyEncountered,fNoCache);
-}
-static inline HRESULT IInternetZoneManagerEx2_FixUnsecureSettings(IInternetZoneManagerEx2* This) {
-return This->lpVtbl->FixUnsecureSettings(This);
-}
-#endif
-#endif
 #endif
 #endif
 #endif
@@ -5679,7 +4305,6 @@ interface ISoftDistExt {
 CONST_VTBL ISoftDistExtVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISoftDistExt_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISoftDistExt_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISoftDistExt_Release(This) (This)->lpVtbl->Release(This)
@@ -5687,29 +4312,6 @@ CONST_VTBL ISoftDistExtVtbl* lpVtbl;
 #define ISoftDistExt_GetFirstCodeBase(This,szCodeBase,dwMaxSize) (This)->lpVtbl->GetFirstCodeBase(This,szCodeBase,dwMaxSize)
 #define ISoftDistExt_GetNextCodeBase(This,szCodeBase,dwMaxSize) (This)->lpVtbl->GetNextCodeBase(This,szCodeBase,dwMaxSize)
 #define ISoftDistExt_AsyncInstallDistributionUnit(This,pbc,pvReserved,flags,lpcbh) (This)->lpVtbl->AsyncInstallDistributionUnit(This,pbc,pvReserved,flags,lpcbh)
-#else
-static inline HRESULT ISoftDistExt_QueryInterface(ISoftDistExt* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISoftDistExt_AddRef(ISoftDistExt* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISoftDistExt_Release(ISoftDistExt* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISoftDistExt_ProcessSoftDist(ISoftDistExt* This,LPCWSTR szCDFURL,IXMLElement *pSoftDistElement,LPSOFTDISTINFO lpsdi) {
-return This->lpVtbl->ProcessSoftDist(This,szCDFURL,pSoftDistElement,lpsdi);
-}
-static inline HRESULT ISoftDistExt_GetFirstCodeBase(ISoftDistExt* This,LPWSTR *szCodeBase,LPDWORD dwMaxSize) {
-return This->lpVtbl->GetFirstCodeBase(This,szCodeBase,dwMaxSize);
-}
-static inline HRESULT ISoftDistExt_GetNextCodeBase(ISoftDistExt* This,LPWSTR *szCodeBase,LPDWORD dwMaxSize) {
-return This->lpVtbl->GetNextCodeBase(This,szCodeBase,dwMaxSize);
-}
-static inline HRESULT ISoftDistExt_AsyncInstallDistributionUnit(ISoftDistExt* This,IBindCtx *pbc,LPVOID pvReserved,DWORD flags,LPCODEBASEHOLD lpcbh) {
-return This->lpVtbl->AsyncInstallDistributionUnit(This,pbc,pvReserved,flags,lpcbh);
-}
-#endif
 #endif
 #endif
 STDAPI GetSoftwareUpdateInfo(LPCWSTR szDistUnit, LPSOFTDISTINFO psdi);
@@ -5743,29 +4345,11 @@ interface ICatalogFileInfo {
 CONST_VTBL ICatalogFileInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICatalogFileInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICatalogFileInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICatalogFileInfo_Release(This) (This)->lpVtbl->Release(This)
 #define ICatalogFileInfo_GetCatalogFile(This,ppszCatalogFile) (This)->lpVtbl->GetCatalogFile(This,ppszCatalogFile)
 #define ICatalogFileInfo_GetJavaTrust(This,ppJavaTrust) (This)->lpVtbl->GetJavaTrust(This,ppJavaTrust)
-#else
-static inline HRESULT ICatalogFileInfo_QueryInterface(ICatalogFileInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICatalogFileInfo_AddRef(ICatalogFileInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICatalogFileInfo_Release(ICatalogFileInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICatalogFileInfo_GetCatalogFile(ICatalogFileInfo* This,LPSTR *ppszCatalogFile) {
-return This->lpVtbl->GetCatalogFile(This,ppszCatalogFile);
-}
-static inline HRESULT ICatalogFileInfo_GetJavaTrust(ICatalogFileInfo* This,void **ppJavaTrust) {
-return This->lpVtbl->GetJavaTrust(This,ppJavaTrust);
-}
-#endif
 #endif
 #endif
 #endif
@@ -5816,33 +4400,12 @@ interface IDataFilter {
 CONST_VTBL IDataFilterVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IDataFilter_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IDataFilter_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IDataFilter_Release(This) (This)->lpVtbl->Release(This)
 #define IDataFilter_DoEncode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved) (This)->lpVtbl->DoEncode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved)
 #define IDataFilter_DoDecode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved) (This)->lpVtbl->DoDecode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved)
 #define IDataFilter_SetEncodingLevel(This,dwEncLevel) (This)->lpVtbl->SetEncodingLevel(This,dwEncLevel)
-#else
-static inline HRESULT IDataFilter_QueryInterface(IDataFilter* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IDataFilter_AddRef(IDataFilter* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IDataFilter_Release(IDataFilter* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IDataFilter_DoEncode(IDataFilter* This,DWORD dwFlags,LONG lInBufferSize,BYTE *pbInBuffer,LONG lOutBufferSize,BYTE *pbOutBuffer,LONG lInBytesAvailable,LONG *plInBytesRead,LONG *plOutBytesWritten,DWORD dwReserved) {
-return This->lpVtbl->DoEncode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved);
-}
-static inline HRESULT IDataFilter_DoDecode(IDataFilter* This,DWORD dwFlags,LONG lInBufferSize,BYTE *pbInBuffer,LONG lOutBufferSize,BYTE *pbOutBuffer,LONG lInBytesAvailable,LONG *plInBytesRead,LONG *plOutBytesWritten,DWORD dwReserved) {
-return This->lpVtbl->DoDecode(This,dwFlags,lInBufferSize,pbInBuffer,lOutBufferSize,pbOutBuffer,lInBytesAvailable,plInBytesRead,plOutBytesWritten,dwReserved);
-}
-static inline HRESULT IDataFilter_SetEncodingLevel(IDataFilter* This,DWORD dwEncLevel) {
-return This->lpVtbl->SetEncodingLevel(This,dwEncLevel);
-}
-#endif
 #endif
 #endif
 #endif
@@ -5892,29 +4455,11 @@ interface IEncodingFilterFactory {
 CONST_VTBL IEncodingFilterFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEncodingFilterFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEncodingFilterFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEncodingFilterFactory_Release(This) (This)->lpVtbl->Release(This)
 #define IEncodingFilterFactory_FindBestFilter(This,pwzCodeIn,pwzCodeOut,info,ppDF) (This)->lpVtbl->FindBestFilter(This,pwzCodeIn,pwzCodeOut,info,ppDF)
 #define IEncodingFilterFactory_GetDefaultFilter(This,pwzCodeIn,pwzCodeOut,ppDF) (This)->lpVtbl->GetDefaultFilter(This,pwzCodeIn,pwzCodeOut,ppDF)
-#else
-static inline HRESULT IEncodingFilterFactory_QueryInterface(IEncodingFilterFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEncodingFilterFactory_AddRef(IEncodingFilterFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEncodingFilterFactory_Release(IEncodingFilterFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEncodingFilterFactory_FindBestFilter(IEncodingFilterFactory* This,LPCWSTR pwzCodeIn,LPCWSTR pwzCodeOut,DATAINFO info,IDataFilter **ppDF) {
-return This->lpVtbl->FindBestFilter(This,pwzCodeIn,pwzCodeOut,info,ppDF);
-}
-static inline HRESULT IEncodingFilterFactory_GetDefaultFilter(IEncodingFilterFactory* This,LPCWSTR pwzCodeIn,LPCWSTR pwzCodeOut,IDataFilter **ppDF) {
-return This->lpVtbl->GetDefaultFilter(This,pwzCodeIn,pwzCodeOut,ppDF);
-}
-#endif
 #endif
 #endif
 #endif
@@ -5966,25 +4511,10 @@ interface IWrappedProtocol {
 CONST_VTBL IWrappedProtocolVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWrappedProtocol_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWrappedProtocol_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWrappedProtocol_Release(This) (This)->lpVtbl->Release(This)
 #define IWrappedProtocol_GetWrapperCode(This,pnCode,dwReserved) (This)->lpVtbl->GetWrapperCode(This,pnCode,dwReserved)
-#else
-static inline HRESULT IWrappedProtocol_QueryInterface(IWrappedProtocol* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWrappedProtocol_AddRef(IWrappedProtocol* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWrappedProtocol_Release(IWrappedProtocol* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWrappedProtocol_GetWrapperCode(IWrappedProtocol* This,LONG *pnCode,DWORD_PTR dwReserved) {
-return This->lpVtbl->GetWrapperCode(This,pnCode,dwReserved);
-}
-#endif
 #endif
 #endif
 #endif
@@ -6019,25 +4549,10 @@ interface IGetBindHandle {
 CONST_VTBL IGetBindHandleVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IGetBindHandle_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IGetBindHandle_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IGetBindHandle_Release(This) (This)->lpVtbl->Release(This)
 #define IGetBindHandle_GetBindHandle(This,enumRequestedHandle,pRetHandle) (This)->lpVtbl->GetBindHandle(This,enumRequestedHandle,pRetHandle)
-#else
-static inline HRESULT IGetBindHandle_QueryInterface(IGetBindHandle* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IGetBindHandle_AddRef(IGetBindHandle* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IGetBindHandle_Release(IGetBindHandle* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IGetBindHandle_GetBindHandle(IGetBindHandle* This,BINDHANDLETYPES enumRequestedHandle,HANDLE *pRetHandle) {
-return This->lpVtbl->GetBindHandle(This,enumRequestedHandle,pRetHandle);
-}
-#endif
 #endif
 #endif
 #endif
@@ -6075,26 +4590,10 @@ interface IBindCallbackRedirect {
 CONST_VTBL IBindCallbackRedirectVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IBindCallbackRedirect_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IBindCallbackRedirect_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IBindCallbackRedirect_Release(This) (This)->lpVtbl->Release(This)
 #define IBindCallbackRedirect_Redirect(This,lpcUrl,vbCancel) (This)->lpVtbl->Redirect(This,lpcUrl,vbCancel)
-#else
-static inline HRESULT IBindCallbackRedirect_QueryInterface(IBindCallbackRedirect* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IBindCallbackRedirect_AddRef(IBindCallbackRedirect* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IBindCallbackRedirect_Release(IBindCallbackRedirect* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IBindCallbackRedirect_Redirect(IBindCallbackRedirect* This,LPCWSTR lpcUrl,VARIANT_BOOL *vbCancel) {
-return This->lpVtbl->Redirect(This,lpcUrl,vbCancel);
-}
-#endif
-#endif
 #endif
 #endif
 #endif

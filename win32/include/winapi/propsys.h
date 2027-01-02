@@ -133,11 +133,7 @@ typedef struct PropertySystem PropertySystem;
 #define PSSTDAPI_(type) EXTERN_C DECLSPEC_IMPORT type STDAPICALLTYPE
 #endif
 #endif
-#if 0
-typedef PROPERTYKEY *REFPROPERTYKEY;
-#endif
 #include <propkeydef.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IInitializeWithFile_INTERFACE_DEFINED__
 #define __IInitializeWithFile_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IInitializeWithFile, 0xb7d14566, 0x0509, 0x4cce, 0xa7,0x1f, 0x0a,0x55,0x42,0x33,0xbd,0x9b);
@@ -161,25 +157,10 @@ interface IInitializeWithFile {
 CONST_VTBL IInitializeWithFileVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInitializeWithFile_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInitializeWithFile_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInitializeWithFile_Release(This) (This)->lpVtbl->Release(This)
 #define IInitializeWithFile_Initialize(This,pszFilePath,grfMode) (This)->lpVtbl->Initialize(This,pszFilePath,grfMode)
-#else
-static inline HRESULT IInitializeWithFile_QueryInterface(IInitializeWithFile* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInitializeWithFile_AddRef(IInitializeWithFile* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInitializeWithFile_Release(IInitializeWithFile* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInitializeWithFile_Initialize(IInitializeWithFile* This,LPCWSTR pszFilePath,DWORD grfMode) {
-return This->lpVtbl->Initialize(This,pszFilePath,grfMode);
-}
-#endif
 #endif
 #endif
 #ifndef __IInitializeWithStream_INTERFACE_DEFINED__
@@ -205,25 +186,10 @@ interface IInitializeWithStream {
 CONST_VTBL IInitializeWithStreamVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInitializeWithStream_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInitializeWithStream_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInitializeWithStream_Release(This) (This)->lpVtbl->Release(This)
 #define IInitializeWithStream_Initialize(This,pstream,grfMode) (This)->lpVtbl->Initialize(This,pstream,grfMode)
-#else
-static inline HRESULT IInitializeWithStream_QueryInterface(IInitializeWithStream* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInitializeWithStream_AddRef(IInitializeWithStream* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInitializeWithStream_Release(IInitializeWithStream* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInitializeWithStream_Initialize(IInitializeWithStream* This,IStream *pstream,DWORD grfMode) {
-return This->lpVtbl->Initialize(This,pstream,grfMode);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IInitializeWithStream_RemoteInitialize_Proxy(
 IInitializeWithStream* This,
@@ -243,8 +209,6 @@ IInitializeWithStream* This,
 IStream *pstream,
 DWORD grfMode);
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IPropertyStore_INTERFACE_DEFINED__
 #define __IPropertyStore_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IPropertyStore, 0x886d8eeb, 0x8cf2, 0x4446, 0x8d,0x02, 0xcd,0xba,0x1d,0xbd,0xcf,0x99);
@@ -281,7 +245,6 @@ interface IPropertyStore {
 CONST_VTBL IPropertyStoreVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyStore_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyStore_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyStore_Release(This) (This)->lpVtbl->Release(This)
@@ -290,37 +253,9 @@ CONST_VTBL IPropertyStoreVtbl* lpVtbl;
 #define IPropertyStore_GetValue(This,key,pv) (This)->lpVtbl->GetValue(This,key,pv)
 #define IPropertyStore_SetValue(This,key,propvar) (This)->lpVtbl->SetValue(This,key,propvar)
 #define IPropertyStore_Commit(This) (This)->lpVtbl->Commit(This)
-#else
-static inline HRESULT IPropertyStore_QueryInterface(IPropertyStore* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyStore_AddRef(IPropertyStore* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyStore_Release(IPropertyStore* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyStore_GetCount(IPropertyStore* This,DWORD *cProps) {
-return This->lpVtbl->GetCount(This,cProps);
-}
-static inline HRESULT IPropertyStore_GetAt(IPropertyStore* This,DWORD iProp,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetAt(This,iProp,pkey);
-}
-static inline HRESULT IPropertyStore_GetValue(IPropertyStore* This,REFPROPERTYKEY key,PROPVARIANT *pv) {
-return This->lpVtbl->GetValue(This,key,pv);
-}
-static inline HRESULT IPropertyStore_SetValue(IPropertyStore* This,REFPROPERTYKEY key,REFPROPVARIANT propvar) {
-return This->lpVtbl->SetValue(This,key,propvar);
-}
-static inline HRESULT IPropertyStore_Commit(IPropertyStore* This) {
-return This->lpVtbl->Commit(This);
-}
-#endif
 #endif
 #endif
 typedef IPropertyStore *LPPROPERTYSTORE;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __INamedPropertyStore_INTERFACE_DEFINED__
 #define __INamedPropertyStore_INTERFACE_DEFINED__
 DEFINE_GUID(IID_INamedPropertyStore, 0x71604b0f, 0x97b0, 0x4764, 0x85,0x77, 0x2f,0x13,0xe9,0x8a,0x14,0x22);
@@ -355,7 +290,6 @@ interface INamedPropertyStore {
 CONST_VTBL INamedPropertyStoreVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define INamedPropertyStore_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define INamedPropertyStore_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define INamedPropertyStore_Release(This) (This)->lpVtbl->Release(This)
@@ -363,29 +297,6 @@ CONST_VTBL INamedPropertyStoreVtbl* lpVtbl;
 #define INamedPropertyStore_SetNamedValue(This,pszName,propvar) (This)->lpVtbl->SetNamedValue(This,pszName,propvar)
 #define INamedPropertyStore_GetNameCount(This,pdwCount) (This)->lpVtbl->GetNameCount(This,pdwCount)
 #define INamedPropertyStore_GetNameAt(This,iProp,pbstrName) (This)->lpVtbl->GetNameAt(This,iProp,pbstrName)
-#else
-static inline HRESULT INamedPropertyStore_QueryInterface(INamedPropertyStore* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG INamedPropertyStore_AddRef(INamedPropertyStore* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG INamedPropertyStore_Release(INamedPropertyStore* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT INamedPropertyStore_GetNamedValue(INamedPropertyStore* This,LPCWSTR pszName,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetNamedValue(This,pszName,ppropvar);
-}
-static inline HRESULT INamedPropertyStore_SetNamedValue(INamedPropertyStore* This,LPCWSTR pszName,REFPROPVARIANT propvar) {
-return This->lpVtbl->SetNamedValue(This,pszName,propvar);
-}
-static inline HRESULT INamedPropertyStore_GetNameCount(INamedPropertyStore* This,DWORD *pdwCount) {
-return This->lpVtbl->GetNameCount(This,pdwCount);
-}
-static inline HRESULT INamedPropertyStore_GetNameAt(INamedPropertyStore* This,DWORD iProp,BSTR *pbstrName) {
-return This->lpVtbl->GetNameAt(This,iProp,pbstrName);
-}
-#endif
 #endif
 #endif
 typedef enum GETPROPERTYSTOREFLAGS {
@@ -427,29 +338,11 @@ interface IObjectWithPropertyKey {
 CONST_VTBL IObjectWithPropertyKeyVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IObjectWithPropertyKey_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IObjectWithPropertyKey_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IObjectWithPropertyKey_Release(This) (This)->lpVtbl->Release(This)
 #define IObjectWithPropertyKey_SetPropertyKey(This,key) (This)->lpVtbl->SetPropertyKey(This,key)
 #define IObjectWithPropertyKey_GetPropertyKey(This,pkey) (This)->lpVtbl->GetPropertyKey(This,pkey)
-#else
-static inline HRESULT IObjectWithPropertyKey_QueryInterface(IObjectWithPropertyKey* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IObjectWithPropertyKey_AddRef(IObjectWithPropertyKey* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IObjectWithPropertyKey_Release(IObjectWithPropertyKey* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IObjectWithPropertyKey_SetPropertyKey(IObjectWithPropertyKey* This,REFPROPERTYKEY key) {
-return This->lpVtbl->SetPropertyKey(This,key);
-}
-static inline HRESULT IObjectWithPropertyKey_GetPropertyKey(IObjectWithPropertyKey* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-#endif
 #endif
 #endif
 typedef enum PKA_FLAGS {
@@ -486,33 +379,12 @@ interface IPropertyChange {
 CONST_VTBL IPropertyChangeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyChange_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyChange_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyChange_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertyChange_SetPropertyKey(This,key) (This)->lpVtbl->SetPropertyKey(This,key)
 #define IPropertyChange_GetPropertyKey(This,pkey) (This)->lpVtbl->GetPropertyKey(This,pkey)
 #define IPropertyChange_ApplyToPropVariant(This,propvarIn,ppropvarOut) (This)->lpVtbl->ApplyToPropVariant(This,propvarIn,ppropvarOut)
-#else
-static inline HRESULT IPropertyChange_QueryInterface(IPropertyChange* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyChange_AddRef(IPropertyChange* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyChange_Release(IPropertyChange* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyChange_SetPropertyKey(IPropertyChange* This,REFPROPERTYKEY key) {
-return This->lpVtbl->SetPropertyKey(This,key);
-}
-static inline HRESULT IPropertyChange_GetPropertyKey(IPropertyChange* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyChange_ApplyToPropVariant(IPropertyChange* This,REFPROPVARIANT propvarIn,PROPVARIANT *ppropvarOut) {
-return This->lpVtbl->ApplyToPropVariant(This,propvarIn,ppropvarOut);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyChangeArray_INTERFACE_DEFINED__
@@ -558,7 +430,6 @@ interface IPropertyChangeArray {
 CONST_VTBL IPropertyChangeArrayVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyChangeArray_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyChangeArray_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyChangeArray_Release(This) (This)->lpVtbl->Release(This)
@@ -569,38 +440,6 @@ CONST_VTBL IPropertyChangeArrayVtbl* lpVtbl;
 #define IPropertyChangeArray_AppendOrReplace(This,ppropChange) (This)->lpVtbl->AppendOrReplace(This,ppropChange)
 #define IPropertyChangeArray_RemoveAt(This,iIndex) (This)->lpVtbl->RemoveAt(This,iIndex)
 #define IPropertyChangeArray_IsKeyInArray(This,key) (This)->lpVtbl->IsKeyInArray(This,key)
-#else
-static inline HRESULT IPropertyChangeArray_QueryInterface(IPropertyChangeArray* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyChangeArray_AddRef(IPropertyChangeArray* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyChangeArray_Release(IPropertyChangeArray* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyChangeArray_GetCount(IPropertyChangeArray* This,UINT *pcOperations) {
-return This->lpVtbl->GetCount(This,pcOperations);
-}
-static inline HRESULT IPropertyChangeArray_GetAt(IPropertyChangeArray* This,UINT iIndex,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAt(This,iIndex,riid,ppv);
-}
-static inline HRESULT IPropertyChangeArray_InsertAt(IPropertyChangeArray* This,UINT iIndex,IPropertyChange *ppropChange) {
-return This->lpVtbl->InsertAt(This,iIndex,ppropChange);
-}
-static inline HRESULT IPropertyChangeArray_Append(IPropertyChangeArray* This,IPropertyChange *ppropChange) {
-return This->lpVtbl->Append(This,ppropChange);
-}
-static inline HRESULT IPropertyChangeArray_AppendOrReplace(IPropertyChangeArray* This,IPropertyChange *ppropChange) {
-return This->lpVtbl->AppendOrReplace(This,ppropChange);
-}
-static inline HRESULT IPropertyChangeArray_RemoveAt(IPropertyChangeArray* This,UINT iIndex) {
-return This->lpVtbl->RemoveAt(This,iIndex);
-}
-static inline HRESULT IPropertyChangeArray_IsKeyInArray(IPropertyChangeArray* This,REFPROPERTYKEY key) {
-return This->lpVtbl->IsKeyInArray(This,key);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyStoreCapabilities_INTERFACE_DEFINED__
@@ -625,25 +464,10 @@ interface IPropertyStoreCapabilities {
 CONST_VTBL IPropertyStoreCapabilitiesVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyStoreCapabilities_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyStoreCapabilities_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyStoreCapabilities_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertyStoreCapabilities_IsPropertyWritable(This,key) (This)->lpVtbl->IsPropertyWritable(This,key)
-#else
-static inline HRESULT IPropertyStoreCapabilities_QueryInterface(IPropertyStoreCapabilities* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyStoreCapabilities_AddRef(IPropertyStoreCapabilities* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyStoreCapabilities_Release(IPropertyStoreCapabilities* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyStoreCapabilities_IsPropertyWritable(IPropertyStoreCapabilities* This,REFPROPERTYKEY key) {
-return This->lpVtbl->IsPropertyWritable(This,key);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyStoreCache_INTERFACE_DEFINED__
@@ -706,7 +530,6 @@ interface IPropertyStoreCache {
 CONST_VTBL IPropertyStoreCacheVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyStoreCache_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyStoreCache_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyStoreCache_Release(This) (This)->lpVtbl->Release(This)
@@ -719,44 +542,6 @@ CONST_VTBL IPropertyStoreCacheVtbl* lpVtbl;
 #define IPropertyStoreCache_GetValueAndState(This,key,ppropvar,pstate) (This)->lpVtbl->GetValueAndState(This,key,ppropvar,pstate)
 #define IPropertyStoreCache_SetState(This,key,state) (This)->lpVtbl->SetState(This,key,state)
 #define IPropertyStoreCache_SetValueAndState(This,key,ppropvar,state) (This)->lpVtbl->SetValueAndState(This,key,ppropvar,state)
-#else
-static inline HRESULT IPropertyStoreCache_QueryInterface(IPropertyStoreCache* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyStoreCache_AddRef(IPropertyStoreCache* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyStoreCache_Release(IPropertyStoreCache* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyStoreCache_GetCount(IPropertyStoreCache* This,DWORD *cProps) {
-return This->lpVtbl->GetCount(This,cProps);
-}
-static inline HRESULT IPropertyStoreCache_GetAt(IPropertyStoreCache* This,DWORD iProp,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetAt(This,iProp,pkey);
-}
-static inline HRESULT IPropertyStoreCache_GetValue(IPropertyStoreCache* This,REFPROPERTYKEY key,PROPVARIANT *pv) {
-return This->lpVtbl->GetValue(This,key,pv);
-}
-static inline HRESULT IPropertyStoreCache_SetValue(IPropertyStoreCache* This,REFPROPERTYKEY key,REFPROPVARIANT propvar) {
-return This->lpVtbl->SetValue(This,key,propvar);
-}
-static inline HRESULT IPropertyStoreCache_Commit(IPropertyStoreCache* This) {
-return This->lpVtbl->Commit(This);
-}
-static inline HRESULT IPropertyStoreCache_GetState(IPropertyStoreCache* This,REFPROPERTYKEY key,PSC_STATE *pstate) {
-return This->lpVtbl->GetState(This,key,pstate);
-}
-static inline HRESULT IPropertyStoreCache_GetValueAndState(IPropertyStoreCache* This,REFPROPERTYKEY key,PROPVARIANT *ppropvar,PSC_STATE *pstate) {
-return This->lpVtbl->GetValueAndState(This,key,ppropvar,pstate);
-}
-static inline HRESULT IPropertyStoreCache_SetState(IPropertyStoreCache* This,REFPROPERTYKEY key,PSC_STATE state) {
-return This->lpVtbl->SetState(This,key,state);
-}
-static inline HRESULT IPropertyStoreCache_SetValueAndState(IPropertyStoreCache* This,REFPROPERTYKEY key,const PROPVARIANT *ppropvar,PSC_STATE state) {
-return This->lpVtbl->SetValueAndState(This,key,ppropvar,state);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyEnumType_INTERFACE_DEFINED__
@@ -799,7 +584,6 @@ interface IPropertyEnumType {
 CONST_VTBL IPropertyEnumTypeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyEnumType_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyEnumType_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyEnumType_Release(This) (This)->lpVtbl->Release(This)
@@ -808,32 +592,6 @@ CONST_VTBL IPropertyEnumTypeVtbl* lpVtbl;
 #define IPropertyEnumType_GetRangeMinValue(This,ppropvarMin) (This)->lpVtbl->GetRangeMinValue(This,ppropvarMin)
 #define IPropertyEnumType_GetRangeSetValue(This,ppropvarSet) (This)->lpVtbl->GetRangeSetValue(This,ppropvarSet)
 #define IPropertyEnumType_GetDisplayText(This,ppszDisplay) (This)->lpVtbl->GetDisplayText(This,ppszDisplay)
-#else
-static inline HRESULT IPropertyEnumType_QueryInterface(IPropertyEnumType* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyEnumType_AddRef(IPropertyEnumType* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyEnumType_Release(IPropertyEnumType* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyEnumType_GetEnumType(IPropertyEnumType* This,PROPENUMTYPE *penumtype) {
-return This->lpVtbl->GetEnumType(This,penumtype);
-}
-static inline HRESULT IPropertyEnumType_GetValue(IPropertyEnumType* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetValue(This,ppropvar);
-}
-static inline HRESULT IPropertyEnumType_GetRangeMinValue(IPropertyEnumType* This,PROPVARIANT *ppropvarMin) {
-return This->lpVtbl->GetRangeMinValue(This,ppropvarMin);
-}
-static inline HRESULT IPropertyEnumType_GetRangeSetValue(IPropertyEnumType* This,PROPVARIANT *ppropvarSet) {
-return This->lpVtbl->GetRangeSetValue(This,ppropvarSet);
-}
-static inline HRESULT IPropertyEnumType_GetDisplayText(IPropertyEnumType* This,LPWSTR *ppszDisplay) {
-return This->lpVtbl->GetDisplayText(This,ppszDisplay);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyEnumType2_INTERFACE_DEFINED__
@@ -873,7 +631,6 @@ interface IPropertyEnumType2 {
 CONST_VTBL IPropertyEnumType2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyEnumType2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyEnumType2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyEnumType2_Release(This) (This)->lpVtbl->Release(This)
@@ -883,35 +640,6 @@ CONST_VTBL IPropertyEnumType2Vtbl* lpVtbl;
 #define IPropertyEnumType2_GetRangeSetValue(This,ppropvarSet) (This)->lpVtbl->GetRangeSetValue(This,ppropvarSet)
 #define IPropertyEnumType2_GetDisplayText(This,ppszDisplay) (This)->lpVtbl->GetDisplayText(This,ppszDisplay)
 #define IPropertyEnumType2_GetImageReference(This,ppszImageRes) (This)->lpVtbl->GetImageReference(This,ppszImageRes)
-#else
-static inline HRESULT IPropertyEnumType2_QueryInterface(IPropertyEnumType2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyEnumType2_AddRef(IPropertyEnumType2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyEnumType2_Release(IPropertyEnumType2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyEnumType2_GetEnumType(IPropertyEnumType2* This,PROPENUMTYPE *penumtype) {
-return This->lpVtbl->GetEnumType(This,penumtype);
-}
-static inline HRESULT IPropertyEnumType2_GetValue(IPropertyEnumType2* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetValue(This,ppropvar);
-}
-static inline HRESULT IPropertyEnumType2_GetRangeMinValue(IPropertyEnumType2* This,PROPVARIANT *ppropvarMin) {
-return This->lpVtbl->GetRangeMinValue(This,ppropvarMin);
-}
-static inline HRESULT IPropertyEnumType2_GetRangeSetValue(IPropertyEnumType2* This,PROPVARIANT *ppropvarSet) {
-return This->lpVtbl->GetRangeSetValue(This,ppropvarSet);
-}
-static inline HRESULT IPropertyEnumType2_GetDisplayText(IPropertyEnumType2* This,LPWSTR *ppszDisplay) {
-return This->lpVtbl->GetDisplayText(This,ppszDisplay);
-}
-static inline HRESULT IPropertyEnumType2_GetImageReference(IPropertyEnumType2* This,LPWSTR *ppszImageRes) {
-return This->lpVtbl->GetImageReference(This,ppszImageRes);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyEnumTypeList_INTERFACE_DEFINED__
@@ -950,7 +678,6 @@ interface IPropertyEnumTypeList {
 CONST_VTBL IPropertyEnumTypeListVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyEnumTypeList_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyEnumTypeList_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyEnumTypeList_Release(This) (This)->lpVtbl->Release(This)
@@ -958,29 +685,6 @@ CONST_VTBL IPropertyEnumTypeListVtbl* lpVtbl;
 #define IPropertyEnumTypeList_GetAt(This,itype,riid,ppv) (This)->lpVtbl->GetAt(This,itype,riid,ppv)
 #define IPropertyEnumTypeList_GetConditionAt(This,nIndex,riid,ppv) (This)->lpVtbl->GetConditionAt(This,nIndex,riid,ppv)
 #define IPropertyEnumTypeList_FindMatchingIndex(This,propvarCmp,pnIndex) (This)->lpVtbl->FindMatchingIndex(This,propvarCmp,pnIndex)
-#else
-static inline HRESULT IPropertyEnumTypeList_QueryInterface(IPropertyEnumTypeList* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyEnumTypeList_AddRef(IPropertyEnumTypeList* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyEnumTypeList_Release(IPropertyEnumTypeList* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyEnumTypeList_GetCount(IPropertyEnumTypeList* This,UINT *pctypes) {
-return This->lpVtbl->GetCount(This,pctypes);
-}
-static inline HRESULT IPropertyEnumTypeList_GetAt(IPropertyEnumTypeList* This,UINT itype,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAt(This,itype,riid,ppv);
-}
-static inline HRESULT IPropertyEnumTypeList_GetConditionAt(IPropertyEnumTypeList* This,UINT nIndex,REFIID riid,void **ppv) {
-return This->lpVtbl->GetConditionAt(This,nIndex,riid,ppv);
-}
-static inline HRESULT IPropertyEnumTypeList_FindMatchingIndex(IPropertyEnumTypeList* This,REFPROPVARIANT propvarCmp,UINT *pnIndex) {
-return This->lpVtbl->FindMatchingIndex(This,propvarCmp,pnIndex);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyDescription_INTERFACE_DEFINED__
@@ -1180,7 +884,6 @@ interface IPropertyDescription {
 CONST_VTBL IPropertyDescriptionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescription_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescription_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescription_Release(This) (This)->lpVtbl->Release(This)
@@ -1205,80 +908,6 @@ CONST_VTBL IPropertyDescriptionVtbl* lpVtbl;
 #define IPropertyDescription_CoerceToCanonicalValue(This,ppropvar) (This)->lpVtbl->CoerceToCanonicalValue(This,ppropvar)
 #define IPropertyDescription_FormatForDisplay(This,propvar,pdfFlags,ppszDisplay) (This)->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay)
 #define IPropertyDescription_IsValueCanonical(This,propvar) (This)->lpVtbl->IsValueCanonical(This,propvar)
-#else
-static inline HRESULT IPropertyDescription_QueryInterface(IPropertyDescription* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescription_AddRef(IPropertyDescription* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescription_Release(IPropertyDescription* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescription_GetPropertyKey(IPropertyDescription* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyDescription_GetCanonicalName(IPropertyDescription* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetCanonicalName(This,ppszName);
-}
-static inline HRESULT IPropertyDescription_GetPropertyType(IPropertyDescription* This,VARTYPE *pvartype) {
-return This->lpVtbl->GetPropertyType(This,pvartype);
-}
-static inline HRESULT IPropertyDescription_GetDisplayName(IPropertyDescription* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetDisplayName(This,ppszName);
-}
-static inline HRESULT IPropertyDescription_GetEditInvitation(IPropertyDescription* This,LPWSTR *ppszInvite) {
-return This->lpVtbl->GetEditInvitation(This,ppszInvite);
-}
-static inline HRESULT IPropertyDescription_GetTypeFlags(IPropertyDescription* This,PROPDESC_TYPE_FLAGS mask,PROPDESC_TYPE_FLAGS *ppdtFlags) {
-return This->lpVtbl->GetTypeFlags(This,mask,ppdtFlags);
-}
-static inline HRESULT IPropertyDescription_GetViewFlags(IPropertyDescription* This,PROPDESC_VIEW_FLAGS *ppdvFlags) {
-return This->lpVtbl->GetViewFlags(This,ppdvFlags);
-}
-static inline HRESULT IPropertyDescription_GetDefaultColumnWidth(IPropertyDescription* This,UINT *pcxChars) {
-return This->lpVtbl->GetDefaultColumnWidth(This,pcxChars);
-}
-static inline HRESULT IPropertyDescription_GetDisplayType(IPropertyDescription* This,PROPDESC_DISPLAYTYPE *pdisplaytype) {
-return This->lpVtbl->GetDisplayType(This,pdisplaytype);
-}
-static inline HRESULT IPropertyDescription_GetColumnState(IPropertyDescription* This,SHCOLSTATEF *pcsFlags) {
-return This->lpVtbl->GetColumnState(This,pcsFlags);
-}
-static inline HRESULT IPropertyDescription_GetGroupingRange(IPropertyDescription* This,PROPDESC_GROUPING_RANGE *pgr) {
-return This->lpVtbl->GetGroupingRange(This,pgr);
-}
-static inline HRESULT IPropertyDescription_GetRelativeDescriptionType(IPropertyDescription* This,PROPDESC_RELATIVEDESCRIPTION_TYPE *prdt) {
-return This->lpVtbl->GetRelativeDescriptionType(This,prdt);
-}
-static inline HRESULT IPropertyDescription_GetRelativeDescription(IPropertyDescription* This,REFPROPVARIANT propvar1,REFPROPVARIANT propvar2,LPWSTR *ppszDesc1,LPWSTR *ppszDesc2) {
-return This->lpVtbl->GetRelativeDescription(This,propvar1,propvar2,ppszDesc1,ppszDesc2);
-}
-static inline HRESULT IPropertyDescription_GetSortDescription(IPropertyDescription* This,PROPDESC_SORTDESCRIPTION *psd) {
-return This->lpVtbl->GetSortDescription(This,psd);
-}
-static inline HRESULT IPropertyDescription_GetSortDescriptionLabel(IPropertyDescription* This,WINBOOL fDescending,LPWSTR *ppszDescription) {
-return This->lpVtbl->GetSortDescriptionLabel(This,fDescending,ppszDescription);
-}
-static inline HRESULT IPropertyDescription_GetAggregationType(IPropertyDescription* This,PROPDESC_AGGREGATION_TYPE *paggtype) {
-return This->lpVtbl->GetAggregationType(This,paggtype);
-}
-static inline HRESULT IPropertyDescription_GetConditionType(IPropertyDescription* This,PROPDESC_CONDITION_TYPE *pcontype,CONDITION_OPERATION *popDefault) {
-return This->lpVtbl->GetConditionType(This,pcontype,popDefault);
-}
-static inline HRESULT IPropertyDescription_GetEnumTypeList(IPropertyDescription* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetEnumTypeList(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescription_CoerceToCanonicalValue(IPropertyDescription* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->CoerceToCanonicalValue(This,ppropvar);
-}
-static inline HRESULT IPropertyDescription_FormatForDisplay(IPropertyDescription* This,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdfFlags,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay);
-}
-static inline HRESULT IPropertyDescription_IsValueCanonical(IPropertyDescription* This,REFPROPVARIANT propvar) {
-return This->lpVtbl->IsValueCanonical(This,propvar);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IPropertyDescription_RemoteCoerceToCanonicalValue_Proxy(
 IPropertyDescription* This,
@@ -1392,7 +1021,6 @@ interface IPropertyDescription2 {
 CONST_VTBL IPropertyDescription2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescription2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescription2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescription2_Release(This) (This)->lpVtbl->Release(This)
@@ -1418,83 +1046,6 @@ CONST_VTBL IPropertyDescription2Vtbl* lpVtbl;
 #define IPropertyDescription2_FormatForDisplay(This,propvar,pdfFlags,ppszDisplay) (This)->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay)
 #define IPropertyDescription2_IsValueCanonical(This,propvar) (This)->lpVtbl->IsValueCanonical(This,propvar)
 #define IPropertyDescription2_GetImageReferenceForValue(This,propvar,ppszImageRes) (This)->lpVtbl->GetImageReferenceForValue(This,propvar,ppszImageRes)
-#else
-static inline HRESULT IPropertyDescription2_QueryInterface(IPropertyDescription2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescription2_AddRef(IPropertyDescription2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescription2_Release(IPropertyDescription2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescription2_GetPropertyKey(IPropertyDescription2* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyDescription2_GetCanonicalName(IPropertyDescription2* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetCanonicalName(This,ppszName);
-}
-static inline HRESULT IPropertyDescription2_GetPropertyType(IPropertyDescription2* This,VARTYPE *pvartype) {
-return This->lpVtbl->GetPropertyType(This,pvartype);
-}
-static inline HRESULT IPropertyDescription2_GetDisplayName(IPropertyDescription2* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetDisplayName(This,ppszName);
-}
-static inline HRESULT IPropertyDescription2_GetEditInvitation(IPropertyDescription2* This,LPWSTR *ppszInvite) {
-return This->lpVtbl->GetEditInvitation(This,ppszInvite);
-}
-static inline HRESULT IPropertyDescription2_GetTypeFlags(IPropertyDescription2* This,PROPDESC_TYPE_FLAGS mask,PROPDESC_TYPE_FLAGS *ppdtFlags) {
-return This->lpVtbl->GetTypeFlags(This,mask,ppdtFlags);
-}
-static inline HRESULT IPropertyDescription2_GetViewFlags(IPropertyDescription2* This,PROPDESC_VIEW_FLAGS *ppdvFlags) {
-return This->lpVtbl->GetViewFlags(This,ppdvFlags);
-}
-static inline HRESULT IPropertyDescription2_GetDefaultColumnWidth(IPropertyDescription2* This,UINT *pcxChars) {
-return This->lpVtbl->GetDefaultColumnWidth(This,pcxChars);
-}
-static inline HRESULT IPropertyDescription2_GetDisplayType(IPropertyDescription2* This,PROPDESC_DISPLAYTYPE *pdisplaytype) {
-return This->lpVtbl->GetDisplayType(This,pdisplaytype);
-}
-static inline HRESULT IPropertyDescription2_GetColumnState(IPropertyDescription2* This,SHCOLSTATEF *pcsFlags) {
-return This->lpVtbl->GetColumnState(This,pcsFlags);
-}
-static inline HRESULT IPropertyDescription2_GetGroupingRange(IPropertyDescription2* This,PROPDESC_GROUPING_RANGE *pgr) {
-return This->lpVtbl->GetGroupingRange(This,pgr);
-}
-static inline HRESULT IPropertyDescription2_GetRelativeDescriptionType(IPropertyDescription2* This,PROPDESC_RELATIVEDESCRIPTION_TYPE *prdt) {
-return This->lpVtbl->GetRelativeDescriptionType(This,prdt);
-}
-static inline HRESULT IPropertyDescription2_GetRelativeDescription(IPropertyDescription2* This,REFPROPVARIANT propvar1,REFPROPVARIANT propvar2,LPWSTR *ppszDesc1,LPWSTR *ppszDesc2) {
-return This->lpVtbl->GetRelativeDescription(This,propvar1,propvar2,ppszDesc1,ppszDesc2);
-}
-static inline HRESULT IPropertyDescription2_GetSortDescription(IPropertyDescription2* This,PROPDESC_SORTDESCRIPTION *psd) {
-return This->lpVtbl->GetSortDescription(This,psd);
-}
-static inline HRESULT IPropertyDescription2_GetSortDescriptionLabel(IPropertyDescription2* This,WINBOOL fDescending,LPWSTR *ppszDescription) {
-return This->lpVtbl->GetSortDescriptionLabel(This,fDescending,ppszDescription);
-}
-static inline HRESULT IPropertyDescription2_GetAggregationType(IPropertyDescription2* This,PROPDESC_AGGREGATION_TYPE *paggtype) {
-return This->lpVtbl->GetAggregationType(This,paggtype);
-}
-static inline HRESULT IPropertyDescription2_GetConditionType(IPropertyDescription2* This,PROPDESC_CONDITION_TYPE *pcontype,CONDITION_OPERATION *popDefault) {
-return This->lpVtbl->GetConditionType(This,pcontype,popDefault);
-}
-static inline HRESULT IPropertyDescription2_GetEnumTypeList(IPropertyDescription2* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetEnumTypeList(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescription2_CoerceToCanonicalValue(IPropertyDescription2* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->CoerceToCanonicalValue(This,ppropvar);
-}
-static inline HRESULT IPropertyDescription2_FormatForDisplay(IPropertyDescription2* This,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdfFlags,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay);
-}
-static inline HRESULT IPropertyDescription2_IsValueCanonical(IPropertyDescription2* This,REFPROPVARIANT propvar) {
-return This->lpVtbl->IsValueCanonical(This,propvar);
-}
-static inline HRESULT IPropertyDescription2_GetImageReferenceForValue(IPropertyDescription2* This,REFPROPVARIANT propvar,LPWSTR *ppszImageRes) {
-return This->lpVtbl->GetImageReferenceForValue(This,propvar,ppszImageRes);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyDescriptionAliasInfo_INTERFACE_DEFINED__
@@ -1596,7 +1147,6 @@ interface IPropertyDescriptionAliasInfo {
 CONST_VTBL IPropertyDescriptionAliasInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescriptionAliasInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescriptionAliasInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescriptionAliasInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -1623,86 +1173,6 @@ CONST_VTBL IPropertyDescriptionAliasInfoVtbl* lpVtbl;
 #define IPropertyDescriptionAliasInfo_IsValueCanonical(This,propvar) (This)->lpVtbl->IsValueCanonical(This,propvar)
 #define IPropertyDescriptionAliasInfo_GetSortByAlias(This,riid,ppv) (This)->lpVtbl->GetSortByAlias(This,riid,ppv)
 #define IPropertyDescriptionAliasInfo_GetAdditionalSortByAliases(This,riid,ppv) (This)->lpVtbl->GetAdditionalSortByAliases(This,riid,ppv)
-#else
-static inline HRESULT IPropertyDescriptionAliasInfo_QueryInterface(IPropertyDescriptionAliasInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescriptionAliasInfo_AddRef(IPropertyDescriptionAliasInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescriptionAliasInfo_Release(IPropertyDescriptionAliasInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetPropertyKey(IPropertyDescriptionAliasInfo* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetCanonicalName(IPropertyDescriptionAliasInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetCanonicalName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetPropertyType(IPropertyDescriptionAliasInfo* This,VARTYPE *pvartype) {
-return This->lpVtbl->GetPropertyType(This,pvartype);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetDisplayName(IPropertyDescriptionAliasInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetDisplayName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetEditInvitation(IPropertyDescriptionAliasInfo* This,LPWSTR *ppszInvite) {
-return This->lpVtbl->GetEditInvitation(This,ppszInvite);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetTypeFlags(IPropertyDescriptionAliasInfo* This,PROPDESC_TYPE_FLAGS mask,PROPDESC_TYPE_FLAGS *ppdtFlags) {
-return This->lpVtbl->GetTypeFlags(This,mask,ppdtFlags);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetViewFlags(IPropertyDescriptionAliasInfo* This,PROPDESC_VIEW_FLAGS *ppdvFlags) {
-return This->lpVtbl->GetViewFlags(This,ppdvFlags);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetDefaultColumnWidth(IPropertyDescriptionAliasInfo* This,UINT *pcxChars) {
-return This->lpVtbl->GetDefaultColumnWidth(This,pcxChars);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetDisplayType(IPropertyDescriptionAliasInfo* This,PROPDESC_DISPLAYTYPE *pdisplaytype) {
-return This->lpVtbl->GetDisplayType(This,pdisplaytype);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetColumnState(IPropertyDescriptionAliasInfo* This,SHCOLSTATEF *pcsFlags) {
-return This->lpVtbl->GetColumnState(This,pcsFlags);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetGroupingRange(IPropertyDescriptionAliasInfo* This,PROPDESC_GROUPING_RANGE *pgr) {
-return This->lpVtbl->GetGroupingRange(This,pgr);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetRelativeDescriptionType(IPropertyDescriptionAliasInfo* This,PROPDESC_RELATIVEDESCRIPTION_TYPE *prdt) {
-return This->lpVtbl->GetRelativeDescriptionType(This,prdt);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetRelativeDescription(IPropertyDescriptionAliasInfo* This,REFPROPVARIANT propvar1,REFPROPVARIANT propvar2,LPWSTR *ppszDesc1,LPWSTR *ppszDesc2) {
-return This->lpVtbl->GetRelativeDescription(This,propvar1,propvar2,ppszDesc1,ppszDesc2);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetSortDescription(IPropertyDescriptionAliasInfo* This,PROPDESC_SORTDESCRIPTION *psd) {
-return This->lpVtbl->GetSortDescription(This,psd);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetSortDescriptionLabel(IPropertyDescriptionAliasInfo* This,WINBOOL fDescending,LPWSTR *ppszDescription) {
-return This->lpVtbl->GetSortDescriptionLabel(This,fDescending,ppszDescription);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetAggregationType(IPropertyDescriptionAliasInfo* This,PROPDESC_AGGREGATION_TYPE *paggtype) {
-return This->lpVtbl->GetAggregationType(This,paggtype);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetConditionType(IPropertyDescriptionAliasInfo* This,PROPDESC_CONDITION_TYPE *pcontype,CONDITION_OPERATION *popDefault) {
-return This->lpVtbl->GetConditionType(This,pcontype,popDefault);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetEnumTypeList(IPropertyDescriptionAliasInfo* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetEnumTypeList(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_CoerceToCanonicalValue(IPropertyDescriptionAliasInfo* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->CoerceToCanonicalValue(This,ppropvar);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_FormatForDisplay(IPropertyDescriptionAliasInfo* This,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdfFlags,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_IsValueCanonical(IPropertyDescriptionAliasInfo* This,REFPROPVARIANT propvar) {
-return This->lpVtbl->IsValueCanonical(This,propvar);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetSortByAlias(IPropertyDescriptionAliasInfo* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetSortByAlias(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescriptionAliasInfo_GetAdditionalSortByAliases(IPropertyDescriptionAliasInfo* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAdditionalSortByAliases(This,riid,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyDescriptionSearchInfo_INTERFACE_DEFINED__
@@ -1825,7 +1295,6 @@ interface IPropertyDescriptionSearchInfo {
 CONST_VTBL IPropertyDescriptionSearchInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescriptionSearchInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescriptionSearchInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescriptionSearchInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -1854,92 +1323,6 @@ CONST_VTBL IPropertyDescriptionSearchInfoVtbl* lpVtbl;
 #define IPropertyDescriptionSearchInfo_GetColumnIndexType(This,ppdciType) (This)->lpVtbl->GetColumnIndexType(This,ppdciType)
 #define IPropertyDescriptionSearchInfo_GetProjectionString(This,ppszProjection) (This)->lpVtbl->GetProjectionString(This,ppszProjection)
 #define IPropertyDescriptionSearchInfo_GetMaxSize(This,pcbMaxSize) (This)->lpVtbl->GetMaxSize(This,pcbMaxSize)
-#else
-static inline HRESULT IPropertyDescriptionSearchInfo_QueryInterface(IPropertyDescriptionSearchInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescriptionSearchInfo_AddRef(IPropertyDescriptionSearchInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescriptionSearchInfo_Release(IPropertyDescriptionSearchInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetPropertyKey(IPropertyDescriptionSearchInfo* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetCanonicalName(IPropertyDescriptionSearchInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetCanonicalName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetPropertyType(IPropertyDescriptionSearchInfo* This,VARTYPE *pvartype) {
-return This->lpVtbl->GetPropertyType(This,pvartype);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetDisplayName(IPropertyDescriptionSearchInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetDisplayName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetEditInvitation(IPropertyDescriptionSearchInfo* This,LPWSTR *ppszInvite) {
-return This->lpVtbl->GetEditInvitation(This,ppszInvite);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetTypeFlags(IPropertyDescriptionSearchInfo* This,PROPDESC_TYPE_FLAGS mask,PROPDESC_TYPE_FLAGS *ppdtFlags) {
-return This->lpVtbl->GetTypeFlags(This,mask,ppdtFlags);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetViewFlags(IPropertyDescriptionSearchInfo* This,PROPDESC_VIEW_FLAGS *ppdvFlags) {
-return This->lpVtbl->GetViewFlags(This,ppdvFlags);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetDefaultColumnWidth(IPropertyDescriptionSearchInfo* This,UINT *pcxChars) {
-return This->lpVtbl->GetDefaultColumnWidth(This,pcxChars);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetDisplayType(IPropertyDescriptionSearchInfo* This,PROPDESC_DISPLAYTYPE *pdisplaytype) {
-return This->lpVtbl->GetDisplayType(This,pdisplaytype);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetColumnState(IPropertyDescriptionSearchInfo* This,SHCOLSTATEF *pcsFlags) {
-return This->lpVtbl->GetColumnState(This,pcsFlags);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetGroupingRange(IPropertyDescriptionSearchInfo* This,PROPDESC_GROUPING_RANGE *pgr) {
-return This->lpVtbl->GetGroupingRange(This,pgr);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetRelativeDescriptionType(IPropertyDescriptionSearchInfo* This,PROPDESC_RELATIVEDESCRIPTION_TYPE *prdt) {
-return This->lpVtbl->GetRelativeDescriptionType(This,prdt);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetRelativeDescription(IPropertyDescriptionSearchInfo* This,REFPROPVARIANT propvar1,REFPROPVARIANT propvar2,LPWSTR *ppszDesc1,LPWSTR *ppszDesc2) {
-return This->lpVtbl->GetRelativeDescription(This,propvar1,propvar2,ppszDesc1,ppszDesc2);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetSortDescription(IPropertyDescriptionSearchInfo* This,PROPDESC_SORTDESCRIPTION *psd) {
-return This->lpVtbl->GetSortDescription(This,psd);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetSortDescriptionLabel(IPropertyDescriptionSearchInfo* This,WINBOOL fDescending,LPWSTR *ppszDescription) {
-return This->lpVtbl->GetSortDescriptionLabel(This,fDescending,ppszDescription);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetAggregationType(IPropertyDescriptionSearchInfo* This,PROPDESC_AGGREGATION_TYPE *paggtype) {
-return This->lpVtbl->GetAggregationType(This,paggtype);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetConditionType(IPropertyDescriptionSearchInfo* This,PROPDESC_CONDITION_TYPE *pcontype,CONDITION_OPERATION *popDefault) {
-return This->lpVtbl->GetConditionType(This,pcontype,popDefault);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetEnumTypeList(IPropertyDescriptionSearchInfo* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetEnumTypeList(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_CoerceToCanonicalValue(IPropertyDescriptionSearchInfo* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->CoerceToCanonicalValue(This,ppropvar);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_FormatForDisplay(IPropertyDescriptionSearchInfo* This,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdfFlags,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_IsValueCanonical(IPropertyDescriptionSearchInfo* This,REFPROPVARIANT propvar) {
-return This->lpVtbl->IsValueCanonical(This,propvar);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetSearchInfoFlags(IPropertyDescriptionSearchInfo* This,PROPDESC_SEARCHINFO_FLAGS *ppdsiFlags) {
-return This->lpVtbl->GetSearchInfoFlags(This,ppdsiFlags);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetColumnIndexType(IPropertyDescriptionSearchInfo* This,PROPDESC_COLUMNINDEX_TYPE *ppdciType) {
-return This->lpVtbl->GetColumnIndexType(This,ppdciType);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetProjectionString(IPropertyDescriptionSearchInfo* This,LPWSTR *ppszProjection) {
-return This->lpVtbl->GetProjectionString(This,ppszProjection);
-}
-static inline HRESULT IPropertyDescriptionSearchInfo_GetMaxSize(IPropertyDescriptionSearchInfo* This,UINT *pcbMaxSize) {
-return This->lpVtbl->GetMaxSize(This,pcbMaxSize);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyDescriptionRelatedPropertyInfo_INTERFACE_DEFINED__
@@ -2038,7 +1421,6 @@ interface IPropertyDescriptionRelatedPropertyInfo {
 CONST_VTBL IPropertyDescriptionRelatedPropertyInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescriptionRelatedPropertyInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescriptionRelatedPropertyInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescriptionRelatedPropertyInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -2064,83 +1446,6 @@ CONST_VTBL IPropertyDescriptionRelatedPropertyInfoVtbl* lpVtbl;
 #define IPropertyDescriptionRelatedPropertyInfo_FormatForDisplay(This,propvar,pdfFlags,ppszDisplay) (This)->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay)
 #define IPropertyDescriptionRelatedPropertyInfo_IsValueCanonical(This,propvar) (This)->lpVtbl->IsValueCanonical(This,propvar)
 #define IPropertyDescriptionRelatedPropertyInfo_GetRelatedProperty(This,pszRelationshipName,riid,ppv) (This)->lpVtbl->GetRelatedProperty(This,pszRelationshipName,riid,ppv)
-#else
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_QueryInterface(IPropertyDescriptionRelatedPropertyInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescriptionRelatedPropertyInfo_AddRef(IPropertyDescriptionRelatedPropertyInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescriptionRelatedPropertyInfo_Release(IPropertyDescriptionRelatedPropertyInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetPropertyKey(IPropertyDescriptionRelatedPropertyInfo* This,PROPERTYKEY *pkey) {
-return This->lpVtbl->GetPropertyKey(This,pkey);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetCanonicalName(IPropertyDescriptionRelatedPropertyInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetCanonicalName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetPropertyType(IPropertyDescriptionRelatedPropertyInfo* This,VARTYPE *pvartype) {
-return This->lpVtbl->GetPropertyType(This,pvartype);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetDisplayName(IPropertyDescriptionRelatedPropertyInfo* This,LPWSTR *ppszName) {
-return This->lpVtbl->GetDisplayName(This,ppszName);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetEditInvitation(IPropertyDescriptionRelatedPropertyInfo* This,LPWSTR *ppszInvite) {
-return This->lpVtbl->GetEditInvitation(This,ppszInvite);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetTypeFlags(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_TYPE_FLAGS mask,PROPDESC_TYPE_FLAGS *ppdtFlags) {
-return This->lpVtbl->GetTypeFlags(This,mask,ppdtFlags);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetViewFlags(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_VIEW_FLAGS *ppdvFlags) {
-return This->lpVtbl->GetViewFlags(This,ppdvFlags);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetDefaultColumnWidth(IPropertyDescriptionRelatedPropertyInfo* This,UINT *pcxChars) {
-return This->lpVtbl->GetDefaultColumnWidth(This,pcxChars);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetDisplayType(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_DISPLAYTYPE *pdisplaytype) {
-return This->lpVtbl->GetDisplayType(This,pdisplaytype);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetColumnState(IPropertyDescriptionRelatedPropertyInfo* This,SHCOLSTATEF *pcsFlags) {
-return This->lpVtbl->GetColumnState(This,pcsFlags);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetGroupingRange(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_GROUPING_RANGE *pgr) {
-return This->lpVtbl->GetGroupingRange(This,pgr);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetRelativeDescriptionType(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_RELATIVEDESCRIPTION_TYPE *prdt) {
-return This->lpVtbl->GetRelativeDescriptionType(This,prdt);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetRelativeDescription(IPropertyDescriptionRelatedPropertyInfo* This,REFPROPVARIANT propvar1,REFPROPVARIANT propvar2,LPWSTR *ppszDesc1,LPWSTR *ppszDesc2) {
-return This->lpVtbl->GetRelativeDescription(This,propvar1,propvar2,ppszDesc1,ppszDesc2);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetSortDescription(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_SORTDESCRIPTION *psd) {
-return This->lpVtbl->GetSortDescription(This,psd);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetSortDescriptionLabel(IPropertyDescriptionRelatedPropertyInfo* This,WINBOOL fDescending,LPWSTR *ppszDescription) {
-return This->lpVtbl->GetSortDescriptionLabel(This,fDescending,ppszDescription);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetAggregationType(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_AGGREGATION_TYPE *paggtype) {
-return This->lpVtbl->GetAggregationType(This,paggtype);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetConditionType(IPropertyDescriptionRelatedPropertyInfo* This,PROPDESC_CONDITION_TYPE *pcontype,CONDITION_OPERATION *popDefault) {
-return This->lpVtbl->GetConditionType(This,pcontype,popDefault);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetEnumTypeList(IPropertyDescriptionRelatedPropertyInfo* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetEnumTypeList(This,riid,ppv);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_CoerceToCanonicalValue(IPropertyDescriptionRelatedPropertyInfo* This,PROPVARIANT *ppropvar) {
-return This->lpVtbl->CoerceToCanonicalValue(This,ppropvar);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_FormatForDisplay(IPropertyDescriptionRelatedPropertyInfo* This,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdfFlags,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplay(This,propvar,pdfFlags,ppszDisplay);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_IsValueCanonical(IPropertyDescriptionRelatedPropertyInfo* This,REFPROPVARIANT propvar) {
-return This->lpVtbl->IsValueCanonical(This,propvar);
-}
-static inline HRESULT IPropertyDescriptionRelatedPropertyInfo_GetRelatedProperty(IPropertyDescriptionRelatedPropertyInfo* This,LPCWSTR pszRelationshipName,REFIID riid,void **ppv) {
-return This->lpVtbl->GetRelatedProperty(This,pszRelationshipName,riid,ppv);
-}
-#endif
 #endif
 #endif
 typedef enum PROPDESC_ENUMFILTER {
@@ -2212,7 +1517,6 @@ interface IPropertySystem {
 CONST_VTBL IPropertySystemVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertySystem_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertySystem_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertySystem_Release(This) (This)->lpVtbl->Release(This)
@@ -2225,44 +1529,6 @@ CONST_VTBL IPropertySystemVtbl* lpVtbl;
 #define IPropertySystem_RegisterPropertySchema(This,pszPath) (This)->lpVtbl->RegisterPropertySchema(This,pszPath)
 #define IPropertySystem_UnregisterPropertySchema(This,pszPath) (This)->lpVtbl->UnregisterPropertySchema(This,pszPath)
 #define IPropertySystem_RefreshPropertySchema(This) (This)->lpVtbl->RefreshPropertySchema(This)
-#else
-static inline HRESULT IPropertySystem_QueryInterface(IPropertySystem* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertySystem_AddRef(IPropertySystem* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertySystem_Release(IPropertySystem* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertySystem_GetPropertyDescription(IPropertySystem* This,REFPROPERTYKEY propkey,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyDescription(This,propkey,riid,ppv);
-}
-static inline HRESULT IPropertySystem_GetPropertyDescriptionByName(IPropertySystem* This,LPCWSTR pszCanonicalName,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyDescriptionByName(This,pszCanonicalName,riid,ppv);
-}
-static inline HRESULT IPropertySystem_GetPropertyDescriptionListFromString(IPropertySystem* This,LPCWSTR pszPropList,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyDescriptionListFromString(This,pszPropList,riid,ppv);
-}
-static inline HRESULT IPropertySystem_EnumeratePropertyDescriptions(IPropertySystem* This,PROPDESC_ENUMFILTER filterOn,REFIID riid,void **ppv) {
-return This->lpVtbl->EnumeratePropertyDescriptions(This,filterOn,riid,ppv);
-}
-static inline HRESULT IPropertySystem_FormatForDisplay(IPropertySystem* This,REFPROPERTYKEY key,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdff,LPWSTR pszText,DWORD cchText) {
-return This->lpVtbl->FormatForDisplay(This,key,propvar,pdff,pszText,cchText);
-}
-static inline HRESULT IPropertySystem_FormatForDisplayAlloc(IPropertySystem* This,REFPROPERTYKEY key,REFPROPVARIANT propvar,PROPDESC_FORMAT_FLAGS pdff,LPWSTR *ppszDisplay) {
-return This->lpVtbl->FormatForDisplayAlloc(This,key,propvar,pdff,ppszDisplay);
-}
-static inline HRESULT IPropertySystem_RegisterPropertySchema(IPropertySystem* This,LPCWSTR pszPath) {
-return This->lpVtbl->RegisterPropertySchema(This,pszPath);
-}
-static inline HRESULT IPropertySystem_UnregisterPropertySchema(IPropertySystem* This,LPCWSTR pszPath) {
-return This->lpVtbl->UnregisterPropertySchema(This,pszPath);
-}
-static inline HRESULT IPropertySystem_RefreshPropertySchema(IPropertySystem* This) {
-return This->lpVtbl->RefreshPropertySchema(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyDescriptionList_INTERFACE_DEFINED__
@@ -2292,29 +1558,11 @@ interface IPropertyDescriptionList {
 CONST_VTBL IPropertyDescriptionListVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyDescriptionList_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyDescriptionList_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyDescriptionList_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertyDescriptionList_GetCount(This,pcElem) (This)->lpVtbl->GetCount(This,pcElem)
 #define IPropertyDescriptionList_GetAt(This,iElem,riid,ppv) (This)->lpVtbl->GetAt(This,iElem,riid,ppv)
-#else
-static inline HRESULT IPropertyDescriptionList_QueryInterface(IPropertyDescriptionList* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyDescriptionList_AddRef(IPropertyDescriptionList* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyDescriptionList_Release(IPropertyDescriptionList* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyDescriptionList_GetCount(IPropertyDescriptionList* This,UINT *pcElem) {
-return This->lpVtbl->GetCount(This,pcElem);
-}
-static inline HRESULT IPropertyDescriptionList_GetAt(IPropertyDescriptionList* This,UINT iElem,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAt(This,iElem,riid,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertyStoreFactory_INTERFACE_DEFINED__
@@ -2349,29 +1597,11 @@ interface IPropertyStoreFactory {
 CONST_VTBL IPropertyStoreFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertyStoreFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertyStoreFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertyStoreFactory_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertyStoreFactory_GetPropertyStore(This,flags,pUnkFactory,riid,ppv) (This)->lpVtbl->GetPropertyStore(This,flags,pUnkFactory,riid,ppv)
 #define IPropertyStoreFactory_GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv) (This)->lpVtbl->GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv)
-#else
-static inline HRESULT IPropertyStoreFactory_QueryInterface(IPropertyStoreFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertyStoreFactory_AddRef(IPropertyStoreFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertyStoreFactory_Release(IPropertyStoreFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertyStoreFactory_GetPropertyStore(IPropertyStoreFactory* This,GETPROPERTYSTOREFLAGS flags,IUnknown *pUnkFactory,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyStore(This,flags,pUnkFactory,riid,ppv);
-}
-static inline HRESULT IPropertyStoreFactory_GetPropertyStoreForKeys(IPropertyStoreFactory* This,const PROPERTYKEY *rgKeys,UINT cKeys,GETPROPERTYSTOREFLAGS flags,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __IDelayedPropertyStoreFactory_INTERFACE_DEFINED__
@@ -2412,33 +1642,12 @@ interface IDelayedPropertyStoreFactory {
 CONST_VTBL IDelayedPropertyStoreFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IDelayedPropertyStoreFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IDelayedPropertyStoreFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IDelayedPropertyStoreFactory_Release(This) (This)->lpVtbl->Release(This)
 #define IDelayedPropertyStoreFactory_GetPropertyStore(This,flags,pUnkFactory,riid,ppv) (This)->lpVtbl->GetPropertyStore(This,flags,pUnkFactory,riid,ppv)
 #define IDelayedPropertyStoreFactory_GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv) (This)->lpVtbl->GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv)
 #define IDelayedPropertyStoreFactory_GetDelayedPropertyStore(This,flags,dwStoreId,riid,ppv) (This)->lpVtbl->GetDelayedPropertyStore(This,flags,dwStoreId,riid,ppv)
-#else
-static inline HRESULT IDelayedPropertyStoreFactory_QueryInterface(IDelayedPropertyStoreFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IDelayedPropertyStoreFactory_AddRef(IDelayedPropertyStoreFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IDelayedPropertyStoreFactory_Release(IDelayedPropertyStoreFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IDelayedPropertyStoreFactory_GetPropertyStore(IDelayedPropertyStoreFactory* This,GETPROPERTYSTOREFLAGS flags,IUnknown *pUnkFactory,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyStore(This,flags,pUnkFactory,riid,ppv);
-}
-static inline HRESULT IDelayedPropertyStoreFactory_GetPropertyStoreForKeys(IDelayedPropertyStoreFactory* This,const PROPERTYKEY *rgKeys,UINT cKeys,GETPROPERTYSTOREFLAGS flags,REFIID riid,void **ppv) {
-return This->lpVtbl->GetPropertyStoreForKeys(This,rgKeys,cKeys,flags,riid,ppv);
-}
-static inline HRESULT IDelayedPropertyStoreFactory_GetDelayedPropertyStore(IDelayedPropertyStoreFactory* This,GETPROPERTYSTOREFLAGS flags,DWORD dwStoreId,REFIID riid,void **ppv) {
-return This->lpVtbl->GetDelayedPropertyStore(This,flags,dwStoreId,riid,ppv);
-}
-#endif
 #endif
 #endif
 enum _PERSIST_SPROPSTORE_FLAGS {
@@ -2480,33 +1689,12 @@ interface IPersistSerializedPropStorage {
 CONST_VTBL IPersistSerializedPropStorageVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPersistSerializedPropStorage_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPersistSerializedPropStorage_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPersistSerializedPropStorage_Release(This) (This)->lpVtbl->Release(This)
 #define IPersistSerializedPropStorage_SetFlags(This,flags) (This)->lpVtbl->SetFlags(This,flags)
 #define IPersistSerializedPropStorage_SetPropertyStorage(This,psps,cb) (This)->lpVtbl->SetPropertyStorage(This,psps,cb)
 #define IPersistSerializedPropStorage_GetPropertyStorage(This,ppsps,pcb) (This)->lpVtbl->GetPropertyStorage(This,ppsps,pcb)
-#else
-static inline HRESULT IPersistSerializedPropStorage_QueryInterface(IPersistSerializedPropStorage* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPersistSerializedPropStorage_AddRef(IPersistSerializedPropStorage* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPersistSerializedPropStorage_Release(IPersistSerializedPropStorage* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPersistSerializedPropStorage_SetFlags(IPersistSerializedPropStorage* This,PERSIST_SPROPSTORE_FLAGS flags) {
-return This->lpVtbl->SetFlags(This,flags);
-}
-static inline HRESULT IPersistSerializedPropStorage_SetPropertyStorage(IPersistSerializedPropStorage* This,PCUSERIALIZEDPROPSTORAGE psps,DWORD cb) {
-return This->lpVtbl->SetPropertyStorage(This,psps,cb);
-}
-static inline HRESULT IPersistSerializedPropStorage_GetPropertyStorage(IPersistSerializedPropStorage* This,SERIALIZEDPROPSTORAGE **ppsps,DWORD *pcb) {
-return This->lpVtbl->GetPropertyStorage(This,ppsps,pcb);
-}
-#endif
 #endif
 #endif
 #ifndef __IPersistSerializedPropStorage2_INTERFACE_DEFINED__
@@ -2547,7 +1735,6 @@ interface IPersistSerializedPropStorage2 {
 CONST_VTBL IPersistSerializedPropStorage2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPersistSerializedPropStorage2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPersistSerializedPropStorage2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPersistSerializedPropStorage2_Release(This) (This)->lpVtbl->Release(This)
@@ -2556,32 +1743,6 @@ CONST_VTBL IPersistSerializedPropStorage2Vtbl* lpVtbl;
 #define IPersistSerializedPropStorage2_GetPropertyStorage(This,ppsps,pcb) (This)->lpVtbl->GetPropertyStorage(This,ppsps,pcb)
 #define IPersistSerializedPropStorage2_GetPropertyStorageSize(This,pcb) (This)->lpVtbl->GetPropertyStorageSize(This,pcb)
 #define IPersistSerializedPropStorage2_GetPropertyStorageBuffer(This,psps,cb,pcbWritten) (This)->lpVtbl->GetPropertyStorageBuffer(This,psps,cb,pcbWritten)
-#else
-static inline HRESULT IPersistSerializedPropStorage2_QueryInterface(IPersistSerializedPropStorage2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPersistSerializedPropStorage2_AddRef(IPersistSerializedPropStorage2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPersistSerializedPropStorage2_Release(IPersistSerializedPropStorage2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPersistSerializedPropStorage2_SetFlags(IPersistSerializedPropStorage2* This,PERSIST_SPROPSTORE_FLAGS flags) {
-return This->lpVtbl->SetFlags(This,flags);
-}
-static inline HRESULT IPersistSerializedPropStorage2_SetPropertyStorage(IPersistSerializedPropStorage2* This,PCUSERIALIZEDPROPSTORAGE psps,DWORD cb) {
-return This->lpVtbl->SetPropertyStorage(This,psps,cb);
-}
-static inline HRESULT IPersistSerializedPropStorage2_GetPropertyStorage(IPersistSerializedPropStorage2* This,SERIALIZEDPROPSTORAGE **ppsps,DWORD *pcb) {
-return This->lpVtbl->GetPropertyStorage(This,ppsps,pcb);
-}
-static inline HRESULT IPersistSerializedPropStorage2_GetPropertyStorageSize(IPersistSerializedPropStorage2* This,DWORD *pcb) {
-return This->lpVtbl->GetPropertyStorageSize(This,pcb);
-}
-static inline HRESULT IPersistSerializedPropStorage2_GetPropertyStorageBuffer(IPersistSerializedPropStorage2* This,SERIALIZEDPROPSTORAGE *psps,DWORD cb,DWORD *pcbWritten) {
-return This->lpVtbl->GetPropertyStorageBuffer(This,psps,cb,pcbWritten);
-}
-#endif
 #endif
 #endif
 #ifndef __IPropertySystemChangeNotify_INTERFACE_DEFINED__
@@ -2605,25 +1766,10 @@ interface IPropertySystemChangeNotify {
 CONST_VTBL IPropertySystemChangeNotifyVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPropertySystemChangeNotify_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPropertySystemChangeNotify_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPropertySystemChangeNotify_Release(This) (This)->lpVtbl->Release(This)
 #define IPropertySystemChangeNotify_SchemaRefreshed(This) (This)->lpVtbl->SchemaRefreshed(This)
-#else
-static inline HRESULT IPropertySystemChangeNotify_QueryInterface(IPropertySystemChangeNotify* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPropertySystemChangeNotify_AddRef(IPropertySystemChangeNotify* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPropertySystemChangeNotify_Release(IPropertySystemChangeNotify* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPropertySystemChangeNotify_SchemaRefreshed(IPropertySystemChangeNotify* This) {
-return This->lpVtbl->SchemaRefreshed(This);
-}
-#endif
 #endif
 #endif
 #ifndef __ICreateObject_INTERFACE_DEFINED__
@@ -2651,25 +1797,10 @@ interface ICreateObject {
 CONST_VTBL ICreateObjectVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICreateObject_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICreateObject_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICreateObject_Release(This) (This)->lpVtbl->Release(This)
 #define ICreateObject_CreateObject(This,clsid,pUnkOuter,riid,ppv) (This)->lpVtbl->CreateObject(This,clsid,pUnkOuter,riid,ppv)
-#else
-static inline HRESULT ICreateObject_QueryInterface(ICreateObject* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICreateObject_AddRef(ICreateObject* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICreateObject_Release(ICreateObject* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICreateObject_CreateObject(ICreateObject* This,REFCLSID clsid,IUnknown *pUnkOuter,REFIID riid,void **ppv) {
-return This->lpVtbl->CreateObject(This,clsid,pUnkOuter,riid,ppv);
-}
-#endif
 #endif
 #endif
 #define PKEY_PIDSTR_MAX 10
@@ -2745,7 +1876,6 @@ PSSTDAPI PSUnregisterPropertySchema(PCWSTR pszPath);
 DEFINE_GUID(LIBID_PropSysObjects, 0x2cda3294, 0x6c4f, 0x4020, 0xb1,0x61, 0x27,0xc5,0x30,0xc8,0x1f,0xa6);
 DEFINE_GUID(CLSID_InMemoryPropertyStore, 0x9a02e012, 0x6303, 0x4e1e, 0xb9,0xa1, 0x63,0x0f,0x80,0x25,0x92,0xc5);
 DEFINE_GUID(CLSID_PropertySystem, 0xb8967f85, 0x58ae, 0x4f46, 0x9f,0xb2, 0x5d,0x79,0x04,0x79,0x8f,0x4b);
-#endif
 #endif
 ULONG __RPC_USER BSTR_UserSize (ULONG *, ULONG, BSTR *);
 unsigned char * __RPC_USER BSTR_UserMarshal (ULONG *, unsigned char *, BSTR *);

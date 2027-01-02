@@ -6,11 +6,6 @@
 #define _WS2IPDEF_
 #include <_mingw_unicode.h>
 #include <winapifamily.h>
-#ifdef __LP64__
-#pragma push_macro("u_long")
-#undef u_long
-#define u_long __ms_u_long
-#endif
 #include <in6addr.h>
 #define IP_OPTIONS 1
 #define IP_HDRINCL 2
@@ -96,11 +91,7 @@
 #define PROTECTION_LEVEL_UNRESTRICTED 10
 #define PROTECTION_LEVEL_EDGERESTRICTED 20
 #define PROTECTION_LEVEL_RESTRICTED 30
-#if NTDDI_VERSION < NTDDI_VISTA
-#define PROTECTION_LEVEL_DEFAULT PROTECTION_LEVEL_EDGERESTRICTED
-#else
 #define PROTECTION_LEVEL_DEFAULT ((UINT)-1)
-#endif
 typedef struct ipv6_mreq {
 struct in6_addr ipv6mr_multiaddr;
 unsigned int ipv6mr_interface;
@@ -229,7 +220,4 @@ return !memcmp(a, b, sizeof(struct in6_addr));
 #define TCP_KEEPINTVL 17
 #define TCP_FAIL_CONNECT_ON_ICMP_ERROR 18
 #define TCP_ICMP_ERROR_INFO 19
-#ifdef __LP64__
-#pragma pop_macro("u_long")
-#endif
 #endif

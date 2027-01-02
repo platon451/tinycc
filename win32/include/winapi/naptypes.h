@@ -13,7 +13,6 @@
 #include <oaidl.h>
 #include <ocidl.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __INapTypes_INTERFACE_DEFINED__
 #define __INapTypes_INTERFACE_DEFINED__
 extern RPC_IF_HANDLE INapTypes_v0_0_c_ifspec;
@@ -163,6 +162,5 @@ CLSID configClsid;
 FILETIME registrationDate;
 UINT32 componentType;
 } NapComponentRegistrationInfo;
-#endif
 #endif
 #endif

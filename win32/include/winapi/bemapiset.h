@@ -8,7 +8,6 @@
 #include <apisetcconv.h>
 #include <minwindef.h>
 #include <minwinbase.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 typedef struct _CONTRACT_DESCRIPTION CONTRACT_DESCRIPTION;
 typedef struct _BEM_REFERENCE BEM_REFERENCE;
 typedef void (CALLBACK *BEM_FREE_INTERFACE_CALLBACK) (void *interfaceInstance);
@@ -17,5 +16,4 @@ HRESULT WINAPI BemCreateContractFrom (LPCWSTR dllPath, REFGUID extensionId, cons
 HRESULT WINAPI BemCopyReference (BEM_REFERENCE *reference, BEM_REFERENCE **copiedReference);
 void WINAPI BemFreeReference (BEM_REFERENCE *reference);
 void WINAPI BemFreeContract (void *contract);
-#endif
 #endif

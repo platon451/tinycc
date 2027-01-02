@@ -3,7 +3,6 @@
 #include <_mingw.h>
 #include <winapifamily.h>
 #include <specstrings.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 #if !defined (STRICT) && !defined (NO_STRICT)
 #define STRICT 1
 #endif
@@ -155,5 +154,4 @@ DWORD dwLowDateTime;
 DWORD dwHighDateTime;
 } FILETIME,*PFILETIME,*LPFILETIME;
 #define _FILETIME_
-#endif
 #endif

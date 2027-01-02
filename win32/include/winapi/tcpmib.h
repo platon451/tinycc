@@ -8,7 +8,6 @@
 #ifndef ANY_SIZE
 #define ANY_SIZE 1
 #endif
-#if (_WIN32_WINNT >= 0x0600)
 typedef int MIB_TCP_STATE;
 typedef enum _TCP_CONNECTION_OFFLOAD_STATE {
 TcpConnectionOffloadStateInHost = 0,
@@ -58,5 +57,4 @@ typedef struct _MIB_TCPTABLE2 {
 DWORD dwNumEntries;
 MIB_TCPROW2 table[ANY_SIZE];
 } MIB_TCPTABLE2, *PMIB_TCPTABLE2;
-#endif
 #endif

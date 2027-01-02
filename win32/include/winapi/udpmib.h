@@ -8,7 +8,6 @@
 #ifndef ANY_SIZE
 #define ANY_SIZE 1
 #endif
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct _MIB_UDP6ROW {
 IN6_ADDR dwLocalAddr;
 DWORD dwLocalScopeId;
@@ -18,5 +17,4 @@ typedef struct _MIB_UDP6TABLE {
 DWORD dwNumEntries;
 MIB_UDP6ROW table[ANY_SIZE];
 } MIB_UDP6TABLE, *PMIB_UDP6TABLE;
-#endif
 #endif

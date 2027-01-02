@@ -33,7 +33,12 @@ ADVAPI = {'CryptGetDefaultProviderA', 'CryptGetDefaultProviderW'}
 UNIFDEF = '''-D_WIN32 -D_WIN64 -D_IMAGEHLP64 -U__cplusplus
     -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__arm64__
     -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
-    -U__WIDL__ -URC_INVOKED'''.split()
+    -U__WIDL__ -URC_INVOKED -UWIDL_C_INLINE_WRAPPERS
+    -U__LP64__ -U_WIN32_WCE -U_MAC -UMIDL_PASS'''.split()
+
+# version checks are resolved for Windows 10, as in _mingw.h
+VERSION = '''-k -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -D_WIN32_IE=0x0A00
+    -DNTDDI_VERSION=0x0A000010'''.split()
 
 # changes for tcc: file, old text, new text
 PATCHES = [
@@ -101,6 +106,11 @@ for f, old, new in PATCHES:
     assert old in s, (f, old)
     open(f, 'w', encoding='latin1').write(s.replace(old, new))
 
+s = open(tmp + '/sdkddkver.h').read()
+values = dict(re.findall(
+    r'#define ((?:_WIN32_WINNT_|_WIN32_IE_|NTDDI_(?!VERSION))\w+) (\w+)', s))
+VERSION += ['-D%s=%s' % (n, values.get(v, v)) for n, v in values.items()]
+
 # let tcc list the needed files
 r = subprocess.run([win32 + '/../x86_64-win32-tcc', '-vv', '-c', '-', '-o',
     tmp + '/out.o', '-nostdinc',
@@ -112,10 +122,15 @@ if r.returncode:
 shutil.rmtree(winapi)
 words = set()
 for f in sorted(set(re.findall(r'[-=]> *(%s/.*\.h)' % re.escape(tmp), r.stdout))):
-    s = subprocess.run(['unifdef'] + UNIFDEF + [f], capture_output=True).stdout
     out = os.path.join(winapi, os.path.relpath(f, tmp))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    s = strip(s.decode('latin1'))
+    flags = UNIFDEF
+    s = open(f, encoding='latin1').read()
+    if not f.endswith(('sdkddkver.h', 'winapifamily.h')):
+        flags = UNIFDEF + VERSION
+        s = re.sub(r'(?<!define )WINAPI_FAMILY_PARTITION *\((\([^()]*\)|[^()])*\)', '1', s)
+    s = strip(subprocess.run(['unifdef'] + flags, input=s, text=True,
+        encoding='latin1', capture_output=True).stdout)
     open(out, 'w', encoding='latin1', newline='').write(s)
     words.update(re.findall(r'\w+', s))
 shutil.rmtree(tmp)

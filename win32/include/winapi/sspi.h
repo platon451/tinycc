@@ -942,10 +942,8 @@ CHANGE_PASSWORD_FN_W ChangeAccountPasswordW;
 #else
 void* Reserved9;
 #endif
-#if NTDDI_VERSION > NTDDI_WINBLUE
 QUERY_CONTEXT_ATTRIBUTES_EX_FN_W QueryContextAttributesExW;
 QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_W QueryCredentialsAttributesExW;
-#endif
 } SecurityFunctionTableW,*PSecurityFunctionTableW;
 typedef struct _SECURITY_FUNCTION_TABLE_A {
 unsigned __LONG32 dwVersion;
@@ -982,10 +980,8 @@ CHANGE_PASSWORD_FN_A ChangeAccountPasswordA;
 #else
 void* Reserved9;
 #endif
-#if NTDDI_VERSION > NTDDI_WINBLUE
 QUERY_CONTEXT_ATTRIBUTES_EX_FN_A QueryContextAttributesExA;
 QUERY_CREDENTIALS_ATTRIBUTES_EX_FN_A QueryCredentialsAttributesExA;
-#endif
 } SecurityFunctionTableA,*PSecurityFunctionTableA;
 #define SecurityFunctionTable __MINGW_NAME_AW(SecurityFunctionTable)
 #define PSecurityFunctionTable __MINGW_NAME_AW(PSecurityFunctionTable)
@@ -1416,7 +1412,6 @@ SECURITY_STATUS SEC_ENTRY SspiEncryptAuthIdentityEx(ULONG Options, PSEC_WINNT_AU
 SECURITY_STATUS SEC_ENTRY SspiDecryptAuthIdentity(PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData);
 SECURITY_STATUS SEC_ENTRY SspiDecryptAuthIdentityEx(ULONG Options, PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData);
 BOOLEAN SEC_ENTRY SspiIsAuthIdentityEncrypted(PSEC_WINNT_AUTH_IDENTITY_OPAQUE EncryptedAuthData);
-#if NTDDI_VERSION >= NTDDI_WIN7
 SECURITY_STATUS SEC_ENTRY SspiEncodeAuthIdentityAsStrings(PSEC_WINNT_AUTH_IDENTITY_OPAQUE pAuthIdentity,
 PCWSTR* ppszUserName, PCWSTR* ppszDomainName,
 PCWSTR* ppszPackedCredentialsString);
@@ -1443,5 +1438,4 @@ SECURITY_STATUS SEC_ENTRY SspiGetTargetHostName(PCWSTR pszTargetName, PWSTR* psz
 SECURITY_STATUS SEC_ENTRY SspiExcludePackage(PSEC_WINNT_AUTH_IDENTITY_OPAQUE AuthIdentity,
 PCWSTR pszPackageName,
 PSEC_WINNT_AUTH_IDENTITY_OPAQUE* ppNewAuthIdentity);
-#endif
 #endif

@@ -8,7 +8,6 @@
 #include <apisetcconv.h>
 #include <minwindef.h>
 #include <minwinbase.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 #define VOLUME_PREFIX L"\\\\?\\Volume"
 #define VOLUME_PREFIX_LEN (ARRAYSIZE (VOLUME_PREFIX) - 1)
 #define PATHCCH_MAX_CCH 0x8000
@@ -90,7 +89,6 @@ WINPATHCCHAPI WINBOOL APIENTRY PathIsUNCEx (PCWSTR pszPath, PCWSTR *ppszServer);
 #define PathRenameExtension PathRenameExtension_instead_use_PathCchRenameExtension;
 #define PathRenameExtensionA PathRenameExtension_instead_use_PathCchRenameExtension;
 #define PathRenameExtensionW PathRenameExtension_instead_use_PathCchRenameExtension;
-#endif
 #endif
 #endif
 #endif

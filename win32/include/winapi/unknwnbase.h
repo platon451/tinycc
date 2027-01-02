@@ -24,7 +24,6 @@ typedef interface IClassFactory IClassFactory;
 #endif
 #include <wtypesbase.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IUnknown_INTERFACE_DEFINED__
 #define __IUnknown_INTERFACE_DEFINED__
 typedef IUnknown *LPUNKNOWN;
@@ -45,21 +44,9 @@ interface IUnknown {
 CONST_VTBL IUnknownVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IUnknown_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IUnknown_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IUnknown_Release(This) (This)->lpVtbl->Release(This)
-#else
-static inline HRESULT IUnknown_QueryInterface(IUnknown* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IUnknown_AddRef(IUnknown* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IUnknown_Release(IUnknown* This) {
-return This->lpVtbl->Release(This);
-}
-#endif
 #endif
 #endif
 HRESULT STDMETHODCALLTYPE IUnknown_QueryInterface_Proxy(IUnknown *This, REFIID riid, void **ppvObject);
@@ -68,8 +55,6 @@ ULONG STDMETHODCALLTYPE IUnknown_AddRef_Proxy(IUnknown *This);
 void __RPC_STUB IUnknown_AddRef_Stub(IRpcStubBuffer *This, IRpcChannelBuffer *_pRpcChannelBuffer, PRPC_MESSAGE _pRpcMessage, DWORD *_pdwStubPhase);
 ULONG STDMETHODCALLTYPE IUnknown_Release_Proxy(IUnknown *This);
 void __RPC_STUB IUnknown_Release_Stub(IRpcStubBuffer *This, IRpcChannelBuffer *_pRpcChannelBuffer, PRPC_MESSAGE _pRpcMessage, DWORD *_pdwStubPhase);
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __AsyncIUnknown_INTERFACE_DEFINED__
 #define __AsyncIUnknown_INTERFACE_DEFINED__
 DEFINE_GUID(IID_AsyncIUnknown, 0x000e0000, 0x0000, 0x0000, 0xc0,0x00, 0x00,0x00,0x00,0x00,0x00,0x46);
@@ -103,7 +88,6 @@ interface AsyncIUnknown {
 CONST_VTBL AsyncIUnknownVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define AsyncIUnknown_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define AsyncIUnknown_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define AsyncIUnknown_Release(This) (This)->lpVtbl->Release(This)
@@ -113,39 +97,8 @@ CONST_VTBL AsyncIUnknownVtbl* lpVtbl;
 #define AsyncIUnknown_Finish_AddRef(This) (This)->lpVtbl->Finish_AddRef(This)
 #define AsyncIUnknown_Begin_Release(This) (This)->lpVtbl->Begin_Release(This)
 #define AsyncIUnknown_Finish_Release(This) (This)->lpVtbl->Finish_Release(This)
-#else
-static inline HRESULT AsyncIUnknown_QueryInterface(AsyncIUnknown* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG AsyncIUnknown_AddRef(AsyncIUnknown* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG AsyncIUnknown_Release(AsyncIUnknown* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT AsyncIUnknown_Begin_QueryInterface(AsyncIUnknown* This,REFIID riid) {
-return This->lpVtbl->Begin_QueryInterface(This,riid);
-}
-static inline HRESULT AsyncIUnknown_Finish_QueryInterface(AsyncIUnknown* This,void **ppvObject) {
-return This->lpVtbl->Finish_QueryInterface(This,ppvObject);
-}
-static inline HRESULT AsyncIUnknown_Begin_AddRef(AsyncIUnknown* This) {
-return This->lpVtbl->Begin_AddRef(This);
-}
-static inline ULONG AsyncIUnknown_Finish_AddRef(AsyncIUnknown* This) {
-return This->lpVtbl->Finish_AddRef(This);
-}
-static inline HRESULT AsyncIUnknown_Begin_Release(AsyncIUnknown* This) {
-return This->lpVtbl->Begin_Release(This);
-}
-static inline ULONG AsyncIUnknown_Finish_Release(AsyncIUnknown* This) {
-return This->lpVtbl->Finish_Release(This);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IClassFactory_INTERFACE_DEFINED__
 #define __IClassFactory_INTERFACE_DEFINED__
 typedef IClassFactory *LPCLASSFACTORY;
@@ -174,29 +127,11 @@ interface IClassFactory {
 CONST_VTBL IClassFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IClassFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IClassFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IClassFactory_Release(This) (This)->lpVtbl->Release(This)
 #define IClassFactory_CreateInstance(This,pUnkOuter,riid,ppvObject) (This)->lpVtbl->CreateInstance(This,pUnkOuter,riid,ppvObject)
 #define IClassFactory_LockServer(This,fLock) (This)->lpVtbl->LockServer(This,fLock)
-#else
-static inline HRESULT IClassFactory_QueryInterface(IClassFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IClassFactory_AddRef(IClassFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IClassFactory_Release(IClassFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IClassFactory_CreateInstance(IClassFactory* This,IUnknown *pUnkOuter,REFIID riid,void **ppvObject) {
-return This->lpVtbl->CreateInstance(This,pUnkOuter,riid,ppvObject);
-}
-static inline HRESULT IClassFactory_LockServer(IClassFactory* This,WINBOOL fLock) {
-return This->lpVtbl->LockServer(This,fLock);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IClassFactory_RemoteCreateInstance_Proxy(
 IClassFactory* This,
@@ -230,6 +165,5 @@ WINBOOL fLock);
 HRESULT __RPC_STUB IClassFactory_LockServer_Stub(
 IClassFactory* This,
 WINBOOL fLock);
-#endif
 #endif
 #endif

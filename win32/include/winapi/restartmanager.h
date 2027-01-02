@@ -5,7 +5,6 @@
 #ifndef _INC_RESTARTMANAGER
 #define _INC_RESTARTMANAGER
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #define RM_SESSION_KEY_LEN sizeof (GUID)
 #define CCH_RM_SESSION_KEY RM_SESSION_KEY_LEN * 2
 #define CCH_RM_MAX_APP_NAME 255
@@ -90,5 +89,4 @@ DWORD WINAPI RmCancelCurrentTask(DWORD dwSessionHandle);
 DWORD WINAPI RmAddFilter(DWORD dwSessionHandle, LPCWSTR strModuleName, RM_UNIQUE_PROCESS *pProcess, LPCWSTR strServiceShortName, RM_FILTER_ACTION FilterAction);
 DWORD WINAPI RmRemoveFilter(DWORD dwSessionHandle, LPCWSTR strModuleName, RM_UNIQUE_PROCESS *pProcess, LPCWSTR strServiceShortName);
 DWORD WINAPI RmGetFilterList(DWORD dwSessionHandle, PBYTE pbFilterBuf, DWORD cbFilterBuf, LPDWORD cbFilterBufNeeded);
-#endif
 #endif

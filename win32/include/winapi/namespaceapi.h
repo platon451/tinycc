@@ -8,7 +8,6 @@
 #include <apisetcconv.h>
 #include <minwindef.h>
 #include <minwinbase.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 #define PRIVATE_NAMESPACE_FLAG_DESTROY 0x1
 WINBASEAPI HANDLE WINAPI CreatePrivateNamespaceW (LPSECURITY_ATTRIBUTES lpPrivateNamespaceAttributes, LPVOID lpBoundaryDescriptor, LPCWSTR lpAliasPrefix);
 WINBASEAPI HANDLE WINAPI OpenPrivateNamespaceW (LPVOID lpBoundaryDescriptor, LPCWSTR lpAliasPrefix);
@@ -22,5 +21,4 @@ WINBASEAPI HANDLE WINAPI CreateBoundaryDescriptorW (LPCWSTR Name, ULONG Flags);
 #endif
 WINBASEAPI WINBOOL WINAPI AddSIDToBoundaryDescriptor (HANDLE *BoundaryDescriptor, PSID RequiredSid);
 WINBASEAPI VOID WINAPI DeleteBoundaryDescriptor (HANDLE BoundaryDescriptor);
-#endif
 #endif

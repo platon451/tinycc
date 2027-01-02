@@ -56,7 +56,6 @@ typedef interface IProtectedModeMenuServices IProtectedModeMenuServices;
 #include <oaidl.h>
 #include <servprov.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IOleDocument_FWD_DEFINED__
 #define __IOleDocument_FWD_DEFINED__
 typedef interface IOleDocument IOleDocument;
@@ -130,33 +129,12 @@ interface IOleDocument {
 CONST_VTBL IOleDocumentVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IOleDocument_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IOleDocument_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IOleDocument_Release(This) (This)->lpVtbl->Release(This)
 #define IOleDocument_CreateView(This,pIPSite,pstm,dwReserved,ppView) (This)->lpVtbl->CreateView(This,pIPSite,pstm,dwReserved,ppView)
 #define IOleDocument_GetDocMiscStatus(This,pdwStatus) (This)->lpVtbl->GetDocMiscStatus(This,pdwStatus)
 #define IOleDocument_EnumViews(This,ppEnum,ppView) (This)->lpVtbl->EnumViews(This,ppEnum,ppView)
-#else
-static inline HRESULT IOleDocument_QueryInterface(IOleDocument* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IOleDocument_AddRef(IOleDocument* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IOleDocument_Release(IOleDocument* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IOleDocument_CreateView(IOleDocument* This,IOleInPlaceSite *pIPSite,IStream *pstm,DWORD dwReserved,IOleDocumentView **ppView) {
-return This->lpVtbl->CreateView(This,pIPSite,pstm,dwReserved,ppView);
-}
-static inline HRESULT IOleDocument_GetDocMiscStatus(IOleDocument* This,DWORD *pdwStatus) {
-return This->lpVtbl->GetDocMiscStatus(This,pdwStatus);
-}
-static inline HRESULT IOleDocument_EnumViews(IOleDocument* This,IEnumOleDocumentViews **ppEnum,IOleDocumentView **ppView) {
-return This->lpVtbl->EnumViews(This,ppEnum,ppView);
-}
-#endif
 #endif
 #endif
 #endif
@@ -185,25 +163,10 @@ interface IOleDocumentSite {
 CONST_VTBL IOleDocumentSiteVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IOleDocumentSite_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IOleDocumentSite_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IOleDocumentSite_Release(This) (This)->lpVtbl->Release(This)
 #define IOleDocumentSite_ActivateMe(This,pViewToActivate) (This)->lpVtbl->ActivateMe(This,pViewToActivate)
-#else
-static inline HRESULT IOleDocumentSite_QueryInterface(IOleDocumentSite* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IOleDocumentSite_AddRef(IOleDocumentSite* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IOleDocumentSite_Release(IOleDocumentSite* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IOleDocumentSite_ActivateMe(IOleDocumentSite* This,IOleDocumentView *pViewToActivate) {
-return This->lpVtbl->ActivateMe(This,pViewToActivate);
-}
-#endif
 #endif
 #endif
 #endif
@@ -271,7 +234,6 @@ interface IOleDocumentView {
 CONST_VTBL IOleDocumentViewVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IOleDocumentView_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IOleDocumentView_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IOleDocumentView_Release(This) (This)->lpVtbl->Release(This)
@@ -288,56 +250,6 @@ CONST_VTBL IOleDocumentViewVtbl* lpVtbl;
 #define IOleDocumentView_SaveViewState(This,pstm) (This)->lpVtbl->SaveViewState(This,pstm)
 #define IOleDocumentView_ApplyViewState(This,pstm) (This)->lpVtbl->ApplyViewState(This,pstm)
 #define IOleDocumentView_Clone(This,pIPSiteNew,ppViewNew) (This)->lpVtbl->Clone(This,pIPSiteNew,ppViewNew)
-#else
-static inline HRESULT IOleDocumentView_QueryInterface(IOleDocumentView* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IOleDocumentView_AddRef(IOleDocumentView* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IOleDocumentView_Release(IOleDocumentView* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IOleDocumentView_SetInPlaceSite(IOleDocumentView* This,IOleInPlaceSite *pIPSite) {
-return This->lpVtbl->SetInPlaceSite(This,pIPSite);
-}
-static inline HRESULT IOleDocumentView_GetInPlaceSite(IOleDocumentView* This,IOleInPlaceSite **ppIPSite) {
-return This->lpVtbl->GetInPlaceSite(This,ppIPSite);
-}
-static inline HRESULT IOleDocumentView_GetDocument(IOleDocumentView* This,IUnknown **ppunk) {
-return This->lpVtbl->GetDocument(This,ppunk);
-}
-static inline HRESULT IOleDocumentView_SetRect(IOleDocumentView* This,LPRECT prcView) {
-return This->lpVtbl->SetRect(This,prcView);
-}
-static inline HRESULT IOleDocumentView_GetRect(IOleDocumentView* This,LPRECT prcView) {
-return This->lpVtbl->GetRect(This,prcView);
-}
-static inline HRESULT IOleDocumentView_SetRectComplex(IOleDocumentView* This,LPRECT prcView,LPRECT prcHScroll,LPRECT prcVScroll,LPRECT prcSizeBox) {
-return This->lpVtbl->SetRectComplex(This,prcView,prcHScroll,prcVScroll,prcSizeBox);
-}
-static inline HRESULT IOleDocumentView_Show(IOleDocumentView* This,WINBOOL fShow) {
-return This->lpVtbl->Show(This,fShow);
-}
-static inline HRESULT IOleDocumentView_UIActivate(IOleDocumentView* This,WINBOOL fUIActivate) {
-return This->lpVtbl->UIActivate(This,fUIActivate);
-}
-static inline HRESULT IOleDocumentView_Open(IOleDocumentView* This) {
-return This->lpVtbl->Open(This);
-}
-static inline HRESULT IOleDocumentView_CloseView(IOleDocumentView* This,DWORD dwReserved) {
-return This->lpVtbl->CloseView(This,dwReserved);
-}
-static inline HRESULT IOleDocumentView_SaveViewState(IOleDocumentView* This,LPSTREAM pstm) {
-return This->lpVtbl->SaveViewState(This,pstm);
-}
-static inline HRESULT IOleDocumentView_ApplyViewState(IOleDocumentView* This,LPSTREAM pstm) {
-return This->lpVtbl->ApplyViewState(This,pstm);
-}
-static inline HRESULT IOleDocumentView_Clone(IOleDocumentView* This,IOleInPlaceSite *pIPSiteNew,IOleDocumentView **ppViewNew) {
-return This->lpVtbl->Clone(This,pIPSiteNew,ppViewNew);
-}
-#endif
 #endif
 #endif
 #endif
@@ -376,7 +288,6 @@ interface IEnumOleDocumentViews {
 CONST_VTBL IEnumOleDocumentViewsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumOleDocumentViews_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumOleDocumentViews_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumOleDocumentViews_Release(This) (This)->lpVtbl->Release(This)
@@ -384,29 +295,6 @@ CONST_VTBL IEnumOleDocumentViewsVtbl* lpVtbl;
 #define IEnumOleDocumentViews_Skip(This,cViews) (This)->lpVtbl->Skip(This,cViews)
 #define IEnumOleDocumentViews_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumOleDocumentViews_Clone(This,ppEnum) (This)->lpVtbl->Clone(This,ppEnum)
-#else
-static inline HRESULT IEnumOleDocumentViews_QueryInterface(IEnumOleDocumentViews* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumOleDocumentViews_AddRef(IEnumOleDocumentViews* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumOleDocumentViews_Release(IEnumOleDocumentViews* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumOleDocumentViews_Next(IEnumOleDocumentViews* This,ULONG cViews,IOleDocumentView **rgpView,ULONG *pcFetched) {
-return This->lpVtbl->Next(This,cViews,rgpView,pcFetched);
-}
-static inline HRESULT IEnumOleDocumentViews_Skip(IEnumOleDocumentViews* This,ULONG cViews) {
-return This->lpVtbl->Skip(This,cViews);
-}
-static inline HRESULT IEnumOleDocumentViews_Reset(IEnumOleDocumentViews* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumOleDocumentViews_Clone(IEnumOleDocumentViews* This,IEnumOleDocumentViews **ppEnum) {
-return This->lpVtbl->Clone(This,ppEnum);
-}
-#endif
 #endif
 HRESULT __stdcall IEnumOleDocumentViews_RemoteNext_Proxy(
 IEnumOleDocumentViews* This,
@@ -459,29 +347,11 @@ interface IContinueCallback {
 CONST_VTBL IContinueCallbackVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IContinueCallback_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IContinueCallback_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IContinueCallback_Release(This) (This)->lpVtbl->Release(This)
 #define IContinueCallback_FContinue(This) (This)->lpVtbl->FContinue(This)
 #define IContinueCallback_FContinuePrinting(This,nCntPrinted,nCurPage,pwszPrintStatus) (This)->lpVtbl->FContinuePrinting(This,nCntPrinted,nCurPage,pwszPrintStatus)
-#else
-static inline HRESULT IContinueCallback_QueryInterface(IContinueCallback* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IContinueCallback_AddRef(IContinueCallback* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IContinueCallback_Release(IContinueCallback* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IContinueCallback_FContinue(IContinueCallback* This) {
-return This->lpVtbl->FContinue(This);
-}
-static inline HRESULT IContinueCallback_FContinuePrinting(IContinueCallback* This,LONG nCntPrinted,LONG nCurPage,wchar_t *pwszPrintStatus) {
-return This->lpVtbl->FContinuePrinting(This,nCntPrinted,nCurPage,pwszPrintStatus);
-}
-#endif
 #endif
 #endif
 #endif
@@ -545,33 +415,12 @@ interface IPrint {
 CONST_VTBL IPrintVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPrint_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPrint_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPrint_Release(This) (This)->lpVtbl->Release(This)
 #define IPrint_SetInitialPageNum(This,nFirstPage) (This)->lpVtbl->SetInitialPageNum(This,nFirstPage)
 #define IPrint_GetPageInfo(This,pnFirstPage,pcPages) (This)->lpVtbl->GetPageInfo(This,pnFirstPage,pcPages)
 #define IPrint_Print(This,grfFlags,pptd,ppPageSet,pstgmOptions,pcallback,nFirstPage,pcPagesPrinted,pnLastPage) (This)->lpVtbl->Print(This,grfFlags,pptd,ppPageSet,pstgmOptions,pcallback,nFirstPage,pcPagesPrinted,pnLastPage)
-#else
-static inline HRESULT IPrint_QueryInterface(IPrint* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPrint_AddRef(IPrint* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPrint_Release(IPrint* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPrint_SetInitialPageNum(IPrint* This,LONG nFirstPage) {
-return This->lpVtbl->SetInitialPageNum(This,nFirstPage);
-}
-static inline HRESULT IPrint_GetPageInfo(IPrint* This,LONG *pnFirstPage,LONG *pcPages) {
-return This->lpVtbl->GetPageInfo(This,pnFirstPage,pcPages);
-}
-static inline HRESULT IPrint_Print(IPrint* This,DWORD grfFlags,DVTARGETDEVICE **pptd,PAGESET **ppPageSet,STGMEDIUM *pstgmOptions,IContinueCallback *pcallback,LONG nFirstPage,LONG *pcPagesPrinted,LONG *pnLastPage) {
-return This->lpVtbl->Print(This,grfFlags,pptd,ppPageSet,pstgmOptions,pcallback,nFirstPage,pcPagesPrinted,pnLastPage);
-}
-#endif
 #endif
 HRESULT __stdcall IPrint_RemotePrint_Proxy(
 IPrint* This,
@@ -739,7 +588,6 @@ MEDIAPLAYBACK_PAUSE = 1
 #define MSOCMDERR_E_CANCELED OLECMDERR_E_CANCELED
 #define MSOCMDERR_E_UNKNOWNGROUP OLECMDERR_E_UNKNOWNGROUP
 #define OLECMD_TASKDLGID_ONBEFOREUNLOAD 1
-#if NTDDI_VERSION >= NTDDI_WINXPSP2
 #define OLECMDARGINDEX_SHOWPAGEACTIONMENU_HWND 0
 #define OLECMDARGINDEX_SHOWPAGEACTIONMENU_X 1
 #define OLECMDARGINDEX_SHOWPAGEACTIONMENU_Y 2
@@ -759,7 +607,6 @@ typedef enum WPCSETTING {
 WPCSETTING_LOGGING_ENABLED = 0x1,
 WPCSETTING_FILEDOWNLOAD_BLOCKED = 0x2
 } WPCSETTING;
-#endif
 DEFINE_GUID(IID_IOleCommandTarget, 0xb722bccb, 0x4e68, 0x101b, 0xa2,0xbc, 0x00,0xaa,0x00,0x40,0x47,0x70);
 typedef struct IOleCommandTargetVtbl {
 BEGIN_INTERFACE
@@ -790,29 +637,11 @@ interface IOleCommandTarget {
 CONST_VTBL IOleCommandTargetVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IOleCommandTarget_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IOleCommandTarget_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IOleCommandTarget_Release(This) (This)->lpVtbl->Release(This)
 #define IOleCommandTarget_QueryStatus(This,pguidCmdGroup,cCmds,prgCmds,pCmdText) (This)->lpVtbl->QueryStatus(This,pguidCmdGroup,cCmds,prgCmds,pCmdText)
 #define IOleCommandTarget_Exec(This,pguidCmdGroup,nCmdID,nCmdexecopt,pvaIn,pvaOut) (This)->lpVtbl->Exec(This,pguidCmdGroup,nCmdID,nCmdexecopt,pvaIn,pvaOut)
-#else
-static inline HRESULT IOleCommandTarget_QueryInterface(IOleCommandTarget* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IOleCommandTarget_AddRef(IOleCommandTarget* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IOleCommandTarget_Release(IOleCommandTarget* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IOleCommandTarget_QueryStatus(IOleCommandTarget* This,const GUID *pguidCmdGroup,ULONG cCmds,OLECMD prgCmds[],OLECMDTEXT *pCmdText) {
-return This->lpVtbl->QueryStatus(This,pguidCmdGroup,cCmds,prgCmds,pCmdText);
-}
-static inline HRESULT IOleCommandTarget_Exec(IOleCommandTarget* This,const GUID *pguidCmdGroup,DWORD nCmdID,DWORD nCmdexecopt,VARIANT *pvaIn,VARIANT *pvaOut) {
-return This->lpVtbl->Exec(This,pguidCmdGroup,nCmdID,nCmdexecopt,pvaIn,pvaOut);
-}
-#endif
 #endif
 #endif
 #endif
@@ -825,7 +654,6 @@ OLECMDIDF_REFRESH_NO_CACHE = 4,
 OLECMDIDF_REFRESH_RELOAD = 5,
 OLECMDIDF_REFRESH_LEVELMASK = 0x00FF,
 OLECMDIDF_REFRESH_CLEARUSERINPUT = 0x1000,
-#if NTDDI_VERSION >= NTDDI_WINXPSP2
 OLECMDIDF_REFRESH_PROMPTIFOFFLINE = 0x2000,
 OLECMDIDF_REFRESH_THROUGHSCRIPT = 0x4000,
 OLECMDIDF_REFRESH_SKIPBEFOREUNLOADEVENT = 0x8000,
@@ -838,10 +666,6 @@ OLECMDIDF_REFRESH_PAGEACTION_PROTLOCKDOWNTRUSTED = 0x00200000,
 OLECMDIDF_REFRESH_PAGEACTION_PROTLOCKDOWNINTRANET = 0x00400000,
 OLECMDIDF_REFRESH_PAGEACTION_PROTLOCKDOWNINTERNET = 0x00800000,
 OLECMDIDF_REFRESH_PAGEACTION_PROTLOCKDOWNRESTRICTED = 0x01000000,
-#else
-OLECMDIDF_REFRESH_PROMPTIFOFFLINE = 0x2000,
-OLECMDIDF_REFRESH_THROUGHSCRIPT = 0x4000,
-#endif
 OLECMDIDF_REFRESH_PAGEACTION_MIXEDCONTENT = 0x02000000,
 OLECMDIDF_REFRESH_PAGEACTION_INVALID_CERT = 0x04000000
 } OLECMDID_REFRESHFLAG;
@@ -980,25 +804,10 @@ interface IZoomEvents {
 CONST_VTBL IZoomEventsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IZoomEvents_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IZoomEvents_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IZoomEvents_Release(This) (This)->lpVtbl->Release(This)
 #define IZoomEvents_OnZoomPercentChanged(This,ulZoomPercent) (This)->lpVtbl->OnZoomPercentChanged(This,ulZoomPercent)
-#else
-static inline HRESULT IZoomEvents_QueryInterface(IZoomEvents* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IZoomEvents_AddRef(IZoomEvents* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IZoomEvents_Release(IZoomEvents* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IZoomEvents_OnZoomPercentChanged(IZoomEvents* This,ULONG ulZoomPercent) {
-return This->lpVtbl->OnZoomPercentChanged(This,ulZoomPercent);
-}
-#endif
 #endif
 #endif
 #ifndef __IProtectFocus_INTERFACE_DEFINED__
@@ -1023,25 +832,10 @@ interface IProtectFocus {
 CONST_VTBL IProtectFocusVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IProtectFocus_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IProtectFocus_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IProtectFocus_Release(This) (This)->lpVtbl->Release(This)
 #define IProtectFocus_AllowFocusChange(This,pfAllow) (This)->lpVtbl->AllowFocusChange(This,pfAllow)
-#else
-static inline HRESULT IProtectFocus_QueryInterface(IProtectFocus* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IProtectFocus_AddRef(IProtectFocus* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IProtectFocus_Release(IProtectFocus* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IProtectFocus_AllowFocusChange(IProtectFocus* This,WINBOOL *pfAllow) {
-return This->lpVtbl->AllowFocusChange(This,pfAllow);
-}
-#endif
 #endif
 #endif
 #define SID_SProtectFocus IID_IProtectFocus
@@ -1079,34 +873,12 @@ interface IProtectedModeMenuServices {
 CONST_VTBL IProtectedModeMenuServicesVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IProtectedModeMenuServices_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IProtectedModeMenuServices_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IProtectedModeMenuServices_Release(This) (This)->lpVtbl->Release(This)
 #define IProtectedModeMenuServices_CreateMenu(This,phMenu) (This)->lpVtbl->CreateMenu(This,phMenu)
 #define IProtectedModeMenuServices_LoadMenu(This,pszModuleName,pszMenuName,phMenu) (This)->lpVtbl->LoadMenu(This,pszModuleName,pszMenuName,phMenu)
 #define IProtectedModeMenuServices_LoadMenuID(This,pszModuleName,wResourceID,phMenu) (This)->lpVtbl->LoadMenuID(This,pszModuleName,wResourceID,phMenu)
-#else
-static inline HRESULT IProtectedModeMenuServices_QueryInterface(IProtectedModeMenuServices* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IProtectedModeMenuServices_AddRef(IProtectedModeMenuServices* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IProtectedModeMenuServices_Release(IProtectedModeMenuServices* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IProtectedModeMenuServices_CreateMenu(IProtectedModeMenuServices* This,HMENU *phMenu) {
-return This->lpVtbl->CreateMenu(This,phMenu);
-}
-static inline HRESULT IProtectedModeMenuServices_LoadMenu(IProtectedModeMenuServices* This,LPCWSTR pszModuleName,LPCWSTR pszMenuName,HMENU *phMenu) {
-return This->lpVtbl->LoadMenu(This,pszModuleName,pszMenuName,phMenu);
-}
-static inline HRESULT IProtectedModeMenuServices_LoadMenuID(IProtectedModeMenuServices* This,LPCWSTR pszModuleName,WORD wResourceID,HMENU *phMenu) {
-return This->lpVtbl->LoadMenuID(This,pszModuleName,wResourceID,phMenu);
-}
-#endif
-#endif
 #endif
 #endif
 #endif

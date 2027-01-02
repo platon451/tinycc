@@ -8,7 +8,6 @@
 #include <apisetcconv.h>
 #include <minwindef.h>
 #include <minwinbase.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 typedef struct _SYSTEM_INFO {
 __C89_NAMELESS union {
 DWORD dwOemId;
@@ -31,18 +30,12 @@ WINBASEAPI VOID WINAPI GetSystemTime (LPSYSTEMTIME lpSystemTime);
 WINBASEAPI VOID WINAPI GetSystemTimeAsFileTime (LPFILETIME lpSystemTimeAsFileTime);
 WINBASEAPI VOID WINAPI GetLocalTime (LPSYSTEMTIME lpSystemTime);
 WINBASEAPI VOID WINAPI GetNativeSystemInfo (LPSYSTEM_INFO lpSystemInfo);
-#if _WIN32_WINNT >= 0x0600
 WINBASEAPI ULONGLONG WINAPI GetTickCount64 (VOID);
-#endif
 #define USER_CET_ENVIRONMENT_WIN32_PROCESS 0x00000000
 #define USER_CET_ENVIRONMENT_SGX2_ENCLAVE 0x00000002
 #define USER_CET_ENVIRONMENT_VBS_ENCLAVE 0x00000010
 #define USER_CET_ENVIRONMENT_VBS_BASIC_ENCLAVE 0x00000011
-#if (NTDDI_VERSION >= NTDDI_WIN10_VB)
 WINBASEAPI WINBOOL WINAPI IsUserCetAvailableInEnvironment(DWORD UserCetEnvironment);
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP) || _WIN32_WINNT >= _WIN32_WINNT_WIN10
 typedef struct _MEMORYSTATUSEX {
 DWORD dwLength;
 DWORD dwMemoryLoad;
@@ -60,8 +53,6 @@ WINBASEAPI DWORD WINAPI GetTickCount (VOID);
 WINBASEAPI VOID WINAPI GetSystemTimePreciseAsFileTime (LPFILETIME lpSystemTimeAsFileTime);
 WINBASEAPI WINBOOL WINAPI GetVersionExA (LPOSVERSIONINFOA lpVersionInformation);
 WINBASEAPI WINBOOL WINAPI GetVersionExW (LPOSVERSIONINFOW lpVersionInformation);
-#endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 typedef enum _COMPUTER_NAME_FORMAT {
 ComputerNameNetBIOS,
 ComputerNameDnsHostname,
@@ -85,9 +76,7 @@ WINBASEAPI WINBOOL WINAPI GetComputerNameExW (COMPUTER_NAME_FORMAT NameType, LPW
 WINBASEAPI WINBOOL WINAPI SetComputerNameExW (COMPUTER_NAME_FORMAT NameType, LPCWSTR lpBuffer);
 WINBASEAPI WINBOOL WINAPI SetSystemTime (CONST SYSTEMTIME *lpSystemTime);
 NTSYSAPI ULONGLONG NTAPI VerSetConditionMask (ULONGLONG ConditionMask, ULONG TypeMask, UCHAR Condition);
-#if _WIN32_WINNT >= 0x0601
 WINBASEAPI WINBOOL WINAPI GetOsSafeBootMode (PDWORD Flags);
-#endif
 #define GetSystemDirectory __MINGW_NAME_AW(GetSystemDirectory)
 #define GetWindowsDirectory __MINGW_NAME_AW(GetWindowsDirectory)
 #define GetSystemWindowsDirectory __MINGW_NAME_AW(GetSystemWindowsDirectory)
@@ -96,20 +85,11 @@ WINBASEAPI WINBOOL WINAPI GetOsSafeBootMode (PDWORD Flags);
 #ifdef UNICODE
 #define SetComputerNameEx SetComputerNameExW
 #endif
-#elif defined(WINSTORECOMPAT)
-WINBASEAPI DWORD WINAPI GetTickCount (VOID);
-#endif
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_APP)
 WINBASEAPI UINT WINAPI GetSystemDirectoryA (LPSTR lpBuffer, UINT uSize);
 WINBASEAPI UINT WINAPI GetSystemDirectoryW (LPWSTR lpBuffer, UINT uSize);
 WINBASEAPI WINBOOL WINAPI GetLogicalProcessorInformation (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION Buffer, PDWORD ReturnedLength);
 WINBASEAPI UINT WINAPI EnumSystemFirmwareTables (DWORD FirmwareTableProviderSignature, PVOID pFirmwareTableEnumBuffer, DWORD BufferSize);
 WINBASEAPI UINT WINAPI GetSystemFirmwareTable (DWORD FirmwareTableProviderSignature, DWORD FirmwareTableID, PVOID pFirmwareTableBuffer, DWORD BufferSize);
-#if _WIN32_WINNT >= 0x0600
 WINBASEAPI WINBOOL WINAPI GetProductInfo (DWORD dwOSMajorVersion, DWORD dwOSMinorVersion, DWORD dwSpMajorVersion, DWORD dwSpMinorVersion, PDWORD pdwReturnedProductType);
-#endif
-#if _WIN32_WINNT >= 0x0601
 WINBASEAPI WINBOOL WINAPI GetLogicalProcessorInformationEx (LOGICAL_PROCESSOR_RELATIONSHIP RelationshipType, PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX Buffer, PDWORD ReturnedLength);
-#endif
-#endif
 #endif

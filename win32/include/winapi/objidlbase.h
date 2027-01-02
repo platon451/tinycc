@@ -221,17 +221,7 @@ typedef interface IMarshalingStream IMarshalingStream;
 #include <unknwnbase.h>
 #include <wtypesbase.h>
 #include <winapifamily.h>
-#if (NTDDI_VERSION >= NTDDI_VISTA && !defined(_WIN32_WINNT))
-#define _WIN32_WINNT 0x0600
-#endif
-#if (NTDDI_VERSION >= NTDDI_WS03 && !defined(_WIN32_WINNT))
-#define _WIN32_WINNT 0x0502
-#endif
-#if (NTDDI_VERSION >= NTDDI_WINXP && !defined(_WIN32_WINNT))
-#define _WIN32_WINNT 0x0501
-#endif
 #ifndef _OBJIDLBASE_
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IStream_FWD_DEFINED__
 #define __IStream_FWD_DEFINED__
 typedef interface IStream IStream;
@@ -244,8 +234,6 @@ typedef interface IEnumString IEnumString;
 #define __IMultiQI_FWD_DEFINED__
 typedef interface IMultiQI IMultiQI;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IAsyncManager_FWD_DEFINED__
 #define __IAsyncManager_FWD_DEFINED__
 typedef interface IAsyncManager IAsyncManager;
@@ -258,8 +246,6 @@ typedef interface ICallFactory ICallFactory;
 #define __ISynchronize_FWD_DEFINED__
 typedef interface ISynchronize ISynchronize;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef struct _COSERVERINFO {
 DWORD dwReserved1;
 LPWSTR pwszName;
@@ -321,7 +307,6 @@ interface IMarshal {
 CONST_VTBL IMarshalVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMarshal_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMarshal_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMarshal_Release(This) (This)->lpVtbl->Release(This)
@@ -331,35 +316,6 @@ CONST_VTBL IMarshalVtbl* lpVtbl;
 #define IMarshal_UnmarshalInterface(This,pStm,riid,ppv) (This)->lpVtbl->UnmarshalInterface(This,pStm,riid,ppv)
 #define IMarshal_ReleaseMarshalData(This,pStm) (This)->lpVtbl->ReleaseMarshalData(This,pStm)
 #define IMarshal_DisconnectObject(This,dwReserved) (This)->lpVtbl->DisconnectObject(This,dwReserved)
-#else
-static inline HRESULT IMarshal_QueryInterface(IMarshal* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMarshal_AddRef(IMarshal* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMarshal_Release(IMarshal* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IMarshal_GetUnmarshalClass(IMarshal* This,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags,CLSID *pCid) {
-return This->lpVtbl->GetUnmarshalClass(This,riid,pv,dwDestContext,pvDestContext,mshlflags,pCid);
-}
-static inline HRESULT IMarshal_GetMarshalSizeMax(IMarshal* This,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags,DWORD *pSize) {
-return This->lpVtbl->GetMarshalSizeMax(This,riid,pv,dwDestContext,pvDestContext,mshlflags,pSize);
-}
-static inline HRESULT IMarshal_MarshalInterface(IMarshal* This,IStream *pStm,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags) {
-return This->lpVtbl->MarshalInterface(This,pStm,riid,pv,dwDestContext,pvDestContext,mshlflags);
-}
-static inline HRESULT IMarshal_UnmarshalInterface(IMarshal* This,IStream *pStm,REFIID riid,void **ppv) {
-return This->lpVtbl->UnmarshalInterface(This,pStm,riid,ppv);
-}
-static inline HRESULT IMarshal_ReleaseMarshalData(IMarshal* This,IStream *pStm) {
-return This->lpVtbl->ReleaseMarshalData(This,pStm);
-}
-static inline HRESULT IMarshal_DisconnectObject(IMarshal* This,DWORD dwReserved) {
-return This->lpVtbl->DisconnectObject(This,dwReserved);
-}
-#endif
 #endif
 #endif
 #ifndef __INoMarshal_INTERFACE_DEFINED__
@@ -381,21 +337,9 @@ interface INoMarshal {
 CONST_VTBL INoMarshalVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define INoMarshal_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define INoMarshal_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define INoMarshal_Release(This) (This)->lpVtbl->Release(This)
-#else
-static inline HRESULT INoMarshal_QueryInterface(INoMarshal* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG INoMarshal_AddRef(INoMarshal* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG INoMarshal_Release(INoMarshal* This) {
-return This->lpVtbl->Release(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IAgileObject_INTERFACE_DEFINED__
@@ -417,21 +361,9 @@ interface IAgileObject {
 CONST_VTBL IAgileObjectVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAgileObject_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAgileObject_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAgileObject_Release(This) (This)->lpVtbl->Release(This)
-#else
-static inline HRESULT IAgileObject_QueryInterface(IAgileObject* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAgileObject_AddRef(IAgileObject* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAgileObject_Release(IAgileObject* This) {
-return This->lpVtbl->Release(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IAgileReference_INTERFACE_DEFINED__
@@ -457,29 +389,12 @@ interface IAgileReference {
 CONST_VTBL IAgileReferenceVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAgileReference_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAgileReference_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAgileReference_Release(This) (This)->lpVtbl->Release(This)
 #define IAgileReference_Resolve(This,riid,ppv) (This)->lpVtbl->Resolve(This,riid,ppv)
-#else
-static inline HRESULT IAgileReference_QueryInterface(IAgileReference* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAgileReference_AddRef(IAgileReference* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAgileReference_Release(IAgileReference* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAgileReference_Resolve(IAgileReference* This,REFIID riid,void **ppv) {
-return This->lpVtbl->Resolve(This,riid,ppv);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IMarshal2_INTERFACE_DEFINED__
 #define __IMarshal2_INTERFACE_DEFINED__
 typedef IMarshal2 *LPMARSHAL2;
@@ -535,7 +450,6 @@ interface IMarshal2 {
 CONST_VTBL IMarshal2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMarshal2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMarshal2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMarshal2_Release(This) (This)->lpVtbl->Release(This)
@@ -545,35 +459,6 @@ CONST_VTBL IMarshal2Vtbl* lpVtbl;
 #define IMarshal2_UnmarshalInterface(This,pStm,riid,ppv) (This)->lpVtbl->UnmarshalInterface(This,pStm,riid,ppv)
 #define IMarshal2_ReleaseMarshalData(This,pStm) (This)->lpVtbl->ReleaseMarshalData(This,pStm)
 #define IMarshal2_DisconnectObject(This,dwReserved) (This)->lpVtbl->DisconnectObject(This,dwReserved)
-#else
-static inline HRESULT IMarshal2_QueryInterface(IMarshal2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMarshal2_AddRef(IMarshal2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMarshal2_Release(IMarshal2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IMarshal2_GetUnmarshalClass(IMarshal2* This,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags,CLSID *pCid) {
-return This->lpVtbl->GetUnmarshalClass(This,riid,pv,dwDestContext,pvDestContext,mshlflags,pCid);
-}
-static inline HRESULT IMarshal2_GetMarshalSizeMax(IMarshal2* This,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags,DWORD *pSize) {
-return This->lpVtbl->GetMarshalSizeMax(This,riid,pv,dwDestContext,pvDestContext,mshlflags,pSize);
-}
-static inline HRESULT IMarshal2_MarshalInterface(IMarshal2* This,IStream *pStm,REFIID riid,void *pv,DWORD dwDestContext,void *pvDestContext,DWORD mshlflags) {
-return This->lpVtbl->MarshalInterface(This,pStm,riid,pv,dwDestContext,pvDestContext,mshlflags);
-}
-static inline HRESULT IMarshal2_UnmarshalInterface(IMarshal2* This,IStream *pStm,REFIID riid,void **ppv) {
-return This->lpVtbl->UnmarshalInterface(This,pStm,riid,ppv);
-}
-static inline HRESULT IMarshal2_ReleaseMarshalData(IMarshal2* This,IStream *pStm) {
-return This->lpVtbl->ReleaseMarshalData(This,pStm);
-}
-static inline HRESULT IMarshal2_DisconnectObject(IMarshal2* This,DWORD dwReserved) {
-return This->lpVtbl->DisconnectObject(This,dwReserved);
-}
-#endif
 #endif
 #endif
 #ifndef __IMalloc_INTERFACE_DEFINED__
@@ -614,7 +499,6 @@ interface IMalloc {
 CONST_VTBL IMallocVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMalloc_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMalloc_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMalloc_Release(This) (This)->lpVtbl->Release(This)
@@ -624,35 +508,6 @@ CONST_VTBL IMallocVtbl* lpVtbl;
 #define IMalloc_GetSize(This,pv) (This)->lpVtbl->GetSize(This,pv)
 #define IMalloc_DidAlloc(This,pv) (This)->lpVtbl->DidAlloc(This,pv)
 #define IMalloc_HeapMinimize(This) (This)->lpVtbl->HeapMinimize(This)
-#else
-static inline HRESULT IMalloc_QueryInterface(IMalloc* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMalloc_AddRef(IMalloc* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMalloc_Release(IMalloc* This) {
-return This->lpVtbl->Release(This);
-}
-static inline void * IMalloc_Alloc(IMalloc* This,SIZE_T cb) {
-return This->lpVtbl->Alloc(This,cb);
-}
-static inline void * IMalloc_Realloc(IMalloc* This,void *pv,SIZE_T cb) {
-return This->lpVtbl->Realloc(This,pv,cb);
-}
-static inline void IMalloc_Free(IMalloc* This,void *pv) {
-This->lpVtbl->Free(This,pv);
-}
-static inline SIZE_T IMalloc_GetSize(IMalloc* This,void *pv) {
-return This->lpVtbl->GetSize(This,pv);
-}
-static inline int IMalloc_DidAlloc(IMalloc* This,void *pv) {
-return This->lpVtbl->DidAlloc(This,pv);
-}
-static inline void IMalloc_HeapMinimize(IMalloc* This) {
-This->lpVtbl->HeapMinimize(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IStdMarshalInfo_INTERFACE_DEFINED__
@@ -680,25 +535,10 @@ interface IStdMarshalInfo {
 CONST_VTBL IStdMarshalInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IStdMarshalInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IStdMarshalInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IStdMarshalInfo_Release(This) (This)->lpVtbl->Release(This)
 #define IStdMarshalInfo_GetClassForHandler(This,dwDestContext,pvDestContext,pClsid) (This)->lpVtbl->GetClassForHandler(This,dwDestContext,pvDestContext,pClsid)
-#else
-static inline HRESULT IStdMarshalInfo_QueryInterface(IStdMarshalInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IStdMarshalInfo_AddRef(IStdMarshalInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IStdMarshalInfo_Release(IStdMarshalInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IStdMarshalInfo_GetClassForHandler(IStdMarshalInfo* This,DWORD dwDestContext,void *pvDestContext,CLSID *pClsid) {
-return This->lpVtbl->GetClassForHandler(This,dwDestContext,pvDestContext,pClsid);
-}
-#endif
 #endif
 #endif
 #ifndef __IExternalConnection_INTERFACE_DEFINED__
@@ -735,34 +575,14 @@ interface IExternalConnection {
 CONST_VTBL IExternalConnectionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IExternalConnection_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IExternalConnection_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IExternalConnection_Release(This) (This)->lpVtbl->Release(This)
 #define IExternalConnection_AddConnection(This,extconn,reserved) (This)->lpVtbl->AddConnection(This,extconn,reserved)
 #define IExternalConnection_ReleaseConnection(This,extconn,reserved,fLastReleaseCloses) (This)->lpVtbl->ReleaseConnection(This,extconn,reserved,fLastReleaseCloses)
-#else
-static inline HRESULT IExternalConnection_QueryInterface(IExternalConnection* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IExternalConnection_AddRef(IExternalConnection* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IExternalConnection_Release(IExternalConnection* This) {
-return This->lpVtbl->Release(This);
-}
-static inline DWORD IExternalConnection_AddConnection(IExternalConnection* This,DWORD extconn,DWORD reserved) {
-return This->lpVtbl->AddConnection(This,extconn,reserved);
-}
-static inline DWORD IExternalConnection_ReleaseConnection(IExternalConnection* This,DWORD extconn,DWORD reserved,WINBOOL fLastReleaseCloses) {
-return This->lpVtbl->ReleaseConnection(This,extconn,reserved,fLastReleaseCloses);
-}
-#endif
 #endif
 #endif
 typedef IMultiQI *LPMULTIQI;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef struct tagMULTI_QI {
 const IID *pIID;
 IUnknown *pItf;
@@ -791,25 +611,10 @@ interface IMultiQI {
 CONST_VTBL IMultiQIVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMultiQI_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMultiQI_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMultiQI_Release(This) (This)->lpVtbl->Release(This)
 #define IMultiQI_QueryMultipleInterfaces(This,cMQIs,pMQIs) (This)->lpVtbl->QueryMultipleInterfaces(This,cMQIs,pMQIs)
-#else
-static inline HRESULT IMultiQI_QueryInterface(IMultiQI* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMultiQI_AddRef(IMultiQI* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMultiQI_Release(IMultiQI* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IMultiQI_QueryMultipleInterfaces(IMultiQI* This,ULONG cMQIs,MULTI_QI *pMQIs) {
-return This->lpVtbl->QueryMultipleInterfaces(This,cMQIs,pMQIs);
-}
-#endif
 #endif
 #endif
 #ifndef __AsyncIMultiQI_INTERFACE_DEFINED__
@@ -838,33 +643,13 @@ interface AsyncIMultiQI {
 CONST_VTBL AsyncIMultiQIVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define AsyncIMultiQI_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define AsyncIMultiQI_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define AsyncIMultiQI_Release(This) (This)->lpVtbl->Release(This)
 #define AsyncIMultiQI_Begin_QueryMultipleInterfaces(This,cMQIs,pMQIs) (This)->lpVtbl->Begin_QueryMultipleInterfaces(This,cMQIs,pMQIs)
 #define AsyncIMultiQI_Finish_QueryMultipleInterfaces(This,pMQIs) (This)->lpVtbl->Finish_QueryMultipleInterfaces(This,pMQIs)
-#else
-static inline HRESULT AsyncIMultiQI_QueryInterface(AsyncIMultiQI* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG AsyncIMultiQI_AddRef(AsyncIMultiQI* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG AsyncIMultiQI_Release(AsyncIMultiQI* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT AsyncIMultiQI_Begin_QueryMultipleInterfaces(AsyncIMultiQI* This,ULONG cMQIs,MULTI_QI *pMQIs) {
-return This->lpVtbl->Begin_QueryMultipleInterfaces(This,cMQIs,pMQIs);
-}
-static inline HRESULT AsyncIMultiQI_Finish_QueryMultipleInterfaces(AsyncIMultiQI* This,MULTI_QI *pMQIs) {
-return This->lpVtbl->Finish_QueryMultipleInterfaces(This,pMQIs);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IInternalUnknown_INTERFACE_DEFINED__
 #define __IInternalUnknown_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IInternalUnknown, 0x00000021, 0x0000, 0x0000, 0xc0,0x00, 0x00,0x00,0x00,0x00,0x00,0x46);
@@ -888,29 +673,12 @@ interface IInternalUnknown {
 CONST_VTBL IInternalUnknownVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IInternalUnknown_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IInternalUnknown_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IInternalUnknown_Release(This) (This)->lpVtbl->Release(This)
 #define IInternalUnknown_QueryInternalInterface(This,riid,ppv) (This)->lpVtbl->QueryInternalInterface(This,riid,ppv)
-#else
-static inline HRESULT IInternalUnknown_QueryInterface(IInternalUnknown* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IInternalUnknown_AddRef(IInternalUnknown* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IInternalUnknown_Release(IInternalUnknown* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IInternalUnknown_QueryInternalInterface(IInternalUnknown* This,REFIID riid,void **ppv) {
-return This->lpVtbl->QueryInternalInterface(This,riid,ppv);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IEnumUnknown_INTERFACE_DEFINED__
 #define __IEnumUnknown_INTERFACE_DEFINED__
 typedef IEnumUnknown *LPENUMUNKNOWN;
@@ -944,7 +712,6 @@ interface IEnumUnknown {
 CONST_VTBL IEnumUnknownVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumUnknown_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumUnknown_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumUnknown_Release(This) (This)->lpVtbl->Release(This)
@@ -952,29 +719,6 @@ CONST_VTBL IEnumUnknownVtbl* lpVtbl;
 #define IEnumUnknown_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumUnknown_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumUnknown_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumUnknown_QueryInterface(IEnumUnknown* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumUnknown_AddRef(IEnumUnknown* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumUnknown_Release(IEnumUnknown* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumUnknown_Next(IEnumUnknown* This,ULONG celt,IUnknown **rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumUnknown_Skip(IEnumUnknown* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumUnknown_Reset(IEnumUnknown* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumUnknown_Clone(IEnumUnknown* This,IEnumUnknown **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumUnknown_RemoteNext_Proxy(
 IEnumUnknown* This,
@@ -1030,7 +774,6 @@ interface IEnumString {
 CONST_VTBL IEnumStringVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumString_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumString_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumString_Release(This) (This)->lpVtbl->Release(This)
@@ -1038,29 +781,6 @@ CONST_VTBL IEnumStringVtbl* lpVtbl;
 #define IEnumString_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumString_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumString_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumString_QueryInterface(IEnumString* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumString_AddRef(IEnumString* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumString_Release(IEnumString* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumString_Next(IEnumString* This,ULONG celt,LPOLESTR *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumString_Skip(IEnumString* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumString_Reset(IEnumString* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumString_Clone(IEnumString* This,IEnumString **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumString_RemoteNext_Proxy(
 IEnumString* This,
@@ -1112,29 +832,11 @@ interface ISequentialStream {
 CONST_VTBL ISequentialStreamVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISequentialStream_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISequentialStream_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISequentialStream_Release(This) (This)->lpVtbl->Release(This)
 #define ISequentialStream_Read(This,pv,cb,pcbRead) (This)->lpVtbl->Read(This,pv,cb,pcbRead)
 #define ISequentialStream_Write(This,pv,cb,pcbWritten) (This)->lpVtbl->Write(This,pv,cb,pcbWritten)
-#else
-static inline HRESULT ISequentialStream_QueryInterface(ISequentialStream* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISequentialStream_AddRef(ISequentialStream* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISequentialStream_Release(ISequentialStream* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISequentialStream_Read(ISequentialStream* This,void *pv,ULONG cb,ULONG *pcbRead) {
-return This->lpVtbl->Read(This,pv,cb,pcbRead);
-}
-static inline HRESULT ISequentialStream_Write(ISequentialStream* This,const void *pv,ULONG cb,ULONG *pcbWritten) {
-return This->lpVtbl->Write(This,pv,cb,pcbWritten);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ISequentialStream_RemoteRead_Proxy(
 ISequentialStream* This,
@@ -1272,7 +974,6 @@ interface IStream {
 CONST_VTBL IStreamVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IStream_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IStream_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IStream_Release(This) (This)->lpVtbl->Release(This)
@@ -1287,50 +988,6 @@ CONST_VTBL IStreamVtbl* lpVtbl;
 #define IStream_UnlockRegion(This,libOffset,cb,dwLockType) (This)->lpVtbl->UnlockRegion(This,libOffset,cb,dwLockType)
 #define IStream_Stat(This,pstatstg,grfStatFlag) (This)->lpVtbl->Stat(This,pstatstg,grfStatFlag)
 #define IStream_Clone(This,ppstm) (This)->lpVtbl->Clone(This,ppstm)
-#else
-static inline HRESULT IStream_QueryInterface(IStream* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IStream_AddRef(IStream* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IStream_Release(IStream* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IStream_Read(IStream* This,void *pv,ULONG cb,ULONG *pcbRead) {
-return This->lpVtbl->Read(This,pv,cb,pcbRead);
-}
-static inline HRESULT IStream_Write(IStream* This,const void *pv,ULONG cb,ULONG *pcbWritten) {
-return This->lpVtbl->Write(This,pv,cb,pcbWritten);
-}
-static inline HRESULT IStream_Seek(IStream* This,LARGE_INTEGER dlibMove,DWORD dwOrigin,ULARGE_INTEGER *plibNewPosition) {
-return This->lpVtbl->Seek(This,dlibMove,dwOrigin,plibNewPosition);
-}
-static inline HRESULT IStream_SetSize(IStream* This,ULARGE_INTEGER libNewSize) {
-return This->lpVtbl->SetSize(This,libNewSize);
-}
-static inline HRESULT IStream_CopyTo(IStream* This,IStream *pstm,ULARGE_INTEGER cb,ULARGE_INTEGER *pcbRead,ULARGE_INTEGER *pcbWritten) {
-return This->lpVtbl->CopyTo(This,pstm,cb,pcbRead,pcbWritten);
-}
-static inline HRESULT IStream_Commit(IStream* This,DWORD grfCommitFlags) {
-return This->lpVtbl->Commit(This,grfCommitFlags);
-}
-static inline HRESULT IStream_Revert(IStream* This) {
-return This->lpVtbl->Revert(This);
-}
-static inline HRESULT IStream_LockRegion(IStream* This,ULARGE_INTEGER libOffset,ULARGE_INTEGER cb,DWORD dwLockType) {
-return This->lpVtbl->LockRegion(This,libOffset,cb,dwLockType);
-}
-static inline HRESULT IStream_UnlockRegion(IStream* This,ULARGE_INTEGER libOffset,ULARGE_INTEGER cb,DWORD dwLockType) {
-return This->lpVtbl->UnlockRegion(This,libOffset,cb,dwLockType);
-}
-static inline HRESULT IStream_Stat(IStream* This,STATSTG *pstatstg,DWORD grfStatFlag) {
-return This->lpVtbl->Stat(This,pstatstg,grfStatFlag);
-}
-static inline HRESULT IStream_Clone(IStream* This,IStream **ppstm) {
-return This->lpVtbl->Clone(This,ppstm);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IStream_RemoteSeek_Proxy(
 IStream* This,
@@ -1423,7 +1080,6 @@ interface IRpcChannelBuffer {
 CONST_VTBL IRpcChannelBufferVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcChannelBuffer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcChannelBuffer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcChannelBuffer_Release(This) (This)->lpVtbl->Release(This)
@@ -1432,36 +1088,8 @@ CONST_VTBL IRpcChannelBufferVtbl* lpVtbl;
 #define IRpcChannelBuffer_FreeBuffer(This,pMessage) (This)->lpVtbl->FreeBuffer(This,pMessage)
 #define IRpcChannelBuffer_GetDestCtx(This,pdwDestContext,ppvDestContext) (This)->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext)
 #define IRpcChannelBuffer_IsConnected(This) (This)->lpVtbl->IsConnected(This)
-#else
-static inline HRESULT IRpcChannelBuffer_QueryInterface(IRpcChannelBuffer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcChannelBuffer_AddRef(IRpcChannelBuffer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcChannelBuffer_Release(IRpcChannelBuffer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcChannelBuffer_GetBuffer(IRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage,REFIID riid) {
-return This->lpVtbl->GetBuffer(This,pMessage,riid);
-}
-static inline HRESULT IRpcChannelBuffer_SendReceive(IRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage,ULONG *pStatus) {
-return This->lpVtbl->SendReceive(This,pMessage,pStatus);
-}
-static inline HRESULT IRpcChannelBuffer_FreeBuffer(IRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage) {
-return This->lpVtbl->FreeBuffer(This,pMessage);
-}
-static inline HRESULT IRpcChannelBuffer_GetDestCtx(IRpcChannelBuffer* This,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext);
-}
-static inline HRESULT IRpcChannelBuffer_IsConnected(IRpcChannelBuffer* This) {
-return This->lpVtbl->IsConnected(This);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IRpcChannelBuffer2_INTERFACE_DEFINED__
 #define __IRpcChannelBuffer2_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IRpcChannelBuffer2, 0x594f31d0, 0x7f19, 0x11d0, 0xb1,0x94, 0x00,0xa0,0xc9,0x0d,0xc8,0xbf);
@@ -1501,7 +1129,6 @@ interface IRpcChannelBuffer2 {
 CONST_VTBL IRpcChannelBuffer2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcChannelBuffer2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcChannelBuffer2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcChannelBuffer2_Release(This) (This)->lpVtbl->Release(This)
@@ -1511,35 +1138,6 @@ CONST_VTBL IRpcChannelBuffer2Vtbl* lpVtbl;
 #define IRpcChannelBuffer2_GetDestCtx(This,pdwDestContext,ppvDestContext) (This)->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext)
 #define IRpcChannelBuffer2_IsConnected(This) (This)->lpVtbl->IsConnected(This)
 #define IRpcChannelBuffer2_GetProtocolVersion(This,pdwVersion) (This)->lpVtbl->GetProtocolVersion(This,pdwVersion)
-#else
-static inline HRESULT IRpcChannelBuffer2_QueryInterface(IRpcChannelBuffer2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcChannelBuffer2_AddRef(IRpcChannelBuffer2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcChannelBuffer2_Release(IRpcChannelBuffer2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcChannelBuffer2_GetBuffer(IRpcChannelBuffer2* This,RPCOLEMESSAGE *pMessage,REFIID riid) {
-return This->lpVtbl->GetBuffer(This,pMessage,riid);
-}
-static inline HRESULT IRpcChannelBuffer2_SendReceive(IRpcChannelBuffer2* This,RPCOLEMESSAGE *pMessage,ULONG *pStatus) {
-return This->lpVtbl->SendReceive(This,pMessage,pStatus);
-}
-static inline HRESULT IRpcChannelBuffer2_FreeBuffer(IRpcChannelBuffer2* This,RPCOLEMESSAGE *pMessage) {
-return This->lpVtbl->FreeBuffer(This,pMessage);
-}
-static inline HRESULT IRpcChannelBuffer2_GetDestCtx(IRpcChannelBuffer2* This,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext);
-}
-static inline HRESULT IRpcChannelBuffer2_IsConnected(IRpcChannelBuffer2* This) {
-return This->lpVtbl->IsConnected(This);
-}
-static inline HRESULT IRpcChannelBuffer2_GetProtocolVersion(IRpcChannelBuffer2* This,DWORD *pdwVersion) {
-return This->lpVtbl->GetProtocolVersion(This,pdwVersion);
-}
-#endif
 #endif
 #endif
 #ifndef __IAsyncRpcChannelBuffer_INTERFACE_DEFINED__
@@ -1595,7 +1193,6 @@ interface IAsyncRpcChannelBuffer {
 CONST_VTBL IAsyncRpcChannelBufferVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAsyncRpcChannelBuffer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAsyncRpcChannelBuffer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAsyncRpcChannelBuffer_Release(This) (This)->lpVtbl->Release(This)
@@ -1608,44 +1205,6 @@ CONST_VTBL IAsyncRpcChannelBufferVtbl* lpVtbl;
 #define IAsyncRpcChannelBuffer_Send(This,pMsg,pSync,pulStatus) (This)->lpVtbl->Send(This,pMsg,pSync,pulStatus)
 #define IAsyncRpcChannelBuffer_Receive(This,pMsg,pulStatus) (This)->lpVtbl->Receive(This,pMsg,pulStatus)
 #define IAsyncRpcChannelBuffer_GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext) (This)->lpVtbl->GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext)
-#else
-static inline HRESULT IAsyncRpcChannelBuffer_QueryInterface(IAsyncRpcChannelBuffer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAsyncRpcChannelBuffer_AddRef(IAsyncRpcChannelBuffer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAsyncRpcChannelBuffer_Release(IAsyncRpcChannelBuffer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_GetBuffer(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage,REFIID riid) {
-return This->lpVtbl->GetBuffer(This,pMessage,riid);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_SendReceive(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage,ULONG *pStatus) {
-return This->lpVtbl->SendReceive(This,pMessage,pStatus);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_FreeBuffer(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMessage) {
-return This->lpVtbl->FreeBuffer(This,pMessage);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_GetDestCtx(IAsyncRpcChannelBuffer* This,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_IsConnected(IAsyncRpcChannelBuffer* This) {
-return This->lpVtbl->IsConnected(This);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_GetProtocolVersion(IAsyncRpcChannelBuffer* This,DWORD *pdwVersion) {
-return This->lpVtbl->GetProtocolVersion(This,pdwVersion);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_Send(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMsg,ISynchronize *pSync,ULONG *pulStatus) {
-return This->lpVtbl->Send(This,pMsg,pSync,pulStatus);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_Receive(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMsg,ULONG *pulStatus) {
-return This->lpVtbl->Receive(This,pMsg,pulStatus);
-}
-static inline HRESULT IAsyncRpcChannelBuffer_GetDestCtxEx(IAsyncRpcChannelBuffer* This,RPCOLEMESSAGE *pMsg,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext);
-}
-#endif
 #endif
 #endif
 #ifndef __IRpcChannelBuffer3_INTERFACE_DEFINED__
@@ -1717,7 +1276,6 @@ interface IRpcChannelBuffer3 {
 CONST_VTBL IRpcChannelBuffer3Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcChannelBuffer3_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcChannelBuffer3_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcChannelBuffer3_Release(This) (This)->lpVtbl->Release(This)
@@ -1734,56 +1292,6 @@ CONST_VTBL IRpcChannelBuffer3Vtbl* lpVtbl;
 #define IRpcChannelBuffer3_GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext) (This)->lpVtbl->GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext)
 #define IRpcChannelBuffer3_GetState(This,pMsg,pState) (This)->lpVtbl->GetState(This,pMsg,pState)
 #define IRpcChannelBuffer3_RegisterAsync(This,pMsg,pAsyncMgr) (This)->lpVtbl->RegisterAsync(This,pMsg,pAsyncMgr)
-#else
-static inline HRESULT IRpcChannelBuffer3_QueryInterface(IRpcChannelBuffer3* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcChannelBuffer3_AddRef(IRpcChannelBuffer3* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcChannelBuffer3_Release(IRpcChannelBuffer3* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcChannelBuffer3_GetBuffer(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMessage,REFIID riid) {
-return This->lpVtbl->GetBuffer(This,pMessage,riid);
-}
-static inline HRESULT IRpcChannelBuffer3_SendReceive(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMessage,ULONG *pStatus) {
-return This->lpVtbl->SendReceive(This,pMessage,pStatus);
-}
-static inline HRESULT IRpcChannelBuffer3_FreeBuffer(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMessage) {
-return This->lpVtbl->FreeBuffer(This,pMessage);
-}
-static inline HRESULT IRpcChannelBuffer3_GetDestCtx(IRpcChannelBuffer3* This,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtx(This,pdwDestContext,ppvDestContext);
-}
-static inline HRESULT IRpcChannelBuffer3_IsConnected(IRpcChannelBuffer3* This) {
-return This->lpVtbl->IsConnected(This);
-}
-static inline HRESULT IRpcChannelBuffer3_GetProtocolVersion(IRpcChannelBuffer3* This,DWORD *pdwVersion) {
-return This->lpVtbl->GetProtocolVersion(This,pdwVersion);
-}
-static inline HRESULT IRpcChannelBuffer3_Send(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,ULONG *pulStatus) {
-return This->lpVtbl->Send(This,pMsg,pulStatus);
-}
-static inline HRESULT IRpcChannelBuffer3_Receive(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,ULONG ulSize,ULONG *pulStatus) {
-return This->lpVtbl->Receive(This,pMsg,ulSize,pulStatus);
-}
-static inline HRESULT IRpcChannelBuffer3_Cancel(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg) {
-return This->lpVtbl->Cancel(This,pMsg);
-}
-static inline HRESULT IRpcChannelBuffer3_GetCallContext(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,REFIID riid,void **pInterface) {
-return This->lpVtbl->GetCallContext(This,pMsg,riid,pInterface);
-}
-static inline HRESULT IRpcChannelBuffer3_GetDestCtxEx(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,DWORD *pdwDestContext,void **ppvDestContext) {
-return This->lpVtbl->GetDestCtxEx(This,pMsg,pdwDestContext,ppvDestContext);
-}
-static inline HRESULT IRpcChannelBuffer3_GetState(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,DWORD *pState) {
-return This->lpVtbl->GetState(This,pMsg,pState);
-}
-static inline HRESULT IRpcChannelBuffer3_RegisterAsync(IRpcChannelBuffer3* This,RPCOLEMESSAGE *pMsg,IAsyncManager *pAsyncMgr) {
-return This->lpVtbl->RegisterAsync(This,pMsg,pAsyncMgr);
-}
-#endif
 #endif
 #endif
 #ifndef __IRpcSyntaxNegotiate_INTERFACE_DEFINED__
@@ -1808,25 +1316,10 @@ interface IRpcSyntaxNegotiate {
 CONST_VTBL IRpcSyntaxNegotiateVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcSyntaxNegotiate_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcSyntaxNegotiate_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcSyntaxNegotiate_Release(This) (This)->lpVtbl->Release(This)
 #define IRpcSyntaxNegotiate_NegotiateSyntax(This,pMsg) (This)->lpVtbl->NegotiateSyntax(This,pMsg)
-#else
-static inline HRESULT IRpcSyntaxNegotiate_QueryInterface(IRpcSyntaxNegotiate* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcSyntaxNegotiate_AddRef(IRpcSyntaxNegotiate* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcSyntaxNegotiate_Release(IRpcSyntaxNegotiate* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcSyntaxNegotiate_NegotiateSyntax(IRpcSyntaxNegotiate* This,RPCOLEMESSAGE *pMsg) {
-return This->lpVtbl->NegotiateSyntax(This,pMsg);
-}
-#endif
 #endif
 #endif
 #ifndef __IRpcProxyBuffer_INTERFACE_DEFINED__
@@ -1853,33 +1346,13 @@ interface IRpcProxyBuffer {
 CONST_VTBL IRpcProxyBufferVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcProxyBuffer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcProxyBuffer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcProxyBuffer_Release(This) (This)->lpVtbl->Release(This)
 #define IRpcProxyBuffer_Connect(This,pRpcChannelBuffer) (This)->lpVtbl->Connect(This,pRpcChannelBuffer)
 #define IRpcProxyBuffer_Disconnect(This) (This)->lpVtbl->Disconnect(This)
-#else
-static inline HRESULT IRpcProxyBuffer_QueryInterface(IRpcProxyBuffer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcProxyBuffer_AddRef(IRpcProxyBuffer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcProxyBuffer_Release(IRpcProxyBuffer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcProxyBuffer_Connect(IRpcProxyBuffer* This,IRpcChannelBuffer *pRpcChannelBuffer) {
-return This->lpVtbl->Connect(This,pRpcChannelBuffer);
-}
-static inline void IRpcProxyBuffer_Disconnect(IRpcProxyBuffer* This) {
-This->lpVtbl->Disconnect(This);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IRpcStubBuffer_INTERFACE_DEFINED__
 #define __IRpcStubBuffer_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IRpcStubBuffer, 0xd5f56afc, 0x593b, 0x101a, 0xb5,0x69, 0x08,0x00,0x2b,0x2d,0xbf,0x7a);
@@ -1919,7 +1392,6 @@ interface IRpcStubBuffer {
 CONST_VTBL IRpcStubBufferVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcStubBuffer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcStubBuffer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcStubBuffer_Release(This) (This)->lpVtbl->Release(This)
@@ -1930,38 +1402,6 @@ CONST_VTBL IRpcStubBufferVtbl* lpVtbl;
 #define IRpcStubBuffer_CountRefs(This) (This)->lpVtbl->CountRefs(This)
 #define IRpcStubBuffer_DebugServerQueryInterface(This,ppv) (This)->lpVtbl->DebugServerQueryInterface(This,ppv)
 #define IRpcStubBuffer_DebugServerRelease(This,pv) (This)->lpVtbl->DebugServerRelease(This,pv)
-#else
-static inline HRESULT IRpcStubBuffer_QueryInterface(IRpcStubBuffer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcStubBuffer_AddRef(IRpcStubBuffer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcStubBuffer_Release(IRpcStubBuffer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcStubBuffer_Connect(IRpcStubBuffer* This,IUnknown *pUnkServer) {
-return This->lpVtbl->Connect(This,pUnkServer);
-}
-static inline void IRpcStubBuffer_Disconnect(IRpcStubBuffer* This) {
-This->lpVtbl->Disconnect(This);
-}
-static inline HRESULT IRpcStubBuffer_Invoke(IRpcStubBuffer* This,RPCOLEMESSAGE *_prpcmsg,IRpcChannelBuffer *_pRpcChannelBuffer) {
-return This->lpVtbl->Invoke(This,_prpcmsg,_pRpcChannelBuffer);
-}
-static inline IRpcStubBuffer * IRpcStubBuffer_IsIIDSupported(IRpcStubBuffer* This,REFIID riid) {
-return This->lpVtbl->IsIIDSupported(This,riid);
-}
-static inline ULONG IRpcStubBuffer_CountRefs(IRpcStubBuffer* This) {
-return This->lpVtbl->CountRefs(This);
-}
-static inline HRESULT IRpcStubBuffer_DebugServerQueryInterface(IRpcStubBuffer* This,void **ppv) {
-return This->lpVtbl->DebugServerQueryInterface(This,ppv);
-}
-static inline void IRpcStubBuffer_DebugServerRelease(IRpcStubBuffer* This,void *pv) {
-This->lpVtbl->DebugServerRelease(This,pv);
-}
-#endif
 #endif
 #endif
 #ifndef __IPSFactoryBuffer_INTERFACE_DEFINED__
@@ -1994,34 +1434,13 @@ interface IPSFactoryBuffer {
 CONST_VTBL IPSFactoryBufferVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPSFactoryBuffer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPSFactoryBuffer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPSFactoryBuffer_Release(This) (This)->lpVtbl->Release(This)
 #define IPSFactoryBuffer_CreateProxy(This,pUnkOuter,riid,ppProxy,ppv) (This)->lpVtbl->CreateProxy(This,pUnkOuter,riid,ppProxy,ppv)
 #define IPSFactoryBuffer_CreateStub(This,riid,pUnkServer,ppStub) (This)->lpVtbl->CreateStub(This,riid,pUnkServer,ppStub)
-#else
-static inline HRESULT IPSFactoryBuffer_QueryInterface(IPSFactoryBuffer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPSFactoryBuffer_AddRef(IPSFactoryBuffer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPSFactoryBuffer_Release(IPSFactoryBuffer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPSFactoryBuffer_CreateProxy(IPSFactoryBuffer* This,IUnknown *pUnkOuter,REFIID riid,IRpcProxyBuffer **ppProxy,void **ppv) {
-return This->lpVtbl->CreateProxy(This,pUnkOuter,riid,ppProxy,ppv);
-}
-static inline HRESULT IPSFactoryBuffer_CreateStub(IPSFactoryBuffer* This,REFIID riid,IUnknown *pUnkServer,IRpcStubBuffer **ppStub) {
-return This->lpVtbl->CreateStub(This,riid,pUnkServer,ppStub);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
-#if (_WIN32_WINNT >= 0x0400 ) || defined(_WIN32_DCOM)
 typedef struct SChannelHookCallInfo {
 IID iid;
 DWORD cbSize;
@@ -2088,7 +1507,6 @@ interface IChannelHook {
 CONST_VTBL IChannelHookVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IChannelHook_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IChannelHook_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IChannelHook_Release(This) (This)->lpVtbl->Release(This)
@@ -2098,41 +1516,8 @@ CONST_VTBL IChannelHookVtbl* lpVtbl;
 #define IChannelHook_ServerNotify(This,uExtent,riid,cbDataSize,pDataBuffer,lDataRep) (This)->lpVtbl->ServerNotify(This,uExtent,riid,cbDataSize,pDataBuffer,lDataRep)
 #define IChannelHook_ServerGetSize(This,uExtent,riid,hrFault,pDataSize) (This)->lpVtbl->ServerGetSize(This,uExtent,riid,hrFault,pDataSize)
 #define IChannelHook_ServerFillBuffer(This,uExtent,riid,pDataSize,pDataBuffer,hrFault) (This)->lpVtbl->ServerFillBuffer(This,uExtent,riid,pDataSize,pDataBuffer,hrFault)
-#else
-static inline HRESULT IChannelHook_QueryInterface(IChannelHook* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IChannelHook_AddRef(IChannelHook* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IChannelHook_Release(IChannelHook* This) {
-return This->lpVtbl->Release(This);
-}
-static inline void IChannelHook_ClientGetSize(IChannelHook* This,REFGUID uExtent,REFIID riid,ULONG *pDataSize) {
-This->lpVtbl->ClientGetSize(This,uExtent,riid,pDataSize);
-}
-static inline void IChannelHook_ClientFillBuffer(IChannelHook* This,REFGUID uExtent,REFIID riid,ULONG *pDataSize,void *pDataBuffer) {
-This->lpVtbl->ClientFillBuffer(This,uExtent,riid,pDataSize,pDataBuffer);
-}
-static inline void IChannelHook_ClientNotify(IChannelHook* This,REFGUID uExtent,REFIID riid,ULONG cbDataSize,void *pDataBuffer,DWORD lDataRep,HRESULT hrFault) {
-This->lpVtbl->ClientNotify(This,uExtent,riid,cbDataSize,pDataBuffer,lDataRep,hrFault);
-}
-static inline void IChannelHook_ServerNotify(IChannelHook* This,REFGUID uExtent,REFIID riid,ULONG cbDataSize,void *pDataBuffer,DWORD lDataRep) {
-This->lpVtbl->ServerNotify(This,uExtent,riid,cbDataSize,pDataBuffer,lDataRep);
-}
-static inline void IChannelHook_ServerGetSize(IChannelHook* This,REFGUID uExtent,REFIID riid,HRESULT hrFault,ULONG *pDataSize) {
-This->lpVtbl->ServerGetSize(This,uExtent,riid,hrFault,pDataSize);
-}
-static inline void IChannelHook_ServerFillBuffer(IChannelHook* This,REFGUID uExtent,REFIID riid,ULONG *pDataSize,void *pDataBuffer,HRESULT hrFault) {
-This->lpVtbl->ServerFillBuffer(This,uExtent,riid,pDataSize,pDataBuffer,hrFault);
-}
 #endif
 #endif
-#endif
-#endif
-#endif
-#if (_WIN32_WINNT >= 0x0400 ) || defined(_WIN32_DCOM)
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IClientSecurity_INTERFACE_DEFINED__
 #define __IClientSecurity_INTERFACE_DEFINED__
 typedef struct tagSOLE_AUTHENTICATION_SERVICE {
@@ -2213,37 +1598,14 @@ interface IClientSecurity {
 CONST_VTBL IClientSecurityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IClientSecurity_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IClientSecurity_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IClientSecurity_Release(This) (This)->lpVtbl->Release(This)
 #define IClientSecurity_QueryBlanket(This,pProxy,pAuthnSvc,pAuthzSvc,pServerPrincName,pAuthnLevel,pImpLevel,pAuthInfo,pCapabilites) (This)->lpVtbl->QueryBlanket(This,pProxy,pAuthnSvc,pAuthzSvc,pServerPrincName,pAuthnLevel,pImpLevel,pAuthInfo,pCapabilites)
 #define IClientSecurity_SetBlanket(This,pProxy,dwAuthnSvc,dwAuthzSvc,pServerPrincName,dwAuthnLevel,dwImpLevel,pAuthInfo,dwCapabilities) (This)->lpVtbl->SetBlanket(This,pProxy,dwAuthnSvc,dwAuthzSvc,pServerPrincName,dwAuthnLevel,dwImpLevel,pAuthInfo,dwCapabilities)
 #define IClientSecurity_CopyProxy(This,pProxy,ppCopy) (This)->lpVtbl->CopyProxy(This,pProxy,ppCopy)
-#else
-static inline HRESULT IClientSecurity_QueryInterface(IClientSecurity* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IClientSecurity_AddRef(IClientSecurity* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IClientSecurity_Release(IClientSecurity* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IClientSecurity_QueryBlanket(IClientSecurity* This,IUnknown *pProxy,DWORD *pAuthnSvc,DWORD *pAuthzSvc,OLECHAR **pServerPrincName,DWORD *pAuthnLevel,DWORD *pImpLevel,void **pAuthInfo,DWORD *pCapabilites) {
-return This->lpVtbl->QueryBlanket(This,pProxy,pAuthnSvc,pAuthzSvc,pServerPrincName,pAuthnLevel,pImpLevel,pAuthInfo,pCapabilites);
-}
-static inline HRESULT IClientSecurity_SetBlanket(IClientSecurity* This,IUnknown *pProxy,DWORD dwAuthnSvc,DWORD dwAuthzSvc,OLECHAR *pServerPrincName,DWORD dwAuthnLevel,DWORD dwImpLevel,void *pAuthInfo,DWORD dwCapabilities) {
-return This->lpVtbl->SetBlanket(This,pProxy,dwAuthnSvc,dwAuthzSvc,pServerPrincName,dwAuthnLevel,dwImpLevel,pAuthInfo,dwCapabilities);
-}
-static inline HRESULT IClientSecurity_CopyProxy(IClientSecurity* This,IUnknown *pProxy,IUnknown **ppCopy) {
-return This->lpVtbl->CopyProxy(This,pProxy,ppCopy);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IServerSecurity_INTERFACE_DEFINED__
 #define __IServerSecurity_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IServerSecurity, 0x0000013e, 0x0000, 0x0000, 0xc0,0x00, 0x00,0x00,0x00,0x00,0x00,0x46);
@@ -2278,7 +1640,6 @@ interface IServerSecurity {
 CONST_VTBL IServerSecurityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IServerSecurity_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IServerSecurity_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IServerSecurity_Release(This) (This)->lpVtbl->Release(This)
@@ -2286,29 +1647,6 @@ CONST_VTBL IServerSecurityVtbl* lpVtbl;
 #define IServerSecurity_ImpersonateClient(This) (This)->lpVtbl->ImpersonateClient(This)
 #define IServerSecurity_RevertToSelf(This) (This)->lpVtbl->RevertToSelf(This)
 #define IServerSecurity_IsImpersonating(This) (This)->lpVtbl->IsImpersonating(This)
-#else
-static inline HRESULT IServerSecurity_QueryInterface(IServerSecurity* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IServerSecurity_AddRef(IServerSecurity* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IServerSecurity_Release(IServerSecurity* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IServerSecurity_QueryBlanket(IServerSecurity* This,DWORD *pAuthnSvc,DWORD *pAuthzSvc,OLECHAR **pServerPrincName,DWORD *pAuthnLevel,DWORD *pImpLevel,void **pPrivs,DWORD *pCapabilities) {
-return This->lpVtbl->QueryBlanket(This,pAuthnSvc,pAuthzSvc,pServerPrincName,pAuthnLevel,pImpLevel,pPrivs,pCapabilities);
-}
-static inline HRESULT IServerSecurity_ImpersonateClient(IServerSecurity* This) {
-return This->lpVtbl->ImpersonateClient(This);
-}
-static inline HRESULT IServerSecurity_RevertToSelf(IServerSecurity* This) {
-return This->lpVtbl->RevertToSelf(This);
-}
-static inline WINBOOL IServerSecurity_IsImpersonating(IServerSecurity* This) {
-return This->lpVtbl->IsImpersonating(This);
-}
-#endif
 #endif
 #endif
 typedef enum tagRPCOPT_PROPERTIES {
@@ -2350,33 +1688,13 @@ interface IRpcOptions {
 CONST_VTBL IRpcOptionsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcOptions_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcOptions_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcOptions_Release(This) (This)->lpVtbl->Release(This)
 #define IRpcOptions_Set(This,pPrx,dwProperty,dwValue) (This)->lpVtbl->Set(This,pPrx,dwProperty,dwValue)
 #define IRpcOptions_Query(This,pPrx,dwProperty,pdwValue) (This)->lpVtbl->Query(This,pPrx,dwProperty,pdwValue)
-#else
-static inline HRESULT IRpcOptions_QueryInterface(IRpcOptions* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcOptions_AddRef(IRpcOptions* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcOptions_Release(IRpcOptions* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcOptions_Set(IRpcOptions* This,IUnknown *pPrx,RPCOPT_PROPERTIES dwProperty,ULONG_PTR dwValue) {
-return This->lpVtbl->Set(This,pPrx,dwProperty,dwValue);
-}
-static inline HRESULT IRpcOptions_Query(IRpcOptions* This,IUnknown *pPrx,RPCOPT_PROPERTIES dwProperty,ULONG_PTR *pdwValue) {
-return This->lpVtbl->Query(This,pPrx,dwProperty,pdwValue);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef enum tagGLOBALOPT_PROPERTIES {
 COMGLB_EXCEPTION_HANDLING = 1,
 COMGLB_APPID = 2,
@@ -2436,34 +1754,13 @@ interface IGlobalOptions {
 CONST_VTBL IGlobalOptionsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IGlobalOptions_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IGlobalOptions_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IGlobalOptions_Release(This) (This)->lpVtbl->Release(This)
 #define IGlobalOptions_Set(This,dwProperty,dwValue) (This)->lpVtbl->Set(This,dwProperty,dwValue)
 #define IGlobalOptions_Query(This,dwProperty,pdwValue) (This)->lpVtbl->Query(This,dwProperty,pdwValue)
-#else
-static inline HRESULT IGlobalOptions_QueryInterface(IGlobalOptions* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IGlobalOptions_AddRef(IGlobalOptions* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IGlobalOptions_Release(IGlobalOptions* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IGlobalOptions_Set(IGlobalOptions* This,GLOBALOPT_PROPERTIES dwProperty,ULONG_PTR dwValue) {
-return This->lpVtbl->Set(This,dwProperty,dwValue);
-}
-static inline HRESULT IGlobalOptions_Query(IGlobalOptions* This,GLOBALOPT_PROPERTIES dwProperty,ULONG_PTR *pdwValue) {
-return This->lpVtbl->Query(This,dwProperty,pdwValue);
-}
 #endif
 #endif
-#endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __ISurrogate_INTERFACE_DEFINED__
 #define __ISurrogate_INTERFACE_DEFINED__
 typedef ISurrogate *LPSURROGATE;
@@ -2489,29 +1786,11 @@ interface ISurrogate {
 CONST_VTBL ISurrogateVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISurrogate_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISurrogate_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISurrogate_Release(This) (This)->lpVtbl->Release(This)
 #define ISurrogate_LoadDllServer(This,Clsid) (This)->lpVtbl->LoadDllServer(This,Clsid)
 #define ISurrogate_FreeSurrogate(This) (This)->lpVtbl->FreeSurrogate(This)
-#else
-static inline HRESULT ISurrogate_QueryInterface(ISurrogate* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISurrogate_AddRef(ISurrogate* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISurrogate_Release(ISurrogate* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISurrogate_LoadDllServer(ISurrogate* This,REFCLSID Clsid) {
-return This->lpVtbl->LoadDllServer(This,Clsid);
-}
-static inline HRESULT ISurrogate_FreeSurrogate(ISurrogate* This) {
-return This->lpVtbl->FreeSurrogate(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IGlobalInterfaceTable_INTERFACE_DEFINED__
@@ -2547,37 +1826,14 @@ interface IGlobalInterfaceTable {
 CONST_VTBL IGlobalInterfaceTableVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IGlobalInterfaceTable_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IGlobalInterfaceTable_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IGlobalInterfaceTable_Release(This) (This)->lpVtbl->Release(This)
 #define IGlobalInterfaceTable_RegisterInterfaceInGlobal(This,pUnk,riid,pdwCookie) (This)->lpVtbl->RegisterInterfaceInGlobal(This,pUnk,riid,pdwCookie)
 #define IGlobalInterfaceTable_RevokeInterfaceFromGlobal(This,dwCookie) (This)->lpVtbl->RevokeInterfaceFromGlobal(This,dwCookie)
 #define IGlobalInterfaceTable_GetInterfaceFromGlobal(This,dwCookie,riid,ppv) (This)->lpVtbl->GetInterfaceFromGlobal(This,dwCookie,riid,ppv)
-#else
-static inline HRESULT IGlobalInterfaceTable_QueryInterface(IGlobalInterfaceTable* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IGlobalInterfaceTable_AddRef(IGlobalInterfaceTable* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IGlobalInterfaceTable_Release(IGlobalInterfaceTable* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IGlobalInterfaceTable_RegisterInterfaceInGlobal(IGlobalInterfaceTable* This,IUnknown *pUnk,REFIID riid,DWORD *pdwCookie) {
-return This->lpVtbl->RegisterInterfaceInGlobal(This,pUnk,riid,pdwCookie);
-}
-static inline HRESULT IGlobalInterfaceTable_RevokeInterfaceFromGlobal(IGlobalInterfaceTable* This,DWORD dwCookie) {
-return This->lpVtbl->RevokeInterfaceFromGlobal(This,dwCookie);
-}
-static inline HRESULT IGlobalInterfaceTable_GetInterfaceFromGlobal(IGlobalInterfaceTable* This,DWORD dwCookie,REFIID riid,void **ppv) {
-return This->lpVtbl->GetInterfaceFromGlobal(This,dwCookie,riid,ppv);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __ISynchronize_INTERFACE_DEFINED__
 #define __ISynchronize_INTERFACE_DEFINED__
 DEFINE_GUID(IID_ISynchronize, 0x00000030, 0x0000, 0x0000, 0xc0,0x00, 0x00,0x00,0x00,0x00,0x00,0x46);
@@ -2605,33 +1861,12 @@ interface ISynchronize {
 CONST_VTBL ISynchronizeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISynchronize_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISynchronize_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISynchronize_Release(This) (This)->lpVtbl->Release(This)
 #define ISynchronize_Wait(This,dwFlags,dwMilliseconds) (This)->lpVtbl->Wait(This,dwFlags,dwMilliseconds)
 #define ISynchronize_Signal(This) (This)->lpVtbl->Signal(This)
 #define ISynchronize_Reset(This) (This)->lpVtbl->Reset(This)
-#else
-static inline HRESULT ISynchronize_QueryInterface(ISynchronize* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISynchronize_AddRef(ISynchronize* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISynchronize_Release(ISynchronize* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISynchronize_Wait(ISynchronize* This,DWORD dwFlags,DWORD dwMilliseconds) {
-return This->lpVtbl->Wait(This,dwFlags,dwMilliseconds);
-}
-static inline HRESULT ISynchronize_Signal(ISynchronize* This) {
-return This->lpVtbl->Signal(This);
-}
-static inline HRESULT ISynchronize_Reset(ISynchronize* This) {
-return This->lpVtbl->Reset(This);
-}
-#endif
 #endif
 #endif
 #ifndef __ISynchronizeHandle_INTERFACE_DEFINED__
@@ -2656,25 +1891,10 @@ interface ISynchronizeHandle {
 CONST_VTBL ISynchronizeHandleVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISynchronizeHandle_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISynchronizeHandle_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISynchronizeHandle_Release(This) (This)->lpVtbl->Release(This)
 #define ISynchronizeHandle_GetHandle(This,ph) (This)->lpVtbl->GetHandle(This,ph)
-#else
-static inline HRESULT ISynchronizeHandle_QueryInterface(ISynchronizeHandle* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISynchronizeHandle_AddRef(ISynchronizeHandle* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISynchronizeHandle_Release(ISynchronizeHandle* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISynchronizeHandle_GetHandle(ISynchronizeHandle* This,HANDLE *ph) {
-return This->lpVtbl->GetHandle(This,ph);
-}
-#endif
 #endif
 #endif
 #ifndef __ISynchronizeEvent_INTERFACE_DEFINED__
@@ -2702,29 +1922,11 @@ interface ISynchronizeEvent {
 CONST_VTBL ISynchronizeEventVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISynchronizeEvent_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISynchronizeEvent_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISynchronizeEvent_Release(This) (This)->lpVtbl->Release(This)
 #define ISynchronizeEvent_GetHandle(This,ph) (This)->lpVtbl->GetHandle(This,ph)
 #define ISynchronizeEvent_SetEventHandle(This,ph) (This)->lpVtbl->SetEventHandle(This,ph)
-#else
-static inline HRESULT ISynchronizeEvent_QueryInterface(ISynchronizeEvent* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISynchronizeEvent_AddRef(ISynchronizeEvent* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISynchronizeEvent_Release(ISynchronizeEvent* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISynchronizeEvent_GetHandle(ISynchronizeEvent* This,HANDLE *ph) {
-return This->lpVtbl->GetHandle(This,ph);
-}
-static inline HRESULT ISynchronizeEvent_SetEventHandle(ISynchronizeEvent* This,HANDLE *ph) {
-return This->lpVtbl->SetEventHandle(This,ph);
-}
-#endif
 #endif
 #endif
 #ifndef __ISynchronizeContainer_INTERFACE_DEFINED__
@@ -2754,29 +1956,11 @@ interface ISynchronizeContainer {
 CONST_VTBL ISynchronizeContainerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISynchronizeContainer_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISynchronizeContainer_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISynchronizeContainer_Release(This) (This)->lpVtbl->Release(This)
 #define ISynchronizeContainer_AddSynchronize(This,pSync) (This)->lpVtbl->AddSynchronize(This,pSync)
 #define ISynchronizeContainer_WaitMultiple(This,dwFlags,dwTimeOut,ppSync) (This)->lpVtbl->WaitMultiple(This,dwFlags,dwTimeOut,ppSync)
-#else
-static inline HRESULT ISynchronizeContainer_QueryInterface(ISynchronizeContainer* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISynchronizeContainer_AddRef(ISynchronizeContainer* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISynchronizeContainer_Release(ISynchronizeContainer* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISynchronizeContainer_AddSynchronize(ISynchronizeContainer* This,ISynchronize *pSync) {
-return This->lpVtbl->AddSynchronize(This,pSync);
-}
-static inline HRESULT ISynchronizeContainer_WaitMultiple(ISynchronizeContainer* This,DWORD dwFlags,DWORD dwTimeOut,ISynchronize **ppSync) {
-return This->lpVtbl->WaitMultiple(This,dwFlags,dwTimeOut,ppSync);
-}
-#endif
 #endif
 #endif
 #ifndef __ISynchronizeMutex_INTERFACE_DEFINED__
@@ -2808,7 +1992,6 @@ interface ISynchronizeMutex {
 CONST_VTBL ISynchronizeMutexVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ISynchronizeMutex_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ISynchronizeMutex_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ISynchronizeMutex_Release(This) (This)->lpVtbl->Release(This)
@@ -2816,29 +1999,6 @@ CONST_VTBL ISynchronizeMutexVtbl* lpVtbl;
 #define ISynchronizeMutex_Signal(This) (This)->lpVtbl->Signal(This)
 #define ISynchronizeMutex_Reset(This) (This)->lpVtbl->Reset(This)
 #define ISynchronizeMutex_ReleaseMutex(This) (This)->lpVtbl->ReleaseMutex(This)
-#else
-static inline HRESULT ISynchronizeMutex_QueryInterface(ISynchronizeMutex* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ISynchronizeMutex_AddRef(ISynchronizeMutex* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ISynchronizeMutex_Release(ISynchronizeMutex* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ISynchronizeMutex_Wait(ISynchronizeMutex* This,DWORD dwFlags,DWORD dwMilliseconds) {
-return This->lpVtbl->Wait(This,dwFlags,dwMilliseconds);
-}
-static inline HRESULT ISynchronizeMutex_Signal(ISynchronizeMutex* This) {
-return This->lpVtbl->Signal(This);
-}
-static inline HRESULT ISynchronizeMutex_Reset(ISynchronizeMutex* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT ISynchronizeMutex_ReleaseMutex(ISynchronizeMutex* This) {
-return This->lpVtbl->ReleaseMutex(This);
-}
-#endif
 #endif
 #endif
 #ifndef __ICancelMethodCalls_INTERFACE_DEFINED__
@@ -2866,29 +2026,11 @@ interface ICancelMethodCalls {
 CONST_VTBL ICancelMethodCallsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICancelMethodCalls_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICancelMethodCalls_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICancelMethodCalls_Release(This) (This)->lpVtbl->Release(This)
 #define ICancelMethodCalls_Cancel(This,ulSeconds) (This)->lpVtbl->Cancel(This,ulSeconds)
 #define ICancelMethodCalls_TestCancel(This) (This)->lpVtbl->TestCancel(This)
-#else
-static inline HRESULT ICancelMethodCalls_QueryInterface(ICancelMethodCalls* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICancelMethodCalls_AddRef(ICancelMethodCalls* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICancelMethodCalls_Release(ICancelMethodCalls* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICancelMethodCalls_Cancel(ICancelMethodCalls* This,ULONG ulSeconds) {
-return This->lpVtbl->Cancel(This,ulSeconds);
-}
-static inline HRESULT ICancelMethodCalls_TestCancel(ICancelMethodCalls* This) {
-return This->lpVtbl->TestCancel(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IAsyncManager_INTERFACE_DEFINED__
@@ -2925,33 +2067,12 @@ interface IAsyncManager {
 CONST_VTBL IAsyncManagerVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAsyncManager_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAsyncManager_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAsyncManager_Release(This) (This)->lpVtbl->Release(This)
 #define IAsyncManager_CompleteCall(This,Result) (This)->lpVtbl->CompleteCall(This,Result)
 #define IAsyncManager_GetCallContext(This,riid,pInterface) (This)->lpVtbl->GetCallContext(This,riid,pInterface)
 #define IAsyncManager_GetState(This,pulStateFlags) (This)->lpVtbl->GetState(This,pulStateFlags)
-#else
-static inline HRESULT IAsyncManager_QueryInterface(IAsyncManager* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAsyncManager_AddRef(IAsyncManager* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAsyncManager_Release(IAsyncManager* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAsyncManager_CompleteCall(IAsyncManager* This,HRESULT Result) {
-return This->lpVtbl->CompleteCall(This,Result);
-}
-static inline HRESULT IAsyncManager_GetCallContext(IAsyncManager* This,REFIID riid,void **pInterface) {
-return This->lpVtbl->GetCallContext(This,riid,pInterface);
-}
-static inline HRESULT IAsyncManager_GetState(IAsyncManager* This,ULONG *pulStateFlags) {
-return This->lpVtbl->GetState(This,pulStateFlags);
-}
-#endif
 #endif
 #endif
 #ifndef __ICallFactory_INTERFACE_DEFINED__
@@ -2979,25 +2100,10 @@ interface ICallFactory {
 CONST_VTBL ICallFactoryVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICallFactory_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICallFactory_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICallFactory_Release(This) (This)->lpVtbl->Release(This)
 #define ICallFactory_CreateCall(This,riid,pCtrlUnk,riid2,ppv) (This)->lpVtbl->CreateCall(This,riid,pCtrlUnk,riid2,ppv)
-#else
-static inline HRESULT ICallFactory_QueryInterface(ICallFactory* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICallFactory_AddRef(ICallFactory* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICallFactory_Release(ICallFactory* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICallFactory_CreateCall(ICallFactory* This,REFIID riid,IUnknown *pCtrlUnk,REFIID riid2,IUnknown **ppv) {
-return This->lpVtbl->CreateCall(This,riid,pCtrlUnk,riid2,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __IRpcHelper_INTERFACE_DEFINED__
@@ -3026,29 +2132,11 @@ interface IRpcHelper {
 CONST_VTBL IRpcHelperVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRpcHelper_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRpcHelper_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRpcHelper_Release(This) (This)->lpVtbl->Release(This)
 #define IRpcHelper_GetDCOMProtocolVersion(This,pComVersion) (This)->lpVtbl->GetDCOMProtocolVersion(This,pComVersion)
 #define IRpcHelper_GetIIDFromOBJREF(This,pObjRef,piid) (This)->lpVtbl->GetIIDFromOBJREF(This,pObjRef,piid)
-#else
-static inline HRESULT IRpcHelper_QueryInterface(IRpcHelper* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRpcHelper_AddRef(IRpcHelper* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRpcHelper_Release(IRpcHelper* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRpcHelper_GetDCOMProtocolVersion(IRpcHelper* This,DWORD *pComVersion) {
-return This->lpVtbl->GetDCOMProtocolVersion(This,pComVersion);
-}
-static inline HRESULT IRpcHelper_GetIIDFromOBJREF(IRpcHelper* This,void *pObjRef,IID **piid) {
-return This->lpVtbl->GetIIDFromOBJREF(This,pObjRef,piid);
-}
-#endif
 #endif
 #endif
 #ifndef __IReleaseMarshalBuffers_INTERFACE_DEFINED__
@@ -3075,25 +2163,10 @@ interface IReleaseMarshalBuffers {
 CONST_VTBL IReleaseMarshalBuffersVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IReleaseMarshalBuffers_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IReleaseMarshalBuffers_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IReleaseMarshalBuffers_Release(This) (This)->lpVtbl->Release(This)
 #define IReleaseMarshalBuffers_ReleaseMarshalBuffer(This,pMsg,dwFlags,pChnl) (This)->lpVtbl->ReleaseMarshalBuffer(This,pMsg,dwFlags,pChnl)
-#else
-static inline HRESULT IReleaseMarshalBuffers_QueryInterface(IReleaseMarshalBuffers* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IReleaseMarshalBuffers_AddRef(IReleaseMarshalBuffers* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IReleaseMarshalBuffers_Release(IReleaseMarshalBuffers* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IReleaseMarshalBuffers_ReleaseMarshalBuffer(IReleaseMarshalBuffers* This,RPCOLEMESSAGE *pMsg,DWORD dwFlags,IUnknown *pChnl) {
-return This->lpVtbl->ReleaseMarshalBuffer(This,pMsg,dwFlags,pChnl);
-}
-#endif
 #endif
 #endif
 #ifndef __IWaitMultiple_INTERFACE_DEFINED__
@@ -3122,29 +2195,11 @@ interface IWaitMultiple {
 CONST_VTBL IWaitMultipleVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IWaitMultiple_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IWaitMultiple_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IWaitMultiple_Release(This) (This)->lpVtbl->Release(This)
 #define IWaitMultiple_WaitMultiple(This,timeout,pSync) (This)->lpVtbl->WaitMultiple(This,timeout,pSync)
 #define IWaitMultiple_AddSynchronize(This,pSync) (This)->lpVtbl->AddSynchronize(This,pSync)
-#else
-static inline HRESULT IWaitMultiple_QueryInterface(IWaitMultiple* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IWaitMultiple_AddRef(IWaitMultiple* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IWaitMultiple_Release(IWaitMultiple* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IWaitMultiple_WaitMultiple(IWaitMultiple* This,DWORD timeout,ISynchronize **pSync) {
-return This->lpVtbl->WaitMultiple(This,timeout,pSync);
-}
-static inline HRESULT IWaitMultiple_AddSynchronize(IWaitMultiple* This,ISynchronize *pSync) {
-return This->lpVtbl->AddSynchronize(This,pSync);
-}
-#endif
 #endif
 #endif
 #ifndef __IAddrTrackingControl_INTERFACE_DEFINED__
@@ -3171,29 +2226,11 @@ interface IAddrTrackingControl {
 CONST_VTBL IAddrTrackingControlVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAddrTrackingControl_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAddrTrackingControl_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAddrTrackingControl_Release(This) (This)->lpVtbl->Release(This)
 #define IAddrTrackingControl_EnableCOMDynamicAddrTracking(This) (This)->lpVtbl->EnableCOMDynamicAddrTracking(This)
 #define IAddrTrackingControl_DisableCOMDynamicAddrTracking(This) (This)->lpVtbl->DisableCOMDynamicAddrTracking(This)
-#else
-static inline HRESULT IAddrTrackingControl_QueryInterface(IAddrTrackingControl* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAddrTrackingControl_AddRef(IAddrTrackingControl* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAddrTrackingControl_Release(IAddrTrackingControl* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAddrTrackingControl_EnableCOMDynamicAddrTracking(IAddrTrackingControl* This) {
-return This->lpVtbl->EnableCOMDynamicAddrTracking(This);
-}
-static inline HRESULT IAddrTrackingControl_DisableCOMDynamicAddrTracking(IAddrTrackingControl* This) {
-return This->lpVtbl->DisableCOMDynamicAddrTracking(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IAddrExclusionControl_INTERFACE_DEFINED__
@@ -3223,29 +2260,11 @@ interface IAddrExclusionControl {
 CONST_VTBL IAddrExclusionControlVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IAddrExclusionControl_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IAddrExclusionControl_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IAddrExclusionControl_Release(This) (This)->lpVtbl->Release(This)
 #define IAddrExclusionControl_GetCurrentAddrExclusionList(This,riid,ppEnumerator) (This)->lpVtbl->GetCurrentAddrExclusionList(This,riid,ppEnumerator)
 #define IAddrExclusionControl_UpdateAddrExclusionList(This,pEnumerator) (This)->lpVtbl->UpdateAddrExclusionList(This,pEnumerator)
-#else
-static inline HRESULT IAddrExclusionControl_QueryInterface(IAddrExclusionControl* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IAddrExclusionControl_AddRef(IAddrExclusionControl* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IAddrExclusionControl_Release(IAddrExclusionControl* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IAddrExclusionControl_GetCurrentAddrExclusionList(IAddrExclusionControl* This,REFIID riid,void **ppEnumerator) {
-return This->lpVtbl->GetCurrentAddrExclusionList(This,riid,ppEnumerator);
-}
-static inline HRESULT IAddrExclusionControl_UpdateAddrExclusionList(IAddrExclusionControl* This,IUnknown *pEnumerator) {
-return This->lpVtbl->UpdateAddrExclusionList(This,pEnumerator);
-}
-#endif
 #endif
 #endif
 #ifndef __IPipeByte_INTERFACE_DEFINED__
@@ -3276,29 +2295,11 @@ interface IPipeByte {
 CONST_VTBL IPipeByteVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPipeByte_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPipeByte_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPipeByte_Release(This) (This)->lpVtbl->Release(This)
 #define IPipeByte_Pull(This,buf,cRequest,pcReturned) (This)->lpVtbl->Pull(This,buf,cRequest,pcReturned)
 #define IPipeByte_Push(This,buf,cSent) (This)->lpVtbl->Push(This,buf,cSent)
-#else
-static inline HRESULT IPipeByte_QueryInterface(IPipeByte* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPipeByte_AddRef(IPipeByte* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPipeByte_Release(IPipeByte* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPipeByte_Pull(IPipeByte* This,BYTE *buf,ULONG cRequest,ULONG *pcReturned) {
-return This->lpVtbl->Pull(This,buf,cRequest,pcReturned);
-}
-static inline HRESULT IPipeByte_Push(IPipeByte* This,BYTE *buf,ULONG cSent) {
-return This->lpVtbl->Push(This,buf,cSent);
-}
-#endif
 #endif
 #endif
 #ifndef __IPipeLong_INTERFACE_DEFINED__
@@ -3329,29 +2330,11 @@ interface IPipeLong {
 CONST_VTBL IPipeLongVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPipeLong_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPipeLong_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPipeLong_Release(This) (This)->lpVtbl->Release(This)
 #define IPipeLong_Pull(This,buf,cRequest,pcReturned) (This)->lpVtbl->Pull(This,buf,cRequest,pcReturned)
 #define IPipeLong_Push(This,buf,cSent) (This)->lpVtbl->Push(This,buf,cSent)
-#else
-static inline HRESULT IPipeLong_QueryInterface(IPipeLong* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPipeLong_AddRef(IPipeLong* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPipeLong_Release(IPipeLong* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPipeLong_Pull(IPipeLong* This,LONG *buf,ULONG cRequest,ULONG *pcReturned) {
-return This->lpVtbl->Pull(This,buf,cRequest,pcReturned);
-}
-static inline HRESULT IPipeLong_Push(IPipeLong* This,LONG *buf,ULONG cSent) {
-return This->lpVtbl->Push(This,buf,cSent);
-}
-#endif
 #endif
 #endif
 #ifndef __IPipeDouble_INTERFACE_DEFINED__
@@ -3382,29 +2365,11 @@ interface IPipeDouble {
 CONST_VTBL IPipeDoubleVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IPipeDouble_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IPipeDouble_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IPipeDouble_Release(This) (This)->lpVtbl->Release(This)
 #define IPipeDouble_Pull(This,buf,cRequest,pcReturned) (This)->lpVtbl->Pull(This,buf,cRequest,pcReturned)
 #define IPipeDouble_Push(This,buf,cSent) (This)->lpVtbl->Push(This,buf,cSent)
-#else
-static inline HRESULT IPipeDouble_QueryInterface(IPipeDouble* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IPipeDouble_AddRef(IPipeDouble* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IPipeDouble_Release(IPipeDouble* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IPipeDouble_Pull(IPipeDouble* This,DOUBLE *buf,ULONG cRequest,ULONG *pcReturned) {
-return This->lpVtbl->Pull(This,buf,cRequest,pcReturned);
-}
-static inline HRESULT IPipeDouble_Push(IPipeDouble* This,DOUBLE *buf,ULONG cSent) {
-return This->lpVtbl->Push(This,buf,cSent);
-}
-#endif
 #endif
 #endif
 #if defined USE_COM_CONTEXT_DEF || defined BUILDTYPE_COMSVCS || defined _COMBASEAPI_ || defined _OLE32_
@@ -3450,7 +2415,6 @@ interface IEnumContextProps {
 CONST_VTBL IEnumContextPropsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumContextProps_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumContextProps_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumContextProps_Release(This) (This)->lpVtbl->Release(This)
@@ -3459,32 +2423,6 @@ CONST_VTBL IEnumContextPropsVtbl* lpVtbl;
 #define IEnumContextProps_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumContextProps_Clone(This,ppEnumContextProps) (This)->lpVtbl->Clone(This,ppEnumContextProps)
 #define IEnumContextProps_Count(This,pcelt) (This)->lpVtbl->Count(This,pcelt)
-#else
-static inline HRESULT IEnumContextProps_QueryInterface(IEnumContextProps* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumContextProps_AddRef(IEnumContextProps* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumContextProps_Release(IEnumContextProps* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumContextProps_Next(IEnumContextProps* This,ULONG celt,ContextProperty *pContextProperties,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,pContextProperties,pceltFetched);
-}
-static inline HRESULT IEnumContextProps_Skip(IEnumContextProps* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumContextProps_Reset(IEnumContextProps* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumContextProps_Clone(IEnumContextProps* This,IEnumContextProps **ppEnumContextProps) {
-return This->lpVtbl->Clone(This,ppEnumContextProps);
-}
-static inline HRESULT IEnumContextProps_Count(IEnumContextProps* This,ULONG *pcelt) {
-return This->lpVtbl->Count(This,pcelt);
-}
-#endif
 #endif
 #endif
 #ifndef __IContext_INTERFACE_DEFINED__
@@ -3522,7 +2460,6 @@ interface IContext {
 CONST_VTBL IContextVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IContext_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IContext_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IContext_Release(This) (This)->lpVtbl->Release(This)
@@ -3530,34 +2467,9 @@ CONST_VTBL IContextVtbl* lpVtbl;
 #define IContext_RemoveProperty(This,rPolicyId) (This)->lpVtbl->RemoveProperty(This,rPolicyId)
 #define IContext_GetProperty(This,rGuid,pFlags,ppUnk) (This)->lpVtbl->GetProperty(This,rGuid,pFlags,ppUnk)
 #define IContext_EnumContextProps(This,ppEnumContextProps) (This)->lpVtbl->EnumContextProps(This,ppEnumContextProps)
-#else
-static inline HRESULT IContext_QueryInterface(IContext* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IContext_AddRef(IContext* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IContext_Release(IContext* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IContext_SetProperty(IContext* This,REFGUID rpolicyId,CPFLAGS flags,IUnknown *pUnk) {
-return This->lpVtbl->SetProperty(This,rpolicyId,flags,pUnk);
-}
-static inline HRESULT IContext_RemoveProperty(IContext* This,REFGUID rPolicyId) {
-return This->lpVtbl->RemoveProperty(This,rPolicyId);
-}
-static inline HRESULT IContext_GetProperty(IContext* This,REFGUID rGuid,CPFLAGS *pFlags,IUnknown **ppUnk) {
-return This->lpVtbl->GetProperty(This,rGuid,pFlags,ppUnk);
-}
-static inline HRESULT IContext_EnumContextProps(IContext* This,IEnumContextProps **ppEnumContextProps) {
-return This->lpVtbl->EnumContextProps(This,ppEnumContextProps);
-}
 #endif
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef enum _APTTYPEQUALIFIER {
 APTTYPEQUALIFIER_NONE = 0,
 APTTYPEQUALIFIER_IMPLICIT_MTA = 1,
@@ -3574,8 +2486,6 @@ APTTYPE_MTA = 1,
 APTTYPE_NA = 2,
 APTTYPE_MAINSTA = 3
 } APTTYPE;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 typedef enum _THDTYPE {
 THDTYPE_BLOCKMESSAGES = 0,
 THDTYPE_PROCESSMESSAGES = 1
@@ -3612,7 +2522,6 @@ interface IComThreadingInfo {
 CONST_VTBL IComThreadingInfoVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IComThreadingInfo_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IComThreadingInfo_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IComThreadingInfo_Release(This) (This)->lpVtbl->Release(This)
@@ -3620,29 +2529,6 @@ CONST_VTBL IComThreadingInfoVtbl* lpVtbl;
 #define IComThreadingInfo_GetCurrentThreadType(This,pThreadType) (This)->lpVtbl->GetCurrentThreadType(This,pThreadType)
 #define IComThreadingInfo_GetCurrentLogicalThreadId(This,pguidLogicalThreadId) (This)->lpVtbl->GetCurrentLogicalThreadId(This,pguidLogicalThreadId)
 #define IComThreadingInfo_SetCurrentLogicalThreadId(This,rguid) (This)->lpVtbl->SetCurrentLogicalThreadId(This,rguid)
-#else
-static inline HRESULT IComThreadingInfo_QueryInterface(IComThreadingInfo* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IComThreadingInfo_AddRef(IComThreadingInfo* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IComThreadingInfo_Release(IComThreadingInfo* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IComThreadingInfo_GetCurrentApartmentType(IComThreadingInfo* This,APTTYPE *pAptType) {
-return This->lpVtbl->GetCurrentApartmentType(This,pAptType);
-}
-static inline HRESULT IComThreadingInfo_GetCurrentThreadType(IComThreadingInfo* This,THDTYPE *pThreadType) {
-return This->lpVtbl->GetCurrentThreadType(This,pThreadType);
-}
-static inline HRESULT IComThreadingInfo_GetCurrentLogicalThreadId(IComThreadingInfo* This,GUID *pguidLogicalThreadId) {
-return This->lpVtbl->GetCurrentLogicalThreadId(This,pguidLogicalThreadId);
-}
-static inline HRESULT IComThreadingInfo_SetCurrentLogicalThreadId(IComThreadingInfo* This,REFGUID rguid) {
-return This->lpVtbl->SetCurrentLogicalThreadId(This,rguid);
-}
-#endif
 #endif
 #endif
 #ifndef __IProcessInitControl_INTERFACE_DEFINED__
@@ -3667,25 +2553,10 @@ interface IProcessInitControl {
 CONST_VTBL IProcessInitControlVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IProcessInitControl_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IProcessInitControl_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IProcessInitControl_Release(This) (This)->lpVtbl->Release(This)
 #define IProcessInitControl_ResetInitializerTimeout(This,dwSecondsRemaining) (This)->lpVtbl->ResetInitializerTimeout(This,dwSecondsRemaining)
-#else
-static inline HRESULT IProcessInitControl_QueryInterface(IProcessInitControl* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IProcessInitControl_AddRef(IProcessInitControl* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IProcessInitControl_Release(IProcessInitControl* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IProcessInitControl_ResetInitializerTimeout(IProcessInitControl* This,DWORD dwSecondsRemaining) {
-return This->lpVtbl->ResetInitializerTimeout(This,dwSecondsRemaining);
-}
-#endif
 #endif
 #endif
 #ifndef __IFastRundown_INTERFACE_DEFINED__
@@ -3707,21 +2578,9 @@ interface IFastRundown {
 CONST_VTBL IFastRundownVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IFastRundown_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IFastRundown_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IFastRundown_Release(This) (This)->lpVtbl->Release(This)
-#else
-static inline HRESULT IFastRundown_QueryInterface(IFastRundown* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IFastRundown_AddRef(IFastRundown* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IFastRundown_Release(IFastRundown* This) {
-return This->lpVtbl->Release(This);
-}
-#endif
 #endif
 #endif
 typedef enum CO_MARSHALING_CONTEXT_ATTRIBUTES {
@@ -3796,7 +2655,6 @@ interface IMarshalingStream {
 CONST_VTBL IMarshalingStreamVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IMarshalingStream_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IMarshalingStream_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IMarshalingStream_Release(This) (This)->lpVtbl->Release(This)
@@ -3812,59 +2670,9 @@ CONST_VTBL IMarshalingStreamVtbl* lpVtbl;
 #define IMarshalingStream_Stat(This,pstatstg,grfStatFlag) (This)->lpVtbl->Stat(This,pstatstg,grfStatFlag)
 #define IMarshalingStream_Clone(This,ppstm) (This)->lpVtbl->Clone(This,ppstm)
 #define IMarshalingStream_GetMarshalingContextAttribute(This,attribute,pAttributeValue) (This)->lpVtbl->GetMarshalingContextAttribute(This,attribute,pAttributeValue)
-#else
-static inline HRESULT IMarshalingStream_QueryInterface(IMarshalingStream* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IMarshalingStream_AddRef(IMarshalingStream* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IMarshalingStream_Release(IMarshalingStream* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IMarshalingStream_Read(IMarshalingStream* This,void *pv,ULONG cb,ULONG *pcbRead) {
-return This->lpVtbl->Read(This,pv,cb,pcbRead);
-}
-static inline HRESULT IMarshalingStream_Write(IMarshalingStream* This,const void *pv,ULONG cb,ULONG *pcbWritten) {
-return This->lpVtbl->Write(This,pv,cb,pcbWritten);
-}
-static inline HRESULT IMarshalingStream_Seek(IMarshalingStream* This,LARGE_INTEGER dlibMove,DWORD dwOrigin,ULARGE_INTEGER *plibNewPosition) {
-return This->lpVtbl->Seek(This,dlibMove,dwOrigin,plibNewPosition);
-}
-static inline HRESULT IMarshalingStream_SetSize(IMarshalingStream* This,ULARGE_INTEGER libNewSize) {
-return This->lpVtbl->SetSize(This,libNewSize);
-}
-static inline HRESULT IMarshalingStream_CopyTo(IMarshalingStream* This,IStream *pstm,ULARGE_INTEGER cb,ULARGE_INTEGER *pcbRead,ULARGE_INTEGER *pcbWritten) {
-return This->lpVtbl->CopyTo(This,pstm,cb,pcbRead,pcbWritten);
-}
-static inline HRESULT IMarshalingStream_Commit(IMarshalingStream* This,DWORD grfCommitFlags) {
-return This->lpVtbl->Commit(This,grfCommitFlags);
-}
-static inline HRESULT IMarshalingStream_Revert(IMarshalingStream* This) {
-return This->lpVtbl->Revert(This);
-}
-static inline HRESULT IMarshalingStream_LockRegion(IMarshalingStream* This,ULARGE_INTEGER libOffset,ULARGE_INTEGER cb,DWORD dwLockType) {
-return This->lpVtbl->LockRegion(This,libOffset,cb,dwLockType);
-}
-static inline HRESULT IMarshalingStream_UnlockRegion(IMarshalingStream* This,ULARGE_INTEGER libOffset,ULARGE_INTEGER cb,DWORD dwLockType) {
-return This->lpVtbl->UnlockRegion(This,libOffset,cb,dwLockType);
-}
-static inline HRESULT IMarshalingStream_Stat(IMarshalingStream* This,STATSTG *pstatstg,DWORD grfStatFlag) {
-return This->lpVtbl->Stat(This,pstatstg,grfStatFlag);
-}
-static inline HRESULT IMarshalingStream_Clone(IMarshalingStream* This,IStream **ppstm) {
-return This->lpVtbl->Clone(This,ppstm);
-}
-static inline HRESULT IMarshalingStream_GetMarshalingContextAttribute(IMarshalingStream* This,CO_MARSHALING_CONTEXT_ATTRIBUTES attribute,ULONG_PTR *pAttributeValue) {
-return This->lpVtbl->GetMarshalingContextAttribute(This,attribute,pAttributeValue);
-}
 #endif
 #endif
-#endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 EXTERN_C const GUID IID_ICallbackWithNoReentrancyToApplicationSTA;
-#endif
 #define _OBJIDLBASE_
 #endif
 #endif

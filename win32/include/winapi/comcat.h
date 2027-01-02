@@ -28,13 +28,10 @@ typedef interface ICatInformation ICatInformation;
 #endif
 #include <unknwn.h>
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef __IEnumGUID_FWD_DEFINED__
 #define __IEnumGUID_FWD_DEFINED__
 typedef interface IEnumGUID IEnumGUID;
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IEnumCATEGORYINFO_FWD_DEFINED__
 #define __IEnumCATEGORYINFO_FWD_DEFINED__
 typedef interface IEnumCATEGORYINFO IEnumCATEGORYINFO;
@@ -48,12 +45,8 @@ typedef interface ICatRegister ICatRegister;
 typedef interface ICatInformation ICatInformation;
 #endif
 EXTERN_C const CLSID CLSID_StdComponentCategoriesMgr;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 typedef GUID CATID;
 typedef REFGUID REFCATID;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #define IID_IEnumCLSID IID_IEnumGUID
 #define IEnumCLSID IEnumGUID
 #define LPENUMCLSID LPENUMGUID
@@ -78,8 +71,6 @@ EXTERN_C const CATID CATID_PersistsToFile;
 EXTERN_C const CATID CATID_PersistsToPropertyBag;
 EXTERN_C const CATID CATID_InternetAware;
 EXTERN_C const CATID CATID_DesignTimeUIActivatableControl;
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_APP)
 #ifndef _LPENUMGUID_DEFINED
 #define _LPENUMGUID_DEFINED
 #ifndef __IEnumGUID_INTERFACE_DEFINED__
@@ -115,7 +106,6 @@ interface IEnumGUID {
 CONST_VTBL IEnumGUIDVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumGUID_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumGUID_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumGUID_Release(This) (This)->lpVtbl->Release(This)
@@ -123,29 +113,6 @@ CONST_VTBL IEnumGUIDVtbl* lpVtbl;
 #define IEnumGUID_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumGUID_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumGUID_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumGUID_QueryInterface(IEnumGUID* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumGUID_AddRef(IEnumGUID* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumGUID_Release(IEnumGUID* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumGUID_Next(IEnumGUID* This,ULONG celt,GUID *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumGUID_Skip(IEnumGUID* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumGUID_Reset(IEnumGUID* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumGUID_Clone(IEnumGUID* This,IEnumGUID **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IEnumGUID_RemoteNext_Proxy(
 IEnumGUID* This,
@@ -169,8 +136,6 @@ GUID *rgelt,
 ULONG *pceltFetched);
 #endif
 #endif
-#endif
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef _LPENUMCATEGORYINFO_DEFINED
 #define _LPENUMCATEGORYINFO_DEFINED
 #ifndef __IEnumCATEGORYINFO_INTERFACE_DEFINED__
@@ -212,7 +177,6 @@ interface IEnumCATEGORYINFO {
 CONST_VTBL IEnumCATEGORYINFOVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IEnumCATEGORYINFO_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IEnumCATEGORYINFO_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IEnumCATEGORYINFO_Release(This) (This)->lpVtbl->Release(This)
@@ -220,29 +184,6 @@ CONST_VTBL IEnumCATEGORYINFOVtbl* lpVtbl;
 #define IEnumCATEGORYINFO_Skip(This,celt) (This)->lpVtbl->Skip(This,celt)
 #define IEnumCATEGORYINFO_Reset(This) (This)->lpVtbl->Reset(This)
 #define IEnumCATEGORYINFO_Clone(This,ppenum) (This)->lpVtbl->Clone(This,ppenum)
-#else
-static inline HRESULT IEnumCATEGORYINFO_QueryInterface(IEnumCATEGORYINFO* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IEnumCATEGORYINFO_AddRef(IEnumCATEGORYINFO* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IEnumCATEGORYINFO_Release(IEnumCATEGORYINFO* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IEnumCATEGORYINFO_Next(IEnumCATEGORYINFO* This,ULONG celt,CATEGORYINFO *rgelt,ULONG *pceltFetched) {
-return This->lpVtbl->Next(This,celt,rgelt,pceltFetched);
-}
-static inline HRESULT IEnumCATEGORYINFO_Skip(IEnumCATEGORYINFO* This,ULONG celt) {
-return This->lpVtbl->Skip(This,celt);
-}
-static inline HRESULT IEnumCATEGORYINFO_Reset(IEnumCATEGORYINFO* This) {
-return This->lpVtbl->Reset(This);
-}
-static inline HRESULT IEnumCATEGORYINFO_Clone(IEnumCATEGORYINFO* This,IEnumCATEGORYINFO **ppenum) {
-return This->lpVtbl->Clone(This,ppenum);
-}
-#endif
 #endif
 #endif
 #endif
@@ -296,7 +237,6 @@ interface ICatRegister {
 CONST_VTBL ICatRegisterVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICatRegister_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICatRegister_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICatRegister_Release(This) (This)->lpVtbl->Release(This)
@@ -306,35 +246,6 @@ CONST_VTBL ICatRegisterVtbl* lpVtbl;
 #define ICatRegister_UnRegisterClassImplCategories(This,rclsid,cCategories,rgcatid) (This)->lpVtbl->UnRegisterClassImplCategories(This,rclsid,cCategories,rgcatid)
 #define ICatRegister_RegisterClassReqCategories(This,rclsid,cCategories,rgcatid) (This)->lpVtbl->RegisterClassReqCategories(This,rclsid,cCategories,rgcatid)
 #define ICatRegister_UnRegisterClassReqCategories(This,rclsid,cCategories,rgcatid) (This)->lpVtbl->UnRegisterClassReqCategories(This,rclsid,cCategories,rgcatid)
-#else
-static inline HRESULT ICatRegister_QueryInterface(ICatRegister* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICatRegister_AddRef(ICatRegister* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICatRegister_Release(ICatRegister* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICatRegister_RegisterCategories(ICatRegister* This,ULONG cCategories,CATEGORYINFO rgCategoryInfo[]) {
-return This->lpVtbl->RegisterCategories(This,cCategories,rgCategoryInfo);
-}
-static inline HRESULT ICatRegister_UnRegisterCategories(ICatRegister* This,ULONG cCategories,CATID rgcatid[]) {
-return This->lpVtbl->UnRegisterCategories(This,cCategories,rgcatid);
-}
-static inline HRESULT ICatRegister_RegisterClassImplCategories(ICatRegister* This,REFCLSID rclsid,ULONG cCategories,CATID rgcatid[]) {
-return This->lpVtbl->RegisterClassImplCategories(This,rclsid,cCategories,rgcatid);
-}
-static inline HRESULT ICatRegister_UnRegisterClassImplCategories(ICatRegister* This,REFCLSID rclsid,ULONG cCategories,CATID rgcatid[]) {
-return This->lpVtbl->UnRegisterClassImplCategories(This,rclsid,cCategories,rgcatid);
-}
-static inline HRESULT ICatRegister_RegisterClassReqCategories(ICatRegister* This,REFCLSID rclsid,ULONG cCategories,CATID rgcatid[]) {
-return This->lpVtbl->RegisterClassReqCategories(This,rclsid,cCategories,rgcatid);
-}
-static inline HRESULT ICatRegister_UnRegisterClassReqCategories(ICatRegister* This,REFCLSID rclsid,ULONG cCategories,CATID rgcatid[]) {
-return This->lpVtbl->UnRegisterClassReqCategories(This,rclsid,cCategories,rgcatid);
-}
-#endif
 #endif
 #endif
 #endif
@@ -391,7 +302,6 @@ interface ICatInformation {
 CONST_VTBL ICatInformationVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICatInformation_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICatInformation_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICatInformation_Release(This) (This)->lpVtbl->Release(This)
@@ -401,35 +311,6 @@ CONST_VTBL ICatInformationVtbl* lpVtbl;
 #define ICatInformation_IsClassOfCategories(This,rclsid,cImplemented,rgcatidImpl,cRequired,rgcatidReq) (This)->lpVtbl->IsClassOfCategories(This,rclsid,cImplemented,rgcatidImpl,cRequired,rgcatidReq)
 #define ICatInformation_EnumImplCategoriesOfClass(This,rclsid,ppenumCatid) (This)->lpVtbl->EnumImplCategoriesOfClass(This,rclsid,ppenumCatid)
 #define ICatInformation_EnumReqCategoriesOfClass(This,rclsid,ppenumCatid) (This)->lpVtbl->EnumReqCategoriesOfClass(This,rclsid,ppenumCatid)
-#else
-static inline HRESULT ICatInformation_QueryInterface(ICatInformation* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICatInformation_AddRef(ICatInformation* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICatInformation_Release(ICatInformation* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICatInformation_EnumCategories(ICatInformation* This,LCID lcid,IEnumCATEGORYINFO **ppenumCategoryInfo) {
-return This->lpVtbl->EnumCategories(This,lcid,ppenumCategoryInfo);
-}
-static inline HRESULT ICatInformation_GetCategoryDesc(ICatInformation* This,REFCATID rcatid,LCID lcid,LPWSTR *pszDesc) {
-return This->lpVtbl->GetCategoryDesc(This,rcatid,lcid,pszDesc);
-}
-static inline HRESULT ICatInformation_EnumClassesOfCategories(ICatInformation* This,ULONG cImplemented,const CATID rgcatidImpl[],ULONG cRequired,const CATID rgcatidReq[],IEnumGUID **ppenumClsid) {
-return This->lpVtbl->EnumClassesOfCategories(This,cImplemented,rgcatidImpl,cRequired,rgcatidReq,ppenumClsid);
-}
-static inline HRESULT ICatInformation_IsClassOfCategories(ICatInformation* This,REFCLSID rclsid,ULONG cImplemented,const CATID rgcatidImpl[],ULONG cRequired,const CATID rgcatidReq[]) {
-return This->lpVtbl->IsClassOfCategories(This,rclsid,cImplemented,rgcatidImpl,cRequired,rgcatidReq);
-}
-static inline HRESULT ICatInformation_EnumImplCategoriesOfClass(ICatInformation* This,REFCLSID rclsid,IEnumGUID **ppenumCatid) {
-return This->lpVtbl->EnumImplCategoriesOfClass(This,rclsid,ppenumCatid);
-}
-static inline HRESULT ICatInformation_EnumReqCategoriesOfClass(ICatInformation* This,REFCLSID rclsid,IEnumGUID **ppenumCatid) {
-return This->lpVtbl->EnumReqCategoriesOfClass(This,rclsid,ppenumCatid);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ICatInformation_RemoteEnumClassesOfCategories_Proxy(
 ICatInformation* This,
@@ -483,7 +364,6 @@ ULONG cImplemented,
 const CATID rgcatidImpl[],
 ULONG cRequired,
 const CATID rgcatidReq[]);
-#endif
 #endif
 #endif
 #endif

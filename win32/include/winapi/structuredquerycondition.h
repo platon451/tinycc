@@ -50,7 +50,6 @@ COP_WORD_EQUAL = 12,
 COP_WORD_STARTSWITH = 13,
 COP_APPLICATION_SPECIFIC = 14
 } CONDITION_OPERATION;
-#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
 #ifndef __IRichChunk_INTERFACE_DEFINED__
 #define __IRichChunk_INTERFACE_DEFINED__
 DEFINE_GUID(IID_IRichChunk, 0x4fdef69c, 0xdbc9, 0x454e, 0x99,0x10, 0xb3,0x4f,0x3c,0x64,0xb5,0x10);
@@ -76,25 +75,10 @@ interface IRichChunk {
 CONST_VTBL IRichChunkVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IRichChunk_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IRichChunk_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IRichChunk_Release(This) (This)->lpVtbl->Release(This)
 #define IRichChunk_GetData(This,pFirstPos,pLength,ppsz,pValue) (This)->lpVtbl->GetData(This,pFirstPos,pLength,ppsz,pValue)
-#else
-static inline HRESULT IRichChunk_QueryInterface(IRichChunk* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IRichChunk_AddRef(IRichChunk* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IRichChunk_Release(IRichChunk* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IRichChunk_GetData(IRichChunk* This,ULONG *pFirstPos,ULONG *pLength,LPWSTR *ppsz,PROPVARIANT *pValue) {
-return This->lpVtbl->GetData(This,pFirstPos,pLength,ppsz,pValue);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE IRichChunk_RemoteGetData_Proxy(
 IRichChunk* This,
@@ -180,7 +164,6 @@ interface ICondition {
 CONST_VTBL IConditionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICondition_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICondition_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICondition_Release(This) (This)->lpVtbl->Release(This)
@@ -196,53 +179,6 @@ CONST_VTBL IConditionVtbl* lpVtbl;
 #define ICondition_GetValueNormalization(This,ppszNormalization) (This)->lpVtbl->GetValueNormalization(This,ppszNormalization)
 #define ICondition_GetInputTerms(This,ppPropertyTerm,ppOperationTerm,ppValueTerm) (This)->lpVtbl->GetInputTerms(This,ppPropertyTerm,ppOperationTerm,ppValueTerm)
 #define ICondition_Clone(This,ppc) (This)->lpVtbl->Clone(This,ppc)
-#else
-static inline HRESULT ICondition_QueryInterface(ICondition* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICondition_AddRef(ICondition* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICondition_Release(ICondition* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICondition_GetClassID(ICondition* This,CLSID *pClassID) {
-return This->lpVtbl->GetClassID(This,pClassID);
-}
-static inline HRESULT ICondition_IsDirty(ICondition* This) {
-return This->lpVtbl->IsDirty(This);
-}
-static inline HRESULT ICondition_Load(ICondition* This,IStream *pStm) {
-return This->lpVtbl->Load(This,pStm);
-}
-static inline HRESULT ICondition_Save(ICondition* This,IStream *pStm,WINBOOL fClearDirty) {
-return This->lpVtbl->Save(This,pStm,fClearDirty);
-}
-static inline HRESULT ICondition_GetSizeMax(ICondition* This,ULARGE_INTEGER *pcbSize) {
-return This->lpVtbl->GetSizeMax(This,pcbSize);
-}
-static inline HRESULT ICondition_GetConditionType(ICondition* This,CONDITION_TYPE *pNodeType) {
-return This->lpVtbl->GetConditionType(This,pNodeType);
-}
-static inline HRESULT ICondition_GetSubConditions(ICondition* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetSubConditions(This,riid,ppv);
-}
-static inline HRESULT ICondition_GetComparisonInfo(ICondition* This,LPWSTR *ppszPropertyName,CONDITION_OPERATION *pcop,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetComparisonInfo(This,ppszPropertyName,pcop,ppropvar);
-}
-static inline HRESULT ICondition_GetValueType(ICondition* This,LPWSTR *ppszValueTypeName) {
-return This->lpVtbl->GetValueType(This,ppszValueTypeName);
-}
-static inline HRESULT ICondition_GetValueNormalization(ICondition* This,LPWSTR *ppszNormalization) {
-return This->lpVtbl->GetValueNormalization(This,ppszNormalization);
-}
-static inline HRESULT ICondition_GetInputTerms(ICondition* This,IRichChunk **ppPropertyTerm,IRichChunk **ppOperationTerm,IRichChunk **ppValueTerm) {
-return This->lpVtbl->GetInputTerms(This,ppPropertyTerm,ppOperationTerm,ppValueTerm);
-}
-static inline HRESULT ICondition_Clone(ICondition* This,ICondition **ppc) {
-return This->lpVtbl->Clone(This,ppc);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ICondition_RemoteGetComparisonInfo_Proxy(
 ICondition* This,
@@ -353,7 +289,6 @@ interface ICondition2 {
 CONST_VTBL ICondition2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define ICondition2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define ICondition2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define ICondition2_Release(This) (This)->lpVtbl->Release(This)
@@ -371,59 +306,6 @@ CONST_VTBL ICondition2Vtbl* lpVtbl;
 #define ICondition2_Clone(This,ppc) (This)->lpVtbl->Clone(This,ppc)
 #define ICondition2_GetLocale(This,ppszLocaleName) (This)->lpVtbl->GetLocale(This,ppszLocaleName)
 #define ICondition2_GetLeafConditionInfo(This,ppropkey,pcop,ppropvar) (This)->lpVtbl->GetLeafConditionInfo(This,ppropkey,pcop,ppropvar)
-#else
-static inline HRESULT ICondition2_QueryInterface(ICondition2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG ICondition2_AddRef(ICondition2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG ICondition2_Release(ICondition2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT ICondition2_GetClassID(ICondition2* This,CLSID *pClassID) {
-return This->lpVtbl->GetClassID(This,pClassID);
-}
-static inline HRESULT ICondition2_IsDirty(ICondition2* This) {
-return This->lpVtbl->IsDirty(This);
-}
-static inline HRESULT ICondition2_Load(ICondition2* This,IStream *pStm) {
-return This->lpVtbl->Load(This,pStm);
-}
-static inline HRESULT ICondition2_Save(ICondition2* This,IStream *pStm,WINBOOL fClearDirty) {
-return This->lpVtbl->Save(This,pStm,fClearDirty);
-}
-static inline HRESULT ICondition2_GetSizeMax(ICondition2* This,ULARGE_INTEGER *pcbSize) {
-return This->lpVtbl->GetSizeMax(This,pcbSize);
-}
-static inline HRESULT ICondition2_GetConditionType(ICondition2* This,CONDITION_TYPE *pNodeType) {
-return This->lpVtbl->GetConditionType(This,pNodeType);
-}
-static inline HRESULT ICondition2_GetSubConditions(ICondition2* This,REFIID riid,void **ppv) {
-return This->lpVtbl->GetSubConditions(This,riid,ppv);
-}
-static inline HRESULT ICondition2_GetComparisonInfo(ICondition2* This,LPWSTR *ppszPropertyName,CONDITION_OPERATION *pcop,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetComparisonInfo(This,ppszPropertyName,pcop,ppropvar);
-}
-static inline HRESULT ICondition2_GetValueType(ICondition2* This,LPWSTR *ppszValueTypeName) {
-return This->lpVtbl->GetValueType(This,ppszValueTypeName);
-}
-static inline HRESULT ICondition2_GetValueNormalization(ICondition2* This,LPWSTR *ppszNormalization) {
-return This->lpVtbl->GetValueNormalization(This,ppszNormalization);
-}
-static inline HRESULT ICondition2_GetInputTerms(ICondition2* This,IRichChunk **ppPropertyTerm,IRichChunk **ppOperationTerm,IRichChunk **ppValueTerm) {
-return This->lpVtbl->GetInputTerms(This,ppPropertyTerm,ppOperationTerm,ppValueTerm);
-}
-static inline HRESULT ICondition2_Clone(ICondition2* This,ICondition **ppc) {
-return This->lpVtbl->Clone(This,ppc);
-}
-static inline HRESULT ICondition2_GetLocale(ICondition2* This,LPWSTR *ppszLocaleName) {
-return This->lpVtbl->GetLocale(This,ppszLocaleName);
-}
-static inline HRESULT ICondition2_GetLeafConditionInfo(ICondition2* This,PROPERTYKEY *ppropkey,CONDITION_OPERATION *pcop,PROPVARIANT *ppropvar) {
-return This->lpVtbl->GetLeafConditionInfo(This,ppropkey,pcop,ppropvar);
-}
-#endif
 #endif
 HRESULT STDMETHODCALLTYPE ICondition2_RemoteGetLeafConditionInfo_Proxy(
 ICondition2* This,
@@ -445,7 +327,6 @@ ICondition2* This,
 PROPERTYKEY *ppropkey,
 CONDITION_OPERATION *pcop,
 PROPVARIANT *ppropvar);
-#endif
 #endif
 ULONG __RPC_USER BSTR_UserSize (ULONG *, ULONG, BSTR *);
 unsigned char * __RPC_USER BSTR_UserMarshal (ULONG *, unsigned char *, BSTR *);

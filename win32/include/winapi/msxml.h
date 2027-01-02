@@ -406,7 +406,6 @@ interface IXMLDOMNode {
 CONST_VTBL IXMLDOMNodeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMNode_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMNode_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMNode_Release(This) (This)->lpVtbl->Release(This)
@@ -450,137 +449,6 @@ CONST_VTBL IXMLDOMNodeVtbl* lpVtbl;
 #define IXMLDOMNode_get_prefix(This,prefixString) (This)->lpVtbl->get_prefix(This,prefixString)
 #define IXMLDOMNode_get_baseName(This,nameString) (This)->lpVtbl->get_baseName(This,nameString)
 #define IXMLDOMNode_transformNodeToObject(This,stylesheet,outputObject) (This)->lpVtbl->transformNodeToObject(This,stylesheet,outputObject)
-#else
-static inline HRESULT IXMLDOMNode_QueryInterface(IXMLDOMNode* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMNode_AddRef(IXMLDOMNode* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMNode_Release(IXMLDOMNode* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMNode_GetTypeInfoCount(IXMLDOMNode* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMNode_GetTypeInfo(IXMLDOMNode* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMNode_GetIDsOfNames(IXMLDOMNode* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMNode_Invoke(IXMLDOMNode* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMNode_get_nodeName(IXMLDOMNode* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMNode_get_nodeValue(IXMLDOMNode* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMNode_put_nodeValue(IXMLDOMNode* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMNode_get_nodeType(IXMLDOMNode* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMNode_get_parentNode(IXMLDOMNode* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMNode_get_childNodes(IXMLDOMNode* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMNode_get_firstChild(IXMLDOMNode* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMNode_get_lastChild(IXMLDOMNode* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMNode_get_previousSibling(IXMLDOMNode* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMNode_get_nextSibling(IXMLDOMNode* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMNode_get_attributes(IXMLDOMNode* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMNode_insertBefore(IXMLDOMNode* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMNode_replaceChild(IXMLDOMNode* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMNode_removeChild(IXMLDOMNode* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMNode_appendChild(IXMLDOMNode* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMNode_hasChildNodes(IXMLDOMNode* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMNode_get_ownerDocument(IXMLDOMNode* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMNode_cloneNode(IXMLDOMNode* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMNode_get_nodeTypeString(IXMLDOMNode* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMNode_get_text(IXMLDOMNode* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMNode_put_text(IXMLDOMNode* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMNode_get_specified(IXMLDOMNode* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMNode_get_definition(IXMLDOMNode* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMNode_get_nodeTypedValue(IXMLDOMNode* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMNode_put_nodeTypedValue(IXMLDOMNode* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMNode_get_dataType(IXMLDOMNode* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMNode_put_dataType(IXMLDOMNode* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMNode_get_xml(IXMLDOMNode* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMNode_transformNode(IXMLDOMNode* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMNode_selectNodes(IXMLDOMNode* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMNode_selectSingleNode(IXMLDOMNode* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMNode_get_parsed(IXMLDOMNode* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMNode_get_namespaceURI(IXMLDOMNode* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMNode_get_prefix(IXMLDOMNode* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMNode_get_baseName(IXMLDOMNode* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMNode_transformNodeToObject(IXMLDOMNode* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMDocument_INTERFACE_DEFINED__
@@ -859,7 +727,6 @@ interface IXMLDOMDocument {
 CONST_VTBL IXMLDOMDocumentVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMDocument_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMDocument_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMDocument_Release(This) (This)->lpVtbl->Release(This)
@@ -936,236 +803,6 @@ CONST_VTBL IXMLDOMDocumentVtbl* lpVtbl;
 #define IXMLDOMDocument_put_onreadystatechange(This,readystatechangeSink) (This)->lpVtbl->put_onreadystatechange(This,readystatechangeSink)
 #define IXMLDOMDocument_put_ondataavailable(This,ondataavailableSink) (This)->lpVtbl->put_ondataavailable(This,ondataavailableSink)
 #define IXMLDOMDocument_put_ontransformnode(This,ontransformnodeSink) (This)->lpVtbl->put_ontransformnode(This,ontransformnodeSink)
-#else
-static inline HRESULT IXMLDOMDocument_QueryInterface(IXMLDOMDocument* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMDocument_AddRef(IXMLDOMDocument* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMDocument_Release(IXMLDOMDocument* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMDocument_GetTypeInfoCount(IXMLDOMDocument* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMDocument_GetTypeInfo(IXMLDOMDocument* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMDocument_GetIDsOfNames(IXMLDOMDocument* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMDocument_Invoke(IXMLDOMDocument* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMDocument_get_nodeName(IXMLDOMDocument* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMDocument_get_nodeValue(IXMLDOMDocument* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocument_put_nodeValue(IXMLDOMDocument* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocument_get_nodeType(IXMLDOMDocument* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMDocument_get_parentNode(IXMLDOMDocument* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMDocument_get_childNodes(IXMLDOMDocument* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMDocument_get_firstChild(IXMLDOMDocument* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMDocument_get_lastChild(IXMLDOMDocument* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMDocument_get_previousSibling(IXMLDOMDocument* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMDocument_get_nextSibling(IXMLDOMDocument* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMDocument_get_attributes(IXMLDOMDocument* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMDocument_insertBefore(IXMLDOMDocument* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocument_replaceChild(IXMLDOMDocument* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMDocument_removeChild(IXMLDOMDocument* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMDocument_appendChild(IXMLDOMDocument* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocument_hasChildNodes(IXMLDOMDocument* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMDocument_get_ownerDocument(IXMLDOMDocument* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMDocument_cloneNode(IXMLDOMDocument* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMDocument_get_nodeTypeString(IXMLDOMDocument* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMDocument_get_text(IXMLDOMDocument* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMDocument_put_text(IXMLDOMDocument* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMDocument_get_specified(IXMLDOMDocument* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMDocument_get_definition(IXMLDOMDocument* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMDocument_get_nodeTypedValue(IXMLDOMDocument* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocument_put_nodeTypedValue(IXMLDOMDocument* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocument_get_dataType(IXMLDOMDocument* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocument_put_dataType(IXMLDOMDocument* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocument_get_xml(IXMLDOMDocument* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMDocument_transformNode(IXMLDOMDocument* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMDocument_selectNodes(IXMLDOMDocument* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMDocument_selectSingleNode(IXMLDOMDocument* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMDocument_get_parsed(IXMLDOMDocument* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMDocument_get_namespaceURI(IXMLDOMDocument* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMDocument_get_prefix(IXMLDOMDocument* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMDocument_get_baseName(IXMLDOMDocument* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMDocument_transformNodeToObject(IXMLDOMDocument* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMDocument_get_doctype(IXMLDOMDocument* This,IXMLDOMDocumentType **documentType) {
-return This->lpVtbl->get_doctype(This,documentType);
-}
-static inline HRESULT IXMLDOMDocument_get_implementation(IXMLDOMDocument* This,IXMLDOMImplementation **impl) {
-return This->lpVtbl->get_implementation(This,impl);
-}
-static inline HRESULT IXMLDOMDocument_get_documentElement(IXMLDOMDocument* This,IXMLDOMElement **DOMElement) {
-return This->lpVtbl->get_documentElement(This,DOMElement);
-}
-static inline HRESULT IXMLDOMDocument_putref_documentElement(IXMLDOMDocument* This,IXMLDOMElement *DOMElement) {
-return This->lpVtbl->putref_documentElement(This,DOMElement);
-}
-static inline HRESULT IXMLDOMDocument_createElement(IXMLDOMDocument* This,BSTR tagname,IXMLDOMElement **element) {
-return This->lpVtbl->createElement(This,tagname,element);
-}
-static inline HRESULT IXMLDOMDocument_createDocumentFragment(IXMLDOMDocument* This,IXMLDOMDocumentFragment **docFrag) {
-return This->lpVtbl->createDocumentFragment(This,docFrag);
-}
-static inline HRESULT IXMLDOMDocument_createTextNode(IXMLDOMDocument* This,BSTR data,IXMLDOMText **text) {
-return This->lpVtbl->createTextNode(This,data,text);
-}
-static inline HRESULT IXMLDOMDocument_createComment(IXMLDOMDocument* This,BSTR data,IXMLDOMComment **comment) {
-return This->lpVtbl->createComment(This,data,comment);
-}
-static inline HRESULT IXMLDOMDocument_createCDATASection(IXMLDOMDocument* This,BSTR data,IXMLDOMCDATASection **cdata) {
-return This->lpVtbl->createCDATASection(This,data,cdata);
-}
-static inline HRESULT IXMLDOMDocument_createProcessingInstruction(IXMLDOMDocument* This,BSTR target,BSTR data,IXMLDOMProcessingInstruction **pi) {
-return This->lpVtbl->createProcessingInstruction(This,target,data,pi);
-}
-static inline HRESULT IXMLDOMDocument_createAttribute(IXMLDOMDocument* This,BSTR name,IXMLDOMAttribute **attribute) {
-return This->lpVtbl->createAttribute(This,name,attribute);
-}
-static inline HRESULT IXMLDOMDocument_createEntityReference(IXMLDOMDocument* This,BSTR name,IXMLDOMEntityReference **entityRef) {
-return This->lpVtbl->createEntityReference(This,name,entityRef);
-}
-static inline HRESULT IXMLDOMDocument_getElementsByTagName(IXMLDOMDocument* This,BSTR tagName,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->getElementsByTagName(This,tagName,resultList);
-}
-static inline HRESULT IXMLDOMDocument_createNode(IXMLDOMDocument* This,VARIANT Type,BSTR name,BSTR namespaceURI,IXMLDOMNode **node) {
-return This->lpVtbl->createNode(This,Type,name,namespaceURI,node);
-}
-static inline HRESULT IXMLDOMDocument_nodeFromID(IXMLDOMDocument* This,BSTR idString,IXMLDOMNode **node) {
-return This->lpVtbl->nodeFromID(This,idString,node);
-}
-static inline HRESULT IXMLDOMDocument_load(IXMLDOMDocument* This,VARIANT xmlSource,VARIANT_BOOL *isSuccessful) {
-return This->lpVtbl->load(This,xmlSource,isSuccessful);
-}
-static inline HRESULT IXMLDOMDocument_get_readyState(IXMLDOMDocument* This,LONG *value) {
-return This->lpVtbl->get_readyState(This,value);
-}
-static inline HRESULT IXMLDOMDocument_get_parseError(IXMLDOMDocument* This,IXMLDOMParseError **errorObj) {
-return This->lpVtbl->get_parseError(This,errorObj);
-}
-static inline HRESULT IXMLDOMDocument_get_url(IXMLDOMDocument* This,BSTR *urlString) {
-return This->lpVtbl->get_url(This,urlString);
-}
-static inline HRESULT IXMLDOMDocument_get_async(IXMLDOMDocument* This,VARIANT_BOOL *isAsync) {
-return This->lpVtbl->get_async(This,isAsync);
-}
-static inline HRESULT IXMLDOMDocument_put_async(IXMLDOMDocument* This,VARIANT_BOOL isAsync) {
-return This->lpVtbl->put_async(This,isAsync);
-}
-static inline HRESULT IXMLDOMDocument_abort(IXMLDOMDocument* This) {
-return This->lpVtbl->abort(This);
-}
-static inline HRESULT IXMLDOMDocument_loadXML(IXMLDOMDocument* This,BSTR bstrXML,VARIANT_BOOL *isSuccessful) {
-return This->lpVtbl->loadXML(This,bstrXML,isSuccessful);
-}
-static inline HRESULT IXMLDOMDocument_save(IXMLDOMDocument* This,VARIANT destination) {
-return This->lpVtbl->save(This,destination);
-}
-static inline HRESULT IXMLDOMDocument_get_validateOnParse(IXMLDOMDocument* This,VARIANT_BOOL *isValidating) {
-return This->lpVtbl->get_validateOnParse(This,isValidating);
-}
-static inline HRESULT IXMLDOMDocument_put_validateOnParse(IXMLDOMDocument* This,VARIANT_BOOL isValidating) {
-return This->lpVtbl->put_validateOnParse(This,isValidating);
-}
-static inline HRESULT IXMLDOMDocument_get_resolveExternals(IXMLDOMDocument* This,VARIANT_BOOL *isResolving) {
-return This->lpVtbl->get_resolveExternals(This,isResolving);
-}
-static inline HRESULT IXMLDOMDocument_put_resolveExternals(IXMLDOMDocument* This,VARIANT_BOOL isValidating) {
-return This->lpVtbl->put_resolveExternals(This,isValidating);
-}
-static inline HRESULT IXMLDOMDocument_get_preserveWhiteSpace(IXMLDOMDocument* This,VARIANT_BOOL *isPreserving) {
-return This->lpVtbl->get_preserveWhiteSpace(This,isPreserving);
-}
-static inline HRESULT IXMLDOMDocument_put_preserveWhiteSpace(IXMLDOMDocument* This,VARIANT_BOOL isPreserving) {
-return This->lpVtbl->put_preserveWhiteSpace(This,isPreserving);
-}
-static inline HRESULT IXMLDOMDocument_put_onreadystatechange(IXMLDOMDocument* This,VARIANT readystatechangeSink) {
-return This->lpVtbl->put_onreadystatechange(This,readystatechangeSink);
-}
-static inline HRESULT IXMLDOMDocument_put_ondataavailable(IXMLDOMDocument* This,VARIANT ondataavailableSink) {
-return This->lpVtbl->put_ondataavailable(This,ondataavailableSink);
-}
-static inline HRESULT IXMLDOMDocument_put_ontransformnode(IXMLDOMDocument* This,VARIANT ontransformnodeSink) {
-return This->lpVtbl->put_ontransformnode(This,ontransformnodeSink);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMNodeList_INTERFACE_DEFINED__
@@ -1227,7 +864,6 @@ interface IXMLDOMNodeList {
 CONST_VTBL IXMLDOMNodeListVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMNodeList_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMNodeList_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMNodeList_Release(This) (This)->lpVtbl->Release(This)
@@ -1240,44 +876,6 @@ CONST_VTBL IXMLDOMNodeListVtbl* lpVtbl;
 #define IXMLDOMNodeList_nextNode(This,nextItem) (This)->lpVtbl->nextNode(This,nextItem)
 #define IXMLDOMNodeList_reset(This) (This)->lpVtbl->reset(This)
 #define IXMLDOMNodeList__newEnum(This,ppUnk) (This)->lpVtbl->_newEnum(This,ppUnk)
-#else
-static inline HRESULT IXMLDOMNodeList_QueryInterface(IXMLDOMNodeList* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMNodeList_AddRef(IXMLDOMNodeList* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMNodeList_Release(IXMLDOMNodeList* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMNodeList_GetTypeInfoCount(IXMLDOMNodeList* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMNodeList_GetTypeInfo(IXMLDOMNodeList* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMNodeList_GetIDsOfNames(IXMLDOMNodeList* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMNodeList_Invoke(IXMLDOMNodeList* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMNodeList_get_item(IXMLDOMNodeList* This,LONG index,IXMLDOMNode **listItem) {
-return This->lpVtbl->get_item(This,index,listItem);
-}
-static inline HRESULT IXMLDOMNodeList_get_length(IXMLDOMNodeList* This,LONG *listLength) {
-return This->lpVtbl->get_length(This,listLength);
-}
-static inline HRESULT IXMLDOMNodeList_nextNode(IXMLDOMNodeList* This,IXMLDOMNode **nextItem) {
-return This->lpVtbl->nextNode(This,nextItem);
-}
-static inline HRESULT IXMLDOMNodeList_reset(IXMLDOMNodeList* This) {
-return This->lpVtbl->reset(This);
-}
-static inline HRESULT IXMLDOMNodeList__newEnum(IXMLDOMNodeList* This,IUnknown **ppUnk) {
-return This->lpVtbl->_newEnum(This,ppUnk);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMNamedNodeMap_INTERFACE_DEFINED__
@@ -1361,7 +959,6 @@ interface IXMLDOMNamedNodeMap {
 CONST_VTBL IXMLDOMNamedNodeMapVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMNamedNodeMap_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMNamedNodeMap_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMNamedNodeMap_Release(This) (This)->lpVtbl->Release(This)
@@ -1379,59 +976,6 @@ CONST_VTBL IXMLDOMNamedNodeMapVtbl* lpVtbl;
 #define IXMLDOMNamedNodeMap_nextNode(This,nextItem) (This)->lpVtbl->nextNode(This,nextItem)
 #define IXMLDOMNamedNodeMap_reset(This) (This)->lpVtbl->reset(This)
 #define IXMLDOMNamedNodeMap__newEnum(This,ppUnk) (This)->lpVtbl->_newEnum(This,ppUnk)
-#else
-static inline HRESULT IXMLDOMNamedNodeMap_QueryInterface(IXMLDOMNamedNodeMap* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMNamedNodeMap_AddRef(IXMLDOMNamedNodeMap* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMNamedNodeMap_Release(IXMLDOMNamedNodeMap* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_GetTypeInfoCount(IXMLDOMNamedNodeMap* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_GetTypeInfo(IXMLDOMNamedNodeMap* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_GetIDsOfNames(IXMLDOMNamedNodeMap* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_Invoke(IXMLDOMNamedNodeMap* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_getNamedItem(IXMLDOMNamedNodeMap* This,BSTR name,IXMLDOMNode **namedItem) {
-return This->lpVtbl->getNamedItem(This,name,namedItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_setNamedItem(IXMLDOMNamedNodeMap* This,IXMLDOMNode *newItem,IXMLDOMNode **namedItem) {
-return This->lpVtbl->setNamedItem(This,newItem,namedItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_removeNamedItem(IXMLDOMNamedNodeMap* This,BSTR name,IXMLDOMNode **namedItem) {
-return This->lpVtbl->removeNamedItem(This,name,namedItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_get_item(IXMLDOMNamedNodeMap* This,LONG index,IXMLDOMNode **listItem) {
-return This->lpVtbl->get_item(This,index,listItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_get_length(IXMLDOMNamedNodeMap* This,LONG *listLength) {
-return This->lpVtbl->get_length(This,listLength);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_getQualifiedItem(IXMLDOMNamedNodeMap* This,BSTR baseName,BSTR namespaceURI,IXMLDOMNode **qualifiedItem) {
-return This->lpVtbl->getQualifiedItem(This,baseName,namespaceURI,qualifiedItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_removeQualifiedItem(IXMLDOMNamedNodeMap* This,BSTR baseName,BSTR namespaceURI,IXMLDOMNode **qualifiedItem) {
-return This->lpVtbl->removeQualifiedItem(This,baseName,namespaceURI,qualifiedItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_nextNode(IXMLDOMNamedNodeMap* This,IXMLDOMNode **nextItem) {
-return This->lpVtbl->nextNode(This,nextItem);
-}
-static inline HRESULT IXMLDOMNamedNodeMap_reset(IXMLDOMNamedNodeMap* This) {
-return This->lpVtbl->reset(This);
-}
-static inline HRESULT IXMLDOMNamedNodeMap__newEnum(IXMLDOMNamedNodeMap* This,IUnknown **ppUnk) {
-return This->lpVtbl->_newEnum(This,ppUnk);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMDocumentFragment_INTERFACE_DEFINED__
@@ -1597,7 +1141,6 @@ interface IXMLDOMDocumentFragment {
 CONST_VTBL IXMLDOMDocumentFragmentVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMDocumentFragment_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMDocumentFragment_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMDocumentFragment_Release(This) (This)->lpVtbl->Release(This)
@@ -1641,137 +1184,6 @@ CONST_VTBL IXMLDOMDocumentFragmentVtbl* lpVtbl;
 #define IXMLDOMDocumentFragment_get_prefix(This,prefixString) (This)->lpVtbl->get_prefix(This,prefixString)
 #define IXMLDOMDocumentFragment_get_baseName(This,nameString) (This)->lpVtbl->get_baseName(This,nameString)
 #define IXMLDOMDocumentFragment_transformNodeToObject(This,stylesheet,outputObject) (This)->lpVtbl->transformNodeToObject(This,stylesheet,outputObject)
-#else
-static inline HRESULT IXMLDOMDocumentFragment_QueryInterface(IXMLDOMDocumentFragment* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMDocumentFragment_AddRef(IXMLDOMDocumentFragment* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMDocumentFragment_Release(IXMLDOMDocumentFragment* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMDocumentFragment_GetTypeInfoCount(IXMLDOMDocumentFragment* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMDocumentFragment_GetTypeInfo(IXMLDOMDocumentFragment* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMDocumentFragment_GetIDsOfNames(IXMLDOMDocumentFragment* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMDocumentFragment_Invoke(IXMLDOMDocumentFragment* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nodeName(IXMLDOMDocumentFragment* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nodeValue(IXMLDOMDocumentFragment* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocumentFragment_put_nodeValue(IXMLDOMDocumentFragment* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nodeType(IXMLDOMDocumentFragment* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_parentNode(IXMLDOMDocumentFragment* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_childNodes(IXMLDOMDocumentFragment* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_firstChild(IXMLDOMDocumentFragment* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_lastChild(IXMLDOMDocumentFragment* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_previousSibling(IXMLDOMDocumentFragment* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nextSibling(IXMLDOMDocumentFragment* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_attributes(IXMLDOMDocumentFragment* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMDocumentFragment_insertBefore(IXMLDOMDocumentFragment* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_replaceChild(IXMLDOMDocumentFragment* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_removeChild(IXMLDOMDocumentFragment* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_appendChild(IXMLDOMDocumentFragment* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_hasChildNodes(IXMLDOMDocumentFragment* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_ownerDocument(IXMLDOMDocumentFragment* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMDocumentFragment_cloneNode(IXMLDOMDocumentFragment* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nodeTypeString(IXMLDOMDocumentFragment* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_text(IXMLDOMDocumentFragment* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMDocumentFragment_put_text(IXMLDOMDocumentFragment* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_specified(IXMLDOMDocumentFragment* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_definition(IXMLDOMDocumentFragment* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_nodeTypedValue(IXMLDOMDocumentFragment* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocumentFragment_put_nodeTypedValue(IXMLDOMDocumentFragment* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_dataType(IXMLDOMDocumentFragment* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocumentFragment_put_dataType(IXMLDOMDocumentFragment* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_xml(IXMLDOMDocumentFragment* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMDocumentFragment_transformNode(IXMLDOMDocumentFragment* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMDocumentFragment_selectNodes(IXMLDOMDocumentFragment* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMDocumentFragment_selectSingleNode(IXMLDOMDocumentFragment* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_parsed(IXMLDOMDocumentFragment* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_namespaceURI(IXMLDOMDocumentFragment* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_prefix(IXMLDOMDocumentFragment* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMDocumentFragment_get_baseName(IXMLDOMDocumentFragment* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMDocumentFragment_transformNodeToObject(IXMLDOMDocumentFragment* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMCharacterData_INTERFACE_DEFINED__
@@ -1967,7 +1379,6 @@ interface IXMLDOMCharacterData {
 CONST_VTBL IXMLDOMCharacterDataVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMCharacterData_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMCharacterData_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMCharacterData_Release(This) (This)->lpVtbl->Release(This)
@@ -2019,161 +1430,6 @@ CONST_VTBL IXMLDOMCharacterDataVtbl* lpVtbl;
 #define IXMLDOMCharacterData_insertData(This,offset,data) (This)->lpVtbl->insertData(This,offset,data)
 #define IXMLDOMCharacterData_deleteData(This,offset,count) (This)->lpVtbl->deleteData(This,offset,count)
 #define IXMLDOMCharacterData_replaceData(This,offset,count,data) (This)->lpVtbl->replaceData(This,offset,count,data)
-#else
-static inline HRESULT IXMLDOMCharacterData_QueryInterface(IXMLDOMCharacterData* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMCharacterData_AddRef(IXMLDOMCharacterData* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMCharacterData_Release(IXMLDOMCharacterData* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMCharacterData_GetTypeInfoCount(IXMLDOMCharacterData* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMCharacterData_GetTypeInfo(IXMLDOMCharacterData* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMCharacterData_GetIDsOfNames(IXMLDOMCharacterData* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMCharacterData_Invoke(IXMLDOMCharacterData* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nodeName(IXMLDOMCharacterData* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nodeValue(IXMLDOMCharacterData* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMCharacterData_put_nodeValue(IXMLDOMCharacterData* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nodeType(IXMLDOMCharacterData* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMCharacterData_get_parentNode(IXMLDOMCharacterData* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMCharacterData_get_childNodes(IXMLDOMCharacterData* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMCharacterData_get_firstChild(IXMLDOMCharacterData* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMCharacterData_get_lastChild(IXMLDOMCharacterData* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMCharacterData_get_previousSibling(IXMLDOMCharacterData* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nextSibling(IXMLDOMCharacterData* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMCharacterData_get_attributes(IXMLDOMCharacterData* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMCharacterData_insertBefore(IXMLDOMCharacterData* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMCharacterData_replaceChild(IXMLDOMCharacterData* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMCharacterData_removeChild(IXMLDOMCharacterData* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMCharacterData_appendChild(IXMLDOMCharacterData* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMCharacterData_hasChildNodes(IXMLDOMCharacterData* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMCharacterData_get_ownerDocument(IXMLDOMCharacterData* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMCharacterData_cloneNode(IXMLDOMCharacterData* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nodeTypeString(IXMLDOMCharacterData* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMCharacterData_get_text(IXMLDOMCharacterData* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMCharacterData_put_text(IXMLDOMCharacterData* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMCharacterData_get_specified(IXMLDOMCharacterData* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMCharacterData_get_definition(IXMLDOMCharacterData* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMCharacterData_get_nodeTypedValue(IXMLDOMCharacterData* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMCharacterData_put_nodeTypedValue(IXMLDOMCharacterData* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMCharacterData_get_dataType(IXMLDOMCharacterData* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMCharacterData_put_dataType(IXMLDOMCharacterData* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMCharacterData_get_xml(IXMLDOMCharacterData* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMCharacterData_transformNode(IXMLDOMCharacterData* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMCharacterData_selectNodes(IXMLDOMCharacterData* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMCharacterData_selectSingleNode(IXMLDOMCharacterData* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMCharacterData_get_parsed(IXMLDOMCharacterData* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMCharacterData_get_namespaceURI(IXMLDOMCharacterData* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMCharacterData_get_prefix(IXMLDOMCharacterData* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMCharacterData_get_baseName(IXMLDOMCharacterData* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMCharacterData_transformNodeToObject(IXMLDOMCharacterData* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMCharacterData_get_data(IXMLDOMCharacterData* This,BSTR *data) {
-return This->lpVtbl->get_data(This,data);
-}
-static inline HRESULT IXMLDOMCharacterData_put_data(IXMLDOMCharacterData* This,BSTR data) {
-return This->lpVtbl->put_data(This,data);
-}
-static inline HRESULT IXMLDOMCharacterData_get_length(IXMLDOMCharacterData* This,LONG *dataLength) {
-return This->lpVtbl->get_length(This,dataLength);
-}
-static inline HRESULT IXMLDOMCharacterData_substringData(IXMLDOMCharacterData* This,LONG offset,LONG count,BSTR *data) {
-return This->lpVtbl->substringData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMCharacterData_appendData(IXMLDOMCharacterData* This,BSTR data) {
-return This->lpVtbl->appendData(This,data);
-}
-static inline HRESULT IXMLDOMCharacterData_insertData(IXMLDOMCharacterData* This,LONG offset,BSTR data) {
-return This->lpVtbl->insertData(This,offset,data);
-}
-static inline HRESULT IXMLDOMCharacterData_deleteData(IXMLDOMCharacterData* This,LONG offset,LONG count) {
-return This->lpVtbl->deleteData(This,offset,count);
-}
-static inline HRESULT IXMLDOMCharacterData_replaceData(IXMLDOMCharacterData* This,LONG offset,LONG count,BSTR data) {
-return This->lpVtbl->replaceData(This,offset,count,data);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMAttribute_INTERFACE_DEFINED__
@@ -2348,7 +1604,6 @@ interface IXMLDOMAttribute {
 CONST_VTBL IXMLDOMAttributeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMAttribute_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMAttribute_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMAttribute_Release(This) (This)->lpVtbl->Release(This)
@@ -2395,146 +1650,6 @@ CONST_VTBL IXMLDOMAttributeVtbl* lpVtbl;
 #define IXMLDOMAttribute_get_name(This,attributeName) (This)->lpVtbl->get_name(This,attributeName)
 #define IXMLDOMAttribute_get_value(This,attributeValue) (This)->lpVtbl->get_value(This,attributeValue)
 #define IXMLDOMAttribute_put_value(This,attributeValue) (This)->lpVtbl->put_value(This,attributeValue)
-#else
-static inline HRESULT IXMLDOMAttribute_QueryInterface(IXMLDOMAttribute* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMAttribute_AddRef(IXMLDOMAttribute* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMAttribute_Release(IXMLDOMAttribute* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMAttribute_GetTypeInfoCount(IXMLDOMAttribute* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMAttribute_GetTypeInfo(IXMLDOMAttribute* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMAttribute_GetIDsOfNames(IXMLDOMAttribute* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMAttribute_Invoke(IXMLDOMAttribute* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMAttribute_get_nodeName(IXMLDOMAttribute* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMAttribute_get_nodeValue(IXMLDOMAttribute* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMAttribute_put_nodeValue(IXMLDOMAttribute* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMAttribute_get_nodeType(IXMLDOMAttribute* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMAttribute_get_parentNode(IXMLDOMAttribute* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMAttribute_get_childNodes(IXMLDOMAttribute* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMAttribute_get_firstChild(IXMLDOMAttribute* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMAttribute_get_lastChild(IXMLDOMAttribute* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMAttribute_get_previousSibling(IXMLDOMAttribute* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMAttribute_get_nextSibling(IXMLDOMAttribute* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMAttribute_get_attributes(IXMLDOMAttribute* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMAttribute_insertBefore(IXMLDOMAttribute* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMAttribute_replaceChild(IXMLDOMAttribute* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMAttribute_removeChild(IXMLDOMAttribute* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMAttribute_appendChild(IXMLDOMAttribute* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMAttribute_hasChildNodes(IXMLDOMAttribute* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMAttribute_get_ownerDocument(IXMLDOMAttribute* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMAttribute_cloneNode(IXMLDOMAttribute* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMAttribute_get_nodeTypeString(IXMLDOMAttribute* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMAttribute_get_text(IXMLDOMAttribute* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMAttribute_put_text(IXMLDOMAttribute* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMAttribute_get_specified(IXMLDOMAttribute* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMAttribute_get_definition(IXMLDOMAttribute* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMAttribute_get_nodeTypedValue(IXMLDOMAttribute* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMAttribute_put_nodeTypedValue(IXMLDOMAttribute* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMAttribute_get_dataType(IXMLDOMAttribute* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMAttribute_put_dataType(IXMLDOMAttribute* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMAttribute_get_xml(IXMLDOMAttribute* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMAttribute_transformNode(IXMLDOMAttribute* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMAttribute_selectNodes(IXMLDOMAttribute* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMAttribute_selectSingleNode(IXMLDOMAttribute* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMAttribute_get_parsed(IXMLDOMAttribute* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMAttribute_get_namespaceURI(IXMLDOMAttribute* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMAttribute_get_prefix(IXMLDOMAttribute* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMAttribute_get_baseName(IXMLDOMAttribute* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMAttribute_transformNodeToObject(IXMLDOMAttribute* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMAttribute_get_name(IXMLDOMAttribute* This,BSTR *attributeName) {
-return This->lpVtbl->get_name(This,attributeName);
-}
-static inline HRESULT IXMLDOMAttribute_get_value(IXMLDOMAttribute* This,VARIANT *attributeValue) {
-return This->lpVtbl->get_value(This,attributeValue);
-}
-static inline HRESULT IXMLDOMAttribute_put_value(IXMLDOMAttribute* This,VARIANT attributeValue) {
-return This->lpVtbl->put_value(This,attributeValue);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMElement_INTERFACE_DEFINED__
@@ -2732,7 +1847,6 @@ interface IXMLDOMElement {
 CONST_VTBL IXMLDOMElementVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMElement_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMElement_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMElement_Release(This) (This)->lpVtbl->Release(This)
@@ -2785,164 +1899,6 @@ CONST_VTBL IXMLDOMElementVtbl* lpVtbl;
 #define IXMLDOMElement_removeAttributeNode(This,DOMAttribute,attributeNode) (This)->lpVtbl->removeAttributeNode(This,DOMAttribute,attributeNode)
 #define IXMLDOMElement_getElementsByTagName(This,tagName,resultList) (This)->lpVtbl->getElementsByTagName(This,tagName,resultList)
 #define IXMLDOMElement_normalize(This) (This)->lpVtbl->normalize(This)
-#else
-static inline HRESULT IXMLDOMElement_QueryInterface(IXMLDOMElement* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMElement_AddRef(IXMLDOMElement* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMElement_Release(IXMLDOMElement* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMElement_GetTypeInfoCount(IXMLDOMElement* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMElement_GetTypeInfo(IXMLDOMElement* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMElement_GetIDsOfNames(IXMLDOMElement* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMElement_Invoke(IXMLDOMElement* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMElement_get_nodeName(IXMLDOMElement* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMElement_get_nodeValue(IXMLDOMElement* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMElement_put_nodeValue(IXMLDOMElement* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMElement_get_nodeType(IXMLDOMElement* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMElement_get_parentNode(IXMLDOMElement* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMElement_get_childNodes(IXMLDOMElement* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMElement_get_firstChild(IXMLDOMElement* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMElement_get_lastChild(IXMLDOMElement* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMElement_get_previousSibling(IXMLDOMElement* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMElement_get_nextSibling(IXMLDOMElement* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMElement_get_attributes(IXMLDOMElement* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMElement_insertBefore(IXMLDOMElement* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMElement_replaceChild(IXMLDOMElement* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMElement_removeChild(IXMLDOMElement* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMElement_appendChild(IXMLDOMElement* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMElement_hasChildNodes(IXMLDOMElement* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMElement_get_ownerDocument(IXMLDOMElement* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMElement_cloneNode(IXMLDOMElement* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMElement_get_nodeTypeString(IXMLDOMElement* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMElement_get_text(IXMLDOMElement* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMElement_put_text(IXMLDOMElement* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMElement_get_specified(IXMLDOMElement* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMElement_get_definition(IXMLDOMElement* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMElement_get_nodeTypedValue(IXMLDOMElement* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMElement_put_nodeTypedValue(IXMLDOMElement* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMElement_get_dataType(IXMLDOMElement* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMElement_put_dataType(IXMLDOMElement* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMElement_get_xml(IXMLDOMElement* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMElement_transformNode(IXMLDOMElement* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMElement_selectNodes(IXMLDOMElement* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMElement_selectSingleNode(IXMLDOMElement* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMElement_get_parsed(IXMLDOMElement* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMElement_get_namespaceURI(IXMLDOMElement* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMElement_get_prefix(IXMLDOMElement* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMElement_get_baseName(IXMLDOMElement* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMElement_transformNodeToObject(IXMLDOMElement* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMElement_get_tagName(IXMLDOMElement* This,BSTR *tagName) {
-return This->lpVtbl->get_tagName(This,tagName);
-}
-static inline HRESULT IXMLDOMElement_getAttribute(IXMLDOMElement* This,BSTR name,VARIANT *value) {
-return This->lpVtbl->getAttribute(This,name,value);
-}
-static inline HRESULT IXMLDOMElement_setAttribute(IXMLDOMElement* This,BSTR name,VARIANT value) {
-return This->lpVtbl->setAttribute(This,name,value);
-}
-static inline HRESULT IXMLDOMElement_removeAttribute(IXMLDOMElement* This,BSTR name) {
-return This->lpVtbl->removeAttribute(This,name);
-}
-static inline HRESULT IXMLDOMElement_getAttributeNode(IXMLDOMElement* This,BSTR name,IXMLDOMAttribute **attributeNode) {
-return This->lpVtbl->getAttributeNode(This,name,attributeNode);
-}
-static inline HRESULT IXMLDOMElement_setAttributeNode(IXMLDOMElement* This,IXMLDOMAttribute *DOMAttribute,IXMLDOMAttribute **attributeNode) {
-return This->lpVtbl->setAttributeNode(This,DOMAttribute,attributeNode);
-}
-static inline HRESULT IXMLDOMElement_removeAttributeNode(IXMLDOMElement* This,IXMLDOMAttribute *DOMAttribute,IXMLDOMAttribute **attributeNode) {
-return This->lpVtbl->removeAttributeNode(This,DOMAttribute,attributeNode);
-}
-static inline HRESULT IXMLDOMElement_getElementsByTagName(IXMLDOMElement* This,BSTR tagName,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->getElementsByTagName(This,tagName,resultList);
-}
-static inline HRESULT IXMLDOMElement_normalize(IXMLDOMElement* This) {
-return This->lpVtbl->normalize(This);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMText_INTERFACE_DEFINED__
@@ -3142,7 +2098,6 @@ interface IXMLDOMText {
 CONST_VTBL IXMLDOMTextVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMText_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMText_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMText_Release(This) (This)->lpVtbl->Release(This)
@@ -3195,164 +2150,6 @@ CONST_VTBL IXMLDOMTextVtbl* lpVtbl;
 #define IXMLDOMText_deleteData(This,offset,count) (This)->lpVtbl->deleteData(This,offset,count)
 #define IXMLDOMText_replaceData(This,offset,count,data) (This)->lpVtbl->replaceData(This,offset,count,data)
 #define IXMLDOMText_splitText(This,offset,rightHandTextNode) (This)->lpVtbl->splitText(This,offset,rightHandTextNode)
-#else
-static inline HRESULT IXMLDOMText_QueryInterface(IXMLDOMText* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMText_AddRef(IXMLDOMText* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMText_Release(IXMLDOMText* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMText_GetTypeInfoCount(IXMLDOMText* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMText_GetTypeInfo(IXMLDOMText* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMText_GetIDsOfNames(IXMLDOMText* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMText_Invoke(IXMLDOMText* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMText_get_nodeName(IXMLDOMText* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMText_get_nodeValue(IXMLDOMText* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMText_put_nodeValue(IXMLDOMText* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMText_get_nodeType(IXMLDOMText* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMText_get_parentNode(IXMLDOMText* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMText_get_childNodes(IXMLDOMText* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMText_get_firstChild(IXMLDOMText* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMText_get_lastChild(IXMLDOMText* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMText_get_previousSibling(IXMLDOMText* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMText_get_nextSibling(IXMLDOMText* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMText_get_attributes(IXMLDOMText* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMText_insertBefore(IXMLDOMText* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMText_replaceChild(IXMLDOMText* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMText_removeChild(IXMLDOMText* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMText_appendChild(IXMLDOMText* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMText_hasChildNodes(IXMLDOMText* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMText_get_ownerDocument(IXMLDOMText* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMText_cloneNode(IXMLDOMText* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMText_get_nodeTypeString(IXMLDOMText* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMText_get_text(IXMLDOMText* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMText_put_text(IXMLDOMText* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMText_get_specified(IXMLDOMText* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMText_get_definition(IXMLDOMText* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMText_get_nodeTypedValue(IXMLDOMText* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMText_put_nodeTypedValue(IXMLDOMText* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMText_get_dataType(IXMLDOMText* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMText_put_dataType(IXMLDOMText* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMText_get_xml(IXMLDOMText* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMText_transformNode(IXMLDOMText* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMText_selectNodes(IXMLDOMText* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMText_selectSingleNode(IXMLDOMText* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMText_get_parsed(IXMLDOMText* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMText_get_namespaceURI(IXMLDOMText* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMText_get_prefix(IXMLDOMText* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMText_get_baseName(IXMLDOMText* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMText_transformNodeToObject(IXMLDOMText* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMText_get_data(IXMLDOMText* This,BSTR *data) {
-return This->lpVtbl->get_data(This,data);
-}
-static inline HRESULT IXMLDOMText_put_data(IXMLDOMText* This,BSTR data) {
-return This->lpVtbl->put_data(This,data);
-}
-static inline HRESULT IXMLDOMText_get_length(IXMLDOMText* This,LONG *dataLength) {
-return This->lpVtbl->get_length(This,dataLength);
-}
-static inline HRESULT IXMLDOMText_substringData(IXMLDOMText* This,LONG offset,LONG count,BSTR *data) {
-return This->lpVtbl->substringData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMText_appendData(IXMLDOMText* This,BSTR data) {
-return This->lpVtbl->appendData(This,data);
-}
-static inline HRESULT IXMLDOMText_insertData(IXMLDOMText* This,LONG offset,BSTR data) {
-return This->lpVtbl->insertData(This,offset,data);
-}
-static inline HRESULT IXMLDOMText_deleteData(IXMLDOMText* This,LONG offset,LONG count) {
-return This->lpVtbl->deleteData(This,offset,count);
-}
-static inline HRESULT IXMLDOMText_replaceData(IXMLDOMText* This,LONG offset,LONG count,BSTR data) {
-return This->lpVtbl->replaceData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMText_splitText(IXMLDOMText* This,LONG offset,IXMLDOMText **rightHandTextNode) {
-return This->lpVtbl->splitText(This,offset,rightHandTextNode);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMComment_INTERFACE_DEFINED__
@@ -3548,7 +2345,6 @@ interface IXMLDOMComment {
 CONST_VTBL IXMLDOMCommentVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMComment_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMComment_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMComment_Release(This) (This)->lpVtbl->Release(This)
@@ -3600,161 +2396,6 @@ CONST_VTBL IXMLDOMCommentVtbl* lpVtbl;
 #define IXMLDOMComment_insertData(This,offset,data) (This)->lpVtbl->insertData(This,offset,data)
 #define IXMLDOMComment_deleteData(This,offset,count) (This)->lpVtbl->deleteData(This,offset,count)
 #define IXMLDOMComment_replaceData(This,offset,count,data) (This)->lpVtbl->replaceData(This,offset,count,data)
-#else
-static inline HRESULT IXMLDOMComment_QueryInterface(IXMLDOMComment* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMComment_AddRef(IXMLDOMComment* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMComment_Release(IXMLDOMComment* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMComment_GetTypeInfoCount(IXMLDOMComment* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMComment_GetTypeInfo(IXMLDOMComment* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMComment_GetIDsOfNames(IXMLDOMComment* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMComment_Invoke(IXMLDOMComment* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMComment_get_nodeName(IXMLDOMComment* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMComment_get_nodeValue(IXMLDOMComment* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMComment_put_nodeValue(IXMLDOMComment* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMComment_get_nodeType(IXMLDOMComment* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMComment_get_parentNode(IXMLDOMComment* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMComment_get_childNodes(IXMLDOMComment* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMComment_get_firstChild(IXMLDOMComment* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMComment_get_lastChild(IXMLDOMComment* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMComment_get_previousSibling(IXMLDOMComment* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMComment_get_nextSibling(IXMLDOMComment* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMComment_get_attributes(IXMLDOMComment* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMComment_insertBefore(IXMLDOMComment* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMComment_replaceChild(IXMLDOMComment* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMComment_removeChild(IXMLDOMComment* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMComment_appendChild(IXMLDOMComment* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMComment_hasChildNodes(IXMLDOMComment* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMComment_get_ownerDocument(IXMLDOMComment* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMComment_cloneNode(IXMLDOMComment* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMComment_get_nodeTypeString(IXMLDOMComment* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMComment_get_text(IXMLDOMComment* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMComment_put_text(IXMLDOMComment* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMComment_get_specified(IXMLDOMComment* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMComment_get_definition(IXMLDOMComment* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMComment_get_nodeTypedValue(IXMLDOMComment* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMComment_put_nodeTypedValue(IXMLDOMComment* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMComment_get_dataType(IXMLDOMComment* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMComment_put_dataType(IXMLDOMComment* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMComment_get_xml(IXMLDOMComment* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMComment_transformNode(IXMLDOMComment* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMComment_selectNodes(IXMLDOMComment* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMComment_selectSingleNode(IXMLDOMComment* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMComment_get_parsed(IXMLDOMComment* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMComment_get_namespaceURI(IXMLDOMComment* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMComment_get_prefix(IXMLDOMComment* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMComment_get_baseName(IXMLDOMComment* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMComment_transformNodeToObject(IXMLDOMComment* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMComment_get_data(IXMLDOMComment* This,BSTR *data) {
-return This->lpVtbl->get_data(This,data);
-}
-static inline HRESULT IXMLDOMComment_put_data(IXMLDOMComment* This,BSTR data) {
-return This->lpVtbl->put_data(This,data);
-}
-static inline HRESULT IXMLDOMComment_get_length(IXMLDOMComment* This,LONG *dataLength) {
-return This->lpVtbl->get_length(This,dataLength);
-}
-static inline HRESULT IXMLDOMComment_substringData(IXMLDOMComment* This,LONG offset,LONG count,BSTR *data) {
-return This->lpVtbl->substringData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMComment_appendData(IXMLDOMComment* This,BSTR data) {
-return This->lpVtbl->appendData(This,data);
-}
-static inline HRESULT IXMLDOMComment_insertData(IXMLDOMComment* This,LONG offset,BSTR data) {
-return This->lpVtbl->insertData(This,offset,data);
-}
-static inline HRESULT IXMLDOMComment_deleteData(IXMLDOMComment* This,LONG offset,LONG count) {
-return This->lpVtbl->deleteData(This,offset,count);
-}
-static inline HRESULT IXMLDOMComment_replaceData(IXMLDOMComment* This,LONG offset,LONG count,BSTR data) {
-return This->lpVtbl->replaceData(This,offset,count,data);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMProcessingInstruction_INTERFACE_DEFINED__
@@ -3929,7 +2570,6 @@ interface IXMLDOMProcessingInstruction {
 CONST_VTBL IXMLDOMProcessingInstructionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMProcessingInstruction_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMProcessingInstruction_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMProcessingInstruction_Release(This) (This)->lpVtbl->Release(This)
@@ -3976,146 +2616,6 @@ CONST_VTBL IXMLDOMProcessingInstructionVtbl* lpVtbl;
 #define IXMLDOMProcessingInstruction_get_target(This,name) (This)->lpVtbl->get_target(This,name)
 #define IXMLDOMProcessingInstruction_get_data(This,value) (This)->lpVtbl->get_data(This,value)
 #define IXMLDOMProcessingInstruction_put_data(This,value) (This)->lpVtbl->put_data(This,value)
-#else
-static inline HRESULT IXMLDOMProcessingInstruction_QueryInterface(IXMLDOMProcessingInstruction* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMProcessingInstruction_AddRef(IXMLDOMProcessingInstruction* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMProcessingInstruction_Release(IXMLDOMProcessingInstruction* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_GetTypeInfoCount(IXMLDOMProcessingInstruction* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_GetTypeInfo(IXMLDOMProcessingInstruction* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_GetIDsOfNames(IXMLDOMProcessingInstruction* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_Invoke(IXMLDOMProcessingInstruction* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nodeName(IXMLDOMProcessingInstruction* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nodeValue(IXMLDOMProcessingInstruction* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_put_nodeValue(IXMLDOMProcessingInstruction* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nodeType(IXMLDOMProcessingInstruction* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_parentNode(IXMLDOMProcessingInstruction* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_childNodes(IXMLDOMProcessingInstruction* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_firstChild(IXMLDOMProcessingInstruction* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_lastChild(IXMLDOMProcessingInstruction* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_previousSibling(IXMLDOMProcessingInstruction* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nextSibling(IXMLDOMProcessingInstruction* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_attributes(IXMLDOMProcessingInstruction* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_insertBefore(IXMLDOMProcessingInstruction* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_replaceChild(IXMLDOMProcessingInstruction* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_removeChild(IXMLDOMProcessingInstruction* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_appendChild(IXMLDOMProcessingInstruction* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_hasChildNodes(IXMLDOMProcessingInstruction* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_ownerDocument(IXMLDOMProcessingInstruction* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_cloneNode(IXMLDOMProcessingInstruction* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nodeTypeString(IXMLDOMProcessingInstruction* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_text(IXMLDOMProcessingInstruction* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_put_text(IXMLDOMProcessingInstruction* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_specified(IXMLDOMProcessingInstruction* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_definition(IXMLDOMProcessingInstruction* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_nodeTypedValue(IXMLDOMProcessingInstruction* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_put_nodeTypedValue(IXMLDOMProcessingInstruction* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_dataType(IXMLDOMProcessingInstruction* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_put_dataType(IXMLDOMProcessingInstruction* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_xml(IXMLDOMProcessingInstruction* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_transformNode(IXMLDOMProcessingInstruction* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_selectNodes(IXMLDOMProcessingInstruction* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_selectSingleNode(IXMLDOMProcessingInstruction* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_parsed(IXMLDOMProcessingInstruction* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_namespaceURI(IXMLDOMProcessingInstruction* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_prefix(IXMLDOMProcessingInstruction* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_baseName(IXMLDOMProcessingInstruction* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_transformNodeToObject(IXMLDOMProcessingInstruction* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_target(IXMLDOMProcessingInstruction* This,BSTR *name) {
-return This->lpVtbl->get_target(This,name);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_get_data(IXMLDOMProcessingInstruction* This,BSTR *value) {
-return This->lpVtbl->get_data(This,value);
-}
-static inline HRESULT IXMLDOMProcessingInstruction_put_data(IXMLDOMProcessingInstruction* This,BSTR value) {
-return This->lpVtbl->put_data(This,value);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMCDATASection_INTERFACE_DEFINED__
@@ -4315,7 +2815,6 @@ interface IXMLDOMCDATASection {
 CONST_VTBL IXMLDOMCDATASectionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMCDATASection_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMCDATASection_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMCDATASection_Release(This) (This)->lpVtbl->Release(This)
@@ -4368,164 +2867,6 @@ CONST_VTBL IXMLDOMCDATASectionVtbl* lpVtbl;
 #define IXMLDOMCDATASection_deleteData(This,offset,count) (This)->lpVtbl->deleteData(This,offset,count)
 #define IXMLDOMCDATASection_replaceData(This,offset,count,data) (This)->lpVtbl->replaceData(This,offset,count,data)
 #define IXMLDOMCDATASection_splitText(This,offset,rightHandTextNode) (This)->lpVtbl->splitText(This,offset,rightHandTextNode)
-#else
-static inline HRESULT IXMLDOMCDATASection_QueryInterface(IXMLDOMCDATASection* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMCDATASection_AddRef(IXMLDOMCDATASection* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMCDATASection_Release(IXMLDOMCDATASection* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMCDATASection_GetTypeInfoCount(IXMLDOMCDATASection* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMCDATASection_GetTypeInfo(IXMLDOMCDATASection* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMCDATASection_GetIDsOfNames(IXMLDOMCDATASection* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMCDATASection_Invoke(IXMLDOMCDATASection* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nodeName(IXMLDOMCDATASection* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nodeValue(IXMLDOMCDATASection* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMCDATASection_put_nodeValue(IXMLDOMCDATASection* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nodeType(IXMLDOMCDATASection* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMCDATASection_get_parentNode(IXMLDOMCDATASection* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMCDATASection_get_childNodes(IXMLDOMCDATASection* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMCDATASection_get_firstChild(IXMLDOMCDATASection* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMCDATASection_get_lastChild(IXMLDOMCDATASection* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMCDATASection_get_previousSibling(IXMLDOMCDATASection* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nextSibling(IXMLDOMCDATASection* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMCDATASection_get_attributes(IXMLDOMCDATASection* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMCDATASection_insertBefore(IXMLDOMCDATASection* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMCDATASection_replaceChild(IXMLDOMCDATASection* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMCDATASection_removeChild(IXMLDOMCDATASection* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMCDATASection_appendChild(IXMLDOMCDATASection* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMCDATASection_hasChildNodes(IXMLDOMCDATASection* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMCDATASection_get_ownerDocument(IXMLDOMCDATASection* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMCDATASection_cloneNode(IXMLDOMCDATASection* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nodeTypeString(IXMLDOMCDATASection* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMCDATASection_get_text(IXMLDOMCDATASection* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMCDATASection_put_text(IXMLDOMCDATASection* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMCDATASection_get_specified(IXMLDOMCDATASection* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMCDATASection_get_definition(IXMLDOMCDATASection* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMCDATASection_get_nodeTypedValue(IXMLDOMCDATASection* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMCDATASection_put_nodeTypedValue(IXMLDOMCDATASection* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMCDATASection_get_dataType(IXMLDOMCDATASection* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMCDATASection_put_dataType(IXMLDOMCDATASection* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMCDATASection_get_xml(IXMLDOMCDATASection* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMCDATASection_transformNode(IXMLDOMCDATASection* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMCDATASection_selectNodes(IXMLDOMCDATASection* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMCDATASection_selectSingleNode(IXMLDOMCDATASection* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMCDATASection_get_parsed(IXMLDOMCDATASection* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMCDATASection_get_namespaceURI(IXMLDOMCDATASection* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMCDATASection_get_prefix(IXMLDOMCDATASection* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMCDATASection_get_baseName(IXMLDOMCDATASection* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMCDATASection_transformNodeToObject(IXMLDOMCDATASection* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMCDATASection_get_data(IXMLDOMCDATASection* This,BSTR *data) {
-return This->lpVtbl->get_data(This,data);
-}
-static inline HRESULT IXMLDOMCDATASection_put_data(IXMLDOMCDATASection* This,BSTR data) {
-return This->lpVtbl->put_data(This,data);
-}
-static inline HRESULT IXMLDOMCDATASection_get_length(IXMLDOMCDATASection* This,LONG *dataLength) {
-return This->lpVtbl->get_length(This,dataLength);
-}
-static inline HRESULT IXMLDOMCDATASection_substringData(IXMLDOMCDATASection* This,LONG offset,LONG count,BSTR *data) {
-return This->lpVtbl->substringData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMCDATASection_appendData(IXMLDOMCDATASection* This,BSTR data) {
-return This->lpVtbl->appendData(This,data);
-}
-static inline HRESULT IXMLDOMCDATASection_insertData(IXMLDOMCDATASection* This,LONG offset,BSTR data) {
-return This->lpVtbl->insertData(This,offset,data);
-}
-static inline HRESULT IXMLDOMCDATASection_deleteData(IXMLDOMCDATASection* This,LONG offset,LONG count) {
-return This->lpVtbl->deleteData(This,offset,count);
-}
-static inline HRESULT IXMLDOMCDATASection_replaceData(IXMLDOMCDATASection* This,LONG offset,LONG count,BSTR data) {
-return This->lpVtbl->replaceData(This,offset,count,data);
-}
-static inline HRESULT IXMLDOMCDATASection_splitText(IXMLDOMCDATASection* This,LONG offset,IXMLDOMText **rightHandTextNode) {
-return This->lpVtbl->splitText(This,offset,rightHandTextNode);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMDocumentType_INTERFACE_DEFINED__
@@ -4700,7 +3041,6 @@ interface IXMLDOMDocumentType {
 CONST_VTBL IXMLDOMDocumentTypeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMDocumentType_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMDocumentType_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMDocumentType_Release(This) (This)->lpVtbl->Release(This)
@@ -4747,146 +3087,6 @@ CONST_VTBL IXMLDOMDocumentTypeVtbl* lpVtbl;
 #define IXMLDOMDocumentType_get_name(This,rootName) (This)->lpVtbl->get_name(This,rootName)
 #define IXMLDOMDocumentType_get_entities(This,entityMap) (This)->lpVtbl->get_entities(This,entityMap)
 #define IXMLDOMDocumentType_get_notations(This,notationMap) (This)->lpVtbl->get_notations(This,notationMap)
-#else
-static inline HRESULT IXMLDOMDocumentType_QueryInterface(IXMLDOMDocumentType* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMDocumentType_AddRef(IXMLDOMDocumentType* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMDocumentType_Release(IXMLDOMDocumentType* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMDocumentType_GetTypeInfoCount(IXMLDOMDocumentType* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMDocumentType_GetTypeInfo(IXMLDOMDocumentType* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMDocumentType_GetIDsOfNames(IXMLDOMDocumentType* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMDocumentType_Invoke(IXMLDOMDocumentType* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nodeName(IXMLDOMDocumentType* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nodeValue(IXMLDOMDocumentType* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocumentType_put_nodeValue(IXMLDOMDocumentType* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nodeType(IXMLDOMDocumentType* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMDocumentType_get_parentNode(IXMLDOMDocumentType* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMDocumentType_get_childNodes(IXMLDOMDocumentType* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMDocumentType_get_firstChild(IXMLDOMDocumentType* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMDocumentType_get_lastChild(IXMLDOMDocumentType* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMDocumentType_get_previousSibling(IXMLDOMDocumentType* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nextSibling(IXMLDOMDocumentType* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMDocumentType_get_attributes(IXMLDOMDocumentType* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMDocumentType_insertBefore(IXMLDOMDocumentType* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocumentType_replaceChild(IXMLDOMDocumentType* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMDocumentType_removeChild(IXMLDOMDocumentType* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMDocumentType_appendChild(IXMLDOMDocumentType* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMDocumentType_hasChildNodes(IXMLDOMDocumentType* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMDocumentType_get_ownerDocument(IXMLDOMDocumentType* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMDocumentType_cloneNode(IXMLDOMDocumentType* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nodeTypeString(IXMLDOMDocumentType* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMDocumentType_get_text(IXMLDOMDocumentType* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMDocumentType_put_text(IXMLDOMDocumentType* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMDocumentType_get_specified(IXMLDOMDocumentType* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMDocumentType_get_definition(IXMLDOMDocumentType* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMDocumentType_get_nodeTypedValue(IXMLDOMDocumentType* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocumentType_put_nodeTypedValue(IXMLDOMDocumentType* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMDocumentType_get_dataType(IXMLDOMDocumentType* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocumentType_put_dataType(IXMLDOMDocumentType* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMDocumentType_get_xml(IXMLDOMDocumentType* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMDocumentType_transformNode(IXMLDOMDocumentType* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMDocumentType_selectNodes(IXMLDOMDocumentType* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMDocumentType_selectSingleNode(IXMLDOMDocumentType* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMDocumentType_get_parsed(IXMLDOMDocumentType* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMDocumentType_get_namespaceURI(IXMLDOMDocumentType* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMDocumentType_get_prefix(IXMLDOMDocumentType* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMDocumentType_get_baseName(IXMLDOMDocumentType* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMDocumentType_transformNodeToObject(IXMLDOMDocumentType* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMDocumentType_get_name(IXMLDOMDocumentType* This,BSTR *rootName) {
-return This->lpVtbl->get_name(This,rootName);
-}
-static inline HRESULT IXMLDOMDocumentType_get_entities(IXMLDOMDocumentType* This,IXMLDOMNamedNodeMap **entityMap) {
-return This->lpVtbl->get_entities(This,entityMap);
-}
-static inline HRESULT IXMLDOMDocumentType_get_notations(IXMLDOMDocumentType* This,IXMLDOMNamedNodeMap **notationMap) {
-return This->lpVtbl->get_notations(This,notationMap);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMNotation_INTERFACE_DEFINED__
@@ -5058,7 +3258,6 @@ interface IXMLDOMNotation {
 CONST_VTBL IXMLDOMNotationVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMNotation_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMNotation_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMNotation_Release(This) (This)->lpVtbl->Release(This)
@@ -5104,143 +3303,6 @@ CONST_VTBL IXMLDOMNotationVtbl* lpVtbl;
 #define IXMLDOMNotation_transformNodeToObject(This,stylesheet,outputObject) (This)->lpVtbl->transformNodeToObject(This,stylesheet,outputObject)
 #define IXMLDOMNotation_get_publicId(This,publicId) (This)->lpVtbl->get_publicId(This,publicId)
 #define IXMLDOMNotation_get_systemId(This,systemId) (This)->lpVtbl->get_systemId(This,systemId)
-#else
-static inline HRESULT IXMLDOMNotation_QueryInterface(IXMLDOMNotation* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMNotation_AddRef(IXMLDOMNotation* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMNotation_Release(IXMLDOMNotation* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMNotation_GetTypeInfoCount(IXMLDOMNotation* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMNotation_GetTypeInfo(IXMLDOMNotation* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMNotation_GetIDsOfNames(IXMLDOMNotation* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMNotation_Invoke(IXMLDOMNotation* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMNotation_get_nodeName(IXMLDOMNotation* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMNotation_get_nodeValue(IXMLDOMNotation* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMNotation_put_nodeValue(IXMLDOMNotation* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMNotation_get_nodeType(IXMLDOMNotation* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMNotation_get_parentNode(IXMLDOMNotation* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMNotation_get_childNodes(IXMLDOMNotation* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMNotation_get_firstChild(IXMLDOMNotation* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMNotation_get_lastChild(IXMLDOMNotation* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMNotation_get_previousSibling(IXMLDOMNotation* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMNotation_get_nextSibling(IXMLDOMNotation* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMNotation_get_attributes(IXMLDOMNotation* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMNotation_insertBefore(IXMLDOMNotation* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMNotation_replaceChild(IXMLDOMNotation* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMNotation_removeChild(IXMLDOMNotation* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMNotation_appendChild(IXMLDOMNotation* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMNotation_hasChildNodes(IXMLDOMNotation* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMNotation_get_ownerDocument(IXMLDOMNotation* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMNotation_cloneNode(IXMLDOMNotation* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMNotation_get_nodeTypeString(IXMLDOMNotation* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMNotation_get_text(IXMLDOMNotation* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMNotation_put_text(IXMLDOMNotation* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMNotation_get_specified(IXMLDOMNotation* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMNotation_get_definition(IXMLDOMNotation* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMNotation_get_nodeTypedValue(IXMLDOMNotation* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMNotation_put_nodeTypedValue(IXMLDOMNotation* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMNotation_get_dataType(IXMLDOMNotation* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMNotation_put_dataType(IXMLDOMNotation* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMNotation_get_xml(IXMLDOMNotation* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMNotation_transformNode(IXMLDOMNotation* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMNotation_selectNodes(IXMLDOMNotation* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMNotation_selectSingleNode(IXMLDOMNotation* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMNotation_get_parsed(IXMLDOMNotation* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMNotation_get_namespaceURI(IXMLDOMNotation* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMNotation_get_prefix(IXMLDOMNotation* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMNotation_get_baseName(IXMLDOMNotation* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMNotation_transformNodeToObject(IXMLDOMNotation* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMNotation_get_publicId(IXMLDOMNotation* This,VARIANT *publicId) {
-return This->lpVtbl->get_publicId(This,publicId);
-}
-static inline HRESULT IXMLDOMNotation_get_systemId(IXMLDOMNotation* This,VARIANT *systemId) {
-return This->lpVtbl->get_systemId(This,systemId);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMEntity_INTERFACE_DEFINED__
@@ -5415,7 +3477,6 @@ interface IXMLDOMEntity {
 CONST_VTBL IXMLDOMEntityVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMEntity_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMEntity_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMEntity_Release(This) (This)->lpVtbl->Release(This)
@@ -5462,146 +3523,6 @@ CONST_VTBL IXMLDOMEntityVtbl* lpVtbl;
 #define IXMLDOMEntity_get_publicId(This,publicId) (This)->lpVtbl->get_publicId(This,publicId)
 #define IXMLDOMEntity_get_systemId(This,systemId) (This)->lpVtbl->get_systemId(This,systemId)
 #define IXMLDOMEntity_get_notationName(This,name) (This)->lpVtbl->get_notationName(This,name)
-#else
-static inline HRESULT IXMLDOMEntity_QueryInterface(IXMLDOMEntity* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMEntity_AddRef(IXMLDOMEntity* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMEntity_Release(IXMLDOMEntity* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMEntity_GetTypeInfoCount(IXMLDOMEntity* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMEntity_GetTypeInfo(IXMLDOMEntity* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMEntity_GetIDsOfNames(IXMLDOMEntity* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMEntity_Invoke(IXMLDOMEntity* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMEntity_get_nodeName(IXMLDOMEntity* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMEntity_get_nodeValue(IXMLDOMEntity* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMEntity_put_nodeValue(IXMLDOMEntity* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMEntity_get_nodeType(IXMLDOMEntity* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMEntity_get_parentNode(IXMLDOMEntity* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMEntity_get_childNodes(IXMLDOMEntity* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMEntity_get_firstChild(IXMLDOMEntity* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMEntity_get_lastChild(IXMLDOMEntity* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMEntity_get_previousSibling(IXMLDOMEntity* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMEntity_get_nextSibling(IXMLDOMEntity* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMEntity_get_attributes(IXMLDOMEntity* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMEntity_insertBefore(IXMLDOMEntity* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMEntity_replaceChild(IXMLDOMEntity* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMEntity_removeChild(IXMLDOMEntity* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMEntity_appendChild(IXMLDOMEntity* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMEntity_hasChildNodes(IXMLDOMEntity* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMEntity_get_ownerDocument(IXMLDOMEntity* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMEntity_cloneNode(IXMLDOMEntity* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMEntity_get_nodeTypeString(IXMLDOMEntity* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMEntity_get_text(IXMLDOMEntity* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMEntity_put_text(IXMLDOMEntity* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMEntity_get_specified(IXMLDOMEntity* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMEntity_get_definition(IXMLDOMEntity* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMEntity_get_nodeTypedValue(IXMLDOMEntity* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMEntity_put_nodeTypedValue(IXMLDOMEntity* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMEntity_get_dataType(IXMLDOMEntity* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMEntity_put_dataType(IXMLDOMEntity* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMEntity_get_xml(IXMLDOMEntity* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMEntity_transformNode(IXMLDOMEntity* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMEntity_selectNodes(IXMLDOMEntity* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMEntity_selectSingleNode(IXMLDOMEntity* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMEntity_get_parsed(IXMLDOMEntity* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMEntity_get_namespaceURI(IXMLDOMEntity* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMEntity_get_prefix(IXMLDOMEntity* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMEntity_get_baseName(IXMLDOMEntity* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMEntity_transformNodeToObject(IXMLDOMEntity* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-static inline HRESULT IXMLDOMEntity_get_publicId(IXMLDOMEntity* This,VARIANT *publicId) {
-return This->lpVtbl->get_publicId(This,publicId);
-}
-static inline HRESULT IXMLDOMEntity_get_systemId(IXMLDOMEntity* This,VARIANT *systemId) {
-return This->lpVtbl->get_systemId(This,systemId);
-}
-static inline HRESULT IXMLDOMEntity_get_notationName(IXMLDOMEntity* This,BSTR *name) {
-return This->lpVtbl->get_notationName(This,name);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMEntityReference_INTERFACE_DEFINED__
@@ -5767,7 +3688,6 @@ interface IXMLDOMEntityReference {
 CONST_VTBL IXMLDOMEntityReferenceVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMEntityReference_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMEntityReference_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMEntityReference_Release(This) (This)->lpVtbl->Release(This)
@@ -5811,137 +3731,6 @@ CONST_VTBL IXMLDOMEntityReferenceVtbl* lpVtbl;
 #define IXMLDOMEntityReference_get_prefix(This,prefixString) (This)->lpVtbl->get_prefix(This,prefixString)
 #define IXMLDOMEntityReference_get_baseName(This,nameString) (This)->lpVtbl->get_baseName(This,nameString)
 #define IXMLDOMEntityReference_transformNodeToObject(This,stylesheet,outputObject) (This)->lpVtbl->transformNodeToObject(This,stylesheet,outputObject)
-#else
-static inline HRESULT IXMLDOMEntityReference_QueryInterface(IXMLDOMEntityReference* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMEntityReference_AddRef(IXMLDOMEntityReference* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMEntityReference_Release(IXMLDOMEntityReference* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMEntityReference_GetTypeInfoCount(IXMLDOMEntityReference* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMEntityReference_GetTypeInfo(IXMLDOMEntityReference* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMEntityReference_GetIDsOfNames(IXMLDOMEntityReference* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMEntityReference_Invoke(IXMLDOMEntityReference* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nodeName(IXMLDOMEntityReference* This,BSTR *name) {
-return This->lpVtbl->get_nodeName(This,name);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nodeValue(IXMLDOMEntityReference* This,VARIANT *value) {
-return This->lpVtbl->get_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMEntityReference_put_nodeValue(IXMLDOMEntityReference* This,VARIANT value) {
-return This->lpVtbl->put_nodeValue(This,value);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nodeType(IXMLDOMEntityReference* This,DOMNodeType *type) {
-return This->lpVtbl->get_nodeType(This,type);
-}
-static inline HRESULT IXMLDOMEntityReference_get_parentNode(IXMLDOMEntityReference* This,IXMLDOMNode **parent) {
-return This->lpVtbl->get_parentNode(This,parent);
-}
-static inline HRESULT IXMLDOMEntityReference_get_childNodes(IXMLDOMEntityReference* This,IXMLDOMNodeList **childList) {
-return This->lpVtbl->get_childNodes(This,childList);
-}
-static inline HRESULT IXMLDOMEntityReference_get_firstChild(IXMLDOMEntityReference* This,IXMLDOMNode **firstChild) {
-return This->lpVtbl->get_firstChild(This,firstChild);
-}
-static inline HRESULT IXMLDOMEntityReference_get_lastChild(IXMLDOMEntityReference* This,IXMLDOMNode **lastChild) {
-return This->lpVtbl->get_lastChild(This,lastChild);
-}
-static inline HRESULT IXMLDOMEntityReference_get_previousSibling(IXMLDOMEntityReference* This,IXMLDOMNode **previousSibling) {
-return This->lpVtbl->get_previousSibling(This,previousSibling);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nextSibling(IXMLDOMEntityReference* This,IXMLDOMNode **nextSibling) {
-return This->lpVtbl->get_nextSibling(This,nextSibling);
-}
-static inline HRESULT IXMLDOMEntityReference_get_attributes(IXMLDOMEntityReference* This,IXMLDOMNamedNodeMap **attributeMap) {
-return This->lpVtbl->get_attributes(This,attributeMap);
-}
-static inline HRESULT IXMLDOMEntityReference_insertBefore(IXMLDOMEntityReference* This,IXMLDOMNode *newChild,VARIANT refChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->insertBefore(This,newChild,refChild,outNewChild);
-}
-static inline HRESULT IXMLDOMEntityReference_replaceChild(IXMLDOMEntityReference* This,IXMLDOMNode *newChild,IXMLDOMNode *oldChild,IXMLDOMNode **outOldChild) {
-return This->lpVtbl->replaceChild(This,newChild,oldChild,outOldChild);
-}
-static inline HRESULT IXMLDOMEntityReference_removeChild(IXMLDOMEntityReference* This,IXMLDOMNode *childNode,IXMLDOMNode **oldChild) {
-return This->lpVtbl->removeChild(This,childNode,oldChild);
-}
-static inline HRESULT IXMLDOMEntityReference_appendChild(IXMLDOMEntityReference* This,IXMLDOMNode *newChild,IXMLDOMNode **outNewChild) {
-return This->lpVtbl->appendChild(This,newChild,outNewChild);
-}
-static inline HRESULT IXMLDOMEntityReference_hasChildNodes(IXMLDOMEntityReference* This,VARIANT_BOOL *hasChild) {
-return This->lpVtbl->hasChildNodes(This,hasChild);
-}
-static inline HRESULT IXMLDOMEntityReference_get_ownerDocument(IXMLDOMEntityReference* This,IXMLDOMDocument **DOMDocument) {
-return This->lpVtbl->get_ownerDocument(This,DOMDocument);
-}
-static inline HRESULT IXMLDOMEntityReference_cloneNode(IXMLDOMEntityReference* This,VARIANT_BOOL deep,IXMLDOMNode **cloneRoot) {
-return This->lpVtbl->cloneNode(This,deep,cloneRoot);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nodeTypeString(IXMLDOMEntityReference* This,BSTR *nodeType) {
-return This->lpVtbl->get_nodeTypeString(This,nodeType);
-}
-static inline HRESULT IXMLDOMEntityReference_get_text(IXMLDOMEntityReference* This,BSTR *text) {
-return This->lpVtbl->get_text(This,text);
-}
-static inline HRESULT IXMLDOMEntityReference_put_text(IXMLDOMEntityReference* This,BSTR text) {
-return This->lpVtbl->put_text(This,text);
-}
-static inline HRESULT IXMLDOMEntityReference_get_specified(IXMLDOMEntityReference* This,VARIANT_BOOL *isSpecified) {
-return This->lpVtbl->get_specified(This,isSpecified);
-}
-static inline HRESULT IXMLDOMEntityReference_get_definition(IXMLDOMEntityReference* This,IXMLDOMNode **definitionNode) {
-return This->lpVtbl->get_definition(This,definitionNode);
-}
-static inline HRESULT IXMLDOMEntityReference_get_nodeTypedValue(IXMLDOMEntityReference* This,VARIANT *typedValue) {
-return This->lpVtbl->get_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMEntityReference_put_nodeTypedValue(IXMLDOMEntityReference* This,VARIANT typedValue) {
-return This->lpVtbl->put_nodeTypedValue(This,typedValue);
-}
-static inline HRESULT IXMLDOMEntityReference_get_dataType(IXMLDOMEntityReference* This,VARIANT *dataTypeName) {
-return This->lpVtbl->get_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMEntityReference_put_dataType(IXMLDOMEntityReference* This,BSTR dataTypeName) {
-return This->lpVtbl->put_dataType(This,dataTypeName);
-}
-static inline HRESULT IXMLDOMEntityReference_get_xml(IXMLDOMEntityReference* This,BSTR *xmlString) {
-return This->lpVtbl->get_xml(This,xmlString);
-}
-static inline HRESULT IXMLDOMEntityReference_transformNode(IXMLDOMEntityReference* This,IXMLDOMNode *styleSheet,BSTR *xmlString) {
-return This->lpVtbl->transformNode(This,styleSheet,xmlString);
-}
-static inline HRESULT IXMLDOMEntityReference_selectNodes(IXMLDOMEntityReference* This,BSTR queryString,IXMLDOMNodeList **resultList) {
-return This->lpVtbl->selectNodes(This,queryString,resultList);
-}
-static inline HRESULT IXMLDOMEntityReference_selectSingleNode(IXMLDOMEntityReference* This,BSTR queryString,IXMLDOMNode **resultNode) {
-return This->lpVtbl->selectSingleNode(This,queryString,resultNode);
-}
-static inline HRESULT IXMLDOMEntityReference_get_parsed(IXMLDOMEntityReference* This,VARIANT_BOOL *isParsed) {
-return This->lpVtbl->get_parsed(This,isParsed);
-}
-static inline HRESULT IXMLDOMEntityReference_get_namespaceURI(IXMLDOMEntityReference* This,BSTR *namespaceURI) {
-return This->lpVtbl->get_namespaceURI(This,namespaceURI);
-}
-static inline HRESULT IXMLDOMEntityReference_get_prefix(IXMLDOMEntityReference* This,BSTR *prefixString) {
-return This->lpVtbl->get_prefix(This,prefixString);
-}
-static inline HRESULT IXMLDOMEntityReference_get_baseName(IXMLDOMEntityReference* This,BSTR *nameString) {
-return This->lpVtbl->get_baseName(This,nameString);
-}
-static inline HRESULT IXMLDOMEntityReference_transformNodeToObject(IXMLDOMEntityReference* This,IXMLDOMNode *stylesheet,VARIANT outputObject) {
-return This->lpVtbl->transformNodeToObject(This,stylesheet,outputObject);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMImplementation_INTERFACE_DEFINED__
@@ -5993,7 +3782,6 @@ interface IXMLDOMImplementation {
 CONST_VTBL IXMLDOMImplementationVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMImplementation_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMImplementation_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMImplementation_Release(This) (This)->lpVtbl->Release(This)
@@ -6002,32 +3790,6 @@ CONST_VTBL IXMLDOMImplementationVtbl* lpVtbl;
 #define IXMLDOMImplementation_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define IXMLDOMImplementation_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
 #define IXMLDOMImplementation_hasFeature(This,feature,version,pbool) (This)->lpVtbl->hasFeature(This,feature,version,pbool)
-#else
-static inline HRESULT IXMLDOMImplementation_QueryInterface(IXMLDOMImplementation* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMImplementation_AddRef(IXMLDOMImplementation* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMImplementation_Release(IXMLDOMImplementation* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMImplementation_GetTypeInfoCount(IXMLDOMImplementation* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMImplementation_GetTypeInfo(IXMLDOMImplementation* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMImplementation_GetIDsOfNames(IXMLDOMImplementation* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMImplementation_Invoke(IXMLDOMImplementation* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMImplementation_hasFeature(IXMLDOMImplementation* This,BSTR feature,BSTR version,VARIANT_BOOL *pbool) {
-return This->lpVtbl->hasFeature(This,feature,version,pbool);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDOMParseError_INTERFACE_DEFINED__
@@ -6095,7 +3857,6 @@ interface IXMLDOMParseError {
 CONST_VTBL IXMLDOMParseErrorVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDOMParseError_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDOMParseError_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDOMParseError_Release(This) (This)->lpVtbl->Release(This)
@@ -6110,50 +3871,6 @@ CONST_VTBL IXMLDOMParseErrorVtbl* lpVtbl;
 #define IXMLDOMParseError_get_line(This,lineNo) (This)->lpVtbl->get_line(This,lineNo)
 #define IXMLDOMParseError_get_linepos(This,linePos) (This)->lpVtbl->get_linepos(This,linePos)
 #define IXMLDOMParseError_get_filepos(This,filePos) (This)->lpVtbl->get_filepos(This,filePos)
-#else
-static inline HRESULT IXMLDOMParseError_QueryInterface(IXMLDOMParseError* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDOMParseError_AddRef(IXMLDOMParseError* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDOMParseError_Release(IXMLDOMParseError* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDOMParseError_GetTypeInfoCount(IXMLDOMParseError* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDOMParseError_GetTypeInfo(IXMLDOMParseError* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDOMParseError_GetIDsOfNames(IXMLDOMParseError* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDOMParseError_Invoke(IXMLDOMParseError* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDOMParseError_get_errorCode(IXMLDOMParseError* This,LONG *errCode) {
-return This->lpVtbl->get_errorCode(This,errCode);
-}
-static inline HRESULT IXMLDOMParseError_get_url(IXMLDOMParseError* This,BSTR *p) {
-return This->lpVtbl->get_url(This,p);
-}
-static inline HRESULT IXMLDOMParseError_get_reason(IXMLDOMParseError* This,BSTR *p) {
-return This->lpVtbl->get_reason(This,p);
-}
-static inline HRESULT IXMLDOMParseError_get_srcText(IXMLDOMParseError* This,BSTR *p) {
-return This->lpVtbl->get_srcText(This,p);
-}
-static inline HRESULT IXMLDOMParseError_get_line(IXMLDOMParseError* This,LONG *lineNo) {
-return This->lpVtbl->get_line(This,lineNo);
-}
-static inline HRESULT IXMLDOMParseError_get_linepos(IXMLDOMParseError* This,LONG *linePos) {
-return This->lpVtbl->get_linepos(This,linePos);
-}
-static inline HRESULT IXMLDOMParseError_get_filepos(IXMLDOMParseError* This,LONG *filePos) {
-return This->lpVtbl->get_filepos(This,filePos);
-}
-#endif
 #endif
 #endif
 #ifndef __XMLDOMDocumentEvents_DISPINTERFACE_DEFINED__
@@ -6200,7 +3917,6 @@ interface XMLDOMDocumentEvents {
 CONST_VTBL XMLDOMDocumentEventsVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define XMLDOMDocumentEvents_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define XMLDOMDocumentEvents_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define XMLDOMDocumentEvents_Release(This) (This)->lpVtbl->Release(This)
@@ -6208,29 +3924,6 @@ CONST_VTBL XMLDOMDocumentEventsVtbl* lpVtbl;
 #define XMLDOMDocumentEvents_GetTypeInfo(This,iTInfo,lcid,ppTInfo) (This)->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo)
 #define XMLDOMDocumentEvents_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define XMLDOMDocumentEvents_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
-#else
-static inline HRESULT XMLDOMDocumentEvents_QueryInterface(XMLDOMDocumentEvents* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG XMLDOMDocumentEvents_AddRef(XMLDOMDocumentEvents* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG XMLDOMDocumentEvents_Release(XMLDOMDocumentEvents* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT XMLDOMDocumentEvents_GetTypeInfoCount(XMLDOMDocumentEvents* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT XMLDOMDocumentEvents_GetTypeInfo(XMLDOMDocumentEvents* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT XMLDOMDocumentEvents_GetIDsOfNames(XMLDOMDocumentEvents* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT XMLDOMDocumentEvents_Invoke(XMLDOMDocumentEvents* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_DOMDocument, 0x2933bf90, 0x7b36, 0x11d2, 0xb2,0x0e, 0x00,0xc0,0x4f,0x98,0x3e,0x60);
@@ -6326,7 +4019,6 @@ interface IXMLHttpRequest {
 CONST_VTBL IXMLHttpRequestVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLHttpRequest_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLHttpRequest_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLHttpRequest_Release(This) (This)->lpVtbl->Release(This)
@@ -6348,71 +4040,6 @@ CONST_VTBL IXMLHttpRequestVtbl* lpVtbl;
 #define IXMLHttpRequest_get_responseStream(This,pvarBody) (This)->lpVtbl->get_responseStream(This,pvarBody)
 #define IXMLHttpRequest_get_readyState(This,plState) (This)->lpVtbl->get_readyState(This,plState)
 #define IXMLHttpRequest_put_onreadystatechange(This,pReadyStateSink) (This)->lpVtbl->put_onreadystatechange(This,pReadyStateSink)
-#else
-static inline HRESULT IXMLHttpRequest_QueryInterface(IXMLHttpRequest* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLHttpRequest_AddRef(IXMLHttpRequest* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLHttpRequest_Release(IXMLHttpRequest* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLHttpRequest_GetTypeInfoCount(IXMLHttpRequest* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLHttpRequest_GetTypeInfo(IXMLHttpRequest* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLHttpRequest_GetIDsOfNames(IXMLHttpRequest* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLHttpRequest_Invoke(IXMLHttpRequest* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLHttpRequest_open(IXMLHttpRequest* This,BSTR bstrMethod,BSTR bstrUrl,VARIANT varAsync,VARIANT varUser,VARIANT varPassword) {
-return This->lpVtbl->open(This,bstrMethod,bstrUrl,varAsync,varUser,varPassword);
-}
-static inline HRESULT IXMLHttpRequest_setRequestHeader(IXMLHttpRequest* This,BSTR bstrHeader,BSTR bstrValue) {
-return This->lpVtbl->setRequestHeader(This,bstrHeader,bstrValue);
-}
-static inline HRESULT IXMLHttpRequest_getResponseHeader(IXMLHttpRequest* This,BSTR bstrHeader,BSTR *pbstrValue) {
-return This->lpVtbl->getResponseHeader(This,bstrHeader,pbstrValue);
-}
-static inline HRESULT IXMLHttpRequest_getAllResponseHeaders(IXMLHttpRequest* This,BSTR *pbstrHeaders) {
-return This->lpVtbl->getAllResponseHeaders(This,pbstrHeaders);
-}
-static inline HRESULT IXMLHttpRequest_send(IXMLHttpRequest* This,VARIANT varBody) {
-return This->lpVtbl->send(This,varBody);
-}
-static inline HRESULT IXMLHttpRequest_abort(IXMLHttpRequest* This) {
-return This->lpVtbl->abort(This);
-}
-static inline HRESULT IXMLHttpRequest_get_status(IXMLHttpRequest* This,LONG *plStatus) {
-return This->lpVtbl->get_status(This,plStatus);
-}
-static inline HRESULT IXMLHttpRequest_get_statusText(IXMLHttpRequest* This,BSTR *bstrStatus) {
-return This->lpVtbl->get_statusText(This,bstrStatus);
-}
-static inline HRESULT IXMLHttpRequest_get_responseXML(IXMLHttpRequest* This,IDispatch **ppBody) {
-return This->lpVtbl->get_responseXML(This,ppBody);
-}
-static inline HRESULT IXMLHttpRequest_get_responseText(IXMLHttpRequest* This,BSTR *pbstrBody) {
-return This->lpVtbl->get_responseText(This,pbstrBody);
-}
-static inline HRESULT IXMLHttpRequest_get_responseBody(IXMLHttpRequest* This,VARIANT *pvarBody) {
-return This->lpVtbl->get_responseBody(This,pvarBody);
-}
-static inline HRESULT IXMLHttpRequest_get_responseStream(IXMLHttpRequest* This,VARIANT *pvarBody) {
-return This->lpVtbl->get_responseStream(This,pvarBody);
-}
-static inline HRESULT IXMLHttpRequest_get_readyState(IXMLHttpRequest* This,LONG *plState) {
-return This->lpVtbl->get_readyState(This,plState);
-}
-static inline HRESULT IXMLHttpRequest_put_onreadystatechange(IXMLHttpRequest* This,IDispatch *pReadyStateSink) {
-return This->lpVtbl->put_onreadystatechange(This,pReadyStateSink);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_XMLHTTPRequest, 0xed8c108e, 0x4349, 0x11d2, 0x91,0xa4, 0x00,0xc0,0x4f,0x79,0x69,0xe8);
@@ -6479,7 +4106,6 @@ interface IXMLDSOControl {
 CONST_VTBL IXMLDSOControlVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDSOControl_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDSOControl_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDSOControl_Release(This) (This)->lpVtbl->Release(This)
@@ -6492,44 +4118,6 @@ CONST_VTBL IXMLDSOControlVtbl* lpVtbl;
 #define IXMLDSOControl_get_JavaDSOCompatible(This,fJavaDSOCompatible) (This)->lpVtbl->get_JavaDSOCompatible(This,fJavaDSOCompatible)
 #define IXMLDSOControl_put_JavaDSOCompatible(This,fJavaDSOCompatible) (This)->lpVtbl->put_JavaDSOCompatible(This,fJavaDSOCompatible)
 #define IXMLDSOControl_get_readyState(This,state) (This)->lpVtbl->get_readyState(This,state)
-#else
-static inline HRESULT IXMLDSOControl_QueryInterface(IXMLDSOControl* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDSOControl_AddRef(IXMLDSOControl* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDSOControl_Release(IXMLDSOControl* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDSOControl_GetTypeInfoCount(IXMLDSOControl* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDSOControl_GetTypeInfo(IXMLDSOControl* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDSOControl_GetIDsOfNames(IXMLDSOControl* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDSOControl_Invoke(IXMLDSOControl* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDSOControl_get_XMLDocument(IXMLDSOControl* This,IXMLDOMDocument **ppDoc) {
-return This->lpVtbl->get_XMLDocument(This,ppDoc);
-}
-static inline HRESULT IXMLDSOControl_put_XMLDocument(IXMLDSOControl* This,IXMLDOMDocument *ppDoc) {
-return This->lpVtbl->put_XMLDocument(This,ppDoc);
-}
-static inline HRESULT IXMLDSOControl_get_JavaDSOCompatible(IXMLDSOControl* This,WINBOOL *fJavaDSOCompatible) {
-return This->lpVtbl->get_JavaDSOCompatible(This,fJavaDSOCompatible);
-}
-static inline HRESULT IXMLDSOControl_put_JavaDSOCompatible(IXMLDSOControl* This,WINBOOL fJavaDSOCompatible) {
-return This->lpVtbl->put_JavaDSOCompatible(This,fJavaDSOCompatible);
-}
-static inline HRESULT IXMLDSOControl_get_readyState(IXMLDSOControl* This,LONG *state) {
-return This->lpVtbl->get_readyState(This,state);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_XMLDSOControl, 0x550dda30, 0x0541, 0x11d2, 0x9c,0xa9, 0x00,0x60,0xb0,0xec,0x3d,0x39);
@@ -6591,7 +4179,6 @@ interface IXMLElementCollection {
 CONST_VTBL IXMLElementCollectionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLElementCollection_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLElementCollection_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLElementCollection_Release(This) (This)->lpVtbl->Release(This)
@@ -6603,41 +4190,6 @@ CONST_VTBL IXMLElementCollectionVtbl* lpVtbl;
 #define IXMLElementCollection_get_length(This,p) (This)->lpVtbl->get_length(This,p)
 #define IXMLElementCollection_get__newEnum(This,ppUnk) (This)->lpVtbl->get__newEnum(This,ppUnk)
 #define IXMLElementCollection_item(This,var1,var2,ppDisp) (This)->lpVtbl->item(This,var1,var2,ppDisp)
-#else
-static inline HRESULT IXMLElementCollection_QueryInterface(IXMLElementCollection* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLElementCollection_AddRef(IXMLElementCollection* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLElementCollection_Release(IXMLElementCollection* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLElementCollection_GetTypeInfoCount(IXMLElementCollection* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLElementCollection_GetTypeInfo(IXMLElementCollection* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLElementCollection_GetIDsOfNames(IXMLElementCollection* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLElementCollection_Invoke(IXMLElementCollection* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLElementCollection_put_length(IXMLElementCollection* This,LONG v) {
-return This->lpVtbl->put_length(This,v);
-}
-static inline HRESULT IXMLElementCollection_get_length(IXMLElementCollection* This,LONG *p) {
-return This->lpVtbl->get_length(This,p);
-}
-static inline HRESULT IXMLElementCollection_get__newEnum(IXMLElementCollection* This,IUnknown **ppUnk) {
-return This->lpVtbl->get__newEnum(This,ppUnk);
-}
-static inline HRESULT IXMLElementCollection_item(IXMLElementCollection* This,VARIANT var1,VARIANT var2,IDispatch **ppDisp) {
-return This->lpVtbl->item(This,var1,var2,ppDisp);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLElement_INTERFACE_DEFINED__
@@ -6724,7 +4276,6 @@ interface IXMLElement {
 CONST_VTBL IXMLElementVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLElement_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLElement_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLElement_Release(This) (This)->lpVtbl->Release(This)
@@ -6744,65 +4295,6 @@ CONST_VTBL IXMLElementVtbl* lpVtbl;
 #define IXMLElement_put_text(This,p) (This)->lpVtbl->put_text(This,p)
 #define IXMLElement_addChild(This,pChildElem,lIndex,lreserved) (This)->lpVtbl->addChild(This,pChildElem,lIndex,lreserved)
 #define IXMLElement_removeChild(This,pChildElem) (This)->lpVtbl->removeChild(This,pChildElem)
-#else
-static inline HRESULT IXMLElement_QueryInterface(IXMLElement* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLElement_AddRef(IXMLElement* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLElement_Release(IXMLElement* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLElement_GetTypeInfoCount(IXMLElement* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLElement_GetTypeInfo(IXMLElement* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLElement_GetIDsOfNames(IXMLElement* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLElement_Invoke(IXMLElement* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLElement_get_tagName(IXMLElement* This,BSTR *p) {
-return This->lpVtbl->get_tagName(This,p);
-}
-static inline HRESULT IXMLElement_put_tagName(IXMLElement* This,BSTR p) {
-return This->lpVtbl->put_tagName(This,p);
-}
-static inline HRESULT IXMLElement_get_parent(IXMLElement* This,IXMLElement **parent) {
-return This->lpVtbl->get_parent(This,parent);
-}
-static inline HRESULT IXMLElement_setAttribute(IXMLElement* This,BSTR strPropertyName,VARIANT PropertyValue) {
-return This->lpVtbl->setAttribute(This,strPropertyName,PropertyValue);
-}
-static inline HRESULT IXMLElement_getAttribute(IXMLElement* This,BSTR strPropertyName,VARIANT *PropertyValue) {
-return This->lpVtbl->getAttribute(This,strPropertyName,PropertyValue);
-}
-static inline HRESULT IXMLElement_removeAttribute(IXMLElement* This,BSTR strPropertyName) {
-return This->lpVtbl->removeAttribute(This,strPropertyName);
-}
-static inline HRESULT IXMLElement_get_children(IXMLElement* This,IXMLElementCollection **p) {
-return This->lpVtbl->get_children(This,p);
-}
-static inline HRESULT IXMLElement_get_type(IXMLElement* This,LONG *p) {
-return This->lpVtbl->get_type(This,p);
-}
-static inline HRESULT IXMLElement_get_text(IXMLElement* This,BSTR *p) {
-return This->lpVtbl->get_text(This,p);
-}
-static inline HRESULT IXMLElement_put_text(IXMLElement* This,BSTR p) {
-return This->lpVtbl->put_text(This,p);
-}
-static inline HRESULT IXMLElement_addChild(IXMLElement* This,IXMLElement *pChildElem,LONG lIndex,LONG lreserved) {
-return This->lpVtbl->addChild(This,pChildElem,lIndex,lreserved);
-}
-static inline HRESULT IXMLElement_removeChild(IXMLElement* This,IXMLElement *pChildElem) {
-return This->lpVtbl->removeChild(This,pChildElem);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDocument_INTERFACE_DEFINED__
@@ -6893,7 +4385,6 @@ interface IXMLDocument {
 CONST_VTBL IXMLDocumentVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDocument_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDocument_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDocument_Release(This) (This)->lpVtbl->Release(This)
@@ -6915,71 +4406,6 @@ CONST_VTBL IXMLDocumentVtbl* lpVtbl;
 #define IXMLDocument_get_doctype(This,p) (This)->lpVtbl->get_doctype(This,p)
 #define IXMLDocument_get_dtdURL(This,p) (This)->lpVtbl->get_dtdURL(This,p)
 #define IXMLDocument_createElement(This,vType,var1,ppElem) (This)->lpVtbl->createElement(This,vType,var1,ppElem)
-#else
-static inline HRESULT IXMLDocument_QueryInterface(IXMLDocument* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDocument_AddRef(IXMLDocument* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDocument_Release(IXMLDocument* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDocument_GetTypeInfoCount(IXMLDocument* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDocument_GetTypeInfo(IXMLDocument* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDocument_GetIDsOfNames(IXMLDocument* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDocument_Invoke(IXMLDocument* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDocument_get_root(IXMLDocument* This,IXMLElement **p) {
-return This->lpVtbl->get_root(This,p);
-}
-static inline HRESULT IXMLDocument_get_fileSize(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_fileSize(This,p);
-}
-static inline HRESULT IXMLDocument_get_fileModifiedDate(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_fileModifiedDate(This,p);
-}
-static inline HRESULT IXMLDocument_get_fileUpdatedDate(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_fileUpdatedDate(This,p);
-}
-static inline HRESULT IXMLDocument_get_URL(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_URL(This,p);
-}
-static inline HRESULT IXMLDocument_put_URL(IXMLDocument* This,BSTR p) {
-return This->lpVtbl->put_URL(This,p);
-}
-static inline HRESULT IXMLDocument_get_mimeType(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_mimeType(This,p);
-}
-static inline HRESULT IXMLDocument_get_readyState(IXMLDocument* This,LONG *p) {
-return This->lpVtbl->get_readyState(This,p);
-}
-static inline HRESULT IXMLDocument_get_charset(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_charset(This,p);
-}
-static inline HRESULT IXMLDocument_put_charset(IXMLDocument* This,BSTR p) {
-return This->lpVtbl->put_charset(This,p);
-}
-static inline HRESULT IXMLDocument_get_version(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_version(This,p);
-}
-static inline HRESULT IXMLDocument_get_doctype(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_doctype(This,p);
-}
-static inline HRESULT IXMLDocument_get_dtdURL(IXMLDocument* This,BSTR *p) {
-return This->lpVtbl->get_dtdURL(This,p);
-}
-static inline HRESULT IXMLDocument_createElement(IXMLDocument* This,VARIANT vType,VARIANT var1,IXMLElement **ppElem) {
-return This->lpVtbl->createElement(This,vType,var1,ppElem);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLElement2_INTERFACE_DEFINED__
@@ -7069,7 +4495,6 @@ interface IXMLElement2 {
 CONST_VTBL IXMLElement2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLElement2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLElement2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLElement2_Release(This) (This)->lpVtbl->Release(This)
@@ -7090,68 +4515,6 @@ CONST_VTBL IXMLElement2Vtbl* lpVtbl;
 #define IXMLElement2_addChild(This,pChildElem,lIndex,lReserved) (This)->lpVtbl->addChild(This,pChildElem,lIndex,lReserved)
 #define IXMLElement2_removeChild(This,pChildElem) (This)->lpVtbl->removeChild(This,pChildElem)
 #define IXMLElement2_get_attributes(This,pp) (This)->lpVtbl->get_attributes(This,pp)
-#else
-static inline HRESULT IXMLElement2_QueryInterface(IXMLElement2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLElement2_AddRef(IXMLElement2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLElement2_Release(IXMLElement2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLElement2_GetTypeInfoCount(IXMLElement2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLElement2_GetTypeInfo(IXMLElement2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLElement2_GetIDsOfNames(IXMLElement2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLElement2_Invoke(IXMLElement2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLElement2_get_tagName(IXMLElement2* This,BSTR *p) {
-return This->lpVtbl->get_tagName(This,p);
-}
-static inline HRESULT IXMLElement2_put_tagName(IXMLElement2* This,BSTR p) {
-return This->lpVtbl->put_tagName(This,p);
-}
-static inline HRESULT IXMLElement2_get_parent(IXMLElement2* This,IXMLElement2 **ppParent) {
-return This->lpVtbl->get_parent(This,ppParent);
-}
-static inline HRESULT IXMLElement2_setAttribute(IXMLElement2* This,BSTR strPropertyName,VARIANT PropertyValue) {
-return This->lpVtbl->setAttribute(This,strPropertyName,PropertyValue);
-}
-static inline HRESULT IXMLElement2_getAttribute(IXMLElement2* This,BSTR strPropertyName,VARIANT *PropertyValue) {
-return This->lpVtbl->getAttribute(This,strPropertyName,PropertyValue);
-}
-static inline HRESULT IXMLElement2_removeAttribute(IXMLElement2* This,BSTR strPropertyName) {
-return This->lpVtbl->removeAttribute(This,strPropertyName);
-}
-static inline HRESULT IXMLElement2_get_children(IXMLElement2* This,IXMLElementCollection **pp) {
-return This->lpVtbl->get_children(This,pp);
-}
-static inline HRESULT IXMLElement2_get_type(IXMLElement2* This,LONG *plType) {
-return This->lpVtbl->get_type(This,plType);
-}
-static inline HRESULT IXMLElement2_get_text(IXMLElement2* This,BSTR *p) {
-return This->lpVtbl->get_text(This,p);
-}
-static inline HRESULT IXMLElement2_put_text(IXMLElement2* This,BSTR p) {
-return This->lpVtbl->put_text(This,p);
-}
-static inline HRESULT IXMLElement2_addChild(IXMLElement2* This,IXMLElement2 *pChildElem,LONG lIndex,LONG lReserved) {
-return This->lpVtbl->addChild(This,pChildElem,lIndex,lReserved);
-}
-static inline HRESULT IXMLElement2_removeChild(IXMLElement2* This,IXMLElement2 *pChildElem) {
-return This->lpVtbl->removeChild(This,pChildElem);
-}
-static inline HRESULT IXMLElement2_get_attributes(IXMLElement2* This,IXMLElementCollection **pp) {
-return This->lpVtbl->get_attributes(This,pp);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLDocument2_INTERFACE_DEFINED__
@@ -7248,7 +4611,6 @@ interface IXMLDocument2 {
 CONST_VTBL IXMLDocument2Vtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLDocument2_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLDocument2_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLDocument2_Release(This) (This)->lpVtbl->Release(This)
@@ -7272,77 +4634,6 @@ CONST_VTBL IXMLDocument2Vtbl* lpVtbl;
 #define IXMLDocument2_createElement(This,vType,var,ppElem) (This)->lpVtbl->createElement(This,vType,var,ppElem)
 #define IXMLDocument2_get_async(This,pf) (This)->lpVtbl->get_async(This,pf)
 #define IXMLDocument2_put_async(This,f) (This)->lpVtbl->put_async(This,f)
-#else
-static inline HRESULT IXMLDocument2_QueryInterface(IXMLDocument2* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLDocument2_AddRef(IXMLDocument2* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLDocument2_Release(IXMLDocument2* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLDocument2_GetTypeInfoCount(IXMLDocument2* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLDocument2_GetTypeInfo(IXMLDocument2* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLDocument2_GetIDsOfNames(IXMLDocument2* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLDocument2_Invoke(IXMLDocument2* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLDocument2_get_root(IXMLDocument2* This,IXMLElement2 **p) {
-return This->lpVtbl->get_root(This,p);
-}
-static inline HRESULT IXMLDocument2_get_fileSize(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_fileSize(This,p);
-}
-static inline HRESULT IXMLDocument2_get_fileModifiedDate(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_fileModifiedDate(This,p);
-}
-static inline HRESULT IXMLDocument2_get_fileUpdatedDate(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_fileUpdatedDate(This,p);
-}
-static inline HRESULT IXMLDocument2_get_URL(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_URL(This,p);
-}
-static inline HRESULT IXMLDocument2_put_URL(IXMLDocument2* This,BSTR p) {
-return This->lpVtbl->put_URL(This,p);
-}
-static inline HRESULT IXMLDocument2_get_mimeType(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_mimeType(This,p);
-}
-static inline HRESULT IXMLDocument2_get_readyState(IXMLDocument2* This,LONG *pl) {
-return This->lpVtbl->get_readyState(This,pl);
-}
-static inline HRESULT IXMLDocument2_get_charset(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_charset(This,p);
-}
-static inline HRESULT IXMLDocument2_put_charset(IXMLDocument2* This,BSTR p) {
-return This->lpVtbl->put_charset(This,p);
-}
-static inline HRESULT IXMLDocument2_get_version(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_version(This,p);
-}
-static inline HRESULT IXMLDocument2_get_doctype(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_doctype(This,p);
-}
-static inline HRESULT IXMLDocument2_get_dtdURL(IXMLDocument2* This,BSTR *p) {
-return This->lpVtbl->get_dtdURL(This,p);
-}
-static inline HRESULT IXMLDocument2_createElement(IXMLDocument2* This,VARIANT vType,VARIANT var,IXMLElement2 **ppElem) {
-return This->lpVtbl->createElement(This,vType,var,ppElem);
-}
-static inline HRESULT IXMLDocument2_get_async(IXMLDocument2* This,VARIANT_BOOL *pf) {
-return This->lpVtbl->get_async(This,pf);
-}
-static inline HRESULT IXMLDocument2_put_async(IXMLDocument2* This,VARIANT_BOOL f) {
-return This->lpVtbl->put_async(This,f);
-}
-#endif
 #endif
 #endif
 typedef enum tagXMLEMEM_TYPE {
@@ -7414,7 +4705,6 @@ interface IXMLAttribute {
 CONST_VTBL IXMLAttributeVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLAttribute_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLAttribute_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLAttribute_Release(This) (This)->lpVtbl->Release(This)
@@ -7424,35 +4714,6 @@ CONST_VTBL IXMLAttributeVtbl* lpVtbl;
 #define IXMLAttribute_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
 #define IXMLAttribute_get_name(This,p) (This)->lpVtbl->get_name(This,p)
 #define IXMLAttribute_get_value(This,p) (This)->lpVtbl->get_value(This,p)
-#else
-static inline HRESULT IXMLAttribute_QueryInterface(IXMLAttribute* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLAttribute_AddRef(IXMLAttribute* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLAttribute_Release(IXMLAttribute* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLAttribute_GetTypeInfoCount(IXMLAttribute* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLAttribute_GetTypeInfo(IXMLAttribute* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLAttribute_GetIDsOfNames(IXMLAttribute* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLAttribute_Invoke(IXMLAttribute* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLAttribute_get_name(IXMLAttribute* This,BSTR *p) {
-return This->lpVtbl->get_name(This,p);
-}
-static inline HRESULT IXMLAttribute_get_value(IXMLAttribute* This,BSTR *p) {
-return This->lpVtbl->get_value(This,p);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLError_INTERFACE_DEFINED__
@@ -7477,25 +4738,10 @@ interface IXMLError {
 CONST_VTBL IXMLErrorVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLError_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLError_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLError_Release(This) (This)->lpVtbl->Release(This)
 #define IXMLError_GetErrorInfo(This,pErrorReturn) (This)->lpVtbl->GetErrorInfo(This,pErrorReturn)
-#else
-static inline HRESULT IXMLError_QueryInterface(IXMLError* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLError_AddRef(IXMLError* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLError_Release(IXMLError* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLError_GetErrorInfo(IXMLError* This,XML_ERROR *pErrorReturn) {
-return This->lpVtbl->GetErrorInfo(This,pErrorReturn);
-}
-#endif
 #endif
 #endif
 #ifndef __IXMLElementNotificationSink_INTERFACE_DEFINED__
@@ -7545,7 +4791,6 @@ interface IXMLElementNotificationSink {
 CONST_VTBL IXMLElementNotificationSinkVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IXMLElementNotificationSink_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IXMLElementNotificationSink_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IXMLElementNotificationSink_Release(This) (This)->lpVtbl->Release(This)
@@ -7554,32 +4799,6 @@ CONST_VTBL IXMLElementNotificationSinkVtbl* lpVtbl;
 #define IXMLElementNotificationSink_GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId) (This)->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId)
 #define IXMLElementNotificationSink_Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr) (This)->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr)
 #define IXMLElementNotificationSink_ChildAdded(This,pChildElem) (This)->lpVtbl->ChildAdded(This,pChildElem)
-#else
-static inline HRESULT IXMLElementNotificationSink_QueryInterface(IXMLElementNotificationSink* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IXMLElementNotificationSink_AddRef(IXMLElementNotificationSink* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IXMLElementNotificationSink_Release(IXMLElementNotificationSink* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IXMLElementNotificationSink_GetTypeInfoCount(IXMLElementNotificationSink* This,UINT *pctinfo) {
-return This->lpVtbl->GetTypeInfoCount(This,pctinfo);
-}
-static inline HRESULT IXMLElementNotificationSink_GetTypeInfo(IXMLElementNotificationSink* This,UINT iTInfo,LCID lcid,ITypeInfo **ppTInfo) {
-return This->lpVtbl->GetTypeInfo(This,iTInfo,lcid,ppTInfo);
-}
-static inline HRESULT IXMLElementNotificationSink_GetIDsOfNames(IXMLElementNotificationSink* This,REFIID riid,LPOLESTR *rgszNames,UINT cNames,LCID lcid,DISPID *rgDispId) {
-return This->lpVtbl->GetIDsOfNames(This,riid,rgszNames,cNames,lcid,rgDispId);
-}
-static inline HRESULT IXMLElementNotificationSink_Invoke(IXMLElementNotificationSink* This,DISPID dispIdMember,REFIID riid,LCID lcid,WORD wFlags,DISPPARAMS *pDispParams,VARIANT *pVarResult,EXCEPINFO *pExcepInfo,UINT *puArgErr) {
-return This->lpVtbl->Invoke(This,dispIdMember,riid,lcid,wFlags,pDispParams,pVarResult,pExcepInfo,puArgErr);
-}
-static inline HRESULT IXMLElementNotificationSink_ChildAdded(IXMLElementNotificationSink* This,IDispatch *pChildElem) {
-return This->lpVtbl->ChildAdded(This,pChildElem);
-}
-#endif
 #endif
 #endif
 DEFINE_GUID(CLSID_XMLDocument, 0xcfc399af, 0xd876, 0x11d0, 0x9c,0x10, 0x00,0xc0,0x4f,0xc9,0x9c,0x8e);

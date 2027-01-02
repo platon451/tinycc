@@ -47,29 +47,11 @@ interface IObjectArray {
 CONST_VTBL IObjectArrayVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IObjectArray_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IObjectArray_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IObjectArray_Release(This) (This)->lpVtbl->Release(This)
 #define IObjectArray_GetCount(This,pcObjects) (This)->lpVtbl->GetCount(This,pcObjects)
 #define IObjectArray_GetAt(This,uiIndex,riid,ppv) (This)->lpVtbl->GetAt(This,uiIndex,riid,ppv)
-#else
-static inline HRESULT IObjectArray_QueryInterface(IObjectArray* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IObjectArray_AddRef(IObjectArray* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IObjectArray_Release(IObjectArray* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IObjectArray_GetCount(IObjectArray* This,UINT *pcObjects) {
-return This->lpVtbl->GetCount(This,pcObjects);
-}
-static inline HRESULT IObjectArray_GetAt(IObjectArray* This,UINT uiIndex,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAt(This,uiIndex,riid,ppv);
-}
-#endif
 #endif
 #endif
 #ifndef __IObjectCollection_INTERFACE_DEFINED__
@@ -110,7 +92,6 @@ interface IObjectCollection {
 CONST_VTBL IObjectCollectionVtbl* lpVtbl;
 };
 #ifdef COBJMACROS
-#ifndef WIDL_C_INLINE_WRAPPERS
 #define IObjectCollection_QueryInterface(This,riid,ppvObject) (This)->lpVtbl->QueryInterface(This,riid,ppvObject)
 #define IObjectCollection_AddRef(This) (This)->lpVtbl->AddRef(This)
 #define IObjectCollection_Release(This) (This)->lpVtbl->Release(This)
@@ -120,35 +101,6 @@ CONST_VTBL IObjectCollectionVtbl* lpVtbl;
 #define IObjectCollection_AddFromArray(This,poaSource) (This)->lpVtbl->AddFromArray(This,poaSource)
 #define IObjectCollection_RemoveObjectAt(This,uiIndex) (This)->lpVtbl->RemoveObjectAt(This,uiIndex)
 #define IObjectCollection_Clear(This) (This)->lpVtbl->Clear(This)
-#else
-static inline HRESULT IObjectCollection_QueryInterface(IObjectCollection* This,REFIID riid,void **ppvObject) {
-return This->lpVtbl->QueryInterface(This,riid,ppvObject);
-}
-static inline ULONG IObjectCollection_AddRef(IObjectCollection* This) {
-return This->lpVtbl->AddRef(This);
-}
-static inline ULONG IObjectCollection_Release(IObjectCollection* This) {
-return This->lpVtbl->Release(This);
-}
-static inline HRESULT IObjectCollection_GetCount(IObjectCollection* This,UINT *pcObjects) {
-return This->lpVtbl->GetCount(This,pcObjects);
-}
-static inline HRESULT IObjectCollection_GetAt(IObjectCollection* This,UINT uiIndex,REFIID riid,void **ppv) {
-return This->lpVtbl->GetAt(This,uiIndex,riid,ppv);
-}
-static inline HRESULT IObjectCollection_AddObject(IObjectCollection* This,IUnknown *punk) {
-return This->lpVtbl->AddObject(This,punk);
-}
-static inline HRESULT IObjectCollection_AddFromArray(IObjectCollection* This,IObjectArray *poaSource) {
-return This->lpVtbl->AddFromArray(This,poaSource);
-}
-static inline HRESULT IObjectCollection_RemoveObjectAt(IObjectCollection* This,UINT uiIndex) {
-return This->lpVtbl->RemoveObjectAt(This,uiIndex);
-}
-static inline HRESULT IObjectCollection_Clear(IObjectCollection* This) {
-return This->lpVtbl->Clear(This);
-}
-#endif
 #endif
 #endif
 #endif

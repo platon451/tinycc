@@ -6,7 +6,6 @@
 #ifndef __ROUTING_MPRADMIN_H__
 #define __ROUTING_MPRADMIN_H__
 #include <winapifamily.h>
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #include <lmcons.h>
 #include <ras.h>
 #include <in6addr.h>
@@ -166,7 +165,6 @@ LPBYTE lpbCustomAuthData;
 GUID guidId;
 DWORD dwVpnStrategy;
 } MPR_INTERFACE_2,*PMPR_INTERFACE_2;
-#if (_WIN32_WINNT >= 0x0600)
 typedef struct _MPR_INTERFACE_3 {
 WCHAR wszInterfaceName[MAX_INTERFACE_NAME_LEN+1];
 HANDLE hInterface;
@@ -210,7 +208,6 @@ IN6_ADDR ipv6addrDns;
 IN6_ADDR ipv6addrDnsAlt;
 IN6_ADDR * ipv6addr;
 } MPR_INTERFACE_3, *PMPR_INTERFACE_3;
-#endif
 typedef struct _MPR_DEVICE_0 {
 WCHAR szDeviceType[MPR_MaxDeviceType + 1 ];
 WCHAR szDeviceName[MPR_MaxDeviceName + 1 ];
@@ -548,7 +545,6 @@ DWORD WINAPI MprInfoBlockSet(LPVOID lpHeader,DWORD dwInfoType,DWORD dwItemSize,D
 DWORD WINAPI MprInfoBlockFind(LPVOID lpHeader,DWORD dwInfoType,LPDWORD lpdwItemSize,LPDWORD lpdwItemCount,LPBYTE *lplpItemData);
 DWORD WINAPI MprInfoBlockQuerySize(LPVOID lpHeader);
 #define MprInfoBlockExists(h,t) (MprInfoBlockFind((h),(t),NULL,NULL,NULL)==NO_ERROR)
-#if (_WIN32_WINNT >= 0x0600)
 typedef enum _RAS_QUARANTINE_STATE {
 RAS_QUAR_STATE_NORMAL,
 RAS_QUAR_STATE_QUARANTINE,
@@ -636,8 +632,6 @@ DWORD dwLevel,
 DWORD dwTransportId,
 LPBYTE lpBuffer
 );
-#endif
-#if (_WIN32_WINNT >= 0x0601)
 #define MPRAPI_RAS_CONNECTION_OBJECT_REVISION_1 0x01
 #define MPRAPI_MPR_SERVER_OBJECT_REVISION_1 0x01
 #define MPRAPI_MPR_SERVER_SET_CONFIG_OBJECT_REVISION_1 0x01
@@ -871,6 +865,4 @@ DWORD APIENTRY MprAdminServerSetInfoEx(
 MPR_SERVER_HANDLE hMprServer,
 MPR_SERVER_SET_CONFIG_EX *pServerInfo
 );
-#endif
-#endif
 #endif

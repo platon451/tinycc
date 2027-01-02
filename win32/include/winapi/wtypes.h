@@ -43,59 +43,6 @@ typedef struct tagRemBRUSH {
 ULONG cbData;
 byte data[1];
 } RemHBRUSH;
-#if 0
-typedef UINT_PTR WPARAM;
-typedef LONG_PTR LPARAM;
-typedef LONG_PTR LRESULT;
-typedef void *HMODULE;
-typedef void *HINSTANCE;
-typedef void *HTASK;
-typedef void *HKEY;
-typedef void *HDESK;
-typedef void *HMF;
-typedef void *HEMF;
-typedef void *HPEN;
-typedef void *HRSRC;
-typedef void *HSTR;
-typedef void *HWINSTA;
-typedef void *HKL;
-typedef void *HGDIOBJ;
-typedef HANDLE HDWP;
-typedef INT HFILE;
-typedef DWORD COLORREF;
-typedef DWORD *LPCOLORREF;
-typedef struct _RECTL {
-LONG left;
-LONG top;
-LONG right;
-LONG bottom;
-} RECTL;
-typedef struct _RECTL *PRECTL;
-typedef struct _RECTL *LPRECTL;
-typedef struct tagPOINT {
-LONG x;
-LONG y;
-} POINT;
-typedef struct tagPOINT *PPOINT;
-typedef struct tagPOINT *LPPOINT;
-typedef struct _POINTL {
-LONG x;
-LONG y;
-} POINTL;
-typedef struct _POINTL *PPOINTL;
-typedef struct tagSIZE {
-LONG cx;
-LONG cy;
-} SIZE;
-typedef struct tagSIZE *PSIZE;
-typedef struct tagSIZE *LPSIZE;
-typedef struct tagSIZEL {
-LONG cx;
-LONG cy;
-} SIZEL;
-typedef struct tagSIZEL *PSIZEL;
-typedef struct tagSIZEL *LPSIZEL;
-#endif
 #ifndef _PALETTEENTRY_DEFINED
 #define _PALETTEENTRY_DEFINED
 typedef struct tagPALETTEENTRY {
@@ -128,9 +75,6 @@ LONG bottom;
 typedef struct tagRECT *PRECT;
 typedef struct tagRECT *LPRECT;
 typedef const RECT *LPCRECT;
-#endif
-#if 0
-typedef FMTID *REFFMTID;
 #endif
 #ifndef _ROTFLAGS_DEFINED
 #define _ROTFLAGS_DEFINED
@@ -273,21 +217,6 @@ typedef RemotableHandle *wireHDC;
 typedef RemotableHandle *wireHICON;
 typedef RemotableHandle *wireHRGN;
 typedef RemotableHandle *wireHMONITOR;
-#if 0
-typedef void *HWND;
-typedef void *HMENU;
-typedef void *HACCEL;
-typedef void *HBRUSH;
-typedef void *HFONT;
-typedef void *HDC;
-typedef void *HICON;
-typedef void *HRGN;
-typedef void *HMONITOR;
-#ifndef _HCURSOR_DEFINED
-#define _HCURSOR_DEFINED
-typedef HICON HCURSOR;
-#endif
-#endif
 #ifndef _TEXTMETRIC_DEFINED
 #define _TEXTMETRIC_DEFINED
 typedef struct tagTEXTMETRICW {
@@ -320,25 +249,12 @@ typedef userHPALETTE *wireHPALETTE;
 typedef userHENHMETAFILE *wireHENHMETAFILE;
 typedef userHMETAFILE *wireHMETAFILE;
 typedef userHMETAFILEPICT *wireHMETAFILEPICT;
-#if 0
-typedef void *HGLOBAL;
-typedef HGLOBAL HLOCAL;
-typedef void *HBITMAP;
-typedef void *HPALETTE;
-typedef void *HENHMETAFILE;
-typedef void *HMETAFILE;
-#endif
 typedef void *HMETAFILEPICT;
 #endif
 typedef double DATE;
 #ifndef _tagCY_DEFINED
 #define _tagCY_DEFINED
 #define _CY_DEFINED
-#if 0
-typedef struct tagCY {
-LONGLONG int64;
-} CY;
-#else
 typedef union tagCY {
 __C89_NAMELESS struct {
 unsigned __LONG32 Lo;
@@ -347,17 +263,7 @@ __LONG32 Hi;
 LONGLONG int64;
 } CY;
 #endif
-#endif
 typedef CY *LPCY;
-#if 0
-typedef struct tagDEC {
-USHORT wReserved;
-BYTE scale;
-BYTE sign;
-ULONG Hi32;
-ULONGLONG Lo64;
-} DECIMAL;
-#else
 typedef struct tagDEC {
 USHORT wReserved;
 __C89_NAMELESS union {
@@ -378,17 +284,12 @@ ULONGLONG Lo64;
 } DECIMAL;
 #define DECIMAL_NEG ((BYTE)0x80)
 #define DECIMAL_SETZERO(dec) { (dec).Lo64 = 0; (dec).Hi32 = 0; (dec).signscale = 0; }
-#endif
 typedef DECIMAL *LPDECIMAL;
 typedef FLAGGED_WORD_BLOB *wireBSTR;
 typedef OLECHAR *BSTR;
 typedef BSTR *LPBSTR;
 typedef short VARIANT_BOOL;
-#if 0
-typedef VARIANT_BOOL _VARIANT_BOOL;
-#else
 #define _VARIANT_BOOL /##/
-#endif
 #ifndef _tagBSTRBLOB_DEFINED
 #define _tagBSTRBLOB_DEFINED
 typedef struct tagBSTRBLOB {

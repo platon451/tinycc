@@ -5,7 +5,6 @@
 #include <winapifamily.h>
 #ifndef __WS2BTH__H
 #define __WS2BTH__H
-#if WINAPI_FAMILY_PARTITION (WINAPI_PARTITION_DESKTOP)
 #include <bthdef.h>
 #include <bthsdpdef.h>
 #include <pshpack1.h>
@@ -188,5 +187,4 @@ typedef struct _BTH_SET_SERVICE BTHNS_SETBLOB,*PBTHNS_SETBLOB;
 typedef struct _BTH_QUERY_DEVICE BTHNS_INQUIRYBLOB,*PBTHNS_INQUIRYBLOB;
 typedef struct _BTH_QUERY_SERVICE BTHNS_RESTRICTIONBLOB,*PBTHNS_RESTRICTIONBLOB;
 #include <poppack.h>
-#endif
 #endif
