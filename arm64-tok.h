@@ -828,7 +828,6 @@
 #define ARM64_FMOV_WS     0x1E260000U  /* FMOV Wd, Sn (FP to GP 32-bit) */
 
 /* MOV vector (ORR vector register alias) */
-#define ARM64_MOV_V16B    0x4EA01C00U  /* MOV Vd.16B, Vn.16B (ORR vector, Rm=Rn alias) */
 
 /* Load/Store SIMD&FP - Base opcodes (register fields must be filled in) */
 #define ARM64_STR_Q_PRE   0x3C800000U  /* STR Q pre-index base */

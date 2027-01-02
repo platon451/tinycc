@@ -281,7 +281,6 @@ static int arm64_type_size(int t)
     case VT_STRUCT: return 3;
     case VT_FLOAT: return 2;
     case VT_DOUBLE: return 3;
-    case VT_LDOUBLE: return 4;
     case VT_BOOL: return 0;
     }
     assert(0);
@@ -605,11 +604,7 @@ ST_FUNC void load(int r, SValue *sv)
 
     if (svr < VT_CONST) {
         if (IS_FREG(r) && IS_FREG(svr))
-            if (svtt == VT_LDOUBLE)
-                o(ARM64_MOV_V16B | fltr(r) | fltr(svr) * 0x10020);
-                    // mov v(r).16b,v(svr).16b
-            else
-                o(ARM64_FMOV_SCALAR | fltr(r) | fltr(svr) << 5); // fmov d(r),d(svr)
+            o(ARM64_FMOV_SCALAR | fltr(r) | fltr(svr) << 5); // fmov d(r),d(svr)
         else if (!IS_FREG(r) && !IS_FREG(svr))
             o(ARM64_MOV_REG | ARM64_SF(1) | intr(r) | intr(svr) << 16); // mov x(r),x(svr)
         else
@@ -911,7 +906,7 @@ static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned l
         }
 
         // C.4
-        if (hfa || bt == VT_LDOUBLE) {
+        if (hfa) {
             ns = (ns + 7) & ~7;
             ns = (ns + align - 1) & -align;
         }
@@ -1862,49 +1857,10 @@ ST_FUNC void gen_opf(int op)
     int cond = arm64_cond(op);
 
     if (op == TOK_NEG) {
-        if (bt == VT_LDOUBLE) {
-            vpush_helper_func(TOK___negtf2);
-            vrott(2);
-            gfunc_call(1);
-            vpushi(0);
-            vtop->type.t = bt;
-            vtop->r = REG_FRET;
-        } else {
-            gv(RC_FLOAT);
-            dbl = bt == VT_DOUBLE;
-            a = fltr(vtop[0].r);
-            o(0x1e214000 | dbl << 22 | a | a << 5);
-        }
-        return;
-    }
-
-    if (bt == VT_LDOUBLE) {
-        CType type = vtop[0].type;
-        int func = 0;
-        switch (op) {
-        case '*': func = TOK___multf3; break;
-        case '+': func = TOK___addtf3; break;
-        case '-': func = TOK___subtf3; break;
-        case '/': func = TOK___divtf3; break;
-        case TOK_EQ: func = TOK___eqtf2; cond = 0; break;
-        case TOK_NE: func = TOK___netf2; cond = 1; break;
-        case TOK_LT: func = TOK___lttf2; cond = 11; break;
-        case TOK_GE: func = TOK___getf2; cond = 10; break;
-        case TOK_LE: func = TOK___letf2; cond = 13; break;
-        case TOK_GT: func = TOK___gttf2; cond = 12; break;
-        default: assert(0); break;
-        }
-        vpush_helper_func(func);
-        vrott(3);
-        gfunc_call(2);
-        vpushi(0);
-        vtop->r = cond < 0 ? REG_FRET : REG_IRET;
-        if (cond < 0)
-            vtop->type = type;
-        else {
-            o(0x7100001f); // cmp w0,#0
-            arm64_vset_VT_CMP(cond);
-        }
+        gv(RC_FLOAT);
+        dbl = bt == VT_DOUBLE;
+        a = fltr(vtop[0].r);
+        o(0x1e214000 | dbl << 22 | a | a << 5);
         return;
     }
 
@@ -1967,91 +1923,49 @@ ST_FUNC void gen_cvt_csti(int t)
 
 ST_FUNC void gen_cvt_itof(int t)
 {
-    if (t == VT_LDOUBLE) {
-        int f = vtop->type.t;
-        int func = (f & VT_BTYPE) == VT_LLONG ?
-          (f & VT_UNSIGNED ? TOK___floatunditf : TOK___floatditf) :
-          (f & VT_UNSIGNED ? TOK___floatunsitf : TOK___floatsitf);
-        vpush_helper_func(func);
-        vrott(2);
-        gfunc_call(1);
-        vpushi(0);
-        vtop->type.t = t;
-        vtop->r = REG_FRET;
-        return;
-    }
-    else {
-        int d, n = intr(gv(RC_INT));
-        int s = !(vtop->type.t & VT_UNSIGNED);
-        uint32_t l = ((vtop->type.t & VT_BTYPE) == VT_LLONG);
-        --vtop;
-        d = get_reg(RC_FLOAT);
-        ++vtop;
-        vtop[0].r = d;
-        o(0x1e220000 | (uint32_t)!s << 16 |
-          (uint32_t)(t != VT_FLOAT) << 22 | fltr(d) |
-          l << 31 | n << 5); // [us]cvtf [sd](d),[wx](n)
-    }
+    int d, n = intr(gv(RC_INT));
+    int s = !(vtop->type.t & VT_UNSIGNED);
+    uint32_t l = ((vtop->type.t & VT_BTYPE) == VT_LLONG);
+    --vtop;
+    d = get_reg(RC_FLOAT);
+    ++vtop;
+    vtop[0].r = d;
+    o(0x1e220000 | (uint32_t)!s << 16 |
+      (uint32_t)(t != VT_FLOAT) << 22 | fltr(d) |
+      l << 31 | n << 5); // [us]cvtf [sd](d),[wx](n)
 }
 
 ST_FUNC void gen_cvt_ftoi(int t)
 {
-    if ((vtop->type.t & VT_BTYPE) == VT_LDOUBLE) {
-        int func = (t & VT_BTYPE) == VT_LLONG ?
-          (t & VT_UNSIGNED ? TOK___fixunstfdi : TOK___fixtfdi) :
-          (t & VT_UNSIGNED ? TOK___fixunstfsi : TOK___fixtfsi);
-        vpush_helper_func(func);
-        vrott(2);
-        gfunc_call(1);
-        vpushi(0);
-        vtop->type.t = t;
-        vtop->r = REG_IRET;
-        return;
-    }
-    else {
-        int d, n = fltr(gv(RC_FLOAT));
-        uint32_t l = ((vtop->type.t & VT_BTYPE) != VT_FLOAT);
-        --vtop;
-        d = get_reg(RC_INT);
-        ++vtop;
-        vtop[0].r = d;
-        o(0x1e380000 |
-          (uint32_t)!!(t & VT_UNSIGNED) << 16 |
-          (uint32_t)((t & VT_BTYPE) == VT_LLONG) << 31 | intr(d) |
-          l << 22 | n << 5); // fcvtz[su] [wx](d),[sd](n)
-    }
+    int d, n = fltr(gv(RC_FLOAT));
+    uint32_t l = ((vtop->type.t & VT_BTYPE) != VT_FLOAT);
+    --vtop;
+    d = get_reg(RC_INT);
+    ++vtop;
+    vtop[0].r = d;
+    o(0x1e380000 |
+      (uint32_t)!!(t & VT_UNSIGNED) << 16 |
+      (uint32_t)((t & VT_BTYPE) == VT_LLONG) << 31 | intr(d) |
+      l << 22 | n << 5); // fcvtz[su] [wx](d),[sd](n)
 }
 
 ST_FUNC void gen_cvt_ftof(int t)
 {
     int f = vtop[0].type.t & VT_BTYPE;
-    assert(t == VT_FLOAT || t == VT_DOUBLE || t == VT_LDOUBLE);
-    assert(f == VT_FLOAT || f == VT_DOUBLE || f == VT_LDOUBLE);
+    int x, a;
+    assert(t == VT_FLOAT || t == VT_DOUBLE);
+    assert(f == VT_FLOAT || f == VT_DOUBLE);
     if (t == f)
         return;
 
-    if (t == VT_LDOUBLE || f == VT_LDOUBLE) {
-        int func = (t == VT_LDOUBLE) ?
-            (f == VT_FLOAT ? TOK___extendsftf2 : TOK___extenddftf2) :
-            (t == VT_FLOAT ? TOK___trunctfsf2 : TOK___trunctfdf2);
-        vpush_helper_func(func);
-        vrott(2);
-        gfunc_call(1);
-        vpushi(0);
-        vtop->type.t = t;
-        vtop->r = REG_FRET;
-    }
-    else {
-        int x, a;
-        gv(RC_FLOAT);
-        assert(vtop[0].r < VT_CONST);
-        a = fltr(vtop[0].r);
-        x = a;
-        if (f == VT_FLOAT)
-            o(0x1e22c000 | x | a << 5); // fcvt d(x),s(a)
-        else
-            o(0x1e624000 | x | a << 5); // fcvt s(x),d(a)
-    }
+    gv(RC_FLOAT);
+    assert(vtop[0].r < VT_CONST);
+    a = fltr(vtop[0].r);
+    x = a;
+    if (f == VT_FLOAT)
+        o(0x1e22c000 | x | a << 5); // fcvt d(x),s(a)
+    else
+        o(0x1e624000 | x | a << 5); // fcvt s(x),d(a)
 }
 
 /* increment tcov counter */
