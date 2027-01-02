@@ -1930,6 +1930,8 @@ ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
     /* packed unwind data, at most 0x7ff instructions per entry */
     for (; start < end; start += n * 4) {
         n = umin((end - start) / 4, 0x7ff);
+        if (!n)
+            break;
         o = s1->uw_pdata->data_offset;
         p = section_ptr_add(s1->uw_pdata, 8);
         write32le(p, start);

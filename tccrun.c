@@ -506,11 +506,11 @@ static void *win64_add_function_table(TCCState *s1)
     void *p = NULL;
     if (s1->uw_pdata) {
         p = (void*)s1->uw_pdata->sh_addr;
-        RtlAddFunctionTable(
-            (RUNTIME_FUNCTION*)p,
-            s1->uw_pdata->data_offset / sizeof (RUNTIME_FUNCTION),
-            s1->pe_imagebase
-            );
+        if (!RtlAddFunctionTable(
+                (RUNTIME_FUNCTION*)p,
+                s1->uw_pdata->data_offset / sizeof (RUNTIME_FUNCTION),
+                s1->pe_imagebase))
+            p = NULL;
         s1->uw_pdata = NULL;
     }
     return p;
