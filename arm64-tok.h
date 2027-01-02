@@ -295,6 +295,14 @@
  DEF_ASM(lsr)
  DEF_ASM(asr)
  DEF_ASM(ror)
+ DEF_ASM(uxtb)
+ DEF_ASM(uxth)
+ DEF_ASM(uxtw)
+ DEF_ASM(uxtx)
+ DEF_ASM(sxtb)
+ DEF_ASM(sxth)
+ DEF_ASM(sxtw)
+ DEF_ASM(sxtx)
 
 /* Multiply/divide */
  DEF_ASM(mul)

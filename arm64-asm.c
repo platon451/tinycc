@@ -1335,6 +1335,109 @@ static void asm_mov(TCCState *s1)
     }
 }
 
+/* Handle add, adds, sub, subs and the cmp, cmn aliases. The third operand
+   may be an immediate, a shifted register or an extended register. */
+static void asm_addsub(TCCState *s1, int token)
+{
+    Operand op1, op2, op3;
+    int rd, rn, rm, is_64bit, option = 0, is_ext = 0;
+    unsigned amount = 0;
+    int sub, set, shift_type = 0;
+    uint32_t opcode, instr;
+
+    sub = token == TOK_ASM_sub || token == TOK_ASM_subs || token == TOK_ASM_cmp;
+    set = token != TOK_ASM_add && token != TOK_ASM_sub;
+    parse_operand(s1, &op1);
+    if (tok == ',') next();
+    parse_operand(s1, &op2);
+    if (token == TOK_ASM_cmp || token == TOK_ASM_cmn) {
+        /* cmp rn, op is subs xzr, rn, op */
+        op3 = op2;
+        op2 = op1;
+        rd = 31;
+    } else {
+        if (tok != ',') {
+            tcc_error("missing third operand");
+            return;
+        }
+        next();
+        parse_operand(s1, &op3);
+        rd = op1.reg;
+    }
+    if (!(op2.type & OP_REG)) {
+        tcc_error("expected register in second operand");
+        return;
+    }
+    rn = op2.reg;
+    is_64bit = !!(op2.reg_type & REG_X);
+    if (is_64bit != !!(op1.reg_type & REG_X)) {
+        tcc_error("mismatched register widths");
+        return;
+    }
+    if (op3.type & OP_IM) {
+        if (sub)
+            gen_sub_imm(rd, rn, op3.e.v, is_64bit, set);
+        else
+            gen_add_imm(rd, rn, op3.e.v, is_64bit, set);
+        return;
+    }
+    if (!(op3.type & OP_REG)) {
+        tcc_error("expected register or immediate in third operand");
+        return;
+    }
+    rm = op3.reg;
+    if (tok == ',') {
+        Operand op4;
+        int t;
+        next();
+        t = tok;
+        next();
+        if (t >= TOK_ASM_uxtb && t <= TOK_ASM_sxtx) {
+            is_ext = 1;
+            option = t - TOK_ASM_uxtb;
+        } else if (t == TOK_ASM_lsl || t == TOK_ASM_lsr || t == TOK_ASM_asr) {
+            shift_type = t == TOK_ASM_lsl ? 0 : t == TOK_ASM_lsr ? 1 : 2;
+        } else {
+            tcc_error("invalid shift or extend");
+            return;
+        }
+        if (tok == '#') {
+            parse_expr_operand(s1, &op4);
+            amount = op4.e.v;
+        }
+    }
+    /* with sp as an operand, a plain or lsl form means the extended encoding */
+    if (!is_ext && shift_type == 0 && (op1.reg_tok == TOK_ASM_sp || op2.reg_tok == TOK_ASM_sp)) {
+        is_ext = 1;
+        option = is_64bit ? 3 : 2;  /* uxtx or uxtw */
+    }
+    opcode = sub ? (set ? ARM64_SUBS_REG : ARM64_SUB_REG)
+                 : (set ? ARM64_ADDS_REG : ARM64_ADD_REG);
+    if (is_ext) {
+        if (!!(op3.reg_type & REG_X) != ((option & 3) == 3)) {
+            tcc_error("mismatched register widths");
+            return;
+        }
+        if (amount > 4) {
+            tcc_error("shift amount out of range");
+            return;
+        }
+        instr = opcode | (1 << 21) | (option << 13) | (amount << 10);
+    } else {
+        if (is_64bit != !!(op3.reg_type & REG_X)) {
+            tcc_error("mismatched register widths");
+            return;
+        }
+        if (amount >= (is_64bit ? 64 : 32)) {
+            tcc_error("shift amount out of range");
+            return;
+        }
+        instr = opcode | (shift_type << 22) | (amount << 10);
+    }
+    instr |= (is_64bit ? ARM64_SF(1) : 0) | ARM64_RM(rm) | ARM64_RN(rn) | ARM64_RD(rd);
+    emit_instr32(instr);
+}
+
 /* Handle data processing instructions */
 static void asm_data_proc(TCCState *s1, int token)
 {
@@ -1344,14 +1447,6 @@ static void asm_data_proc(TCCState *s1, int token)
     uint32_t opcode;
 
     switch (token) {
-        case TOK_ASM_add:
-        case TOK_ASM_adds:
-            opcode = token == TOK_ASM_add ? ARM64_ADD_REG : ARM64_ADDS_REG;
-            break;
-        case TOK_ASM_sub:
-        case TOK_ASM_subs:
-            opcode = token == TOK_ASM_sub ? ARM64_SUB_REG : ARM64_SUBS_REG;
-            break;
         case TOK_ASM_and:
         case TOK_ASM_ands:
             opcode = token == TOK_ASM_and ? ARM64_AND_REG : ARM64_ANDS_REG;
@@ -1398,13 +1493,7 @@ static void asm_data_proc(TCCState *s1, int token)
             return;
         }
         if (op3.type & OP_IM) {
-            if (token == TOK_ASM_add || token == TOK_ASM_adds)
-                gen_add_imm(rd, rn, op3.e.v, is_64bit,
-                            token == TOK_ASM_adds);
-            else if (token == TOK_ASM_sub || token == TOK_ASM_subs)
-                gen_sub_imm(rd, rn, op3.e.v, is_64bit,
-                            token == TOK_ASM_subs);
-            else if (token == TOK_ASM_and)
+            if (token == TOK_ASM_and)
                 gen_logical_imm(ARM64_AND_IMM, rd, rn, op3.e.v, is_64bit);
             else if (token == TOK_ASM_bic)
                 gen_logical_imm(ARM64_AND_IMM, rd, rn, ~op3.e.v, is_64bit);
@@ -2054,6 +2143,11 @@ ST_FUNC void asm_opcode(TCCState *s1, int opcode)
         case TOK_ASM_adds:
         case TOK_ASM_sub:
         case TOK_ASM_subs:
+        case TOK_ASM_cmp:
+        case TOK_ASM_cmn:
+            asm_addsub(s1, opcode);
+            break;
+
         case TOK_ASM_and:
         case TOK_ASM_ands:
         case TOK_ASM_bic:
