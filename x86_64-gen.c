@@ -941,7 +941,7 @@ void gfunc_call(int nb_args)
     vtop--;
 }
 
-#define FUNC_PROLOG_SIZE 11
+#define FUNC_PROLOG_SIZE 17
 
 /* generate function prolog of type 't' */
 void gfunc_prolog(Sym *func_sym)
@@ -1046,14 +1046,17 @@ void gfunc_epilog(void)
     ind = start;
     if (v >= 4096) {
         Sym *sym = external_helper_sym(TOK___chkstk);
+        o(0xe5894855);  /* push %rbp, mov %rsp, %rbp */
         oad(0xb8, v); /* mov stacksize, %eax */
-        oad(0xe8, 0); /* call __chkstk, (does the stackframe too) */
+        oad(0xe8, 0); /* call __chkstk */
         greloca(cur_text_section, sym, ind-4, R_X86_64_PLT32, -4);
-        o(0x90); /* fill for FUNC_PROLOG_SIZE = 11 bytes */
+        o(0xc42948); /* sub %rax, %rsp */
     } else {
         o(0xe5894855);  /* push %rbp, mov %rsp, %rbp */
         o(0xec8148);  /* sub rsp, stacksize */
         gen_le32(v);
+        o(0x9090); /* fill for FUNC_PROLOG_SIZE = 17 bytes */
+        o(0x90909090);
     }
     ind = cur_text_section->data_offset;
 

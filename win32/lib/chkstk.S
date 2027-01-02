@@ -26,25 +26,23 @@ P1: ldr     xzr, [x17]
 #else
 .globl _(__chkstk)
 _(__chkstk):
-    xchg    (%rsp),%rbp     /* store ebp, get ret.addr */
-    push    %rbp            /* push ret.addr */
-    lea     8(%rsp),%rbp    /* setup frame ptr */
-    push    %rcx            /* save ecx */
-    mov     %rbp,%rcx
-    movslq  %eax,%rax
-P0:
-    sub     $4096,%rcx
-    test    %rax,(%rcx)
-    sub     $4096,%rax
-    cmp     $4096,%rax
-    jge     P0
-    sub     %rax,%rcx
-    test    %rax,(%rcx)
-
-    mov     %rsp,%rax
-    mov     %rcx,%rsp
-    mov     (%rax),%rcx     /* restore ecx */
-    jmp     *8(%rax)
+    push    %r10
+    push    %r11
+    lea     24(%rsp),%r11   /* original rsp before call */
+    mov     %r11,%r10
+    sub     %rax,%r10
+    jae     1f
+    xor     %r10,%r10
+1:  and     $-4096,%r10
+    and     $-4096,%r11
+2:  cmp     %r10,%r11
+    je      3f
+    sub     $4096,%r11
+    test    %r11,(%r11)
+    jmp     2b
+3:  pop     %r11
+    pop     %r10
+    ret
 #endif
 
 /* ---------------------------------------------- */
