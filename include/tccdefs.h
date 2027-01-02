@@ -91,8 +91,11 @@
     #define __APPLE_CC__ 1 /* for <TargetConditionals.h> */
     #define __LITTLE_ENDIAN__ 1
     #define _DONT_USE_CTYPE_INLINE_ 1
-    /* avoids usage of GCC/clang specific builtins in libc-headerfiles: */
-    #define __FINITE_MATH_ONLY__ 1
+    /* used by math.h */
+    #define __FINITE_MATH_ONLY__ 0
+    #define __FLT_MIN__ 1.17549435e-38F
+    #define __DBL_MIN__ 2.2250738585072014e-308
+    #define __LDBL_MIN__ 2.2250738585072014e-308L
     #define _FORTIFY_SOURCE 0
     //#define __has_builtin(x) 0
     #define _Float16 short unsigned int /* fake type just for size & alignment (macOS Sequoia) */
@@ -139,6 +142,9 @@
     #define __builtin_huge_valf() 1e50f
     #define __builtin_huge_vall() 1e5000L
 # if defined __APPLE__
+    #define __builtin_inf() 1e500
+    #define __builtin_inff() 1e50f
+    #define __builtin_infl() 1e5000L
     #define __builtin_nanf(ignored_string) (0.0F/0.0F)
     /* used by floats.h to implement FLT_ROUNDS C99 macro. 1 == to nearest */
     #define __builtin_flt_rounds() 1
@@ -242,6 +248,11 @@
     __BOTH(void*, alloca, (__SIZE_TYPE__))
     void *alloca(__SIZE_TYPE__);
     __BUILTIN(void, abort, (void))
+#if defined __APPLE__ /* used by math.h */
+    __BUILTIN(float, fabsf, (float))
+    __BUILTIN(double, fabs, (double))
+    __BUILTIN(long double, fabsl, (long double))
+#endif
     __BOUND(void, longjmp, ())
 #if !defined _WIN32
     __BOUND(void*, mmap, ())
