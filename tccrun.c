@@ -187,7 +187,9 @@ ST_FUNC void tcc_run_free(TCCState *s1)
         DLLReference *ref = s1->loaded_dlls[i];
         if ( ref->handle )
 #ifdef _WIN32
-            FreeLibrary((HMODULE)ref->handle);
+            /* unloading the UCRT would free the __argv that crt1 has set */
+            if (_stricmp(ref->name, "ucrtbase.dll"))
+                FreeLibrary((HMODULE)ref->handle);
 #else
             dlclose(ref->handle);
 #endif
