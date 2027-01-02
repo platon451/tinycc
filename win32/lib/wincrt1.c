@@ -53,10 +53,9 @@ static TCHAR *skip_cmdline_exe(void)
     return p;
 }
 
-static int go_winmain(TCHAR *arg1)
+static int go_winmain(_TCHAR *szCmd)
 {
     STARTUPINFO si;
-    _TCHAR *szCmd, *p;
     int fShow;
     int retval;
 
@@ -66,14 +65,6 @@ static int go_winmain(TCHAR *arg1)
     else
         fShow = SW_SHOWDEFAULT;
 
-    p = szCmd = skip_cmdline_exe();
-    if (arg1) {
-        szCmd = _tcsstr(p, arg1);
-        if (NULL == szCmd)
-            szCmd = __T("");
-        else if (szCmd > p && szCmd[-1] == __T('"'))
-            --szCmd;
-    }
     _controlfp(0x10000, 0x30000);
     run_ctors(__argc, __targv, _tenviron);
     retval = _tWinMain(GetModuleHandle(NULL), NULL, szCmd, fShow);
@@ -92,7 +83,7 @@ int _twinstart(void)
     SetUnhandledExceptionFilter(catch_sig);
     __set_app_type(__GUI_APP);
     __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info_con);
-    exit(go_winmain(__argc > 1 ? __targv[1] : NULL));
+    exit(go_winmain(skip_cmdline_exe()));
 }
 
 __attribute__((weak)) extern int __run_on_exit();
@@ -100,6 +91,7 @@ __attribute__((weak)) extern int __run_on_exit();
 int _runtwinmain(int argc, /* as tcc passed in */ char **argv)
 {
     int ret;
+    _TCHAR *szCmd = NULL, *p = skip_cmdline_exe();
     _startupinfo start_info = {0};
     __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info);
 #ifdef UNICODE
@@ -109,7 +101,14 @@ int _runtwinmain(int argc, /* as tcc passed in */ char **argv)
 #else
     __argc = argc, __targv = argv;
 #endif
-    ret = go_winmain(__argc > 1 ? __targv[1] : NULL);
+    /* skip the arguments for tcc */
+    if (__argc > 1)
+        szCmd = _tcsstr(p, __targv[1]);
+    if (NULL == szCmd)
+        szCmd = __T("");
+    else if (szCmd > p && szCmd[-1] == __T('"'))
+        --szCmd;
+    ret = go_winmain(szCmd);
     fflush(stdout);
     fflush(stderr);
     __run_on_exit(ret);
