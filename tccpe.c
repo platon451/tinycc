@@ -1770,7 +1770,8 @@ static int pe_load_res(TCCState *s1, int fd)
             || !read_mem(fd, hdr.filehdr.PointerToSymbolTable + rel.sym * 18 + 8,
                 &sym, 6)
             || sym.section < 1 || sym.section > n
-            || rel.offset + 4 > sh->SizeOfRawData)
+            || rel.offset > sh->SizeOfRawData
+            || sh->SizeOfRawData - rel.offset < 4)
             return -1;
         add32le(rsrc_section->data + rel.offset, base[sym.section - 1] + sym.value);
         put_elf_reloc(symtab_section, rsrc_section,
