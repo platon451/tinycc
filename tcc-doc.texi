@@ -135,10 +135,10 @@ Compile @file{a.c} and @file{b.c}, link them together and generate the object fi
 Scripting:
 
 TCC can be invoked from @emph{scripts}, just as shell scripts. You just
-need to add @code{#!/usr/local/bin/tcc -run} at the start of your C source:
+need to add @code{#!/usr/bin/env -S tcc -run} at the start of your C source:
 
 @example
-#!/usr/local/bin/tcc -run
+#!/usr/bin/env -S tcc -run
 #include <stdio.h>
 
 int main()
@@ -178,7 +178,7 @@ tcc "-run -L/usr/X11R6/lib -lX11" ex4.c
 @end example
 In a script, it gives the following header:
 @example
-#!/usr/local/bin/tcc -run -L/usr/X11R6/lib -lX11
+#!/usr/bin/env -S tcc -run -L/usr/X11R6/lib -lX11
 @end example
 
 @item -rstdin file
@@ -276,7 +276,8 @@ Add a leading underscore at the beginning of each C symbol.
 @item -fms-extensions
 Allow a MS C compiler extensions to the language. Currently this
 assumes a nested named structure declaration without an identifier
-behaves like an unnamed one.
+behaves like an unnamed one. This is enabled by default;
+@option{-fno-ms-extensions} disables it.
 
 @item -fdollars-in-identifiers
 Allow dollar signs in identifiers
@@ -1023,7 +1024,7 @@ four; @code{__atomic_test_and_set}, @code{__atomic_clear},
 
 @itemize
 
-@item @code{__TINYC__} is a predefined macro to indicate that you use TCC.
+@item @code{__TINYC__} is a predefined macro to indicate that you use TCC. Its value is the version as @code{major*10000 + minor*100 + patch}, so version 0.9.28 gives 928.
 
 @item @code{#!} at the start of a line is ignored to allow scripting.
 
