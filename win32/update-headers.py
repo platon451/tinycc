@@ -78,7 +78,8 @@ PATCHES = [
 # constants for other processors, and error codes of special areas
 DROP = re.compile(r'#define (?:IMAGE_REL_(?!AMD64|I386|BASED)|EMARCH_|'
     r'(?:CERTSRV|COMADMIN|COMQC|D2DERR|D3D\w*|DWRITE|DXGI|FWP|MSSIPOTF|NAP|OSS|'
-    r'SCARD|SCHED|SPAPI|TBS|WINCODEC|XACT|XENROLL)_\w+ +_\w+_TYPEDEF_).*\n')
+    r'SCARD|SCHED|SPAPI|TBS|WINCODEC|XACT|XENROLL)_\w+ +_\w+_TYPEDEF_|'
+    r'ERROR_(?:DS|CLUSTER|IPSEC|SXS|LOG(?!_FILE_FULL)|TRANSACTION(?:AL)?)_).*\n')
 
 def strip(s):
     """remove comments, blank lines and indentation, but keep the copyright notice"""
@@ -104,6 +105,11 @@ for d in 'crt', 'include', 'include/psdk_inc':
         if f.endswith('.h') and (d != 'crt' or f in
                 ('_bsd_types.h', '_mingw_unicode.h', '_timeval.h')):
             shutil.copy(os.path.join(headers, d, f), out)
+# netioapi.h needs only two types of the large ntddndis.h
+s = open(tmp + '/ntddndis.h', encoding='latin1').read()
+PATCHES.append(('netioapi.h', '#include <ntddndis.h>\n', ''.join(re.findall(
+    r'typedef enum _NDIS_(?:PHYSICAL_)?MEDIUM \{[^}]*\}[^;]*;\n', s))
+    + '#define NDIS_IF_MAX_STRING_SIZE IF_MAX_STRING_SIZE\n'))
 for f, old, new in PATCHES:
     f = os.path.join(tmp, f)
     s = open(f, encoding='latin1', newline='').read().replace('\r', '')

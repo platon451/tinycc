@@ -32,7 +32,53 @@ MibDeleteInstance,
 MibInitialNotification
 } MIB_NOTIFICATION_TYPE,*PMIB_NOTIFICATION_TYPE;
 #ifdef _WS2IPDEF_
-#include <ntddndis.h>
+typedef enum _NDIS_MEDIUM {
+NdisMedium802_3,
+NdisMedium802_5,
+NdisMediumFddi,
+NdisMediumWan,
+NdisMediumLocalTalk,
+NdisMediumDix,
+NdisMediumArcnetRaw,
+NdisMediumArcnet878_2,
+NdisMediumAtm,
+NdisMediumWirelessWan,
+NdisMediumIrda,
+NdisMediumBpc,
+NdisMediumCoWan,
+NdisMedium1394,
+NdisMediumInfiniBand,
+NdisMediumTunnel,
+NdisMediumNative802_11,
+NdisMediumLoopback,
+NdisMediumWiMAX,
+NdisMediumIP,
+NdisMediumMax
+} NDIS_MEDIUM, *PNDIS_MEDIUM;
+typedef enum _NDIS_PHYSICAL_MEDIUM {
+NdisPhysicalMediumUnspecified,
+NdisPhysicalMediumWirelessLan,
+NdisPhysicalMediumCableModem,
+NdisPhysicalMediumPhoneLine,
+NdisPhysicalMediumPowerLine,
+NdisPhysicalMediumDSL,
+NdisPhysicalMediumFibreChannel,
+NdisPhysicalMedium1394,
+NdisPhysicalMediumWirelessWan,
+NdisPhysicalMediumNative802_11,
+NdisPhysicalMediumBluetooth,
+NdisPhysicalMediumInfiniband,
+NdisPhysicalMediumWiMax,
+NdisPhysicalMediumUWB,
+NdisPhysicalMedium802_3,
+NdisPhysicalMedium802_5,
+NdisPhysicalMediumIrda,
+NdisPhysicalMediumWiredWAN,
+NdisPhysicalMediumWiredCoWan,
+NdisPhysicalMediumOther,
+NdisPhysicalMediumMax
+} NDIS_PHYSICAL_MEDIUM, *PNDIS_PHYSICAL_MEDIUM;
+#define NDIS_IF_MAX_STRING_SIZE IF_MAX_STRING_SIZE
 #define MIB_INVALID_TEREDO_PORT_NUMBER 0
 typedef enum _MIB_IF_TABLE_LEVEL {
 MibIfTableNormal,

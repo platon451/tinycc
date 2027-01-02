@@ -1,7 +1,7 @@
 # Reducing the size of win32/include/winapi
 
 Measured on 2027-01-02 with the mingw-w64 14.0 headers.
-`winapi` has 3,243 KB, or 644 KB compressed (`tar` + `gzip -9`). 1 KB = 1000 bytes.
+`winapi` has 2,882 KB. 1 KB = 1000 bytes.
 
 ## Done
 
@@ -9,6 +9,8 @@ Measured on 2027-01-02 with the mingw-w64 14.0 headers.
 |---|---|
 | COM and OLE headers, and the shell, MSXML and Internet Explorer interfaces | 2,174 KB |
 | COM inline wrappers (`WIDL_C_INLINE_WRAPPERS`), not used by default | 1,068 KB |
+| `ntddndis.h` and what only it needs; `netioapi.h` gets its two enums | 322 KB |
+| `winerror.h`: directory service, cluster, IPsec, SxS, log and transaction codes | 39 KB |
 | Version checks for Windows 10, `WINAPI_FAMILY_PARTITION`, `__LP64__`, `_WIN32_WCE`, `_MAC`, `MIDL_PASS` | 92 KB |
 
 - COM: `shlobj.h` and `objbase.h` in `win32/include` are short versions, written by
@@ -24,8 +26,7 @@ For headers, this includes the headers that only they need.
 
 | Removed | Saves |
 |---|---|
-| `iphlpapi.h` | 580 KB |
-| `ntddndis.h` | 322 KB |
+| `iphlpapi.h` | 260 KB |
 | `wincrypt.h` | 271 KB |
 | `commctrl.h` | 180 KB |
 | `winioctl.h` | 123 KB |
@@ -34,16 +35,9 @@ For headers, this includes the headers that only they need.
 | `dbghelp.h` | 58 KB |
 | `winldap.h` | 45 KB |
 | `winhttp.h` | 38 KB |
-| `winerror.h`: directory service, cluster, IPsec, SxS, log, transaction and DNS codes | 50 KB |
-
-`netioapi.h` needs a patch for a few NDIS types when `ntddndis.h` is removed.
+| `winerror.h`: DNS codes, used by `DnsQuery` callers | 11 KB |
 
 ## Not worth it
 
 - Copyright notices: 33 KB in all files together.
 - `sal.h` (16 KB): needed by sample code which uses `_In_` and similar.
-
-## Recommendation
-
-Next, add the `winerror.h` groups except DNS to `DROP` (`DnsQuery` callers may use
-the DNS codes), and patch `netioapi.h` to do without `ntddndis.h`.
