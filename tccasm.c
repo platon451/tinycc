@@ -87,7 +87,8 @@ static Sym *asm_label_find(int v)
     int addeddot;
     v = asm2cname(v, &addeddot);
     sym = sym_find(v);
-    while (sym && sym->sym_scope && !(sym->type.t & VT_STATIC))
+    while (sym && (IS_ENUM_VAL(sym->type.t)
+                   || (sym->sym_scope && !(sym->type.t & VT_STATIC))))
         sym = sym->prev_tok;
     return sym;
 }
@@ -836,7 +837,7 @@ static void asm_parse_directive(TCCState *s1, int global)
             } else {
                 if (tok == '@' || tok == '%')
                     next();
-                newtype = get_tok_str(tok, NULL);
+                newtype = get_tok_str(tok, &tokc);
             }
 
             if (!strcmp(newtype, "function") || !strcmp(newtype, "STT_FUNC")) {
@@ -873,7 +874,7 @@ static void asm_parse_directive(TCCState *s1, int global)
                 if (tok == TOK_STR)
                     pstrcat(sname, sizeof(sname), tokc.str.data);
                 else
-                    pstrcat(sname, sizeof(sname), get_tok_str(tok, NULL));
+                    pstrcat(sname, sizeof(sname), get_tok_str(tok, &tokc));
                 next();
             }
             if (tok == ',') {
@@ -955,7 +956,7 @@ static void asm_parse_directive(TCCState *s1, int global)
 	    next();
 	    asm_expr(s1, &e);
 	    skip(',');
-	    reloc_name = get_tok_str(tok, NULL);
+	    reloc_name = get_tok_str(tok, &tokc);
 #if defined(TCC_TARGET_ARM64)
 	    if (!strcmp(reloc_name, "R_AARCH64_CALL26"))
 	        reloc_type = R_AARCH64_CALL26;

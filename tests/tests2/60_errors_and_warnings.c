@@ -721,4 +721,25 @@ typeof_unqual(s.b) b; /* error */
 int foo;
 static const long long v = (long long)&foo;
 long long w = v; /* error */
+
+#elif defined test_stmt_expr_in_prototype
+int f(int a[({ 1; })]);
+
+#elif defined test_cleanup_number
+int x __attribute__((cleanup(1)));
+
+#elif defined test_asm_section_number
+int f(void) { asm(".section 1a"); return 0; }
+int main(void) { return 0; }
+
+#elif defined test_asm_type_number
+int a;
+int main(void) { asm(".type a, 1"); return 0; }
+
+#elif defined test_asm_reloc_number
+int main(void) { asm(".reloc 1, 1"); return 0; }
+
+#elif defined test_asm_size_enum
+enum { a = 5 };
+int main(void) { asm(".size a, 1"); return 0; }
 #endif

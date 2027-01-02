@@ -314,3 +314,20 @@ bar 15 12 34
 
 [test_static_const_address]
 60_errors_and_warnings.c:723: error: initializer element is not constant
+
+[test_stmt_expr_in_prototype]
+60_errors_and_warnings.c:726: error: statement expression outside of function
+
+[test_cleanup_number]
+60_errors_and_warnings.c:729: error: identifier expected
+
+[test_asm_section_number]
+60_errors_and_warnings.c:732: warning: inline asm tries to change current section
+
+[test_asm_type_number]
+
+[test_asm_reloc_number]
+60_errors_and_warnings.c:740: error: unimp: reloc '1' unknown
+
+[test_asm_size_enum]
+60_errors_and_warnings.c:744: error: label not found: a

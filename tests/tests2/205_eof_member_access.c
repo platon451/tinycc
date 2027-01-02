@@ -1,0 +1,1 @@
+struct s { int x; } v; int f(void) { return v.

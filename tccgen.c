@@ -3892,6 +3892,8 @@ redo:
 	    Sym *s;
 
 	    skip('(');
+	    if (tok < TOK_UIDENT)
+	        expect("identifier");
 	    s = sym_find(tok);
 	    if (!s) {
 	        tcc_warning_c(warn_implicit_function_declaration)(
@@ -4079,7 +4081,7 @@ static Sym * find_field (CType *type, int v, int *cumofs)
 {
     Sym *s = type->ref;
     int v1 = v | SYM_FIELD;
-    if (!(v & SYM_FIELD)) { /* top-level call */
+    if (v < 0 || !(v & SYM_FIELD)) { /* top-level call */
         if ((type->t & VT_BTYPE) != VT_STRUCT)
             expect("struct or union");
         if (v < TOK_UIDENT)
@@ -5851,7 +5853,7 @@ ST_FUNC void unary(void)
 	    int saved_nocode_wanted = nocode_wanted;
             if (CONST_WANTED && !NOEVAL_WANTED)
                 expect("constant");
-            if (0 == local_scope)
+            if (!local_stack)
                 tcc_error("statement expression outside of function");
             /* save all registers */
             save_regs(0);
