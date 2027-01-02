@@ -21,6 +21,8 @@ LIBTCC1 = libtcc1.a
 LINK_LIBTCC =
 LIBS =
 CFLAGS += $(CPPFLAGS)
+# compiler for c2str.exe, which runs on the build host; set it if CC is a cross compiler
+HOSTCC ?= $(CC)
 # sources only, don't use files built in the source directory
 vpath %.c $(TOPSRC)
 vpath %.h $(TOPSRC)
@@ -229,7 +231,7 @@ endif
 	$S./c2str.exe $< $@
 
 c2str.exe : conftest.c
-	$S$(CC) -DC2STR $< -o $@
+	$S$(HOSTCC) -DC2STR $< -o $@
 
 # target specific object rule
 $(X)%.o : %.c $(LIBTCC_INC)
