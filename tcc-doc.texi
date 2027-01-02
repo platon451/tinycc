@@ -376,6 +376,9 @@ Generate an object file combining all input files.
 @item -nostdlib
 Don't implicitly link with libc, the C runtime files, and libtcc1.
 
+@item -Xlinker option
+Pass @var{option} to the linker, like @option{-Wl,@var{option}} with a single option.
+
 @item -Wl,-nostdlib
 Don't search the default library paths (see @option{-L}). Only the paths
 specified with @option{-L} and @env{LIBRARY_PATH} are searched.
@@ -394,6 +397,9 @@ a random address.  This is the default, unless @command{configure} was used with
 @item -Wl,--dynamic-linker=path
 Set the ELF interpreter (dynamic linker). This defaults to the value of the
 environment variable @env{LD_SO} if set, or a compiled-in default.
+
+@item -Wl,--allow-multiple-definition
+Keep the first of several definitions of a global symbol instead of failing.
 
 @item -Wl,--enable-new-dtags
 @itemx -Wl,--disable-new-dtags
@@ -521,6 +527,9 @@ Like -MD except mention only user header files, not system header files.
 
 @item -MF depfile
 Use @file{depfile} as output for -MD.
+
+@item -MT target
+Use @var{target} as the target name in the dependency rule instead of the output file.
 
 @item -MP
 Mention all dependencies as targets too.

@@ -685,6 +685,7 @@ struct TCCState {
     unsigned char enable_new_dtags; /* -Wl,--enable-new-dtags */
     unsigned char pie; /* -pie */
     unsigned char undef_dynamic; /* -undefined dynamic_lookup (Mach-O) */
+    unsigned char allow_multiple_definition; /* -Wl,--allow-multiple-definition: keep the first */
     unsigned int  cversion; /* supported C ISO version, 199901 (the default), 201112, 201710, 202311 */
 
     /* C language options */
@@ -948,6 +949,7 @@ struct TCCState {
     int nb_libraries; /* number of libs thereof */
     char *outfile; /* output filename */
     char *deps_outfile; /* option -MF */
+    char *deps_target; /* option -MT */
     int argc;
     char **argv;
     /* -Wl options */

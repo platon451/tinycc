@@ -390,3 +390,16 @@ clean :
 ifneq ($(CONFIG_OSX),yes)
  SKIP += 230_macho_dynamic_lookup.test 231_macho_linker_options.test
 endif
+
+232_allow_multiple_definition.test: T1 = ( \
+    $(TCC) -c $1 -o $*_a.o && $(TCC) -c -DB $1 -o $*_b.o && \
+    $(TCC) -Wl,--allow-multiple-definition $*_a.o $*_b.o -o $*.exe && \
+    ./$*.exe && rm -f $*_a.o $*_b.o $*.exe )
+
+233_dep_target_and_wp_split.test: T1 = ( \
+    $(TCC) -MD -MT foo.o -MF $*.d -c $1 -o $*.o && grep -o '^foo.o:' $*.d && \
+    $(TCC) -Wp,-MMD,-MF,$*_w.d -c $1 -o $*.o && grep -o '^$*.o:' $*_w.d && \
+    rm -f $*.d $*_w.d $*.o )
+
+234_xlinker_option.test: T1 = ( \
+    $(TCC) -Xlinker -export-dynamic $1 -o $*.exe && ./$*.exe && rm -f $*.exe )

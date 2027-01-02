@@ -922,6 +922,7 @@ LIBTCCAPI void tcc_delete(TCCState *s1)
     tcc_free(s1->mapfile);
     tcc_free(s1->outfile);
     tcc_free(s1->deps_outfile);
+    tcc_free(s1->deps_target);
 #if defined TCC_TARGET_MACHO
     tcc_free(s1->install_name);
 #endif
@@ -1401,6 +1402,8 @@ static int tcc_set_linker(TCCState *s, const char *optarg)
 
         if (link_option(&o, "Bsymbolic")) {
             s->symbolic = 1;
+        } else if (link_option(&o, "allow-multiple-definition")) {
+            s->allow_multiple_definition = 1;
         } else if (link_option(&o, "nostdlib")) {
             s->nostdlib_paths = 1;
         } else if (link_option(&o, "e=|entry=")) {
@@ -1547,6 +1550,7 @@ enum {
     TCC_OPTION_o,
     TCC_OPTION_r,
     TCC_OPTION_Wl,
+    TCC_OPTION_Xlinker,
     TCC_OPTION_Wp,
     TCC_OPTION_W,
     TCC_OPTION_O,
@@ -1568,6 +1572,7 @@ enum {
     TCC_OPTION_M,
     TCC_OPTION_MD,
     TCC_OPTION_MF,
+    TCC_OPTION_MT,
     TCC_OPTION_MM,
     TCC_OPTION_MMD,
     TCC_OPTION_MP,
@@ -1643,6 +1648,7 @@ static const TCCOption tcc_options[] = {
     { "rdynamic", TCC_OPTION_rdynamic, 0 },
     { "r", TCC_OPTION_r, 0 },
     { "Wl,", TCC_OPTION_Wl, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
+    { "Xlinker", TCC_OPTION_Xlinker, TCC_OPTION_HAS_ARG },
     { "Wp,", TCC_OPTION_Wp, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "W", TCC_OPTION_W, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "O", TCC_OPTION_O, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
@@ -1666,6 +1672,7 @@ static const TCCOption tcc_options[] = {
     { "MD", TCC_OPTION_MD, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "MMD", TCC_OPTION_MMD, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "MF", TCC_OPTION_MF, TCC_OPTION_HAS_ARG },
+    { "MT", TCC_OPTION_MT, TCC_OPTION_HAS_ARG },
     { "MP", TCC_OPTION_MP, 0},
     { "x", TCC_OPTION_x, TCC_OPTION_HAS_ARG },
     /* tcctools */
@@ -2071,14 +2078,15 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             s->rdynamic = 1;
             break;
         case TCC_OPTION_Wl:
+        case TCC_OPTION_Xlinker:
             if (tcc_set_linker(s, optarg) < 0)
                 return -1;
             break;
         case TCC_OPTION_Wp:
             if (argv[0]) /* not with tcc_set_options() */
-                /* keep "-MD,file" in one piece */
+                /* keep "-MD,file" in one piece, but split "-MMD,-MF,file" */
                 insert_args(s, &argv, &argc, --optind, optarg,
-                            strstr(optarg, "MD,") ? 1 : ',');
+                            strstr(optarg, "MD,") && !strstr(optarg, "MD,-") ? 1 : ',');
             break;
         case TCC_OPTION_E:
             x = TCC_OUTPUT_PREPROCESS;
@@ -2109,6 +2117,9 @@ PUB_FUNC int tcc_parse_args(TCCState *s, int *pargc, char ***pargv)
             // fall through
         case TCC_OPTION_MF:
             tcc_set_str(&s->deps_outfile, optarg);
+            break;
+        case TCC_OPTION_MT:
+            tcc_set_str(&s->deps_target, optarg);
             break;
         case TCC_OPTION_MP:
             s->gen_phony_deps = 1;

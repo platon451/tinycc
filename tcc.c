@@ -403,7 +403,7 @@ redo:
             if (!s->just_deps)
                 ret = tcc_output_file(s, s->outfile);
             if (!ret && s->gen_deps)
-                gen_makedeps(s, s->outfile, s->deps_outfile);
+                gen_makedeps(s, s->deps_target ? s->deps_target : s->outfile, s->deps_outfile);
         }
     }
 

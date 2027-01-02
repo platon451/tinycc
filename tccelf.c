@@ -963,6 +963,8 @@ ST_FUNC int set_elf_sym(Section *s, addr_t value, unsigned long size,
 		/* If the existing symbol came from an asm .set
 		   we can override.  */
 		goto do_patch;
+            } else if (s1->allow_multiple_definition) {
+                /* keep the first definition */
             } else {
 #if 0
                 printf("new_bind=%x new_shndx=%x new_vis=%x old_bind=%x old_shndx=%x old_vis=%x\n",
