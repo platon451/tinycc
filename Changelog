@@ -1,3 +1,34 @@
+version 0.10.2:
+
+User interface:
+- -MT, -Xlinker, -G, -Wp,-MMD,-MF,file, -Wl,--allow-multiple-definition
+- -undefined dynamic_lookup, -force_load, -single_module, -Wl,-no_pie (macOS)
+- configure: --extra-cflags adds to the default CFLAGS, HOSTCC for cross
+  builds, musl is detected
+
+Features:
+- static linking with glibc
+- thin archives
+- __has_attribute, __auto_type, __sync_xxx_and_fetch, __sync_fetch_and_nand,
+  __ORDER_PDP_ENDIAN__, iso646.h on all platforms
+- arm64 asm: shifted and extended registers in add, sub, cmp and cmn
+- x86_64 asm: .extern, J constraint, clobbers with % and st, jecxz and loop
+  to forward labels
+
+Fixes:
+- wrong addresses when linking some gcc objects (GOTPCREL addend, x86_64 Linux)
+- typeof evaluates operands of variably modified type
+- repeated __thread definitions, _Atomic pointers passed as void *
+- errors for void and incomplete arguments, VLA arrays without size and
+  assignments to comma expressions
+- stddef.h respects __need_xxx and has intptr_t and uintptr_t on Windows only
+- va_arg works with -nostdlib -ltcc1
+- -b checks strings before reading them
+- -run calls destructors after atexit handlers
+
+Windows:
+- long paths to tcc and its libraries
+
 version 0.10.1:
 
 Features:
