@@ -51,11 +51,18 @@ extern int __cdecl fegetenv(fenv_t * envp);
 extern int __cdecl fesetenv(const fenv_t * );
 extern int __cdecl feholdexcept(fenv_t *);
 
-/* not exported by ucrtbase.dll */
+/* not exported by ucrtbase.dll; fexcept_t has another encoding on x86_64,
+   so divide: inexact, underflow, overflow, divbyzero, invalid */
 __CRT_INLINE int __cdecl feraiseexcept(int excepts)
 {
-  fexcept_t flags = excepts;
-  return fesetexceptflag(&flags, excepts);
+  static const double num[] = { 1, 1e-300, 1e300, 1, 0 };
+  static const double den[] = { 3, 1e300, 1e-300, 0, 0 };
+  volatile double r;
+  int i;
+  for (i = 0; i < 5; ++i)
+    if (excepts & 1 << i)
+      r = num[i] / den[i];
+  return 0;
 }
 
 __CRT_INLINE int __cdecl feupdateenv(const fenv_t *envp)

@@ -47,8 +47,8 @@ int main(int argc, char **argv)
     }
     {
         fenv_t env;
-        feraiseexcept(FE_OVERFLOW);
-        printf("%d ", fetestexcept(FE_ALL_EXCEPT) == FE_OVERFLOW);
+        feraiseexcept(FE_INVALID);
+        printf("%d ", fetestexcept(FE_ALL_EXCEPT) == FE_INVALID);
         fesetround(FE_DOWNWARD);
         feholdexcept(&env);
         printf("%d ", fetestexcept(FE_ALL_EXCEPT));
@@ -56,7 +56,7 @@ int main(int argc, char **argv)
         fesetround(FE_UPWARD);
         feupdateenv(&env);
         printf("%d %d\n", fegetround() == FE_DOWNWARD,
-            fetestexcept(FE_ALL_EXCEPT) == (FE_OVERFLOW | FE_DIVBYZERO));
+            fetestexcept(FE_ALL_EXCEPT) == (FE_INVALID | FE_DIVBYZERO));
         fesetenv(FE_DFL_ENV);
     }
 
