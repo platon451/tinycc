@@ -3072,7 +3072,7 @@ static void force_charshort_cast(void)
     int dbt = vtop->type.t;
     vtop->r &= ~VT_MUSTCAST;
     vtop->type.t = sbt;
-    gen_cast_s(dbt == VT_BOOL ? VT_BYTE|VT_UNSIGNED : dbt);
+    gen_cast_s(dbt == VT_BOOL ? VT_BYTE|VT_UNSIGNED : dbt & ~VT_STRUCT_MASK);
     vtop->type.t = dbt;
 }
 
