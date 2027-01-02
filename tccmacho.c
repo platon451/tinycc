@@ -1793,6 +1793,8 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
     tcc_free(mo.tlv_syms);
 
     fclose(fp);
+    if (ret)
+        unlink(filename);
 #ifdef CONFIG_CODESIGN
     if (!ret) {
 	pid_t pid = fork();

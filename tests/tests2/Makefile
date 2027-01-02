@@ -295,6 +295,9 @@ endif
 	echo "$$low" | grep -qx "$$g" && \
 	echo OK
 
+216_failed_link.test: T1 = ( $(TCC) $1 -o $*.exe 2>/dev/null; \
+    test -e $*.exe || echo "no output file" )
+
 # Build a relocatable object from two translation units and link it with
 # the system linker.  There must be only one .eh_frame terminator.
 160_r_eh_frame.test: T1 = \
