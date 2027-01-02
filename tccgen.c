@@ -2640,7 +2640,7 @@ static int bitint_type(int n)
         tcc_error("width of _BitInt must be between 1 and 64");
     return n == 64 ? VT_LLONG
         : (n <= 8 ? VT_BYTE : n <= 16 ? VT_SHORT : n <= 32 ? VT_INT : VT_LLONG)
-          | VT_BITINT | n << (VT_STRUCT_SHIFT + 6);
+          | VT_BITINT | (unsigned)n << (VT_STRUCT_SHIFT + 6);
 }
 
 /* number of bits of an integer type after promotion */
@@ -2808,7 +2808,7 @@ static void const_value(void)
     }
     memcpy(&v, s->data + esym->st_value + vtop->c.i, size);
     if (!(t & VT_UNSIGNED) && size < 8)
-        v = v << (64 - size * 8) >> (64 - size * 8);
+        v = (int64_t)((uint64_t)v << (64 - size * 8)) >> (64 - size * 8);
     vtop->c.i = v;
     vtop->r = VT_CONST;
 }

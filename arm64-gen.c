@@ -1636,11 +1636,11 @@ ST_FUNC int gen_switch_table(int ll, int64_t min, int *addr, int n, int t)
 
     if (min) {
         arm64_movimm(16, ll ? min : (uint32_t)min);
-        o(0x4b100011 | ll << 31 | a << 5); // sub x17,x(a),x16
+        o(0x4b100011 | (uint32_t)ll << 31 | a << 5); // sub x17,x(a),x16
         a = 17;
     }
     arm64_movimm(16, n - 1);
-    o(0x6b10001f | ll << 31 | a << 5); // cmp x(a),x16
+    o(0x6b10001f | (uint32_t)ll << 31 | a << 5); // cmp x(a),x16
     o(0x54000049); // b.ls .+8
     dflt = ind;
     t = gjmp(t);
