@@ -96,7 +96,7 @@
     #define _FORTIFY_SOURCE 0
     //#define __has_builtin(x) 0
     #define _Float16 short unsigned int /* fake type just for size & alignment (macOS Sequoia) */
-    #define __private_extern__ __attribute__((visibility("hidden")))
+    #define __private_extern__ extern __attribute__((visibility("hidden")))
 
 #elif defined __ANDROID__
     #define  BIONIC_IOCTL_NO_SIGNEDNESS_OVERLOAD
@@ -290,6 +290,15 @@
     unsigned int __builtin_bswap32(unsigned int);
     unsigned long long __builtin_bswap64(unsigned long long);
     #define __builtin_assume_aligned(p, ...) ((void*)(p))
+    _Bool __ckd_addsub(int, void *, int, int, unsigned long long, int, unsigned long long, int);
+    _Bool __ckd_mul1(int, void *, int, int, unsigned long long, int, unsigned long long, int);
+    #define __ckd_signed(x) ((__typeof__(x))-1 < (__typeof__(x))1)
+    #define __ckd_op(f, sub, r, a, b) \
+        f(sub, (r), sizeof *(r), __ckd_signed(*(r)), \
+          (a), __ckd_signed((a) + 0), (b), __ckd_signed((b) + 0))
+    #define __builtin_add_overflow(a, b, r) __ckd_op(__ckd_addsub, 0, r, a, b)
+    #define __builtin_sub_overflow(a, b, r) __ckd_op(__ckd_addsub, 1, r, a, b)
+    #define __builtin_mul_overflow(a, b, r) __ckd_op(__ckd_mul1, 0, r, a, b)
     /* no prefetch, but evaluate the arguments */
     #define __builtin_prefetch(...) ((void)(__VA_ARGS__))
 #if defined __x86_64__

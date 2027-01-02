@@ -1682,6 +1682,14 @@ static int is_has_token(int t)
         || ((t == TOK___HAS_C_ATTRIBUTE || t == TOK___HAS_EMBED) && IS_C23);
 }
 
+/* like next(), without macro substitution */
+static void next_nosubst(void)
+{
+    parse_flags &= ~PARSE_FLAG_PREPROCESS;
+    next();
+    parse_flags |= PARSE_FLAG_PREPROCESS;
+}
+
 /* parse '(name)' of __has_c_attribute, return the version of the attribute */
 static int parse_has_c_attribute(void)
 {
@@ -1693,12 +1701,14 @@ static int parse_has_c_attribute(void)
     };
     int i, ret = 0;
 
-    next_nomacro();
-    skip('(');
+    next_nosubst();
+    if (tok != '(')
+        expect("'('");
+    next_nosubst();
     for (i = 0; i < countof(attrs); i++)
         if (!strcmp(get_tok_str(tok, &tokc), attrs[i].name))
             ret = attrs[i].version;
-    while (next_nomacro(), tok != ')') {
+    while (next_nosubst(), tok != ')') {
         if (tok == TOK_LINEFEED)
             expect("')'");
         ret = 0; /* vendor::name */
@@ -1763,14 +1773,14 @@ static int expr_preprocess(TCCState *s1)
             c = parse_has_c_attribute();
             goto c_number;
         } else if (tok == TOK___HAS_BUILTIN) {
-            next_nomacro();
+            next_nosubst();
             if (tok != '(')
                 expect("'('");
-            next_nomacro();
+            next_nosubst();
             c = tok == TOK_builtin_add_overflow
              || tok == TOK_builtin_sub_overflow
              || tok == TOK_builtin_mul_overflow;
-            next_nomacro();
+            next_nosubst();
             if (tok != ')')
                 expect("')'");
             goto c_number;
