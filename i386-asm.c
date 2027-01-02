@@ -147,9 +147,7 @@ static const uint8_t reg_to_size[9] = {
     [OP_REG8] = 0,
     [OP_REG16] = 1,
     [OP_REG32] = 2,
-#ifdef TCC_TARGET_X86_64
     [OP_REG64] = 3,
-#endif
 */
     0, 0, 1, 0, 2, 0, 0, 0, 3
 };

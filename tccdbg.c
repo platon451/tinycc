@@ -556,12 +556,8 @@ static void dwarf_reloc(Section *s, int sym, int rel)
 static void dwarf_reloca(Section *s, int sym, int rel, addr_t addend, int size)
 {
     TCCState *s1 = s->s1;
-#if SHT_RELX == SHT_RELA
     put_elf_reloca(symtab_section, s, s->data_offset, rel, sym, addend);
     addend = 0;
-#else
-    put_elf_reloca(symtab_section, s, s->data_offset, rel, sym, 0);
-#endif
     if (size == 8)
         dwarf_data8(s, addend);
     else

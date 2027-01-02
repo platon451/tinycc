@@ -71,7 +71,6 @@
 #define __CRT_WIDE(_String) L ## _String
 #define _CRT_WIDE(_String) __CRT_WIDE(_String)
 
-#ifdef _WIN64
 #define __stdcall
 #ifdef __aarch64__
 #define _M_ARM64 1
@@ -81,16 +80,6 @@
 #define __x86_64 1
 #define _M_X64 100 /* Visual Studio */
 #define _M_AMD64 100 /* Visual Studio */
-#endif
-#else
-#define __stdcall __attribute((__stdcall__))
-#define _X86_ 1
-#define _M_IX86 300 /* Visual Studio */
-#ifndef __MINGW_USE_VC2005_COMPAT /* time became 64, but not timeval.tv_sec */
-# ifndef _USE_32BIT_TIME_T
-#  define _USE_32BIT_TIME_T
-# endif
-#endif
 #endif
 
 /* in stddef.h */
@@ -114,11 +103,7 @@ typedef long long __time64_t;
 
 #ifndef _TIME_T_DEFINED
 #define _TIME_T_DEFINED
-#ifdef _USE_32BIT_TIME_T
-typedef __time32_t time_t;
-#else
 typedef __time64_t time_t;
-#endif
 #endif
 
 #ifndef _WCTYPE_T_DEFINED

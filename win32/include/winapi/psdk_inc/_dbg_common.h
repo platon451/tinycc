@@ -95,26 +95,8 @@ DWORD64 Offset;
 WORD Segment;
 ADDRESS_MODE Mode;
 } ADDRESS64,*LPADDRESS64;
-#ifdef _IMAGEHLP64
 #define ADDRESS ADDRESS64
 #define LPADDRESS LPADDRESS64
-#else
-typedef struct _tagADDRESS {
-DWORD Offset;
-WORD Segment;
-ADDRESS_MODE Mode;
-} ADDRESS,*LPADDRESS;
-static __inline void Address32To64(LPADDRESS a32,LPADDRESS64 a64) {
-a64->Offset = (ULONG64)(LONG64)(LONG)a32->Offset;
-a64->Segment = a32->Segment;
-a64->Mode = a32->Mode;
-}
-static __inline void Address64To32(LPADDRESS64 a64,LPADDRESS a32) {
-a32->Offset = (ULONG)a64->Offset;
-a32->Segment = a64->Segment;
-a32->Mode = a64->Mode;
-}
-#endif
 typedef struct _KDHELP64 {
 DWORD64 Thread;
 DWORD ThCallbackStack;
@@ -134,37 +116,8 @@ DWORD RetpolineStubOffset;
 DWORD RetpolineStubSize;
 DWORD64 Reserved0[2];
 } KDHELP64,*PKDHELP64;
-#ifdef _IMAGEHLP64
 #define KDHELP KDHELP64
 #define PKDHELP PKDHELP64
-#else
-typedef struct _KDHELP {
-DWORD Thread;
-DWORD ThCallbackStack;
-DWORD NextCallback;
-DWORD FramePointer;
-DWORD KiCallUserMode;
-DWORD KeUserCallbackDispatcher;
-DWORD SystemRangeStart;
-DWORD ThCallbackBStore;
-DWORD KiUserExceptionDispatcher;
-DWORD StackBase;
-DWORD StackLimit;
-DWORD Reserved[5];
-} KDHELP,*PKDHELP;
-static __inline void KdHelp32To64(PKDHELP p32,PKDHELP64 p64) {
-p64->Thread = p32->Thread;
-p64->ThCallbackStack = p32->ThCallbackStack;
-p64->NextCallback = p32->NextCallback;
-p64->FramePointer = p32->FramePointer;
-p64->KiCallUserMode = p32->KiCallUserMode;
-p64->KeUserCallbackDispatcher = p32->KeUserCallbackDispatcher;
-p64->SystemRangeStart = p32->SystemRangeStart;
-p64->KiUserExceptionDispatcher = p32->KiUserExceptionDispatcher;
-p64->StackBase = p32->StackBase;
-p64->StackLimit = p32->StackLimit;
-}
-#endif
 typedef struct _tagSTACKFRAME64 {
 ADDRESS64 AddrPC;
 ADDRESS64 AddrReturn;
@@ -195,44 +148,19 @@ KDHELP64 KdHelp;
 DWORD StackFrameSize;
 DWORD InlineFrameContext;
 } STACKFRAME_EX,*LPSTACKFRAME_EX;
-#ifdef _IMAGEHLP64
 #define STACKFRAME STACKFRAME64
 #define LPSTACKFRAME LPSTACKFRAME64
-#else
-typedef struct _tagSTACKFRAME {
-ADDRESS AddrPC;
-ADDRESS AddrReturn;
-ADDRESS AddrFrame;
-ADDRESS AddrStack;
-PVOID FuncTableEntry;
-DWORD Params[4];
-WINBOOL Far;
-WINBOOL Virtual;
-DWORD Reserved[3];
-KDHELP KdHelp;
-ADDRESS AddrBStore;
-} STACKFRAME,*LPSTACKFRAME;
-#endif
 typedef WINBOOL (WINAPI *PREAD_PROCESS_MEMORY_ROUTINE64)(HANDLE hProcess,DWORD64 qwBaseAddress,PVOID lpBuffer,DWORD nSize,LPDWORD lpNumberOfBytesRead);
 typedef PVOID (WINAPI *PFUNCTION_TABLE_ACCESS_ROUTINE64)(HANDLE hProcess,DWORD64 AddrBase);
 typedef DWORD64 (WINAPI *PGET_MODULE_BASE_ROUTINE64)(HANDLE hProcess,DWORD64 Address);
 typedef DWORD64 (WINAPI *PTRANSLATE_ADDRESS_ROUTINE64)(HANDLE hProcess,HANDLE hThread,LPADDRESS64 lpaddr);
 WINBOOL IMAGEAPI StackWalk64(DWORD MachineType,HANDLE hProcess,HANDLE hThread,LPSTACKFRAME64 StackFrame,PVOID ContextRecord,PREAD_PROCESS_MEMORY_ROUTINE64 ReadMemoryRoutine,PFUNCTION_TABLE_ACCESS_ROUTINE64 FunctionTableAccessRoutine,PGET_MODULE_BASE_ROUTINE64
 GetModuleBaseRoutine,PTRANSLATE_ADDRESS_ROUTINE64 TranslateAddress);
-#ifdef _IMAGEHLP64
 #define PREAD_PROCESS_MEMORY_ROUTINE PREAD_PROCESS_MEMORY_ROUTINE64
 #define PFUNCTION_TABLE_ACCESS_ROUTINE PFUNCTION_TABLE_ACCESS_ROUTINE64
 #define PGET_MODULE_BASE_ROUTINE PGET_MODULE_BASE_ROUTINE64
 #define PTRANSLATE_ADDRESS_ROUTINE PTRANSLATE_ADDRESS_ROUTINE64
 #define StackWalk StackWalk64
-#else
-typedef WINBOOL (WINAPI *PREAD_PROCESS_MEMORY_ROUTINE)(HANDLE hProcess,DWORD lpBaseAddress,PVOID lpBuffer,DWORD nSize,PDWORD lpNumberOfBytesRead);
-typedef PVOID (WINAPI *PFUNCTION_TABLE_ACCESS_ROUTINE)(HANDLE hProcess,DWORD AddrBase);
-typedef DWORD (WINAPI *PGET_MODULE_BASE_ROUTINE)(HANDLE hProcess,DWORD Address);
-typedef DWORD (WINAPI *PTRANSLATE_ADDRESS_ROUTINE)(HANDLE hProcess,HANDLE hThread,LPADDRESS lpaddr);
-WINBOOL IMAGEAPI StackWalk(DWORD MachineType,HANDLE hProcess,HANDLE hThread,LPSTACKFRAME StackFrame,PVOID ContextRecord,PREAD_PROCESS_MEMORY_ROUTINE ReadMemoryRoutine,PFUNCTION_TABLE_ACCESS_ROUTINE FunctionTableAccessRoutine,PGET_MODULE_BASE_ROUTINE
-GetModuleBaseRoutine,PTRANSLATE_ADDRESS_ROUTINE TranslateAddress);
-#endif
 #define API_VERSION_NUMBER 11
 typedef struct API_VERSION {
 USHORT MajorVersion;
@@ -252,20 +180,12 @@ typedef WINBOOL (CALLBACK *PENUMLOADED_MODULES_CALLBACKW64)(PCWSTR ModuleName,DW
 typedef WINBOOL (CALLBACK *PSYMBOL_REGISTERED_CALLBACK64)(HANDLE hProcess,ULONG ActionCode,ULONG64 CallbackData,ULONG64 UserContext);
 typedef PVOID (CALLBACK *PSYMBOL_FUNCENTRY_CALLBACK)(HANDLE hProcess,DWORD AddrBase,PVOID UserContext);
 typedef PVOID (CALLBACK *PSYMBOL_FUNCENTRY_CALLBACK64)(HANDLE hProcess,ULONG64 AddrBase,ULONG64 UserContext);
-#ifdef _IMAGEHLP64
 #define PSYM_ENUMMODULES_CALLBACK PSYM_ENUMMODULES_CALLBACK64
 #define PSYM_ENUMSYMBOLS_CALLBACK PSYM_ENUMSYMBOLS_CALLBACK64
 #define PSYM_ENUMSYMBOLS_CALLBACKW PSYM_ENUMSYMBOLS_CALLBACK64W
 #define PENUMLOADED_MODULES_CALLBACK PENUMLOADED_MODULES_CALLBACK64
 #define PSYMBOL_REGISTERED_CALLBACK PSYMBOL_REGISTERED_CALLBACK64
 #define PSYMBOL_FUNCENTRY_CALLBACK PSYMBOL_FUNCENTRY_CALLBACK64
-#else
-typedef WINBOOL (CALLBACK *PSYM_ENUMMODULES_CALLBACK)(PCSTR ModuleName,ULONG BaseOfDll,PVOID UserContext);
-typedef WINBOOL (CALLBACK *PSYM_ENUMSYMBOLS_CALLBACK)(PCSTR SymbolName,ULONG SymbolAddress,ULONG SymbolSize,PVOID UserContext);
-typedef WINBOOL (CALLBACK *PSYM_ENUMSYMBOLS_CALLBACKW)(PCWSTR SymbolName,ULONG SymbolAddress,ULONG SymbolSize,PVOID UserContext);
-typedef WINBOOL (CALLBACK *PENUMLOADED_MODULES_CALLBACK)(PCSTR ModuleName,ULONG ModuleBase,ULONG ModuleSize,PVOID UserContext);
-typedef WINBOOL (CALLBACK *PSYMBOL_REGISTERED_CALLBACK)(HANDLE hProcess,ULONG ActionCode,PVOID CallbackData,PVOID UserContext);
-#endif
 #define SYMFLAG_VALUEPRESENT 0x00000001
 #define SYMFLAG_REGISTER 0x00000008
 #define SYMFLAG_REGREL 0x00000010
@@ -315,25 +235,10 @@ typedef struct _IMAGEHLP_SYMBOL64_PACKAGE {
 IMAGEHLP_SYMBOL64 sym;
 CHAR name[MAX_SYM_NAME + 1];
 } IMAGEHLP_SYMBOL64_PACKAGE,*PIMAGEHLP_SYMBOL64_PACKAGE;
-#ifdef _IMAGEHLP64
 #define IMAGEHLP_SYMBOL IMAGEHLP_SYMBOL64
 #define PIMAGEHLP_SYMBOL PIMAGEHLP_SYMBOL64
 #define IMAGEHLP_SYMBOL_PACKAGE IMAGEHLP_SYMBOL64_PACKAGE
 #define PIMAGEHLP_SYMBOL_PACKAGE PIMAGEHLP_SYMBOL64_PACKAGE
-#else
-typedef struct _IMAGEHLP_SYMBOL {
-DWORD SizeOfStruct;
-DWORD Address;
-DWORD Size;
-DWORD Flags;
-DWORD MaxNameLength;
-CHAR Name[1];
-} IMAGEHLP_SYMBOL,*PIMAGEHLP_SYMBOL;
-typedef struct _IMAGEHLP_SYMBOL_PACKAGE {
-IMAGEHLP_SYMBOL sym;
-CHAR name[MAX_SYM_NAME + 1];
-} IMAGEHLP_SYMBOL_PACKAGE,*PIMAGEHLP_SYMBOL_PACKAGE;
-#endif
 typedef struct _IMAGEHLP_MODULE64 {
 DWORD SizeOfStruct;
 DWORD64 BaseOfImage;
@@ -396,37 +301,10 @@ typedef struct _IMAGEHLP_MODULEW64_EX {
 IMAGEHLP_MODULEW64 Module;
 DWORD RegionFlags;
 } IMAGEHLP_MODULEW64_EX,*PIMAGEHLP_MODULEW64_EX;
-#ifdef _IMAGEHLP64
 #define IMAGEHLP_MODULE IMAGEHLP_MODULE64
 #define PIMAGEHLP_MODULE PIMAGEHLP_MODULE64
 #define IMAGEHLP_MODULEW IMAGEHLP_MODULEW64
 #define PIMAGEHLP_MODULEW PIMAGEHLP_MODULEW64
-#else
-typedef struct _IMAGEHLP_MODULE {
-DWORD SizeOfStruct;
-DWORD BaseOfImage;
-DWORD ImageSize;
-DWORD TimeDateStamp;
-DWORD CheckSum;
-DWORD NumSyms;
-SYM_TYPE SymType;
-CHAR ModuleName[32];
-CHAR ImageName[256];
-CHAR LoadedImageName[256];
-} IMAGEHLP_MODULE,*PIMAGEHLP_MODULE;
-typedef struct _IMAGEHLP_MODULEW {
-DWORD SizeOfStruct;
-DWORD BaseOfImage;
-DWORD ImageSize;
-DWORD TimeDateStamp;
-DWORD CheckSum;
-DWORD NumSyms;
-SYM_TYPE SymType;
-WCHAR ModuleName[32];
-WCHAR ImageName[256];
-WCHAR LoadedImageName[256];
-} IMAGEHLP_MODULEW,*PIMAGEHLP_MODULEW;
-#endif
 typedef struct _IMAGEHLP_LINE64 {
 DWORD SizeOfStruct;
 PVOID Key;
@@ -441,25 +319,8 @@ DWORD LineNumber;
 PWSTR FileName;
 DWORD64 Address;
 } IMAGEHLP_LINEW64, *PIMAGEHLP_LINEW64;
-#ifdef _IMAGEHLP64
 #define IMAGEHLP_LINE IMAGEHLP_LINE64
 #define PIMAGEHLP_LINE PIMAGEHLP_LINE64
-#else
-typedef struct _IMAGEHLP_LINE {
-DWORD SizeOfStruct;
-PVOID Key;
-DWORD LineNumber;
-PCHAR FileName;
-DWORD Address;
-} IMAGEHLP_LINE,*PIMAGEHLP_LINE;
-typedef struct _IMAGEHLP_LINEW {
-DWORD SizeOfStruct;
-PVOID Key;
-DWORD LineNumber;
-PWSTR FileName;
-DWORD Address;
-} IMAGEHLP_LINEW,*PIMAGEHLP_LINEW;
-#endif
 typedef struct _SOURCEFILE {
 DWORD64 ModBase;
 PCHAR FileName;
@@ -522,37 +383,16 @@ DWORD Flags;
 } IMAGEHLP_DEFERRED_SYMBOL_LOADW64,*PIMAGEHLP_DEFERRED_SYMBOL_LOADW64;
 #define DSLFLAG_MISMATCHED_PDB 0x1
 #define DSLFLAG_MISMATCHED_DBG 0x2
-#ifdef _IMAGEHLP64
 #define IMAGEHLP_DEFERRED_SYMBOL_LOAD IMAGEHLP_DEFERRED_SYMBOL_LOAD64
 #define PIMAGEHLP_DEFERRED_SYMBOL_LOAD PIMAGEHLP_DEFERRED_SYMBOL_LOAD64
-#else
-typedef struct _IMAGEHLP_DEFERRED_SYMBOL_LOAD {
-DWORD SizeOfStruct;
-DWORD BaseOfImage;
-DWORD CheckSum;
-DWORD TimeDateStamp;
-CHAR FileName[MAX_PATH];
-BOOLEAN Reparse;
-HANDLE hFile;
-} IMAGEHLP_DEFERRED_SYMBOL_LOAD,*PIMAGEHLP_DEFERRED_SYMBOL_LOAD;
-#endif
 typedef struct _IMAGEHLP_DUPLICATE_SYMBOL64 {
 DWORD SizeOfStruct;
 DWORD NumberOfDups;
 PIMAGEHLP_SYMBOL64 Symbol;
 DWORD SelectedSymbol;
 } IMAGEHLP_DUPLICATE_SYMBOL64,*PIMAGEHLP_DUPLICATE_SYMBOL64;
-#ifdef _IMAGEHLP64
 #define IMAGEHLP_DUPLICATE_SYMBOL IMAGEHLP_DUPLICATE_SYMBOL64
 #define PIMAGEHLP_DUPLICATE_SYMBOL PIMAGEHLP_DUPLICATE_SYMBOL64
-#else
-typedef struct _IMAGEHLP_DUPLICATE_SYMBOL {
-DWORD SizeOfStruct;
-DWORD NumberOfDups;
-PIMAGEHLP_SYMBOL Symbol;
-DWORD SelectedSymbol;
-} IMAGEHLP_DUPLICATE_SYMBOL,*PIMAGEHLP_DUPLICATE_SYMBOL;
-#endif
 typedef struct _SYMSRV_INDEX_INFO {
 DWORD sizeofstruct;
 CHAR file[MAX_PATH +1];
@@ -625,60 +465,26 @@ WINBOOL IMAGEAPI SymEnumSourceFiles(HANDLE hProcess,ULONG64 ModBase,PCSTR Mask,P
 WINBOOL IMAGEAPI SymEnumSourceFilesW(HANDLE hProcess,ULONG64 ModBase,PCWSTR Mask,PSYM_ENUMSOURCEFILES_CALLBACKW cbSrcFiles,PVOID UserContext);
 WINBOOL IMAGEAPI SymEnumerateModules64(HANDLE hProcess,PSYM_ENUMMODULES_CALLBACK64 EnumModulesCallback,PVOID UserContext);
 WINBOOL IMAGEAPI SymEnumerateModulesW64(HANDLE hProcess,PSYM_ENUMMODULES_CALLBACKW64 EnumModulesCallback,PVOID UserContext);
-#ifdef _IMAGEHLP64
 #define SymEnumerateModules SymEnumerateModules64
-#else
-WINBOOL IMAGEAPI SymEnumerateModules(HANDLE hProcess,PSYM_ENUMMODULES_CALLBACK EnumModulesCallback,PVOID UserContext);
-#endif
 WINBOOL IMAGEAPI SymEnumerateSymbols64(HANDLE hProcess,DWORD64 BaseOfDll,PSYM_ENUMSYMBOLS_CALLBACK64 EnumSymbolsCallback,PVOID UserContext);
 WINBOOL IMAGEAPI SymEnumerateSymbolsW64(HANDLE hProcess,DWORD64 BaseOfDll,PSYM_ENUMSYMBOLS_CALLBACK64W EnumSymbolsCallback,PVOID UserContext);
-#ifdef _IMAGEHLP64
 #define SymEnumerateSymbols SymEnumerateSymbols64
 #define SymEnumerateSymbolsW SymEnumerateSymbolsW64
-#else
-WINBOOL IMAGEAPI SymEnumerateSymbols(HANDLE hProcess,DWORD BaseOfDll,PSYM_ENUMSYMBOLS_CALLBACK EnumSymbolsCallback,PVOID UserContext);
-WINBOOL IMAGEAPI SymEnumerateSymbolsW(HANDLE hProcess,DWORD BaseOfDll,PSYM_ENUMSYMBOLS_CALLBACKW EnumSymbolsCallback,PVOID UserContext);
-#endif
 WINBOOL IMAGEAPI EnumerateLoadedModules64(HANDLE hProcess,PENUMLOADED_MODULES_CALLBACK64 EnumLoadedModulesCallback,PVOID UserContext);
 WINBOOL IMAGEAPI EnumerateLoadedModulesW64(HANDLE hProcess,PENUMLOADED_MODULES_CALLBACKW64 EnumLoadedModulesCallback,PVOID UserContext);
-#ifdef _IMAGEHLP64
 #define EnumerateLoadedModules EnumerateLoadedModules64
-#else
-WINBOOL IMAGEAPI EnumerateLoadedModules(HANDLE hProcess,PENUMLOADED_MODULES_CALLBACK EnumLoadedModulesCallback,PVOID UserContext);
-#endif
 PVOID IMAGEAPI SymFunctionTableAccess64(HANDLE hProcess,DWORD64 AddrBase);
-#ifdef _IMAGEHLP64
 #define SymFunctionTableAccess SymFunctionTableAccess64
-#else
-PVOID IMAGEAPI SymFunctionTableAccess(HANDLE hProcess,DWORD AddrBase);
-#endif
 WINBOOL IMAGEAPI SymGetModuleInfo64(HANDLE hProcess,DWORD64 qwAddr,PIMAGEHLP_MODULE64 ModuleInfo);
 WINBOOL IMAGEAPI SymGetModuleInfoW64(HANDLE hProcess,DWORD64 qwAddr,PIMAGEHLP_MODULEW64 ModuleInfo);
-#ifdef _IMAGEHLP64
 #define SymGetModuleInfo SymGetModuleInfo64
 #define SymGetModuleInfoW SymGetModuleInfoW64
-#else
-WINBOOL IMAGEAPI SymGetModuleInfo(HANDLE hProcess,DWORD dwAddr,PIMAGEHLP_MODULE ModuleInfo);
-WINBOOL IMAGEAPI SymGetModuleInfoW(HANDLE hProcess,DWORD dwAddr,PIMAGEHLP_MODULEW ModuleInfo);
-#endif
 DWORD64 IMAGEAPI SymGetModuleBase64(HANDLE hProcess,DWORD64 qwAddr);
-#ifdef _IMAGEHLP64
 #define SymGetModuleBase SymGetModuleBase64
-#else
-DWORD IMAGEAPI SymGetModuleBase(HANDLE hProcess,DWORD dwAddr);
-#endif
 WINBOOL IMAGEAPI SymGetSymNext64(HANDLE hProcess,PIMAGEHLP_SYMBOL64 Symbol);
-#ifdef _IMAGEHLP64
 #define SymGetSymNext SymGetSymNext64
-#else
-WINBOOL IMAGEAPI SymGetSymNext(HANDLE hProcess,PIMAGEHLP_SYMBOL Symbol);
-#endif
 WINBOOL IMAGEAPI SymGetSymPrev64(HANDLE hProcess,PIMAGEHLP_SYMBOL64 Symbol);
-#ifdef _IMAGEHLP64
 #define SymGetSymPrev SymGetSymPrev64
-#else
-WINBOOL IMAGEAPI SymGetSymPrev(HANDLE hProcess,PIMAGEHLP_SYMBOL Symbol);
-#endif
 typedef struct _SRCCODEINFO {
 DWORD SizeOfStruct;
 PVOID Key;
@@ -703,34 +509,17 @@ WINBOOL IMAGEAPI SymEnumLines(HANDLE hProcess,ULONG64 Base,PCSTR Obj,PCSTR File,
 WINBOOL IMAGEAPI SymEnumLinesW(HANDLE hProcess,ULONG64 Base,PCWSTR Obj,PCSTR File,PSYM_ENUMLINES_CALLBACKW EnumLinesCallback,PVOID UserContext);
 WINBOOL IMAGEAPI SymGetLineFromAddr64(HANDLE hProcess,DWORD64 qwAddr,PDWORD pdwDisplacement,PIMAGEHLP_LINE64 Line64);
 WINBOOL IMAGEAPI SymGetLineFromAddrW64(HANDLE hProcess,DWORD64 qwAddr,PDWORD pdwDisplacement,PIMAGEHLP_LINEW64 Line64);
-#ifdef _IMAGEHLP64
 #define SymGetLineFromAddr SymGetLineFromAddr64
 #define SymGetLineFromAddrW SymGetLineFromAddrW64
-#else
-WINBOOL IMAGEAPI SymGetLineFromAddr(HANDLE hProcess,DWORD dwAddr,PDWORD pdwDisplacement,PIMAGEHLP_LINE Line);
-WINBOOL IMAGEAPI SymGetLineFromAddrW(HANDLE hProcess,DWORD dwAddr,PDWORD pdwDisplacement,PIMAGEHLP_LINEW Line);
-#endif
 WINBOOL IMAGEAPI SymGetLineFromName64(HANDLE hProcess,PCSTR ModuleName,PCSTR FileName,DWORD dwLineNumber,PLONG plDisplacement,PIMAGEHLP_LINE64 Line);
 WINBOOL IMAGEAPI SymGetLineFromNameW64(HANDLE hProcess,PCWSTR ModuleName,PCWSTR FileName,DWORD dwLineNumber,PLONG plDisplacement,PIMAGEHLP_LINEW64 Line);
-#ifdef _IMAGEHLP64
 #define SymGetLineFromName SymGetLineFromName64
-#else
-WINBOOL IMAGEAPI SymGetLineFromName(HANDLE hProcess,PCSTR ModuleName,PCSTR FileName,DWORD dwLineNumber,PLONG plDisplacement,PIMAGEHLP_LINE Line);
-#endif
 WINBOOL IMAGEAPI SymGetLineNext64(HANDLE hProcess,PIMAGEHLP_LINE64 Line);
 WINBOOL IMAGEAPI SymGetLineNextW64(HANDLE hProcess,PIMAGEHLP_LINEW64 Line);
-#ifdef _IMAGEHLP64
 #define SymGetLineNext SymGetLineNext64
-#else
-WINBOOL IMAGEAPI SymGetLineNext(HANDLE hProcess,PIMAGEHLP_LINE Line);
-#endif
 WINBOOL IMAGEAPI SymGetLinePrev64(HANDLE hProcess,PIMAGEHLP_LINE64 Line);
 WINBOOL IMAGEAPI SymGetLinePrevW64(HANDLE hProcess,PIMAGEHLP_LINEW64 Line);
-#ifdef _IMAGEHLP64
 #define SymGetLinePrev SymGetLinePrev64
-#else
-WINBOOL IMAGEAPI SymGetLinePrev(HANDLE hProcess,PIMAGEHLP_LINE Line);
-#endif
 WINBOOL IMAGEAPI SymMatchFileName(PCSTR FileName,PCSTR Match,PSTR *FileNameStop,PSTR *MatchStop);
 WINBOOL IMAGEAPI SymMatchFileNameW(PCWSTR FileName,PCWSTR Match,PWSTR *FileNameStop,PWSTR *MatchStop);
 WINBOOL IMAGEAPI SymInitialize(HANDLE hProcess,PCSTR UserSearchPath,WINBOOL fInvadeProcess);
@@ -743,33 +532,16 @@ DWORD64 IMAGEAPI SymLoadModule64(HANDLE hProcess,HANDLE hFile,PCSTR ImageName,PC
 #define SLMFLAG_VIRTUAL 0x1
 DWORD64 IMAGEAPI SymLoadModuleEx(HANDLE hProcess,HANDLE hFile,PCSTR ImageName,PCSTR ModuleName,DWORD64 BaseOfDll,DWORD DllSize,PMODLOAD_DATA Data,DWORD Flags);
 DWORD64 IMAGEAPI SymLoadModuleExW(HANDLE hProcess,HANDLE hFile,PCWSTR ImageName,PCWSTR ModuleName,DWORD64 BaseOfDll,DWORD DllSize,PMODLOAD_DATA Data,DWORD Flags);
-#ifdef _IMAGEHLP64
 #define SymLoadModule SymLoadModule64
-#else
-DWORD IMAGEAPI SymLoadModule(HANDLE hProcess,HANDLE hFile,PCSTR ImageName,PCSTR ModuleName,DWORD BaseOfDll,DWORD SizeOfDll);
-#endif
 WINBOOL IMAGEAPI SymUnloadModule64(HANDLE hProcess,DWORD64 BaseOfDll);
-#ifdef _IMAGEHLP64
 #define SymUnloadModule SymUnloadModule64
-#else
-WINBOOL IMAGEAPI SymUnloadModule(HANDLE hProcess,DWORD BaseOfDll);
-#endif
 WINBOOL IMAGEAPI SymUnDName64(PIMAGEHLP_SYMBOL64 sym,PSTR UnDecName,DWORD UnDecNameLength);
-#ifdef _IMAGEHLP64
 #define SymUnDName SymUnDName64
-#else
-WINBOOL IMAGEAPI SymUnDName(PIMAGEHLP_SYMBOL sym,PSTR UnDecName,DWORD UnDecNameLength);
-#endif
 WINBOOL IMAGEAPI SymRegisterCallback64(HANDLE hProcess,PSYMBOL_REGISTERED_CALLBACK64 CallbackFunction,ULONG64 UserContext);
 WINBOOL IMAGEAPI SymRegisterCallbackW64(HANDLE hProcess,PSYMBOL_REGISTERED_CALLBACK64 CallbackFunction,ULONG64 UserContext);
 WINBOOL IMAGEAPI SymRegisterFunctionEntryCallback64(HANDLE hProcess,PSYMBOL_FUNCENTRY_CALLBACK64 CallbackFunction,ULONG64 UserContext);
-#ifdef _IMAGEHLP64
 #define SymRegisterCallback SymRegisterCallback64
 #define SymRegisterFunctionEntryCallback SymRegisterFunctionEntryCallback64
-#else
-WINBOOL IMAGEAPI SymRegisterCallback(HANDLE hProcess,PSYMBOL_REGISTERED_CALLBACK CallbackFunction,PVOID UserContext);
-WINBOOL IMAGEAPI SymRegisterFunctionEntryCallback(HANDLE hProcess,PSYMBOL_FUNCENTRY_CALLBACK CallbackFunction,PVOID UserContext);
-#endif
 typedef struct _IMAGEHLP_SYMBOL_SRC {
 DWORD sizeofstruct;
 DWORD type;
@@ -910,17 +682,9 @@ typedef WINBOOL (WINAPI *PDBGHELP_CREATE_USER_DUMP_CALLBACK)(DWORD DataType,PVOI
 WINBOOL WINAPI DbgHelpCreateUserDump(LPCSTR FileName,PDBGHELP_CREATE_USER_DUMP_CALLBACK Callback,PVOID UserData);
 WINBOOL WINAPI DbgHelpCreateUserDumpW(LPCWSTR FileName,PDBGHELP_CREATE_USER_DUMP_CALLBACK Callback,PVOID UserData);
 WINBOOL IMAGEAPI SymGetSymFromAddr64(HANDLE hProcess,DWORD64 qwAddr,PDWORD64 pdwDisplacement,PIMAGEHLP_SYMBOL64 Symbol);
-#ifdef _IMAGEHLP64
 #define SymGetSymFromAddr SymGetSymFromAddr64
-#else
-WINBOOL IMAGEAPI SymGetSymFromAddr(HANDLE hProcess,DWORD dwAddr,PDWORD pdwDisplacement,PIMAGEHLP_SYMBOL Symbol);
-#endif
 WINBOOL IMAGEAPI SymGetSymFromName64(HANDLE hProcess,PCSTR Name,PIMAGEHLP_SYMBOL64 Symbol);
-#ifdef _IMAGEHLP64
 #define SymGetSymFromName SymGetSymFromName64
-#else
-WINBOOL IMAGEAPI SymGetSymFromName(HANDLE hProcess,PCSTR Name,PIMAGEHLP_SYMBOL Symbol);
-#endif
 DBHLP_DEPRECIATED WINBOOL IMAGEAPI FindFileInPath(HANDLE hprocess,PCSTR SearchPath,PCSTR FileName,PVOID id,DWORD two,DWORD three,DWORD flags,PSTR FilePath);
 DBHLP_DEPRECIATED WINBOOL IMAGEAPI FindFileInSearchPath(HANDLE hprocess,PCSTR SearchPath,PCSTR FileName,DWORD one,DWORD two,DWORD three,PSTR FilePath);
 DBHLP_DEPRECIATED WINBOOL IMAGEAPI SymEnumSym(HANDLE hProcess,ULONG64 BaseOfDll,PSYM_ENUMERATESYMBOLS_CALLBACK EnumSymbolsCallback,PVOID UserContext);

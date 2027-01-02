@@ -148,15 +148,6 @@ extern "C" {
   /* data in msvcrt.dll */
   __declspec(dllimport) extern char *_sys_errlist[];
   __declspec(dllimport) extern int _sys_nerr;
-#if (defined(_X86_) && !defined(__x86_64))
-  _CRTIMP int *__cdecl __p___argc(void);
-  _CRTIMP char ***__cdecl __p___argv(void);
-  _CRTIMP wchar_t ***__cdecl __p___wargv(void);
-  _CRTIMP char ***__cdecl __p__environ(void);
-  _CRTIMP wchar_t ***__cdecl __p__wenviron(void);
-  _CRTIMP char **__cdecl __p__pgmptr(void);
-  _CRTIMP wchar_t **__cdecl __p__wpgmptr(void);
-#endif
 #ifndef __argc
 #ifdef _MSVCRT_
   extern int __argc;

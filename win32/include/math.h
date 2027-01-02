@@ -155,12 +155,6 @@ extern "C" {
   _CRTIMP double __cdecl _y1(double _X);
   _CRTIMP double __cdecl _yn(int _X,double _Y);
 
-#if(defined(_X86_) && !defined(__x86_64))
-  _CRTIMP int __cdecl _set_SSE2_enable(int _Flag);
-  /* from libmingwex */
-  float __cdecl _hypotf(float _X,float _Y);
-#endif
-
   float frexpf(float _X,int *_Y);
   float __cdecl ldexpf(float _X,int _Y);
   long double __cdecl ldexpl(long double _X,int _Y);

@@ -520,12 +520,7 @@ ST_FUNC addr_t get_sym_addr(TCCState *s1, const char *name, int err, int forc)
     int sym_index;
     ElfW(Sym) *sym;
     char buf[256];
-    if (forc && s1->leading_underscore
-#ifdef TCC_TARGET_PE
-        /* win32-32bit stdcall symbols always have _ already */
-        && !strchr(name, '@')
-#endif
-        ) {
+    if (forc && s1->leading_underscore) {
         buf[0] = '_';
         pstrcpy(buf + 1, sizeof(buf) - 1, name);
         name = buf;
@@ -996,7 +991,6 @@ ST_FUNC int set_elf_sym(Section *s, addr_t value, unsigned long size,
 ST_FUNC void put_elf_reloca(Section *symtab, Section *s, unsigned long offset,
                             int type, int symbol, addr_t addend)
 {
-    TCCState *s1 = s->s1;
     char buf[256];
     Section *sr;
     ElfW_Rel *rel;
@@ -1016,11 +1010,7 @@ ST_FUNC void put_elf_reloca(Section *symtab, Section *s, unsigned long offset,
     rel = section_ptr_add(sr, sizeof(ElfW_Rel));
     rel->r_offset = offset;
     rel->r_info = ELFW(R_INFO)(symbol, type);
-#if SHT_RELX == SHT_RELA
     rel->r_addend = addend;
-#endif
-    if (SHT_RELX != SHT_RELA && addend)
-        tcc_error_noabort("non-zero addend on REL architecture");
 }
 
 ST_FUNC void put_elf_reloc(Section *symtab, Section *s, unsigned long offset,
@@ -1132,7 +1122,7 @@ static Section *create_gnu_hash(TCCState *s1)
     ElfW(Sym) *p;
     Section *gnu_hash;
     Section *dynsym = s1->dynsym;
-    Elf32_Word *ptr;
+    Elf64_Word *ptr;
 
     gnu_hash = new_section(s1, ".gnu.hash", SHT_GNU_HASH, SHF_ALLOC);
     gnu_hash->link = dynsym->hash->link;
@@ -1163,9 +1153,9 @@ static Section *create_gnu_hash(TCCState *s1)
     return gnu_hash;
 }
 
-static Elf32_Word elf_gnu_hash (const unsigned char *name)
+static Elf64_Word elf_gnu_hash (const unsigned char *name)
 {
-    Elf32_Word h = 5381;
+    Elf64_Word h = 5381;
     unsigned char c;
 
     while ((c = *name++))
@@ -1181,7 +1171,7 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
     ElfW(Sym) *p, *q;
     Section *vs;
     Section *dynsym = s1->dynsym;
-    Elf32_Word *ptr, *buckets, *chain, *hash;
+    Elf64_Word *ptr, *buckets, *chain, *hash;
     unsigned int *nextbuck;
     addr_t *bloom;
     unsigned char *strtab;
@@ -1191,7 +1181,7 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
     nb_syms = dynsym->data_offset / sizeof(ElfW(Sym));
     new_syms = tcc_malloc(nb_syms * sizeof(ElfW(Sym)));
     old_to_new_syms = tcc_malloc(nb_syms * sizeof(int));
-    hash = tcc_malloc(nb_syms * sizeof(Elf32_Word));
+    hash = tcc_malloc(nb_syms * sizeof(Elf64_Word));
     nextbuck = tcc_malloc(nb_syms * sizeof(int));
 
     /* calculate hashes and copy undefs */
@@ -1206,12 +1196,12 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
 	    hash[i] = elf_gnu_hash(strtab + p->st_name);
     }
 
-    ptr = (Elf32_Word *) gnu_hash->data;
+    ptr = (Elf64_Word *) gnu_hash->data;
     nbuckets = ptr[0];
     bloom_size = ptr[2];
     bloom_shift = ptr[3];
     bloom = (addr_t *) (void *) &ptr[4];
-    buckets = (Elf32_Word*) (void *) &bloom[bloom_size];
+    buckets = (Elf64_Word*) (void *) &bloom[bloom_size];
     chain = &buckets[nbuckets];
     buck = tcc_malloc(nbuckets * sizeof(*buck));
 
@@ -1285,7 +1275,7 @@ static void update_gnu_hash(TCCState *s1, Section *gnu_hash)
     tcc_free(old_to_new_syms);
 
     /* rebuild hash */
-    ptr = (Elf32_Word *) dynsym->hash->data;
+    ptr = (Elf64_Word *) dynsym->hash->data;
     rebuild_hash(dynsym, ptr[0]);
 }
 #endif /* ELF_OBJ_ONLY */
@@ -1373,9 +1363,7 @@ static void relocate_section(TCCState *s1, Section *s, Section *sr)
         sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
         type = ELFW(R_TYPE)(rel->r_info);
         tgt = sym->st_value;
-#if SHT_RELX == SHT_RELA
         tgt += rel->r_addend;
-#endif
         if (is_dwarf && type == R_DATA_32DW
             && sym->st_shndx >= s1->dwlo && sym->st_shndx < s1->dwhi) {
             /* dwarf section relocation to each other */
@@ -1695,10 +1683,7 @@ redo:
                 } else if (sym->st_shndx == SHN_ABS) {
                     if (sym->st_value == 0) /* from tcc_add_btstub() */
                         continue;
-                    if (PTR_SIZE != 8)
-                        continue;
-                    /* from tcc_add_symbol(): on 64 bit platforms these
-                       need to go through .got */
+                    /* from tcc_add_symbol(): need to go through .got */
                 } else
                     continue;
             }
@@ -2224,12 +2209,7 @@ static void fill_local_got_entries(TCCState *s1)
 	    if (offset != rel->r_offset - s1->got->sh_addr)
 	        tcc_error_noabort("fill_local_got_entries: huh?");
 	    rel->r_info = ELFW(R_INFO)(0, R_RELATIVE);
-#if SHT_RELX == SHT_RELA
 	    rel->r_addend = sym->st_value;
-#else
-	    /* All our REL architectures also happen to be 32bit LE.  */
-	    write32le(s1->got->data + offset, sym->st_value);
-#endif
 	}
     }
 }

@@ -30,7 +30,7 @@ MISSING = {'EXPORTS', 'DeviceCapabilitiesExW', 'SetLogonNotifyWindow',
 # in mingw's list of crypt32, but only in advapi32
 ADVAPI = {'CryptGetDefaultProviderA', 'CryptGetDefaultProviderW'}
 
-UNIFDEF = '''-D_WIN32 -D_WIN64 -U__cplusplus
+UNIFDEF = '''-D_WIN32 -D_WIN64 -D_IMAGEHLP64 -U__cplusplus
     -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__arm64__
     -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
     -U__WIDL__ -URC_INVOKED'''.split()

@@ -20,10 +20,6 @@
  REDIR(malloc)\
  REDIR(free)\
 
-#if defined __i386__ && !defined __TINYC__
-# define __leading_underscore 1
-#endif
-
 #ifdef __leading_underscore
 # define _(s) "_"#s
 #else
@@ -68,11 +64,7 @@ static const char all_names[] = REDIR_ALL;
 #if 0
 # include <windows.h>
 #else
-# if __i386__
-#  define STDCALL __declspec(stdcall)
-# else
 #  define STDCALL
-# endif
 # define DWORD long unsigned
 # define HMODULE void*
 # define HANDLE void*

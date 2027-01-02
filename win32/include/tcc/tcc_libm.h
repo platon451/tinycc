@@ -885,28 +885,6 @@ __CRT_INLINE long double __cdecl fabsl(long double x) {
 }
 
 
-#if defined(_WIN32) && !defined(_WIN64) && !defined(__ia64__)
-  __CRT_INLINE float acosf(float x) { return acos(x); }
-  __CRT_INLINE float asinf(float x) { return asin(x); }
-  __CRT_INLINE float atanf(float x) { return atan(x); }
-  __CRT_INLINE float atan2f(float x, float y) { return atan2(x, y); }
-  __CRT_INLINE float ceilf(float x) { return ceil(x); }
-  __CRT_INLINE float cosf(float x) { return cos(x); }
-  __CRT_INLINE float coshf(float x) { return cosh(x); }
-  __CRT_INLINE float expf(float x) { return exp(x); }
-  __CRT_INLINE float floorf(float x) { return floor(x); }
-  __CRT_INLINE float fmodf(float x, float y) { return fmod(x, y); }
-  __CRT_INLINE float logf(float x) { return log(x); }
-  __CRT_INLINE float logbf(float x) { return logb(x); }
-  __CRT_INLINE float log10f(float x) { return log10(x); }
-  __CRT_INLINE float modff(float x, float *y) { double di, df = modf(x, &di); *y = di; return df; }
-  __CRT_INLINE float powf(float x, float y) { return pow(x, y); }
-  __CRT_INLINE float sinf(float x) { return sin(x); }
-  __CRT_INLINE float sinhf(float x) { return sinh(x); }
-  __CRT_INLINE float sqrtf(float x) { return sqrt(x); }
-  __CRT_INLINE float tanf(float x) { return tan(x); }
-  __CRT_INLINE float tanhf(float x) { return tanh(x); }
-#endif
 __CRT_INLINE float __cdecl asinhf(float x) { return asinh(x); }
 __CRT_INLINE float __cdecl acoshf(float x) { return acosh(x); }
 __CRT_INLINE float __cdecl atanhf(float x) { return atanh(x); }

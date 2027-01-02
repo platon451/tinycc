@@ -6,9 +6,6 @@
 #ifndef _DBGHELP_
 #define _DBGHELP_
 #include <_mingw_unicode.h>
-#ifndef _IMAGEHLP64
-#define _IMAGEHLP64
-#endif
 #include <psdk_inc/_dbg_LOAD_IMAGE.h>
 #include <psdk_inc/_dbg_common.h>
 #endif

@@ -18,11 +18,7 @@
 extern "C" {
 #endif
 
-#ifdef _WIN64
 #define _HEAP_MAXREQ 0xFFFFFFFFFFFFFFE0
-#else
-#define _HEAP_MAXREQ 0xFFFFFFE0
-#endif
 
 #ifndef _STATIC_ASSERT
 #define _STATIC_ASSERT(expr) extern void __static_assert_t(int [(expr)?1:-1])
@@ -106,11 +102,7 @@ extern "C" {
 #define _ALLOCA_S_STACK_MARKER 0xCCCC
 #define _ALLOCA_S_HEAP_MARKER 0xDDDD
 
-#if(defined(_X86_) && !defined(__x86_64))
-#define _ALLOCA_S_MARKER_SIZE 8
-#elif defined(_WIN64)
 #define _ALLOCA_S_MARKER_SIZE 16
-#endif
 
 #if !defined(RC_INVOKED)
   static __inline void *_MarkAllocaS(void *_Ptr,unsigned int _Marker) {

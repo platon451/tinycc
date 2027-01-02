@@ -12,18 +12,6 @@
 
 #include <_mingw.h>
 
-#ifndef __TINYC__ /* gr */
-#ifdef _USE_32BIT_TIME_T
-#ifdef _WIN64
-#undef _USE_32BIT_TIME_T
-#endif
-#else
-#if _INTEGRAL_MAX_BITS < 64
-#define _USE_32BIT_TIME_T
-#endif
-#endif
-#endif
-
 #ifndef _TIME32_T_DEFINED
 #define _TIME32_T_DEFINED
 typedef long __time32_t;
@@ -38,11 +26,7 @@ typedef __int64 __time64_t;
 
 #ifndef _TIME_T_DEFINED
 #define _TIME_T_DEFINED
-#ifdef _USE_32BIT_TIME_T
-typedef __time32_t time_t;
-#else
 typedef __time64_t time_t;
-#endif
 #endif
 
 #ifndef _INO_T_DEFINED
@@ -63,11 +47,7 @@ typedef unsigned int dev_t;
 
 #ifndef _PID_T_
 #define	_PID_T_
-#ifndef _WIN64
-typedef int	_pid_t;
-#else
 typedef __int64	_pid_t;
-#endif
 
 #ifndef	NO_OLDNAMES
 typedef _pid_t	pid_t;

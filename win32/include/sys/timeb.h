@@ -22,18 +22,6 @@ extern "C" {
 #define _CRTIMP __declspec(dllimport)
 #endif
 
-#ifndef __TINYC__ /* gr */
-#ifdef _USE_32BIT_TIME_T
-#ifdef _WIN64
-#undef _USE_32BIT_TIME_T
-#endif
-#else
-#if _INTEGRAL_MAX_BITS < 64
-#define _USE_32BIT_TIME_T
-#endif
-#endif
-#endif
-
 #ifndef _TIME32_T_DEFINED
   typedef long __time32_t;
 #define _TIME32_T_DEFINED
@@ -47,11 +35,7 @@ extern "C" {
 #endif
 
 #ifndef _TIME_T_DEFINED
-#ifdef _USE_32BIT_TIME_T
-  typedef __time32_t time_t;
-#else
   typedef __time64_t time_t;
-#endif
 #define _TIME_T_DEFINED
 #endif
 
@@ -83,14 +67,8 @@ extern "C" {
   };
 #endif
 
-#ifdef _USE_32BIT_TIME_T
-#define _timeb __timeb32
-//gr #define _ftime _ftime32
-#define _ftime32 _ftime
-#else
 #define _timeb __timeb64
 #define _ftime _ftime64
-#endif
 #endif
 
   _CRTIMP void __cdecl _ftime32(struct __timeb32 *_Time);
@@ -112,15 +90,9 @@ struct itimerspec {
 #endif
 
 #if !defined (RC_INVOKED) && !defined (NO_OLDNAMES)
-#ifdef _USE_32BIT_TIME_T
-__CRT_INLINE void __cdecl ftime(struct timeb *_Tmb) {
-  _ftime32((struct __timeb32 *)_Tmb);
-}
-#else
 __CRT_INLINE void __cdecl ftime(struct timeb *_Tmb) {
   _ftime64((struct __timeb64 *)_Tmb);
 }
-#endif
 #endif
 
 #ifdef __cplusplus

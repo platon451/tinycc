@@ -383,7 +383,6 @@ ST_FUNC void tccgen_init(TCCState *s1)
 
     func_old_type.t = VT_FUNC;
     func_old_type.ref = sym_push(SYM_FIELD, &int_type, 0, 0);
-    func_old_type.ref->f.func_call = FUNC_CDECL;
     func_old_type.ref->f.func_type = FUNC_OLD;
 #ifdef precedence_parser
     init_prec();
@@ -529,12 +528,6 @@ ST_FUNC void put_extern_sym2(Sym *sym, int sh_num,
         if (sym_type == STT_FUNC && sym->type.ref) {
             Sym *ref = sym->type.ref;
             if (ref->a.nodecorate) {
-                can_add_underscore = 0;
-            }
-            if (ref->f.func_call == FUNC_STDCALL && can_add_underscore) {
-                sprintf(buf1, "_%s@%d", name, ref->f.func_args * PTR_SIZE);
-                name = buf1;
-                other |= ST_PE_STDCALL;
                 can_add_underscore = 0;
             }
         }
@@ -1175,12 +1168,8 @@ static void merge_symattr(struct SymAttr *sa, struct SymAttr *sa1)
 /* Merge function attributes.  */
 static void merge_funcattr(struct FuncAttr *fa, struct FuncAttr *fa1)
 {
-    if (fa1->func_call && !fa->func_call)
-      fa->func_call = fa1->func_call;
     if (fa1->func_type && !fa->func_type)
       fa->func_type = fa1->func_type;
-    if (fa1->func_args && !fa->func_args)
-      fa->func_args = fa1->func_args;
     if (fa1->func_noreturn)
       fa->func_noreturn = 1;
     if (fa1->func_ctor)
@@ -2461,8 +2450,6 @@ static int is_compatible_func(CType *type1, CType *type2)
 
     s1 = type1->ref;
     s2 = type2->ref;
-    if (s1->f.func_call != s2->f.func_call)
-        return 0;
     if (s1->f.func_type != s2->f.func_type
         && s1->f.func_type != FUNC_OLD
         && s2->f.func_type != FUNC_OLD)
@@ -3993,13 +3980,10 @@ redo:
         case TOK_CDECL1:
         case TOK_CDECL2:
         case TOK_CDECL3:
-            ad->f.func_call = FUNC_CDECL;
-            break;
         case TOK_STDCALL1:
         case TOK_STDCALL2:
         case TOK_STDCALL3:
-            ad->f.func_call = FUNC_STDCALL;
-            break;
+            break; /* ignored */
         case TOK_MODE:
             skip('(');
             switch(tok) {
@@ -5013,7 +4997,7 @@ static int asm_label_instr(void)
 
 static int post_type(CType *type, AttributeDef *ad, int storage, int td)
 {
-    int n, l, t1, arg_size, align;
+    int n, l, t1, align;
     Sym **plast, *s, *first, **ps, *sr;
     AttributeDef ad1;
     CType pt;
@@ -5054,7 +5038,6 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
 
         first = NULL;
         plast = &first;
-        arg_size = 0;
         if (l == FUNC_ELLIPSIS)
             ;
         else if (l) {
@@ -5079,7 +5062,6 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
                 if (n < TOK_UIDENT)
                     expect("identifier");
                 convert_parameter_type(&pt);
-                arg_size += (type_size(&pt, &align) + PTR_SIZE - 1) / PTR_SIZE;
                 /* these symbols may be evaluated for VLArrays (see below, under
                    nocode_wanted) Example: int func(int a, int b[++a]); */
                 s = sym_push(n, &pt, VT_LOCAL|VT_LVAL, 0);
@@ -5111,7 +5093,6 @@ static int post_type(CType *type, AttributeDef *ad, int storage, int td)
             skip(']'); /* only handle simple "[]" */
             mk_pointer(type);
         }
-        ad->f.func_args = arg_size;
         ad->f.func_type = l;
         sr->type = *type, s = sr;
         s->a = ad->a;

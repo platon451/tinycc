@@ -391,7 +391,7 @@ struct pe_info {
 static const char *pe_export_name(TCCState *s1, ElfW(Sym) *sym)
 {
     const char *name = (char*)symtab_section->link->data + sym->st_name;
-    if (s1->leading_underscore && name[0] == '_' && !(sym->st_other & ST_PE_STDCALL))
+    if (s1->leading_underscore && name[0] == '_')
         return name + 1;
     return name;
 }
@@ -1016,8 +1016,6 @@ static void pe_build_exports(struct pe_info *pe)
 #if 0
         if (sym->st_other & ST_PE_EXPORT)
             printf("export: %s\n", name);
-        if (sym->st_other & ST_PE_STDCALL)
-            printf("stdcall: %s\n", name);
 #endif
     }
 
@@ -1377,7 +1375,7 @@ static int pe_check_symbols(struct pe_info *pe)
 
             int _imp_, n;
             char buffer[200];
-            const char *s, *p;
+            const char *s;
 
             n = _imp_ = 0;
             if (sym->st_other & ST_PE_IMPORT)
@@ -1386,13 +1384,7 @@ static int pe_check_symbols(struct pe_info *pe)
                 s = pe_export_name(s1, sym);
                 if (n) {
                     /* second try: */
-                    if (sym->st_other & ST_PE_STDCALL) {
-                        /* try w/0 stdcall deco (windows API convention) */
-                        p = strrchr(s, '@');
-                        if (!p || s[0] != '_')
-                            break;
-                        strcpy(buffer, s+1)[p-s-1] = 0, s = buffer;
-                    } else if (s[0] != '_') { /* try non-ansi function */
+                    if (s[0] != '_') { /* try non-ansi function */
                         buffer[0] = '_', strcpy(buffer + 1, s), s = buffer;
                     } else if (0 == memcmp(s, "_imp__", 6)) { /* mingw 3.7 */
                         s += 6, _imp_ = 1;

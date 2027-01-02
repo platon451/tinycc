@@ -827,9 +827,7 @@ parameter, a pointer to a type compatible with the variable, and return
 
   @item @code{noreturn}: specify that the function does not return to its caller.
 
-  @item @code{cdecl}: use standard C calling convention (default).
-
-  @item @code{stdcall}: use Pascal-like calling convention.
+  @item @code{cdecl}, @code{stdcall}: accepted and ignored.
 
   @item @code{__mode__(mode)}: specify the data type size mode for integer
 variables or typedefs (supported modes: @code{__QI__}, @code{__HI__},

@@ -28,15 +28,6 @@ extern "C" {
   _CRTIMP int __cdecl _vcprintf_p_l(const char *_Format,_locale_t _Locale,va_list _ArgList);
   _CRTIMP int __cdecl _kbhit(void);
 
-#if defined(_X86_) && !defined(__x86_64)
-  int __cdecl _inp(unsigned short);
-  unsigned short __cdecl _inpw(unsigned short);
-  unsigned long __cdecl _inpd(unsigned short);
-  int __cdecl _outp(unsigned short,int);
-  unsigned short __cdecl _outpw(unsigned short,unsigned short);
-  unsigned long __cdecl _outpd(unsigned short,unsigned long);
-#endif
-
   _CRTIMP int __cdecl _putch(int _Ch);
   _CRTIMP int __cdecl _ungetch(int _Ch);
   _CRTIMP int __cdecl _getch_nolock(void);
@@ -83,13 +74,6 @@ extern "C" {
   int __cdecl kbhit(void);
   int __cdecl putch(int _Ch);
   int __cdecl ungetch(int _Ch);
-
-#if (defined(_X86_) && !defined(__x86_64))
-  int __cdecl inp(unsigned short);
-  unsigned short __cdecl inpw(unsigned short);
-  int __cdecl outp(unsigned short,int);
-  unsigned short __cdecl outpw(unsigned short,unsigned short);
-#endif
 
   /* I/O intrin functions.  */
   __CRT_INLINE unsigned char __inbyte(unsigned short Port)
@@ -196,7 +180,6 @@ extern "C" {
   /* Register sizes are different between 32/64 bit mode. So we have to do this for _WIN64 and _WIN32
      separately.  */
  
-#ifdef _WIN64
   __CRT_INLINE void __writecr0(unsigned __int64 Data)
   {
    __asm__ __volatile__ (
@@ -278,90 +261,6 @@ extern "C" {
        : "memory");
  }
  
-#elif defined(_WIN32)
-
-  __CRT_INLINE void __writecr0(unsigned Data)
-  {
-    __asm__ __volatile__ (
-       "mov %[Data], %%cr0"
-       :
-       : [Data] "q" (Data)
-       : "memory");
-  }
- 
-  __CRT_INLINE unsigned long __readcr2(void)
-  {
-      unsigned long value;
-      __asm__ __volatile__ (
-          "mov %%cr2, %[value]" 
-          : [value] "=q" (value));
-      return value;
-  }
-
- __CRT_INLINE void __writecr2(unsigned Data)
- {
-   __asm__ __volatile__ (
-       "mov %[Data], %%cr2"
-       :
-       : [Data] "q" (Data)
-       : "memory");
- }
- 
-  __CRT_INLINE unsigned long __readcr3(void)
-  {
-      unsigned long value;
-      __asm__ __volatile__ (
-          "mov %%cr3, %[value]" 
-          : [value] "=q" (value));
-      return value;
-  }
-
- __CRT_INLINE void __writecr3(unsigned Data)
- {
-   __asm__ __volatile__ (
-       "mov %[Data], %%cr3"
-       :
-       : [Data] "q" (Data)
-       : "memory");
- }
- 
-  __CRT_INLINE unsigned long __readcr4(void)
-  {
-      unsigned long value;
-      __asm__ __volatile__ (
-          "mov %%cr4, %[value]" 
-          : [value] "=q" (value));
-      return value;
-  }
-
- __CRT_INLINE void __writecr4(unsigned Data)
- {
-     __asm__ __volatile__ (
-         "mov %[Data], %%cr4"
-         :
-         : [Data] "q" (Data)
-         : "memory");
- }
- 
- __CRT_INLINE unsigned long __readcr8(void)
- {
-   unsigned long value;      __asm__ __volatile__ (
-          "mov %%cr8, %[value]" 
-          : [value] "=q" (value));
-     return value;
- }
-
- __CRT_INLINE void __writecr8(unsigned Data)
- {
-   __asm__ __volatile__ (
-       "mov %[Data], %%cr8"
-       :
-       : [Data] "q" (Data)
-       : "memory");
- }
- 
-#endif
-
   __CRT_INLINE unsigned __int64 __readmsr(unsigned long msr)
   {
       unsigned __int64 val1, val2;

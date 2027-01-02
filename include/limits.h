@@ -81,11 +81,7 @@
 #endif
 
 #ifndef SIZE_MAX
-#ifdef _WIN64
-#define SIZE_MAX _UI64_MAX
-#else
-#define SIZE_MAX UINT_MAX
-#endif
+#define SIZE_MAX 0xffffffffffffffffull
 #endif
 
 #ifdef _POSIX_

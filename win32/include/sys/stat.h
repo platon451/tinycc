@@ -25,18 +25,6 @@ extern "C" {
 
 #include <sys/types.h>
 
-#ifndef __TINYC__ /* gr */
-#ifdef _USE_32BIT_TIME_T
-#ifdef _WIN64
-#undef _USE_32BIT_TIME_T
-#endif
-#else
-#if _INTEGRAL_MAX_BITS < 64
-#define _USE_32BIT_TIME_T
-#endif
-#endif
-#endif
-
 #ifndef _TIME32_T_DEFINED
   typedef long __time32_t;
 #define _TIME32_T_DEFINED
@@ -50,11 +38,7 @@ extern "C" {
 #endif
 
 #ifndef _TIME_T_DEFINED
-#ifdef _USE_32BIT_TIME_T
-  typedef __time32_t time_t;
-#else
   typedef __time64_t time_t;
-#endif
 #define _TIME_T_DEFINED
 #endif
 
@@ -65,27 +49,12 @@ extern "C" {
 
 #ifndef _STAT_DEFINED
 
-#ifdef _USE_32BIT_TIME_T
-#ifndef _WIN64
-#define _fstat32 _fstat
-#define _stat32 _stat
-#define _wstat32 _wstat
-#else
-#define _fstat _fstat32
-#define _stat _stat32
-#define _wstat _wstat32
-#endif
-#define _fstati64 _fstat32i64
-#define _stati64 _stat32i64
-#define _wstati64 _wstat32i64
-#else
 #define _fstat _fstat64i32
 #define _fstati64 _fstat64
 #define _stat _stat64
 #define _stati64 _stat64
 #define _wstat _wstat64
 #define _wstati64 _wstat64
-#endif
 
   struct _stat32 {
     _dev_t st_dev;
@@ -285,21 +254,12 @@ extern "C" {
 int __cdecl stat(const char *_Filename,struct stat *_Stat);
 int __cdecl fstat(int _Desc,struct stat *_Stat);
 int __cdecl wstat(const wchar_t *_Filename,struct stat *_Stat);
-#ifdef _USE_32BIT_TIME_T
-__CRT_INLINE int __cdecl fstat(int _Desc,struct stat *_Stat) {
-  return _fstat32(_Desc,(struct _stat32 *)_Stat);
-}
-__CRT_INLINE int __cdecl stat(const char *_Filename,struct stat *_Stat) {
-  return _stat32(_Filename,(struct _stat32 *)_Stat);
-}
-#else
 __CRT_INLINE int __cdecl fstat(int _Desc,struct stat *_Stat) {
   return _fstat64i32(_Desc,(struct _stat64i32 *)_Stat);
 }
 __CRT_INLINE int __cdecl stat(const char *_Filename,struct stat *_Stat) {
   return _stat64i32(_Filename,(struct _stat64i32 *)_Stat);
 }
-#endif
 #endif
 
 #ifdef __cplusplus

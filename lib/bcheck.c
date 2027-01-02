@@ -48,7 +48,6 @@
   /* an __attribute__ macro is defined in the system headers */
   #undef __attribute__ 
 #endif
-#define FASTCALL
 
 #ifdef _WIN32
 # define DLL_EXPORT __declspec(dllexport)
@@ -252,8 +251,8 @@ DLL_EXPORT void * __bound_ptr_indir4(void *p, size_t offset);
 DLL_EXPORT void * __bound_ptr_indir8(void *p, size_t offset);
 DLL_EXPORT void * __bound_ptr_indir12(void *p, size_t offset);
 DLL_EXPORT void * __bound_ptr_indir16(void *p, size_t offset);
-DLL_EXPORT void FASTCALL __bound_local_new(void *p1);
-DLL_EXPORT void FASTCALL __bound_local_delete(void *p1);
+DLL_EXPORT void __bound_local_new(void *p1);
+DLL_EXPORT void __bound_local_delete(void *p1);
 void __bound_init(size_t *, int);
 void __bound_main_arg(int argc, char **argv, char **envp);
 void __bound_exit(void);
@@ -602,7 +601,7 @@ BOUND_PTR_INDIR(16)
 }
 
 /* called when entering a function to add all the local regions */
-void FASTCALL __bound_local_new(void *p1) 
+void __bound_local_new(void *p1)
 {
     size_t addr, fp, *p = p1;
 
@@ -632,7 +631,7 @@ void FASTCALL __bound_local_new(void *p1)
 }
 
 /* called when leaving a function to delete all the local regions */
-void FASTCALL __bound_local_delete(void *p1) 
+void __bound_local_delete(void *p1)
 {
     size_t addr, fp, *p = p1;
 

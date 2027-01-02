@@ -16,13 +16,7 @@
       check tccdefs_.h.
 */
 
-#if __SIZEOF_POINTER__ == 4
-    /* 32bit systems. */
-    #define __SIZE_TYPE__ unsigned int
-    #define __PTRDIFF_TYPE__ int
-    #define __ILP32__ 1
-    #define __INT64_TYPE__ long long
-#elif __SIZEOF_LONG__ == 4
+#if __SIZEOF_LONG__ == 4
     /* 64bit Windows. */
     #define __SIZE_TYPE__ unsigned long long
     #define __PTRDIFF_TYPE__ long long

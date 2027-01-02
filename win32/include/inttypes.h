@@ -216,7 +216,6 @@ typedef struct {
 
 #define SCNuMAX "I64u"
 
-#ifdef _WIN64
 #define PRIdPTR "I64d"
 #define PRIiPTR "I64i"
 #define PRIoPTR "I64o"
@@ -228,19 +227,6 @@ typedef struct {
 #define SCNoPTR "I64o"
 #define SCNxPTR "I64x"
 #define SCNuPTR "I64u"
-#else
-#define PRIdPTR "d"
-#define PRIiPTR "i"
-#define PRIoPTR "o"
-#define PRIuPTR "u"
-#define PRIxPTR "x"
-#define PRIXPTR "X"
-#define SCNdPTR "d"
-#define SCNiPTR "i"
-#define SCNoPTR "o"
-#define SCNxPTR "x"
-#define SCNuPTR "u"
-#endif
 
 #if defined (__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
 /*

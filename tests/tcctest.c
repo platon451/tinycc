@@ -17,12 +17,7 @@
 /* __VA_ARGS__ and __func__ support */
 #define C99_MACROS
 
-#if defined(_WIN32) \
-    || (defined(__arm__) \
-        && (defined(__FreeBSD__) \
-         || defined(__OpenBSD__) \
-         || defined(__NetBSD__) \
-         || defined __ANDROID__))
+#ifdef _WIN32
 #define LONG_LONG_FORMAT "%lld"
 #define ULONG_LONG_FORMAT "%llu"
 #define XLONG_LONG_FORMAT "%llx"
@@ -1175,7 +1170,6 @@ void char_short_test()
     var4 = 0x11223344aa998877ULL;
     printf("promote char/short assign VA %d %d\n", var3 = var1 + 1, var3 = var4 + 1);
     printf("promote char/short cast VA %d %d\n", (signed char)(var1 + 1), (signed char)(var4 + 1));
-#if !defined __arm__
     /* We can't really express GCC behaviour of return type promotion in
        the presence of undefined behaviour (like __csf is).  */
     var1 = csf(unsigned char,0x89898989);
@@ -1190,7 +1184,6 @@ void char_short_test()
         csf(short,0xefefefef),
         csf(_Bool,0x33221100),
         csf(_Bool,0x33221101));
-#endif
     var3 = -10;
     var1 = (signed char)(unsigned char)(var3 + 1);
     var4 = (signed char)(unsigned char)(var3 + 1);
@@ -2330,7 +2323,6 @@ double ftab1[3] = { 1.2, 3.4, -5.6 };
 
 void float_test(void)
 {
-#if !defined(__arm__) || defined(__ARM_PCS_VFP) || defined __ANDROID__
     volatile float fa, fb;
     volatile double da, db;
     int a;
@@ -2384,7 +2376,6 @@ void float_test(void)
     printf ("fa/2 subnormal = %.40g\n", fa);
     printf ("la/2 subnormal = %La\n", la);
     printf ("la/2 subnormal = %.40Lg\n", la);
-#endif
 }
 
 int fib(int n)
@@ -3309,7 +3300,7 @@ void local_label_test(void)
 }
 
 /* inline assembler test */
-#if (defined(__i386__) || defined(__x86_64__)) && !(defined _WIN32 && CC_NAME == CC_clang)
+#if defined(__x86_64__) && !(defined _WIN32 && CC_NAME == CC_clang)
 
 typedef __SIZE_TYPE__ word;
 
@@ -4280,14 +4271,11 @@ void bfa1(ptrdiff_t str_offset)
 
 void builtin_frame_address_test(void)
 {
-/* builtin_frame_address fails on ARM with gcc which make test3 fail */
-#ifndef __arm__
     char str[] = "__builtin_frame_address";
     char *fp0 = __builtin_frame_address(0);
 
     printf("str: %s\n", str);
     bfa1(str-fp0);
-#endif
 }
 
 char via_volatile (char i)
