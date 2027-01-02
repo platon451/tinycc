@@ -10,8 +10,7 @@ Platforms:
 - macOS: thread-local variables in linked programs
 - Windows: 2 MB stack by default, named PE sections are kept,
   ABI compatible __chkstk, backtraces use unwind data after exceptions
-- Windows: more winapi headers and import libraries; COM and OLE headers
-  removed, winapi headers made smaller
+- Windows: many more winapi headers and import libraries
 - remaining 32-bit support removed
 
 Features:
