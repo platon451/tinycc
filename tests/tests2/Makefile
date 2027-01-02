@@ -228,6 +228,7 @@ endif
 201_pe_named_sections.test: T1 = ( $(TCC) $1 -o $*.exe && ./$*.exe && rm -f $*.exe )
 196_tls_exe.test: FLAGS += -pthread
 196_tls_exe.test: NORUN = true # no thread-local storage with -run on Mach-O
+226_thread_tentative.test: NORUN = true
 
 164_declspec_thread.test: FLAGS += -pthread
 164_declspec_thread.test: NORUN = true

@@ -9515,7 +9515,7 @@ static int decl(int l)
                             ;
                         else if (has_init)
                             next();
-                        else if (l == VT_CONST && !(type.t & VT_TLS))
+                        else if (l == VT_CONST)
                             /* uninitialized global variables may be overridden */
                             type.t |= VT_EXTERN;
                         decl_initializer_alloc(&type, &ad, r, has_init, v, l);
