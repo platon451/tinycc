@@ -961,6 +961,15 @@ static unsigned long arm64_pcs_aux(int variadic, int n, CType **type, unsigned l
             continue;
         }
 
+#ifdef TCC_TARGET_PE
+        if (variadic >= 0 && bt == VT_STRUCT && nx == 7) {
+            // split between x7 and the stack
+            a[i] = nx++ << 1;
+            ns = 8;
+            continue;
+        }
+#endif
+
         // C.11
         nx = 8;
 
@@ -1181,6 +1190,15 @@ ST_FUNC void gfunc_call(int nb_args)
 #endif
             }
         }
+        else if (a[i] == 14 && (vtop->type.t & VT_BTYPE) == VT_STRUCT) {
+            int align, size = type_size(&vtop->type, &align);
+            if (size > 8) {
+                // split between x7 and the stack: store the second part
+                arm64_ldrx(0, 3, 30, intr(gv_addr(RC_INT)), size - 8);
+                o(0xd340fc00 | 30 | 30 << 5 | (16 - size) * 8 << 16); // lsr x30,x30,#(n)
+                arm64_strx(3, 30, 31, 0);
+            }
+        }
 
         --vtop;
     }
@@ -1200,7 +1218,7 @@ ST_FUNC void gfunc_call(int nb_args)
                 int align, size = type_size(&vtop->type, &align);
                 if (size) {
                     gv_addr(RC_R(a[i] / 2));
-                    arm64_ldrs(a[i] / 2, size);
+                    arm64_ldrs(a[i] / 2, a[i] == 14 && size > 8 ? 8 : size);
                 }
             }
             else
@@ -1439,14 +1457,6 @@ ST_FUNC void gen_va_arg(CType *t)
         uint32_t n = size > 16 ? 8 : (size + 7) & -8;
 
         o(ARM64_LDR_X | ARM64_RN(r0) | r1); // ldr x(r1),[x(r0)] // __stack
-#ifdef TCC_TARGET_PE
-        if (n == 16) {
-            o(0x910363be); // add x30,x29,#216
-            o(0xeb1e001f | r1 << 5); // cmp x(r1),x30
-            o(0x54000041); // b.ne .+8
-            o(0x910383a0 | r1); // add x(r1),x29,#224
-        }
-#endif
         if (align == 16) {
             o(0x91003c00 | r1 | r1 << 5); // add x(r1),x(r1),#15
             o(0x927cec00 | r1 | r1 << 5); // and x(r1),x(r1),#-16
