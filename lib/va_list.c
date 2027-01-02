@@ -9,7 +9,8 @@
 
 /* This should be in sync with our include/stdarg.h */
 enum __va_arg_type {
-    __va_gen_reg, __va_float_reg, __va_stack
+    __va_gen_reg, __va_float_reg, __va_stack,
+    __va_gen_sse, __va_sse_gen
 };
 
 /* GCC compatible definition of va_list. */
@@ -31,6 +32,7 @@ void *__va_arg(__builtin_va_list ap,
                int arg_type,
                int size, int align)
 {
+    static long double mixed_buf[2];
     size = (size + 7) & ~7;
     align = align > 16 ? 16 : (align + 7) & ~7; /* see x86_64-gen.c */
     switch ((enum __va_arg_type)arg_type) {
@@ -52,6 +54,23 @@ void *__va_arg(__builtin_va_list ap,
                 ap->fp_offset += 16;
                 return ap->reg_save_area + ap->fp_offset - 32;
             }
+        }
+        goto use_overflow_area;
+
+    case __va_gen_sse:
+    case __va_sse_gen:
+        if (ap->gp_offset + 8 <= 48 && ap->fp_offset + 16 <= 128 + 48) {
+            char *dst = (char *)mixed_buf;
+            if (arg_type == __va_gen_sse) {
+                memcpy(dst, ap->reg_save_area + ap->gp_offset, 8);
+                memcpy(dst + 8, ap->reg_save_area + ap->fp_offset, 8);
+            } else {
+                memcpy(dst, ap->reg_save_area + ap->fp_offset, 8);
+                memcpy(dst + 8, ap->reg_save_area + ap->gp_offset, 8);
+            }
+            ap->gp_offset += 8;
+            ap->fp_offset += 16;
+            return mixed_buf;
         }
         goto use_overflow_area;
 

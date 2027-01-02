@@ -211,7 +211,8 @@ ST_INLN int is_float(int t)
     return bt == VT_LDOUBLE
         || bt == VT_DOUBLE
         || bt == VT_FLOAT
-        || bt == VT_QFLOAT;
+        || bt == VT_QFLOAT
+        || bt == VT_QSSEINT;
 }
 
 static inline int is_integer_btype(int bt)
@@ -253,12 +254,29 @@ static int R2_RET(int t)
         return REG_IRE2;
     if (t == VT_QFLOAT)
         return REG_FRE2;
+    if (t == VT_QINTSSE)
+        return REG_FRET;
+    if (t == VT_QSSEINT)
+        return REG_IRET;
 #endif
     return VT_CONST;
 }
 
 /* returns true for two-word types */
 #define USING_TWO_WORDS(t) (R2_RET(t) != VT_CONST)
+
+/* type used to load/store one word of a two-word value */
+static int two_word_load_type(int t, int word)
+{
+#if defined TCC_TARGET_X86_64
+    int bt = t & VT_BTYPE;
+    if (bt == VT_QINTSSE)
+        return word ? VT_DOUBLE : VT_PTRDIFF_T;
+    if (bt == VT_QSSEINT)
+        return word ? VT_PTRDIFF_T : VT_DOUBLE;
+#endif
+    return (t & VT_BTYPE) == VT_QFLOAT ? VT_DOUBLE : VT_PTRDIFF_T;
+}
 
 /* put function return registers to stack value */
 static void PUT_R_RET(SValue *sv, int t)
@@ -291,6 +309,18 @@ static int RC2_TYPE(int t, int rc)
 {
     if (!USING_TWO_WORDS(t))
         return 0;
+#if defined TCC_TARGET_X86_64
+    if ((t & VT_BTYPE) == VT_QINTSSE) {
+        if (rc == RC_IRET)
+            return reg_classes[REG_FRET] & ~(RC_FLOAT | RC_INT);
+        return RC_FLOAT;
+    }
+    if ((t & VT_BTYPE) == VT_QSSEINT) {
+        if (rc == RC_FRET)
+            return reg_classes[REG_IRET] & ~(RC_FLOAT | RC_INT);
+        return RC_INT;
+    }
+#endif
 #ifdef RC_IRE2
     if (rc == RC_IRET)
         return RC_IRE2;
@@ -1883,8 +1913,8 @@ ST_FUNC int gv(int rc)
             }
 
             if (rc2) {
-                int load_type = (bt == VT_QFLOAT) ? VT_DOUBLE : VT_PTRDIFF_T;
                 int original_type = vtop->type.t;
+                int load_type = two_word_load_type(original_type, 0);
 
                 /* the two words are handled as two scalar values */
                 vtop->type.t = load_type;
@@ -1906,6 +1936,7 @@ ST_FUNC int gv(int rc)
                     vdup();
                     vtop[-1].r = r; /* save register value */
                     /* increment pointer to get second word */
+                    vtop->type.t = two_word_load_type(original_type, 1);
                     incr_offset(PTR_SIZE);
                 } else {
                     /* move registers */
@@ -1915,6 +1946,7 @@ ST_FUNC int gv(int rc)
                         goto done;
                     vdup();
                     vtop[-1].r = r; /* save register value */
+                    vtop->type.t = two_word_load_type(original_type, 1);
                     vtop->r = vtop[-1].r2;
                 }
                 /* Allocate second register. Here we rely on the fact that
@@ -3328,7 +3360,8 @@ ST_FUNC int type_size(CType *type, int *a)
     } else if (bt == VT_SHORT) {
         *a = 2;
         return 2;
-    } else if (bt == VT_QLONG || bt == VT_QFLOAT) {
+    } else if (bt == VT_QLONG || bt == VT_QFLOAT
+               || bt == VT_QINTSSE || bt == VT_QSSEINT) {
         *a = 8;
         return 16;
     } else {
@@ -3695,12 +3728,12 @@ ST_FUNC void vstore(void)
             /* two word case handling :
                store second register at word + 4 (or +8 for x86-64)  */
             if (USING_TWO_WORDS(dbt)) {
-                int load_type = (dbt == VT_QFLOAT) ? VT_DOUBLE : VT_PTRDIFF_T;
-                vtop[-1].type.t = load_type;
+                vtop[-1].type.t = two_word_load_type(dbt, 0);
                 store(r, vtop - 1);
                 vswap();
                 incr_offset(PTR_SIZE);
                 vswap();
+                vtop[-1].type.t = two_word_load_type(dbt, 1);
                 /* XXX: it works because r2 is spilled last ! */
                 store(vtop->r2, vtop - 1);
             } else {

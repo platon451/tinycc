@@ -1076,160 +1076,256 @@ static void gadd_sp(int val)
     }
 }
 
-typedef enum X86_64_Mode {
-  x86_64_mode_none,
-  x86_64_mode_memory,
-  x86_64_mode_integer,
-  x86_64_mode_sse,
-  x86_64_mode_x87
-} X86_64_Mode;
+typedef enum X86_64_Class {
+    x86_64_class_none,
+    x86_64_class_integer,
+    x86_64_class_sse,
+    x86_64_class_memory,
+    x86_64_class_x87
+} X86_64_Class;
 
-static X86_64_Mode classify_x86_64_merge(X86_64_Mode a, X86_64_Mode b)
+typedef struct X86_64_Type {
+    unsigned char cls[2];
+    int size;
+    int align;
+    int memory;
+    int x87;
+    int nregs;
+    int nint;
+    int nsse;
+    int ret_t;
+} X86_64_Type;
+
+static X86_64_Class classify_x86_64_merge(X86_64_Class a, X86_64_Class b)
 {
     if (a == b)
         return a;
-    else if (a == x86_64_mode_none)
+    if (a == x86_64_class_none)
         return b;
-    else if (b == x86_64_mode_none)
+    if (b == x86_64_class_none)
         return a;
-    else if ((a == x86_64_mode_memory) || (b == x86_64_mode_memory))
-        return x86_64_mode_memory;
-    else if ((a == x86_64_mode_integer) || (b == x86_64_mode_integer))
-        return x86_64_mode_integer;
-    else if ((a == x86_64_mode_x87) || (b == x86_64_mode_x87))
-        return x86_64_mode_memory;
-    else
-        return x86_64_mode_sse;
+    if (a == x86_64_class_memory || b == x86_64_class_memory)
+        return x86_64_class_memory;
+    if (a == x86_64_class_x87 || b == x86_64_class_x87)
+        return x86_64_class_memory;
+    if (a == x86_64_class_integer || b == x86_64_class_integer)
+        return x86_64_class_integer;
+    return x86_64_class_sse;
 }
 
-static X86_64_Mode classify_x86_64_inner(CType *ty)
+static void classify_mark_bits(X86_64_Class cls[2], int start, int end,
+                               X86_64_Class c)
 {
-    X86_64_Mode mode;
+    int i;
+    if (end <= start)
+        return;
+    if (c == x86_64_class_x87 || c == x86_64_class_memory)
+        c = x86_64_class_memory;
+    for (i = start / 64; i <= (end - 1) / 64 && i < 2; i++)
+        if (i >= 0)
+            cls[i] = classify_x86_64_merge(cls[i], c);
+}
+
+static void classify_x86_64_fields(CType *ty, int offset,
+                                   X86_64_Class cls[2])
+{
+    int bt = ty->t & VT_BTYPE;
+    int size, align, i;
     Sym *f;
-    
-    switch (ty->t & VT_BTYPE) {
-    case VT_VOID: return x86_64_mode_none;
-    
-    case VT_INT:
-    case VT_BYTE:
-    case VT_SHORT:
-    case VT_LLONG:
-    case VT_BOOL:
-    case VT_PTR:
-    case VT_FUNC:
-        return x86_64_mode_integer;
-    
-    case VT_FLOAT:
-    case VT_DOUBLE: return x86_64_mode_sse;
-    
-    case VT_LDOUBLE: return x86_64_mode_x87;
-      
-    case VT_STRUCT:
-        f = ty->ref;
 
-        mode = x86_64_mode_none;
-        for (f = f->next; f; f = f->next)
-            mode = classify_x86_64_merge(mode, classify_x86_64_inner(&f->type));
-        
-        return mode;
+    if (ty->t & VT_ARRAY) {
+        CType *et = &ty->ref->type;
+        int n = ty->ref->c;
+        int es = type_size(et, &align);
+        if (n < 0 || es <= 0) {
+            cls[0] = cls[1] = x86_64_class_memory;
+            return;
+        }
+        for (i = 0; i < n && offset + i * es < 16; i++)
+            classify_x86_64_fields(et, offset + i * es, cls);
+        return;
     }
-    assert(0);
-    return 0;
-}
-
-static X86_64_Mode classify_x86_64_arg(CType *ty, CType *ret, int *psize, int *palign, int *reg_count)
-{
-    X86_64_Mode mode;
-    int size, align, ret_t = 0;
-    
-    if (ty->t & (VT_BITFIELD|VT_ARRAY)) {
-        *psize = 8;
-        *palign = 8;
-        *reg_count = 1;
-        ret_t = ty->t;
-        mode = x86_64_mode_integer;
-    } else {
-        size = type_size(ty, &align);
-        *psize = (size + 7) & ~7;
-        /* arguments on the stack cannot be aligned to more than 16 */
-        *palign = align > 16 ? 16 : (align + 7) & ~7;
-        *reg_count = 0; /* avoid compiler warning */
-
-        if (size > 16) {
-            mode = x86_64_mode_memory;
-        } else {
-            mode = classify_x86_64_inner(ty);
-            switch (mode) {
-            case x86_64_mode_integer:
-                if (size > 8) {
-                    *reg_count = 2;
-                    ret_t = VT_QLONG;
-                } else {
-                    *reg_count = 1;
-                    if (size > 4)
-                        ret_t = VT_LLONG;
-                    else if (size > 2)
-                        ret_t = VT_INT;
-                    else if (size > 1)
-                        ret_t = VT_SHORT;
-                    else
-                        ret_t = VT_BYTE;
-                    if ((ty->t & VT_BTYPE) == VT_STRUCT || (ty->t & VT_UNSIGNED))
-                        ret_t |= VT_UNSIGNED;
-                }
-                break;
-                
-            case x86_64_mode_x87:
-                *reg_count = 1;
-                ret_t = VT_LDOUBLE;
-                break;
-
-            case x86_64_mode_sse:
-                if (size > 8) {
-                    *reg_count = 2;
-                    ret_t = VT_QFLOAT;
-                } else {
-                    *reg_count = 1;
-                    ret_t = (size > 4) ? VT_DOUBLE : VT_FLOAT;
-                }
-                break;
-            default: break; /* nothing to be done for x86_64_mode_memory and x86_64_mode_none*/
+    if (bt == VT_STRUCT) {
+        for (f = ty->ref->next; f; f = f->next) {
+            int off = offset + f->c;
+            if (f->type.t & VT_BITFIELD) {
+                int bs = BIT_SIZE(f->type.t);
+                if (bs)
+                    classify_mark_bits(cls, off * 8 + BIT_POS(f->type.t),
+                        off * 8 + BIT_POS(f->type.t) + bs,
+                        x86_64_class_integer);
+            } else {
+                classify_x86_64_fields(&f->type, off, cls);
             }
         }
+        return;
     }
-    
+    if (bt == VT_VOID)
+        return;
+    if (bt == VT_LDOUBLE) {
+        cls[0] = cls[1] = x86_64_class_memory;
+        return;
+    }
+    size = type_size(ty, &align);
+    if (size <= 0)
+        return;
+    classify_mark_bits(cls, offset * 8, (offset + size) * 8,
+        (bt == VT_FLOAT || bt == VT_DOUBLE)
+            ? x86_64_class_sse : x86_64_class_integer);
+}
+
+static void classify_x86_64_type(CType *ty, X86_64_Type *ti, CType *ret)
+{
+    int bt = ty->t & VT_BTYPE;
+    int size = 0, align = 8, i;
+
+    memset(ti, 0, sizeof *ti);
+    ti->align = 8;
+    ti->cls[0] = ti->cls[1] = x86_64_class_none;
+
+    if (ty->t & (VT_BITFIELD | VT_ARRAY)) {
+        ti->size = 8;
+        ti->align = 8;
+        ti->nregs = 1;
+        ti->nint = 1;
+        ti->cls[0] = x86_64_class_integer;
+        ti->ret_t = ty->t;
+        goto done;
+    }
+    if (bt == VT_VOID)
+        goto done;
+
+    size = type_size(ty, &align);
+    ti->size = (size + 7) & ~7;
+    /* arguments on the stack cannot be aligned to more than 16 */
+    ti->align = align > 16 ? 16 : (align + 7) & ~7;
+    if (ti->align < 8)
+        ti->align = 8;
+    if (size > 16 || size < 0) {
+        ti->memory = 1;
+        goto done;
+    }
+
+    if (bt == VT_STRUCT) {
+        X86_64_Class cls[2] = { x86_64_class_none, x86_64_class_none };
+        classify_x86_64_fields(ty, 0, cls);
+        if (cls[0] == x86_64_class_memory
+            || cls[1] == x86_64_class_memory
+            || cls[0] == x86_64_class_x87
+            || cls[1] == x86_64_class_x87) {
+            ti->memory = 1;
+            goto done;
+        }
+        ti->cls[0] = cls[0];
+        ti->cls[1] = size > 8 ? cls[1] : x86_64_class_none;
+        for (i = 0; i < 2; i++) {
+            if (ti->cls[i] == x86_64_class_integer)
+                ti->nint++;
+            else if (ti->cls[i] == x86_64_class_sse)
+                ti->nsse++;
+            else
+                ti->cls[i] = x86_64_class_none;
+        }
+        ti->nregs = ti->nint + ti->nsse;
+        if (ti->nregs == 0)
+            goto done;
+        if (ti->nregs == 1) {
+            if (ti->cls[0] == x86_64_class_integer) {
+                if (size > 4)
+                    ti->ret_t = VT_LLONG;
+                else if (size > 2)
+                    ti->ret_t = VT_INT;
+                else if (size > 1)
+                    ti->ret_t = VT_SHORT;
+                else
+                    ti->ret_t = VT_BYTE;
+                ti->ret_t |= VT_UNSIGNED;
+            } else {
+                ti->ret_t = size > 4 ? VT_DOUBLE : VT_FLOAT;
+            }
+        } else {
+            if (ti->cls[0] == x86_64_class_integer
+                && ti->cls[1] == x86_64_class_integer)
+                ti->ret_t = VT_QLONG;
+            else if (ti->cls[0] == x86_64_class_sse
+                     && ti->cls[1] == x86_64_class_sse)
+                ti->ret_t = VT_QFLOAT;
+            else if (ti->cls[0] == x86_64_class_integer)
+                ti->ret_t = VT_QINTSSE;
+            else
+                ti->ret_t = VT_QSSEINT;
+        }
+        goto done;
+    }
+
+    if (bt == VT_LDOUBLE) {
+        ti->x87 = 1;
+        ti->ret_t = VT_LDOUBLE;
+        goto done;
+    }
+
+    ti->cls[0] = (bt == VT_FLOAT || bt == VT_DOUBLE)
+        ? x86_64_class_sse : x86_64_class_integer;
+    ti->nregs = 1;
+    if (ti->cls[0] == x86_64_class_sse) {
+        ti->nsse = 1;
+        ti->ret_t = size > 4 ? VT_DOUBLE : VT_FLOAT;
+    } else {
+        ti->nint = 1;
+        if (size > 8)
+            ti->ret_t = VT_QLONG;
+        else if (size > 4)
+            ti->ret_t = VT_LLONG;
+        else if (size > 2)
+            ti->ret_t = VT_INT;
+        else if (size > 1)
+            ti->ret_t = VT_SHORT;
+        else
+            ti->ret_t = VT_BYTE;
+        if (ty->t & VT_UNSIGNED)
+            ti->ret_t |= VT_UNSIGNED;
+    }
+
+done:
     if (ret) {
         ret->ref = NULL;
-        ret->t = ret_t;
+        ret->t = ti->ret_t;
     }
-    
-    return mode;
 }
 
 ST_FUNC int classify_x86_64_va_arg(CType *ty)
 {
-    /* This definition must be synced with stdarg.h */
+    /* This definition must be synced with lib/va_list.c */
     enum __va_arg_type {
-        __va_gen_reg, __va_float_reg, __va_stack
+        __va_gen_reg, __va_float_reg, __va_stack,
+        __va_gen_sse, __va_sse_gen
     };
-    int size, align, reg_count;
-    X86_64_Mode mode = classify_x86_64_arg(ty, NULL, &size, &align, &reg_count);
-    switch (mode) {
-    default: return __va_stack;
-    case x86_64_mode_integer: return __va_gen_reg;
-    case x86_64_mode_sse: return __va_float_reg;
-    }
+    X86_64_Type ti;
+    classify_x86_64_type(ty, &ti, NULL);
+    if (ti.memory || ti.x87 || ti.nregs == 0)
+        return __va_stack;
+    if (ti.nregs == 1)
+        return ti.cls[0] == x86_64_class_sse
+            ? __va_float_reg : __va_gen_reg;
+    if (ti.cls[0] == x86_64_class_sse && ti.cls[1] == x86_64_class_sse)
+        return __va_float_reg;
+    if (ti.cls[0] == x86_64_class_integer
+        && ti.cls[1] == x86_64_class_integer)
+        return __va_gen_reg;
+    return ti.cls[0] == x86_64_class_integer
+        ? __va_gen_sse : __va_sse_gen;
 }
 
 /* Return the number of registers needed to return the struct, or 0 if
    returning via struct pointer. */
 ST_FUNC int gfunc_sret(CType *vt, int variadic, CType *ret, int *ret_align, int *regsize)
 {
-    int size, align, reg_count;
-    if (classify_x86_64_arg(vt, ret, &size, &align, &reg_count) == x86_64_mode_memory)
+    X86_64_Type ti;
+    classify_x86_64_type(vt, &ti, ret);
+    if (ti.memory || ti.x87 || ti.nregs == 0)
         return 0;
     *ret_align = 1; // Never have to re-align return values for x86-64
-    *regsize = 8 * reg_count; /* the (virtual) regsize is 16 for VT_QLONG/QFLOAT */
+    *regsize = ti.size > 8 ? 16 : 8;
     return 1;
 }
 
@@ -1249,11 +1345,28 @@ static int arg_prepare_reg(int idx) {
 /* Generate function call. The function address is pushed first, then
    all the parameters in call order. This functions pops all the
    parameters and the function address. */
+static void gen_mov_gpr(int d, int s)
+{
+    orex(1, d, s, 0x89); /* mov s, d */
+    o(0xc0 + REG_VALUE(s) * 8 + REG_VALUE(d));
+}
+
+static void gen_mov_xmm(int d, int s)
+{
+    if (d != s) {
+        o(0x280f); /* movaps s, d */
+        o(0xc0 + (REG_VALUE(d) << 3) + REG_VALUE(s));
+    }
+}
+
+/* Generate function call. The function address is pushed first, then
+   all the parameters in call order. This functions pops all the
+   parameters and the function address. */
 void gfunc_call(int nb_args)
 {
-    X86_64_Mode mode;
+    X86_64_Type ti;
     CType type;
-    int size, align, r, args_size, stack_adjust, i, reg_count, k;
+    int size, r, args_size, stack_adjust, i, k;
     int nb_reg_args = 0;
     int nb_sse_args = 0;
     int sse_reg, gen_reg;
@@ -1272,24 +1385,27 @@ void gfunc_call(int nb_args)
        to be done in a left-to-right pass over arguments.  */
     stack_adjust = 0;
     for(i = nb_args - 1; i >= 0; i--) {
-        mode = classify_x86_64_arg(&vtop[-i].type, NULL, &size, &align, &reg_count);
-        if (size == 0) continue;
-        if (mode == x86_64_mode_sse && nb_sse_args + reg_count <= 8) {
-            nb_sse_args += reg_count;
-	    onstack[i] = 0;
-	} else if (mode == x86_64_mode_integer && nb_reg_args + reg_count <= REGN) {
-            nb_reg_args += reg_count;
-	    onstack[i] = 0;
-	} else if (mode == x86_64_mode_none) {
-	    onstack[i] = 0;
-	} else {
-	    if (align == 16 && (stack_adjust &= 15)) {
-		onstack[i] = 2;
-		stack_adjust = 0;
-	    } else
-	      onstack[i] = 1;
-	    stack_adjust += size;
-	}
+        classify_x86_64_type(&vtop[-i].type, &ti, NULL);
+        if (ti.size == 0) continue;
+        if (!ti.memory && !ti.x87) {
+            if (ti.nregs == 0) {
+                onstack[i] = 0;
+                continue;
+            }
+            if (nb_sse_args + ti.nsse <= 8
+                && nb_reg_args + ti.nint <= REGN) {
+                nb_sse_args += ti.nsse;
+                nb_reg_args += ti.nint;
+                onstack[i] = 0;
+                continue;
+            }
+        }
+        if (ti.align == 16 && (stack_adjust &= 15)) {
+            onstack[i] = 2;
+            stack_adjust = 0;
+        } else
+            onstack[i] = 1;
+        stack_adjust += ti.size;
     }
 
     if (nb_sse_args && tcc_state->nosse)
@@ -1303,81 +1419,82 @@ void gfunc_call(int nb_args)
     args_size = 0;
     stack_adjust &= 15;
     for (i = k = 0; i < nb_args;) {
-	mode = classify_x86_64_arg(&vtop[-i].type, NULL, &size, &align, &reg_count);
-	if (size) {
+        classify_x86_64_type(&vtop[-i].type, &ti, NULL);
+        size = ti.size;
+        if (size) {
             if (!onstack[i + k]) {
-	        ++i;
-	        continue;
-	    }
-            /* Possibly adjust stack to align SSE boundary.  We're processing
-	       args from right to left while allocating happens left to right
-	       (stack grows down), so the adjustment needs to happen _after_
-	       an argument that requires it.  */
-            if (stack_adjust) {
-	        o(0x50); /* push %rax; aka sub $8,%rsp */
-                args_size += 8;
-	        stack_adjust = 0;
+                ++i;
+                continue;
             }
-	    if (onstack[i + k] == 2)
-	        stack_adjust = 1;
+            /* Possibly adjust stack to align SSE boundary.  We're processing
+               args from right to left while allocating happens left to right
+               (stack grows down), so the adjustment needs to happen _after_
+               an argument that requires it.  */
+            if (stack_adjust) {
+                o(0x50); /* push %rax; aka sub $8,%rsp */
+                args_size += 8;
+                stack_adjust = 0;
+            }
+            if (onstack[i + k] == 2)
+                stack_adjust = 1;
         }
 
-	vrotb(i+1);
+        vrotb(i+1);
 
-	switch (vtop->type.t & VT_BTYPE) {
-	    case VT_STRUCT:
-		/* allocate the necessary size on stack */
-		o(0x48);
-		oad(0xec81, size); /* sub $xxx, %rsp */
-		/* generate structure store */
-		r = get_reg(RC_INT);
-		orex(1, r, 0, 0x89); /* mov %rsp, r */
-		o(0xe0 + REG_VALUE(r));
-		vset(&vtop->type, r | VT_LVAL, 0);
-		vswap();
-		/* keep stack aligned for (__bound_)memmove call */
-		o(0x10ec8348); /* sub $16,%rsp */
-		o(0xf0e48348); /* and $-16,%rsp */
-		orex(0,r,0,0x50 + REG_VALUE(r)); /* push r (last %rsp) */
-		o(0x08ec8348); /* sub $8,%rsp */
-		vstore();
-		o(0x08c48348); /* add $8,%rsp */
-		o(0x5c);       /* pop %rsp */
-		break;
+        switch (vtop->type.t & VT_BTYPE) {
+            case VT_STRUCT:
+                /* allocate the necessary size on stack */
+                o(0x48);
+                oad(0xec81, size); /* sub $xxx, %rsp */
+                /* generate structure store */
+                r = get_reg(RC_INT);
+                orex(1, r, 0, 0x89); /* mov %rsp, r */
+                o(0xe0 + REG_VALUE(r));
+                vset(&vtop->type, r | VT_LVAL, 0);
+                vswap();
+                /* keep stack aligned for (__bound_)memmove call */
+                o(0x10ec8348); /* sub $16,%rsp */
+                o(0xf0e48348); /* and $-16,%rsp */
+                orex(0,r,0,0x50 + REG_VALUE(r)); /* push r (last %rsp) */
+                o(0x08ec8348); /* sub $8,%rsp */
+                vstore();
+                o(0x08c48348); /* add $8,%rsp */
+                o(0x5c);       /* pop %rsp */
+                break;
 
-	    case VT_LDOUBLE:
+            case VT_LDOUBLE:
                 gv(RC_ST0);
                 oad(0xec8148, size); /* sub $xxx, %rsp */
                 o(0x7cdb); /* fstpt 0(%rsp) */
                 g(0x24);
                 g(0x00);
                 vtop->r = VT_CONST; /* fstpt already popped st(0) */
-		break;
+                break;
 
-	    case VT_FLOAT:
-	    case VT_DOUBLE:
-		assert(mode == x86_64_mode_sse);
-		r = gv(RC_FLOAT);
-		o(0x50); /* push $rax */
-		/* movq %xmmN, (%rsp) */
-		o(0xd60f66);
-		o(0x04 + REG_VALUE(r)*8);
-		o(0x24);
-		break;
+            case VT_FLOAT:
+            case VT_DOUBLE:
+                assert(ti.cls[0] == x86_64_class_sse);
+                r = gv(RC_FLOAT);
+                o(0x50); /* push $rax */
+                /* movq %xmmN, (%rsp) */
+                o(0xd60f66);
+                o(0x04 + REG_VALUE(r)*8);
+                o(0x24);
+                break;
 
-	    default:
-		assert(mode == x86_64_mode_integer);
-		/* simple type */
-		/* XXX: implicit cast ? */
-		r = gv(RC_INT);
-		orex(0,r,0,0x50 + REG_VALUE(r)); /* push r */
-		break;
-	}
-	args_size += size;
+            default:
+                assert(ti.cls[0] == x86_64_class_integer);
+                /* simple type */
+                /* XXX: implicit cast ? */
+                r = gv(RC_INT);
+                orex(0,r,0,0x50 + REG_VALUE(r)); /* push r */
+                break;
+        }
+        args_size += size;
 
-	vpop();
-	--nb_args;
-	k++;
+        vpop();
+        --nb_args;
+        k++;
     }
 
     tcc_free(onstack);
@@ -1389,42 +1506,54 @@ void gfunc_call(int nb_args)
     assert(gen_reg <= REGN);
     assert(sse_reg <= 8);
     for(i = 0; i < nb_args; i++) {
-        mode = classify_x86_64_arg(&vtop->type, &type, &size, &align, &reg_count);
-        if (size == 0) continue;
+        classify_x86_64_type(&vtop->type, &ti, &type);
+        if (ti.size == 0) continue;
+        assert(!ti.memory && !ti.x87 && ti.nregs > 0);
         /* Alter stack entry type so that gv() knows how to treat it */
         vtop->type = type;
-        if (mode == x86_64_mode_sse) {
-            if (reg_count == 2) {
-                sse_reg -= 2;
-                gv(RC_FRET); /* Use pair load into xmm0 & xmm1 */
-                if (sse_reg) { /* avoid redundant movaps %xmm0, %xmm0 */
-                    /* movaps %xmm1, %xmmN */
-                    o(0x280f);
-                    o(0xc1 + ((sse_reg+1) << 3));
-                    /* movaps %xmm0, %xmmN */
-                    o(0x280f);
-                    o(0xc0 + (sse_reg << 3));
-                }
-            } else {
-                assert(reg_count == 1);
-                --sse_reg;
-                /* Load directly to register */
-                gv(RC_XMM0 << sse_reg);
+        if (ti.cls[0] == x86_64_class_sse && ti.nsse == 2) {
+            sse_reg -= 2;
+            gv(RC_FRET); /* Use pair load into xmm0 & xmm1 */
+            if (sse_reg) { /* avoid redundant movaps %xmm0, %xmm0 */
+                /* movaps %xmm1, %xmmN */
+                o(0x280f);
+                o(0xc1 + ((sse_reg+1) << 3));
+                /* movaps %xmm0, %xmmN */
+                o(0x280f);
+                o(0xc0 + (sse_reg << 3));
             }
-        } else if (mode == x86_64_mode_integer) {
-            /* simple type */
-            /* XXX: implicit cast ? */
+        } else if (ti.cls[0] == x86_64_class_sse && ti.nint == 0) {
+            assert(ti.nsse == 1);
+            --sse_reg;
+            /* Load directly to register */
+            gv(RC_XMM0 << sse_reg);
+        } else if (ti.nsse == 0) {
             int d;
-            gen_reg -= reg_count;
+            assert(ti.nint == ti.nregs);
+            gen_reg -= ti.nint;
             r = gv(RC_INT);
             d = arg_prepare_reg(gen_reg);
-            orex(1,d,r,0x89); /* mov */
-            o(0xc0 + REG_VALUE(r) * 8 + REG_VALUE(d));
-            if (reg_count == 2) {
+            gen_mov_gpr(d, r);
+            if (ti.nint == 2) {
                 d = arg_prepare_reg(gen_reg+1);
-                orex(1,d,vtop->r2,0x89); /* mov */
-                o(0xc0 + REG_VALUE(vtop->r2) * 8 + REG_VALUE(d));
+                gen_mov_gpr(d, vtop->r2);
             }
+        } else if (ti.cls[0] == x86_64_class_sse) {
+            /* first eightbyte SSE, second integer */
+            assert(ti.nsse == 1 && ti.nint == 1);
+            --sse_reg;
+            --gen_reg;
+            r = gv(RC_FLOAT);
+            gen_mov_xmm(TREG_XMM0 + sse_reg, r);
+            gen_mov_gpr(arg_prepare_reg(gen_reg), vtop->r2);
+        } else {
+            /* first eightbyte integer, second SSE */
+            assert(ti.nint == 1 && ti.nsse == 1);
+            --sse_reg;
+            --gen_reg;
+            r = gv(RC_INT);
+            gen_mov_gpr(arg_prepare_reg(gen_reg), r);
+            gen_mov_xmm(TREG_XMM0 + sse_reg, vtop->r2);
         }
         vtop--;
     }
@@ -1458,8 +1587,8 @@ static void push_arg_reg(int i) {
 void gfunc_prolog(Sym *func_sym)
 {
     CType *func_type = &func_sym->type;
-    X86_64_Mode mode, ret_mode;
-    int i, addr, align, size, reg_count;
+    X86_64_Type rti, ti;
+    int i, addr;
     int param_addr = 0, reg_param_index, sse_param_index;
     Sym *sym;
     CType *type;
@@ -1470,11 +1599,11 @@ void gfunc_prolog(Sym *func_sym)
     ind += FUNC_PROLOG_SIZE;
     func_sub_sp_offset = ind;
     func_ret_sub = 0;
-    ret_mode = classify_x86_64_arg(&func_vt, NULL, &size, &align, &reg_count);
+    classify_x86_64_type(&func_vt, &rti, NULL);
 
     if (func_var) {
         int seen_reg_num, seen_sse_num, seen_stack_size;
-        seen_reg_num = ret_mode == x86_64_mode_memory;
+        seen_reg_num = rti.memory;
         seen_sse_num = 0;
         /* frame pointer and return address */
         seen_stack_size = PTR_SIZE * 2;
@@ -1482,24 +1611,15 @@ void gfunc_prolog(Sym *func_sym)
         sym = func_type->ref;
         while ((sym = sym->next) != NULL) {
             type = &sym->type;
-            mode = classify_x86_64_arg(type, NULL, &size, &align, &reg_count);
-            switch (mode) {
-            default:
-            stack_arg:
-                seen_stack_size = ((seen_stack_size + align - 1) & -align) + size;
-                break;
-                
-            case x86_64_mode_integer:
-                if (seen_reg_num + reg_count > REGN)
-		    goto stack_arg;
-		seen_reg_num += reg_count;
-                break;
-                
-            case x86_64_mode_sse:
-                if (seen_sse_num + reg_count > 8)
-		    goto stack_arg;
-		seen_sse_num += reg_count;
-                break;
+            classify_x86_64_type(type, &ti, NULL);
+            if (!ti.memory && !ti.x87 && ti.nregs > 0
+                && seen_reg_num + ti.nint <= REGN
+                && seen_sse_num + ti.nsse <= 8) {
+                seen_reg_num += ti.nint;
+                seen_sse_num += ti.nsse;
+            } else if (ti.size) {
+                seen_stack_size = ((seen_stack_size + ti.align - 1)
+                                   & -ti.align) + ti.size;
             }
         }
 
@@ -1544,7 +1664,7 @@ void gfunc_prolog(Sym *func_sym)
 
     /* if the function returns a structure, then add an
        implicit pointer parameter */
-    if (ret_mode == x86_64_mode_memory) {
+    if (rti.memory) {
         push_arg_reg(reg_param_index);
         func_vc = loc;
         reg_param_index++;
@@ -1552,50 +1672,31 @@ void gfunc_prolog(Sym *func_sym)
     /* define parameters */
     while ((sym = sym->next) != NULL) {
         type = &sym->type;
-        mode = classify_x86_64_arg(type, NULL, &size, &align, &reg_count);
-        switch (mode) {
-        case x86_64_mode_sse:
-	    if (tcc_state->nosse)
-	        tcc_error("SSE disabled but floating point arguments used");
-            if (sse_param_index + reg_count <= 8) {
-                /* save arguments passed by register */
-                loc -= reg_count * 8;
-                param_addr = loc;
-                for (i = 0; i < reg_count; ++i) {
-                    gen_modrm32(0xd60f66, sse_param_index, VT_LOCAL, NULL, param_addr + i*8);
+        classify_x86_64_type(type, &ti, NULL);
+        if (!ti.memory && !ti.x87 && ti.nregs > 0
+            && reg_param_index + ti.nint <= REGN
+            && sse_param_index + ti.nsse <= 8) {
+            if (ti.nsse && tcc_state->nosse)
+                tcc_error("SSE disabled but floating point arguments used");
+            loc -= ti.nregs * 8;
+            param_addr = loc;
+            for (i = 0; i < ti.nregs; ++i) {
+                if (ti.cls[i] == x86_64_class_integer) {
+                    gen_modrm64(0x89, arg_regs[reg_param_index],
+                                VT_LOCAL, NULL, param_addr + i*8);
+                    ++reg_param_index;
+                } else {
+                    gen_modrm32(0xd60f66, sse_param_index,
+                                VT_LOCAL, NULL, param_addr + i*8);
                     ++sse_param_index;
                 }
-            } else {
-                addr = (addr + align - 1) & -align;
-                param_addr = addr;
-                addr += size;
             }
-            break;
-            
-        case x86_64_mode_memory:
-        case x86_64_mode_x87:
-            addr = (addr + align - 1) & -align;
+        } else if (ti.size) {
+            addr = (addr + ti.align - 1) & -ti.align;
             param_addr = addr;
-            addr += size;
-            break;
-            
-        case x86_64_mode_integer: {
-            if (reg_param_index + reg_count <= REGN) {
-                /* save arguments passed by register */
-                loc -= reg_count * 8;
-                param_addr = loc;
-                for (i = 0; i < reg_count; ++i) {
-                    gen_modrm64(0x89, arg_regs[reg_param_index], VT_LOCAL, NULL, param_addr + i*8);
-                    ++reg_param_index;
-                }
-            } else {
-                addr = (addr + align - 1) & -align;
-                param_addr = addr;
-                addr += size;
-            }
-            break;
-        }
-	default: break; /* nothing to be done for x86_64_mode_none */
+            addr += ti.size;
+        } else {
+            param_addr = 0;
         }
         gfunc_set_param(sym, param_addr, 0);
     }

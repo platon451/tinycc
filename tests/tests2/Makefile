@@ -54,6 +54,7 @@ ifneq (-$(TARGETOS)-,-Linux-)
 endif
 ifneq (-$(TARGETOS)-$(ARCH)-,-Linux-x86_64-)
  SKIP += 212_run_pie_data.test
+ SKIP += 213_mixed_struct_abi.test
 endif
 ifeq ($(CONFIG_musl),yes)
  SKIP += 212_run_pie_data.test
@@ -275,6 +276,13 @@ endif
 212_run_pie_data.test: T1 = ( \
 	$(CC) -fPIE -DHELPER -c $1 -o $*.o && \
 	$(TCC) $*.o -run $1 && rm -f $*.o )
+213_mixed_struct_abi.test: T1 = ( \
+	$(CC) -fPIE -DHELPER -c $1 -o $*.host.o && \
+	$(TCC) $*.host.o -run $1 && \
+	$(TCC) -DHELPER -c $1 -o $*.tcc.o && \
+	$(CC) -c $1 -o $*.main.o && \
+	$(CC) $*.main.o $*.tcc.o $(TOP)/libtcc1.a -o $*.exe && ./$*.exe && \
+	rm -f $*.host.o $*.tcc.o $*.main.o $*.exe )
 159_eh_frame_dwarf.test: T1 = \
 	$(TCC) -gdwarf -c $1 -o $*.o && \
 	$(CC) -no-pie $*.o -o $*.exe && \
