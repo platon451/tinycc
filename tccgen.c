@@ -7879,11 +7879,28 @@ static int decl_designator(init_params *p, CType *type, unsigned long c,
             l = tok;
         struct_field:
             next();
-	    f = find_field(type, l, &cumofs);
-            if (cur_field)
+            f = find_field(type, l, &cumofs);
+            if (cur_field) {
+                Sym *a;
+                for (a = type->ref->next; a && a != f; a = a->next) {
+                    int subofs;
+                    if ((a->type.t & VT_BTYPE) == VT_STRUCT
+                      && a->v >= (SYM_FIRST_ANOM | SYM_FIELD)
+                      && find_field(&a->type, l | SYM_FIELD, &subofs)) {
+                        unget_tok(l);
+                        unget_tok('.');
+                        f = a;
+                        cumofs = a->c;
+                        chain = 1;
+                        break;
+                    }
+                }
                 *cur_field = f;
-	    type = &f->type;
+            }
+            type = &f->type;
             c += cumofs;
+            if (chain)
+                break;
         }
         cur_field = NULL;
         if (nb_elems == 1 && (tok == '[' || tok == '.')) {

@@ -24,6 +24,9 @@ int main(void)
     struct S v[] = { [0].x[0].a = 1, [0].x[1].b = 2, [0].x[0].a = 0 };
     int m[2][2][2] = { [1][0][1] = 1, 2, 3 };
     struct { int a; struct { int b, c; } s; int d; } t = { .s.c = 4, 5 };
+    struct { union { unsigned m; struct { unsigned char x, y, z, w; }; }; } sw =
+        { { .x = 3, 1, 4, 2 } };
+    struct { int a; struct { int x, y; }; int b; } an = { .x = 7, 8, 9 };
 
     show("g", g, sizeof g / sizeof *g);
     show("h", h, sizeof h / sizeof *h);
@@ -35,5 +38,7 @@ int main(void)
     printf("m: %d %d %d %d %d %d %d %d\n", m[0][0][0], m[0][0][1], m[0][1][0],
            m[0][1][1], m[1][0][0], m[1][0][1], m[1][1][0], m[1][1][1]);
     printf("t: %d %d %d %d\n", t.a, t.s.b, t.s.c, t.d);
+    printf("sw: %u %u %u %u\n", sw.x, sw.y, sw.z, sw.w);
+    printf("an: %d %d %d %d\n", an.a, an.x, an.y, an.b);
     return 0;
 }
