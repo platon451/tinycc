@@ -1714,6 +1714,19 @@ static void __bound_check(const void *p, size_t size, const char *function)
     }
 }
 
+/* count bytes of s up to and including the NUL (at most max bytes),
+   checking each byte before it is read */
+static size_t bound_strscan(const char *s, size_t max, const char *function)
+{
+    size_t n = 0;
+    while (n < max) {
+        __bound_check(s + n, 1, function);
+        if (!s[n++])
+            break;
+    }
+    return n;
+}
+
 static int check_overlap (const void *p1, size_t n1,
                           const void *p2, size_t n2,
                           const char *function)
@@ -1793,7 +1806,7 @@ int __bound_strlen(const char *s)
     dprintf(stderr, "%s, %s(): %p\n",
             __FILE__, __FUNCTION__, s);
     INCR_COUNT(bound_strlen_count);
-    while (*p++);
+    p += bound_strscan(p, (size_t)-1, "strlen");
     __bound_check(s, p - s, "strlen");
     return (p - s) - 1;
 }
@@ -1806,7 +1819,7 @@ char *__bound_strcpy(char *dest, const char *src)
     dprintf(stderr, "%s, %s(): %p, %p\n",
             __FILE__, __FUNCTION__, dest, src);
     INCR_COUNT(bound_strcpy_count);
-    while (*p++);
+    p += bound_strscan(p, (size_t)-1, "strcpy src");
     len = p - src;
     __bound_check(dest, len, "strcpy dest");
     __bound_check(src, len, "strcpy src");
@@ -1823,7 +1836,7 @@ char *__bound_strncpy(char *dest, const char *src, size_t n)
     dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
             __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
     INCR_COUNT(bound_strncpy_count);
-    while (len-- && *p++);
+    p += bound_strscan(p, n, "strncpy src");
     len = p - src;
     __bound_check(dest, len, "strncpy dest");
     __bound_check(src, len, "strncpy src");
@@ -1840,7 +1853,13 @@ int __bound_strcmp(const char *s1, const char *s2)
     dprintf(stderr, "%s, %s(): %p, %p\n",
             __FILE__, __FUNCTION__, s1, s2);
     INCR_COUNT(bound_strcmp_count);
-    while (*u1 && *u1 == *u2) {
+    for (;;) {
+        __bound_check(u1, 1, "strcmp s1");
+        if (!*u1)
+            break;
+        __bound_check(u2, 1, "strcmp s2");
+        if (*u1 != *u2)
+            break;
         ++u1;
         ++u2;
     }
@@ -1861,7 +1880,9 @@ int __bound_strncmp(const char *s1, const char *s2, size_t n)
     do {
         if ((ssize_t) --n == -1)
             break;
-        else if (*u1 != *u2) {
+        __bound_check(u1, 1, "strncmp s1");
+        __bound_check(u2, 1, "strncmp s2");
+        if (*u1 != *u2) {
             retval = *u1++ - *u2++;
             break;
         }
@@ -1880,8 +1901,8 @@ char *__bound_strcat(char *dest, const char *src)
     dprintf(stderr, "%s, %s(): %p, %p\n",
             __FILE__, __FUNCTION__, dest, src);
     INCR_COUNT(bound_strcat_count);
-    while (*dest++);
-    while (*src++);
+    dest += bound_strscan(dest, (size_t)-1, "strcat dest");
+    src += bound_strscan(src, (size_t)-1, "strcat src");
     __bound_check(r, (dest - r) + (src - s) - 1, "strcat dest");
     __bound_check(s, src - s, "strcat src");
     if (check_overlap(r, (dest - r) + (src - s) - 1, s, src - s, "strcat"))
@@ -1898,8 +1919,8 @@ char *__bound_strncat(char *dest, const char *src, size_t n)
     dprintf(stderr, "%s, %s(): %p, %p, 0x%lx\n",
             __FILE__, __FUNCTION__, dest, src, (unsigned long)n);
     INCR_COUNT(bound_strncat_count);
-    while (*dest++);
-    while (len-- && *src++);
+    dest += bound_strscan(dest, (size_t)-1, "strncat dest");
+    src += bound_strscan(src, len, "strncat src");
     __bound_check(r, (dest - r) + (src - s) - 1, "strncat dest");
     __bound_check(s, src - s, "strncat src");
     if (check_overlap(r, (dest - r) + (src - s) - 1, s, src - s, "strncat"))
@@ -1915,8 +1936,9 @@ char *__bound_strchr(const char *s, int c)
     dprintf(stderr, "%s, %s(): %p, %d\n",
             __FILE__, __FUNCTION__, s, ch);
     INCR_COUNT(bound_strchr_count);
-    while (*str) {
-        if (*str == ch)
+    for (;;) {
+        __bound_check(str, 1, "strchr");
+        if (!*str || *str == ch)
             break;
         ++str;
     }
@@ -1932,7 +1954,7 @@ char *__bound_strrchr(const char *s, int c)
     dprintf(stderr, "%s, %s(): %p, %d\n",
             __FILE__, __FUNCTION__, s, ch);
     INCR_COUNT(bound_strrchr_count);
-    while (*str++);
+    str += bound_strscan((const char *)str, (size_t)-1, "strrchr");
     __bound_check(s, (const char *)str - s, "strrchr");
     while (str != (const unsigned char *)s) {
         if (*--str == ch)
@@ -1948,7 +1970,7 @@ char *__bound_strdup(const char *s)
     char *new;
 
     INCR_COUNT(bound_strdup_count);
-    while (*p++);
+    p += bound_strscan(p, (size_t)-1, "strdup");
     __bound_check(s, p - s, "strdup");
     new = BOUND_MALLOC ((p - s) + 1);
     dprintf(stderr, "%s, %s(): %p, 0x%lx\n",

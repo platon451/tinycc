@@ -122,7 +122,7 @@
 [returns 255]
 
 [test_bcheck_123]
-112_backtrace.c:153: at main: BCHECK: invalid pointer ........, size 0x? in strcat dest
+112_backtrace.c:153: at main: BCHECK: invalid pointer ........, size 0x? in strcat src
 [returns 255]
 
 [test_bcheck_124]
@@ -138,7 +138,7 @@
 [returns 255]
 
 [test_bcheck_127]
-112_backtrace.c:161: at main: BCHECK: invalid pointer ........, size 0x? in strncat dest
+112_backtrace.c:161: at main: BCHECK: invalid pointer ........, size 0x? in strncat src
 [returns 255]
 
 [test_bcheck_128]

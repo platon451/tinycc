@@ -1,0 +1,1 @@
+235_bound_strlen_unterminated.c:10: at main: BCHECK: invalid pointer ADDR, size 0x1 in strlen

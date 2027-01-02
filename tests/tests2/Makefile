@@ -195,6 +195,8 @@ GEN-ALWAYS =
 
 114_bound_signal.test: FLAGS += -b
 114_bound_signal.test: NORUN = true # tcc -run does not support fork and -b and SELINUX
+235_bound_strlen_unterminated.test: FLAGS += -b
+235_bound_strlen_unterminated.test: FILTER += -e 's;pointer [0-9A-Fa-fx]*;pointer ADDR;'
 115_bound_setjmp.test: FLAGS += -b
 116_bound_setjmp2.test: FLAGS += -b
 117_builtins.test: T1 = ( $(TCC) -run $1 && $(TCC) -b -run $1 )
