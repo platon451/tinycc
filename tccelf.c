@@ -1459,11 +1459,13 @@ static int prepare_dynamic_rel(TCCState *s1, Section *sr)
         case R_X86_64_PC32:
 	{
 	    ElfW(Sym) *sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
-            /* Hidden defined symbols can and must be resolved locally.
+            /* Hidden defined symbols (with -Bsymbolic: all defined symbols)
+               can and must be resolved locally.
                We're misusing a PLT32 reloc for this, as that's always
                resolved to its address even in shared libs.  */
 	    if (sym->st_shndx != SHN_UNDEF &&
-		ELFW(ST_VISIBILITY)(sym->st_other) == STV_HIDDEN) {
+                (s1->symbolic ||
+		 ELFW(ST_VISIBILITY)(sym->st_other) == STV_HIDDEN)) {
                 rel->r_info = ELFW(R_INFO)(sym_index, R_X86_64_PLT32);
 	        break;
 	    }
@@ -1731,7 +1733,8 @@ redo:
 #ifdef TCC_TARGET_X86_64
             if ((type == R_X86_64_PLT32 || type == R_X86_64_PC32) &&
 		sym->st_shndx != SHN_UNDEF &&
-                (ELFW(ST_VISIBILITY)(sym->st_other) != STV_DEFAULT ||
+                (s1->symbolic ||
+                 ELFW(ST_VISIBILITY)(sym->st_other) != STV_DEFAULT ||
 		 ELFW(ST_BIND)(sym->st_info) == STB_LOCAL ||
 		 s1->output_type & TCC_OUTPUT_EXE)) {
 		if (pass != 0)

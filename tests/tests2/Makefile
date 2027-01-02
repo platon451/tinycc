@@ -277,7 +277,9 @@ endif
 	rm -f $*.exe $*.o )
 217_shared_hidden.test: T1 = ( \
 	$(TCC) -DDLL -shared $1 -o $*.so && \
-	$(TCC) -Wl,-rpath=. $1 $*.so -o $*.exe && ./$*.exe; rm -f $*.exe $*.so )
+	$(TCC) -Wl,-rpath=. $1 $*.so -o $*.exe && ./$*.exe; \
+	$(TCC) -DDLL -shared -Wl,-Bsymbolic $1 -o $*.so && ./$*.exe; \
+	rm -f $*.exe $*.so )
 212_run_pie_data.test: T1 = ( \
 	$(CC) -fPIC -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \
 	$(CC) -fPIE -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \
