@@ -1192,15 +1192,10 @@ static void pe_build_tls(struct pe_info *pe, Section *s)
         s1->tls_start = s->sh_addr;
     d = (void*)(pe->thunk->data + pe->tls_dir);
     d->StartAddressOfRawData = s1->tls_start - data_section->sh_addr;
-    if (s->sh_type != SHT_NOBITS) {
-        d->EndAddressOfRawData = s->sh_addr + s->data_offset - data_section->sh_addr;
-    } else {
-        if (0 == d->EndAddressOfRawData)
-            d->EndAddressOfRawData = d->StartAddressOfRawData;
-        d->SizeOfZeroFill += s->data_offset;
-    }
+    d->EndAddressOfRawData = s->sh_addr + s->data_offset - data_section->sh_addr;
     d->AddressOfIndex = pe->tls_data;
     d->AddressOfCallBacks = pe->tls_data + PTR_SIZE;
+    d->SizeOfZeroFill = 0;
     d->Characteristics = 0;
     /* to reuse logic from linux in xxx-link.c */
     s1->tls_end = s1->tls_start;
