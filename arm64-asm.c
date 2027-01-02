@@ -975,6 +975,12 @@ static int parse_sysreg_name(int t)
         return 4;
     if (!strcmp(name, "cntvct_el0"))
         return 5;
+    if (!strcmp(name, "cntpct_el0") || !strcmp(name, "CNTPCT_EL0"))
+        return 0x101be020; /* S3_3_C14_C0_1 */
+    if (!strcmp(name, "ctr_el0") || !strcmp(name, "CTR_EL0"))
+        return 0x101b0020; /* S3_3_C0_C0_1 */
+    if (!strcmp(name, "ID_AA64ISAR0_EL1") || !strcmp(name, "id_aa64isar0_el1"))
+        return 0x10180600; /* S3_0_C0_C6_0 */
     if (sscanf(name, "%c%u_%u_%c%u_%c%u_%u%n",
                &s, &op0, &op1, &c1, &crn, &c2, &crm, &op2, &n) == 8 &&
         !name[n] && (s == 's' || s == 'S') &&
@@ -1726,6 +1732,17 @@ static void asm_sysreg(TCCState *s1, int token)
         return;
     }
 
+    if (tok >= TOK_IDENT && (!strcmp(get_tok_str(tok, NULL), "DIT") ||
+                             !strcmp(get_tok_str(tok, NULL), "dit"))) {
+        next();
+        if (tok == ',')
+            next();
+        parse_operand(s1, &op);
+        if (!(op.type & OP_IM) || op.e.sym || (uint64_t)op.e.v > 15)
+            tcc_error("expected 4-bit immediate");
+        emit_instr32(0xd503405f | (((uint32_t)op.e.v & 0xf) << 8));
+        return;
+    }
     sysreg = parse_sysreg_name(tok);
     if (sysreg < 0)
         tcc_error("unsupported system register");
