@@ -354,6 +354,7 @@ Set the path where the tcc internal libraries (and include files) can be
 found (default is @file{PREFIX/lib/tcc}).
 
 @item -shared
+@itemx -G
 Generate a shared library instead of an executable.
 
 @item -soname name

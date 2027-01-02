@@ -1643,6 +1643,7 @@ static const TCCOption tcc_options[] = {
     { "std", TCC_OPTION_std, TCC_OPTION_HAS_ARG | TCC_OPTION_NOSEP },
     { "trigraphs", TCC_OPTION_trigraphs, 0 },
     { "shared", TCC_OPTION_shared, 0 },
+    { "G", TCC_OPTION_shared, 0 },
     { "soname", TCC_OPTION_soname, TCC_OPTION_HAS_ARG },
     { "o", TCC_OPTION_o, TCC_OPTION_HAS_ARG },
     { "pthread", TCC_OPTION_pthread, 0},
