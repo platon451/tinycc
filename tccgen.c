@@ -3258,6 +3258,17 @@ done:
     vtop->type.t &= ~ ( VT_QUAL | VT_ARRAY | VT_TLS );
 }
 
+static Sym *vla_struct_member(CType *type)
+{
+    Sym *f;
+
+    if ((type->t & VT_BTYPE) != VT_STRUCT)
+        return NULL;
+    for (f = type->ref->next; f && f->next; f = f->next)
+        ;
+    return f && (f->type.t & VT_VLA) ? f : NULL;
+}
+
 /* return type size as known at compile time. Put alignment at 'a' */
 ST_FUNC int type_size(CType *type, int *a)
 {
@@ -3314,9 +3325,26 @@ ST_FUNC int type_size(CType *type, int *a)
    alignment at 'a' */
 static void vpush_type_size(CType *type, int *a)
 {
+    Sym *f;
+
     if (type->t & VT_VLA) {
         type_size(&type->ref->type, a);
         vset(&int_type, VT_LOCAL|VT_LVAL, type->ref->c);
+    } else if ((f = vla_struct_member(type)) != NULL) {
+        int align;
+        type_size(type, &align);
+        vpush_type_size(&f->type, a);
+        if (f->c) {
+            vpushi(f->c);
+            gen_op('+');
+        }
+        if (align > 1) {
+            vpushi(align - 1);
+            gen_op('+');
+            vpushi(-align);
+            gen_op('&');
+        }
+        *a = align;
     } else {
         int size = type_size(type, a);
         if (size < 0)
@@ -4118,7 +4146,15 @@ static void struct_layout(CType *type, AttributeDef *ad)
             bit_size = BIT_SIZE(f->type.t);
         else
             bit_size = -1;
-        size = type_size(&f->type, &align);
+        if (f->type.t & VT_VLA) {
+            CType *ft = &f->type;
+            size = PTR_SIZE;
+            while (ft->t & VT_VLA)
+                ft = &ft->ref->type;
+            type_size(ft, &align);
+        } else {
+            size = type_size(&f->type, &align);
+        }
         a = f->a.aligned ? 1 << (f->a.aligned - 1) : 0;
         packed = 0;
 
@@ -6259,6 +6295,7 @@ special_math_val:
             next();
         } else if (tok == '.' || tok == TOK_ARROW) {
             int qualifiers, cumofs, unaligned, align, type_align;
+            CType *ft;
             /* field */ 
             if (tok == TOK_ARROW) 
                 indir();
@@ -6268,7 +6305,10 @@ special_math_val:
             next();
 	    s = find_field(&vtop->type, tok, &cumofs);
             type_size(&vtop->type, &type_align);
-            type_size(&s->type, &align);
+            ft = &s->type;
+            while (ft->t & VT_VLA)
+                ft = &ft->ref->type;
+            type_size(ft, &align);
             unaligned = align > 1
                 && (type_align < align || (cumofs & (align - 1)));
             /* add field offset to pointer */
@@ -6281,7 +6321,7 @@ special_math_val:
             if (qualifiers)
                 parse_btype_qualify(&vtop->type, qualifiers);
             /* an array is never an lvalue */
-            if (!(vtop->type.t & VT_ARRAY)) {
+            if (!(vtop->type.t & VT_ARRAY_MASK)) {
                 vtop->r |= VT_LVAL;
 #ifdef CONFIG_TCC_BCHECK
                 /* if bound checking, the referenced pointer must be checked */
@@ -8449,7 +8489,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
 
     Section *sec;
     Sym *flexible_array;
-    Sym *sym = NULL;
+    Sym *sym = NULL, *vla_member;
     int saved_nocode_wanted = nocode_wanted;
 #ifdef CONFIG_TCC_BCHECK
     int bcheck = tcc_state->do_bounds_check && !NODATA_WANTED;
@@ -8474,6 +8514,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
 
     flexible_array = NULL;
     size = type_size(type, &align);
+    vla_member = vla_struct_member(type);
 
     /* exactly one flexible array may be initialized, either the
        toplevel array or the last member of the toplevel struct */
@@ -8561,6 +8602,11 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
 
     if ((r & VT_VALMASK) == VT_LOCAL) {
         sec = NULL;
+        if (vla_member) {
+            size = PTR_SIZE;
+            if (align < PTR_SIZE)
+                align = PTR_SIZE;
+        }
 #ifdef CONFIG_TCC_BCHECK
         if (bcheck && v) {
             /* add padding between stack variables for bound checking */
@@ -8591,6 +8637,8 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
             addr = loc;
             p.local_offset = addr + size;
         }
+        if (vla_member)
+            r = VT_LLOCAL | VT_LVAL;
 #ifdef CONFIG_TCC_BCHECK
         if (bcheck && v) {
             /* add padding between stack variables for bound checking */
@@ -8707,7 +8755,7 @@ static void decl_initializer_alloc(CType *type, AttributeDef *ad, int r,
 #endif
     }
 
-    if (type->t & VT_VLA) {
+    if ((type->t & VT_VLA) || vla_member) {
         int a, vla_addr;
 
         if (has_init) {
