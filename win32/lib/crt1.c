@@ -25,9 +25,8 @@ unsigned int _CRT_fmode;
 static void init_stdio(void)
 {
     int i;
-    _set_output_format(_TWO_DIGIT_EXPONENT); /* as in C99 */
     if (_CRT_fmode) {
-        _fmode = _CRT_fmode;
+        _set_fmode(_CRT_fmode);
         for (i = 0; i < 3; ++i)
             _setmode(i, _CRT_fmode);
     }
@@ -37,15 +36,10 @@ void _tstart(void)
 {
     int ret;
 
-    _startupinfo start_info = {0};
     SetUnhandledExceptionFilter(catch_sig);
     // Sets the current application type
-    __set_app_type(_CONSOLE_APP);
-
-    // Set default FP precision to 53 bits (8-byte double)
-    _controlfp(_PC_53, _MCW_PC);
-
-    __tgetmainargs( &__argc, &__targv, &_tenviron, _dowildcard, &start_info);
+    _set_app_type(_CONSOLE_APP);
+    init_args(_dowildcard);
     init_stdio();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);
@@ -60,7 +54,6 @@ int _runtmain(int argc, /* as tcc passed in */ char **argv)
 {
     int ret;
     run_args(argc, argv);
-    _controlfp(_PC_53, _MCW_PC);
     init_stdio();
     run_ctors(__argc, __targv, _tenviron);
     ret = _tmain(__argc, __targv, _tenviron);

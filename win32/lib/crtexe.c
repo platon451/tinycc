@@ -11,31 +11,29 @@
 #define _CONSOLE_APP    1
 #define _GUI_APP        2
 
-#define _MCW_PC         0x00030000 // Precision Control
-#define _PC_24          0x00020000 // 24 bits
-#define _PC_53          0x00010000 // 53 bits
-#define _PC_64          0x00000000 // 64 bits
-
 #ifdef _UNICODE
-#define __tgetmainargs __wgetmainargs
+#define _configure_targv _configure_wide_argv
+#define _initialize_tenvironment _initialize_wide_environment
 #else
-#define __tgetmainargs __getmainargs
+#define _configure_targv _configure_narrow_argv
+#define _initialize_tenvironment _initialize_narrow_environment
 #endif
+int _configure_targv(int mode); /* 1: as is, 2: expand wildcards */
+int _initialize_tenvironment(void);
+void _set_app_type(int);
+int _seh_filter_exe(unsigned long, EXCEPTION_POINTERS *);
 
-typedef struct { int newmode; } _startupinfo;
-int __cdecl __tgetmainargs(int *pargc, _TCHAR ***pargv, _TCHAR ***penv, int globb, _startupinfo*);
-void __cdecl __set_app_type(int apptype);
-#ifdef __x86_64__
-unsigned int __cdecl _controlfp(unsigned int new_value, unsigned int mask);
-#else
-#define _controlfp(a, b)
-#endif
+static void init_args(int glob)
+{
+    _configure_targv(1 + !!glob);
+    _initialize_tenvironment();
+}
 
 #include "crtinit.c"
 
 static LONG WINAPI catch_sig(EXCEPTION_POINTERS *ex)
 {
-  return _XcptFilter(ex->ExceptionRecord->ExceptionCode, ex);
+  return _seh_filter_exe(ex->ExceptionRecord->ExceptionCode, ex);
 }
 
 /* in runmain.c, for 'tcc -run' */
@@ -44,8 +42,7 @@ __attribute__((weak)) extern int __run_on_exit();
 /* set __argc etc. for 'tcc -run', with the arguments as tcc passed in */
 static void run_args(int argc, char **argv)
 {
-    _startupinfo start_info = {0};
-    __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info);
+    init_args(0);
 #ifdef UNICODE
     /* may be wrong when tcc has received wildcards (*.c) */
     if (argc < __argc) {

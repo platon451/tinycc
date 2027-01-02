@@ -43,7 +43,6 @@ static int go_winmain(_TCHAR *szCmd)
     else
         fShow = SW_SHOWDEFAULT;
 
-    _controlfp(_PC_53, _MCW_PC);
     run_ctors(__argc, __targv, _tenviron);
     retval = _tWinMain(GetModuleHandle(NULL), NULL, szCmd, fShow);
     run_dtors();
@@ -52,10 +51,9 @@ static int go_winmain(_TCHAR *szCmd)
 
 int _twinstart(void)
 {
-    _startupinfo start_info_con = {0};
     SetUnhandledExceptionFilter(catch_sig);
-    __set_app_type(_GUI_APP);
-    __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info_con);
+    _set_app_type(_GUI_APP);
+    init_args(0);
     exit(go_winmain(skip_cmdline_exe()));
 }
 
