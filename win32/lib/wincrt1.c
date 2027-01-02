@@ -33,10 +33,30 @@ int __cdecl __tgetmainargs(int *pargc, _TCHAR ***pargv, _TCHAR ***penv, int glob
 
 #include "crtinit.c"
 
+static TCHAR *skip_cmdline_exe(void)
+{
+    _TCHAR *p = GetCommandLine();
+    while (*p == __T(' ') || *p == __T('\t'))
+        ++p;
+    if (*p == __T('"')) {
+        ++p;
+        while (*p && *p != __T('"'))
+            ++p;
+        if (*p == __T('"'))
+            ++p;
+    } else {
+        while (*p && *p != __T(' ') && *p != __T('\t'))
+            ++p;
+    }
+    while (*p == __T(' ') || *p == __T('\t'))
+        ++p;
+    return p;
+}
+
 static int go_winmain(TCHAR *arg1)
 {
     STARTUPINFO si;
-    _TCHAR *szCmd;
+    _TCHAR *szCmd, *p;
     int fShow;
     int retval;
 
@@ -46,20 +66,14 @@ static int go_winmain(TCHAR *arg1)
     else
         fShow = SW_SHOWDEFAULT;
 
-    szCmd = GetCommandLine();
-    if (*szCmd == __T('"')) {
-        ++szCmd;
-        while (*szCmd && *szCmd != __T('"'))
-            ++szCmd;
-        if (*szCmd == __T('"'))
-            ++szCmd;
-    } else {
-        while (*szCmd && *szCmd != __T(' ') && *szCmd != __T('\t'))
-            ++szCmd;
+    p = szCmd = skip_cmdline_exe();
+    if (arg1) {
+        szCmd = _tcsstr(p, arg1);
+        if (NULL == szCmd)
+            szCmd = __T("");
+        else if (szCmd > p && szCmd[-1] == __T('"'))
+            --szCmd;
     }
-    while (*szCmd == __T(' ') || *szCmd == __T('\t'))
-        ++szCmd;
-    (void)arg1;
     _controlfp(0x10000, 0x30000);
     run_ctors(__argc, __targv, _tenviron);
     retval = _tWinMain(GetModuleHandle(NULL), NULL, szCmd, fShow);

@@ -424,7 +424,6 @@ static void pe_set_datadir(struct pe_header *hdr, int dir, DWORD addr, DWORD siz
 static int pe_fwrite(struct pe_info *pe, const void *data, int len)
 {
     const BYTE *b = data;
-    const WORD *p;
     DWORD sum = pe->sum;
     size_t ret = fwrite(data, 1, len, pe->op);
     int i = len;
@@ -433,9 +432,12 @@ static int pe_fwrite(struct pe_info *pe, const void *data, int len)
         sum = (sum + (sum >> 16)) & 0xFFFF;
         --i;
     }
-    p = (const WORD *)b;
-    for (; i > 0; i -= 2) {
-        sum += (i >= 2) ? *p++ : *(const BYTE *)p;
+    for (; i >= 2; i -= 2, b += 2) {
+        sum += b[0] | ((DWORD)b[1] << 8);
+        sum = (sum + (sum >> 16)) & 0xFFFF;
+    }
+    if (i) {
+        sum += b[0];
         sum = (sum + (sum >> 16)) & 0xFFFF;
     }
     pe->pos += (unsigned)ret;
@@ -2182,11 +2184,7 @@ ST_FUNC int pe_output_file(TCCState *s1, const char *filename)
     } else {
         /* -run */
 #ifdef TCC_IS_NATIVE
-        int i;
         pe.thunk = data_section;
-        for (i = 1; i < s1->nb_sections; ++i)
-            if ((s1->sections[i]->sh_flags & SHF_TLS) && 0 == pe.tls_size)
-                pe_build_tls(&pe, NULL);
         pe_build_imports(&pe);
         s1->run_main = pe.start_symbol;
         s1->uw_pdata = find_section(s1, ".pdata");
