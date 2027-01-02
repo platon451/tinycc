@@ -26,10 +26,12 @@ extern "C" {
     return vfprintf_s(stdout, _Format, _ArgList);
   }
   __CRT_INLINE int __cdecl vsprintf_s(char *_Dst,size_t _Size,const char *_Format,va_list _ArgList) {
-    return __stdio_common_vsprintf_s(0, _Dst, _Size, _Format, NULL, _ArgList);
+    int r = __stdio_common_vsprintf_s(0, _Dst, _Size, _Format, NULL, _ArgList);
+    return r < 0 ? -1 : r;
   }
   __CRT_INLINE int __cdecl _vsnprintf_s(char *_Dst,size_t _Size,size_t _MaxCount,const char *_Format,va_list _ArgList) {
-    return __stdio_common_vsnprintf_s(0, _Dst, _Size, _MaxCount, _Format, NULL, _ArgList);
+    int r = __stdio_common_vsnprintf_s(0, _Dst, _Size, _MaxCount, _Format, NULL, _ArgList);
+    return r < 0 ? -1 : r;
   }
   __CRT_INLINE int __cdecl vsnprintf_s(char *_Dst,size_t _Size,size_t _MaxCount,const char *_Format,va_list _ArgList) {
     return _vsnprintf_s(_Dst, _Size, _MaxCount, _Format, _ArgList);

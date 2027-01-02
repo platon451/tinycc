@@ -1,9 +1,12 @@
 #include <stdio.h>
 #include <stdarg.h>
 
+/* like the UCRT headers: return -1 for any failure */
+static int minus1(int r) { return r < 0 ? -1 : r; }
+
 int vsprintf(char *s, const char *fmt, va_list ap)
 {
-    return __stdio_common_vsprintf(1, s, (size_t)-1, fmt, NULL, ap);
+    return minus1(__stdio_common_vsprintf(1, s, (size_t)-1, fmt, NULL, ap));
 }
 
 int sprintf(char *s, const char *fmt, ...)
@@ -18,7 +21,7 @@ int sprintf(char *s, const char *fmt, ...)
 
 int vsnprintf(char *s, size_t n, const char *fmt, va_list ap)
 {
-    return __stdio_common_vsprintf(2, s, n, fmt, NULL, ap);
+    return minus1(__stdio_common_vsprintf(2, s, n, fmt, NULL, ap));
 }
 
 int snprintf(char *s, size_t n, const char *fmt, ...)
@@ -33,7 +36,7 @@ int snprintf(char *s, size_t n, const char *fmt, ...)
 
 int _vsnprintf(char *s, size_t n, const char *fmt, va_list ap)
 {
-    return __stdio_common_vsprintf(1, s, n, fmt, NULL, ap);
+    return minus1(__stdio_common_vsprintf(1, s, n, fmt, NULL, ap));
 }
 
 int _snprintf(char *s, size_t n, const char *fmt, ...)
@@ -48,7 +51,7 @@ int _snprintf(char *s, size_t n, const char *fmt, ...)
 
 int _vscprintf(const char *fmt, va_list ap)
 {
-    return __stdio_common_vsprintf(2, NULL, 0, fmt, NULL, ap);
+    return minus1(__stdio_common_vsprintf(2, NULL, 0, fmt, NULL, ap));
 }
 
 int _scprintf(const char *fmt, ...)

@@ -16,10 +16,12 @@
     return vfwprintf_s(stdout, _Format, _ArgList);
   }
   __CRT_INLINE int __cdecl vswprintf_s(wchar_t *_Dst,size_t _Size,const wchar_t *_Format,va_list _ArgList) {
-    return __stdio_common_vswprintf_s(4, _Dst, _Size, _Format, NULL, _ArgList);
+    int r = __stdio_common_vswprintf_s(4, _Dst, _Size, _Format, NULL, _ArgList);
+    return r < 0 ? -1 : r;
   }
   __CRT_INLINE int __cdecl _vsnwprintf_s(wchar_t *_Dst,size_t _Size,size_t _MaxCount,const wchar_t *_Format,va_list _ArgList) {
-    return __stdio_common_vsnwprintf_s(4, _Dst, _Size, _MaxCount, _Format, NULL, _ArgList);
+    int r = __stdio_common_vsnwprintf_s(4, _Dst, _Size, _MaxCount, _Format, NULL, _ArgList);
+    return r < 0 ? -1 : r;
   }
   __CRT_INLINE int __cdecl fwprintf_s(FILE *_File,const wchar_t *_Format,...) {
     int r; va_list a;
