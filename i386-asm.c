@@ -397,6 +397,12 @@ static void parse_operand(TCCState *s1, Operand *op)
         if (tok != '(') {
             asm_expr(s1, &e);
             op->e = e;
+            if (tok == '@') { /* calls use R_X86_64_PLT32 anyway */
+                next();
+                if (strcmp(get_tok_str(tok, &tokc), "PLT"))
+                    expect("PLT");
+                next();
+            }
         } else {
             next();
             if (tok == '%') {
