@@ -201,6 +201,7 @@ endif
 132_bound_test.test: FLAGS += -b
 140_arm64_extasm.test: GEN = $(GEN-TCC)
 205_eof_member_access.test: GEN = $(GEN-TCC)
+207_char_const_unsigned.test: FLAGS += -funsigned-char
 
 # TLS needs executable and pthread, not -run
 144_tls.test: FLAGS += -pthread

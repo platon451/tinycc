@@ -2494,8 +2494,10 @@ static void parse_string(const char *s, int len)
                 c = ((unsigned short *)tokcstr.data)[i];
             else if (t == TOK_U8STR)
                 c = ((unsigned char *)tokcstr.data)[i];
+            else if (n == 1 && !tcc_state->char_is_unsigned)
+                c = (signed char)((unsigned char *)tokcstr.data)[i];
             else
-                c = (c << 8) | ((char *)tokcstr.data)[i];
+                c = (c << 8) | ((unsigned char *)tokcstr.data)[i];
         }
         tokc.i = c;
     } else {
