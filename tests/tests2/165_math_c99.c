@@ -1,4 +1,4 @@
-/* C99 math functions that msvcrt.dll does not have */
+/* C99 math functions */
 #include <stdio.h>
 #include <math.h>
 

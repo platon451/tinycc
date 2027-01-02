@@ -28,25 +28,16 @@ set PATH=%CD%\..\win32;%PATH%
 
 for /f "delims=-" %%a in ('tcc.exe -dumpmachine') do set ARCH=%%a
 set ARCH=%ARCH:aarch=arm%
-set MACH=%ARCH:x86_64=amd64%
-rem echo ARCH:%ARCH%  MACHINE:%MACH%
+rem echo ARCH:%ARCH%
 
-set CRTLIB=c:/windows/system32/msvcrt.dll
 set LIBTCC=libtcc.dll
-set LGCC=-lgcc
+set REF_LINK=
 if %CC%==gcc goto :c2
-
-set CRTLIB=msvcrt.lib
 set LIBTCC=libtcc.lib
-set LGCC=
-if exist %CRTLIB% goto :c3
-tcc -impdef msvcrt.dll
-lib >nul /def:msvcrt.def /out:%CRTLIB% /machine:%MACH%
+rem tcctest.c declares printf itself, which needs a real symbol
+set REF_LINK=-llegacy_stdio_definitions
 :c2
-if not exist %CRTLIB% echo test-win32.bat: error: %CRTLIB% not found&&exit /b 1
-:c3
 
-set REF_LINK=-nostdlib msvcrt_start.c %LGCC% -lkernel32 %CRTLIB%
 set CFG_MAK=..\config.mak
 set CFG_H=..\config.h
 

@@ -100,6 +100,7 @@ endif
 ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 164_declspec_thread.test # PE only
  SKIP += 166_win32_time.test
+ SKIP += 244_win32_ucrt.test
  SKIP += 169_win32_image.test
  SKIP += 172_win32_random.test
  SKIP += 174_win32_api.test
@@ -158,6 +159,7 @@ endif
 # These tests run several snippets from the same file one by one
 60_errors_and_warnings.test : FLAGS += -dt
 197_c11_required.test : FLAGS += -std=c11
+244_win32_ucrt.test : FLAGS += -std=c11
 96_nodata_wanted.test : FLAGS += -dt
 139_arm64_errors.test : FLAGS += -dt
 158_const_member_assignment.test : FLAGS += -dt

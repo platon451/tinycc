@@ -28,7 +28,7 @@
 #endif
 
 /* MinGW has 80-bit rather than 64-bit long double which isn't
-   compatible with printf in msvcrt */
+   compatible with printf in the UCRT */
 #if defined(_WIN32)
 #define LONG_DOUBLE double
 #define LONG_DOUBLE_LITERAL(x) x
@@ -3815,8 +3815,8 @@ void asm_test(void)
     printf("%s\n", buf);
 
     /* 'A' constraint test */
-    printf("mul64=0x%Lx\n", mul64(0x12345678, 0xabcd1234));
-    printf("inc64=0x%Lx\n", inc64(0x12345678ffffffff));
+    printf("mul64=0x" XLONG_LONG_FORMAT "\n", mul64(0x12345678, 0xabcd1234));
+    printf("inc64=0x" XLONG_LONG_FORMAT "\n", inc64(0x12345678ffffffff));
 
     s1.a = 42;
     s1.b = 43;

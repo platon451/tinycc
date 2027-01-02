@@ -37,6 +37,12 @@ This file is the working document: note findings and finished steps here.
 | `__MSVCRT__` macro | Stays: mingw-w64 defines it for UCRT as well, and programs use it to mean "Windows CRT". Add `_UCRT` |
 | `_p`, `_l` printf variants | Declarations are removed; nobody needs them in tcc |
 
+- Note: `tcctest.c` used `%Lx` for `long long`; the UCRT aborts on it (msvcrt ignored the `L`).
+- Note: found on real Windows only: `tcc_delete()` unloaded `ucrtbase.dll`, which then freed the `__argv` set by
+  `crt1.c` (heap corruption after `-run` when the host does not use the UCRT itself). `tccrun.c` keeps it loaded.
+- Note: the printf functions which write to a buffer return -1 on failure, as the UCRT headers do.
+- Note: Wine has no `mbrtoc32`, so test 244 only runs completely on Windows.
+
 ---
 
 ## Step 0: start (done)
@@ -277,7 +283,7 @@ To find what was missed, list every function the headers declare, subtract `ucrt
 - Note: Left declared without a symbol, as on `mob`: `excpt.h` SEH functions, `dirent.h` `w*`/seek/tell, `getlogin`, `lseek64`, `fopen64`, `gettimeofday`, `localtime_r`, security cookie.
 - Note: Checked on macOS: `make test`, `cross-test`, links for both CPUs. Not yet run on Windows.
 
-## Step 6: tests
+## Step 6: tests (done)
 
 - `git rm tests/msvcrt_start.c`. In `tests/test-win32.bat` delete `CRTLIB`, `LGCC`, `REF_LINK`, `MACH` and the lines
   using them, including `-impdef msvcrt.dll`. The reference program is then linked normally by gcc or clang.

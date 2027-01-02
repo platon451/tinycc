@@ -5,7 +5,7 @@
 #include <wchar.h>
 #include <signal.h>
 #ifdef SIGBUS
-#error "msvcrt has no such signal"
+#error "Windows has no such signal"
 #endif
 #include <sys/stat.h>
 #include <errno.h>
