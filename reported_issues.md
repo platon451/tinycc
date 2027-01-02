@@ -4,10 +4,10 @@ Collected from all 3,925 mails (967 threads) in the [tinycc-devel archive](https
 
 | Status | Issues | Meaning |
 |---|---|---|
-| open | 67 | still present here |
+| open | 30 | still present here |
 | unclear | 63 | could not be decided, mostly because the environment or input is missing |
-| wontfix | 46 | intended, rejected by the maintainers or not a tcc bug |
-| fixed | 375 | works now, or the fix is in the source |
+| wontfix | 47 | intended, rejected by the maintainers or not a tcc bug |
+| fixed | 411 | works now, or the fix is in the source |
 | target-removed | 121 | only affects targets this fork has dropped |
 
 How far to trust this:
@@ -20,37 +20,7 @@ How far to trust this:
 
 ## Open bugs
 
-### Medium (14)
-
-#### Static linking with glibc fails
-
-Linux · linker · [2020-05/038](https://lists.nongnu.org/archive/html/tinycc-devel/2020-05/msg00038.html), [2022-05/016](https://lists.nongnu.org/archive/html/tinycc-devel/2022-05/msg00016.html)
-
-Static linking against glibc fails because glibc's thread-local variables need TLS relocations that tcc did not handle. Checked by running it: unresolved `_Unwind_GetCFA`, `_Unwind_ForcedUnwind` and `__ehdr_start`; adding -lgcc_eh does not help. Static linking with musl works.
-
-```
-tcc -static hello.c
-```
-
-#### x86_64 inline asm rejects the 'J' shift-count constraint (Tor)
-
-Linux · asm · [2021-03/015](https://lists.nongnu.org/archive/html/tinycc-devel/2021-03/msg00015.html)
-
-The GCC constraint 'J' (constant 0-63) used by curve25519 code is rejected with 'unknown constraint'. Reproduced with ./x86_64-tcc -c: error 'unknown constraint J'.
-
-```
-int f(void) { long x = 1; asm("shl %1, %0" : "=r"(x) : "J"(5), "0"(x)); return (int)x; }
-```
-
-#### macOS: linker option -undefined is rejected
-
-macOS · linker · [2022-01/005](https://lists.nongnu.org/archive/html/tinycc-devel/2022-01/msg00005.html)
-
-libtool and configure checks on macOS pass -undefined, -single_module and -force_load, which tcc rejects as unsupported, so the build stops. Checked by running it: `-Wl,-undefined,dynamic_lookup` is rejected; -single_module is accepted; -force_load was not checked.
-
-```
-tcc -Wl,-undefined,dynamic_lookup -shared x.c -o x.dylib
-```
+### Medium (1)
 
 #### __int128 / unsigned __int128 not supported
 
@@ -62,101 +32,7 @@ Code using the __int128 type, which newer GCC/Clang headers use, fails to compil
 int main(void){ __int128 x = 1; return (int)x; }
 ```
 
-#### Bounds checker string functions read the string before checking it
-
-Linux · bcheck · [2024-02/023](https://lists.nongnu.org/archive/html/tinycc-devel/2024-02/msg00023.html)
-
-__bound_strlen and similar functions access the string first and call __bound_check only afterwards, so an out-of-range string is read before the error is reported. lib/bcheck.c:1789-1797: __bound_strlen runs 'while (*p++);' before __bound_check(s, p - s, "strlen").
-
-#### Inline asm clobber list rejects '%eax' and '%st'
-
-all · asm · [2024-10/013](https://lists.nongnu.org/archive/html/tinycc-devel/2024-10/msg00013.html)
-
-Clobbers written with a leading % (as in old GCC code) and the x87 stack clobber '%st' are rejected with 'invalid clobber register'. x86_64-tcc -c reports "invalid clobber register '%st'" and "invalid clobber register '%eax'".
-
-```
-int main(void){ double d=1; __asm__("fldl %0" :: "m"(d) : "%st"); return 0; }
-```
-
-#### Cross-building tcc with --cc=x86_64-tcc: c2str.exe cannot run on the build host
-
-all · build · [2025-04/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-04/msg00000.html), [2024-03/027](https://lists.nongnu.org/archive/html/tinycc-devel/2024-03/msg00027.html)
-
-The Makefile builds c2str.exe with the configured compiler, so a cross compiler produces a binary that cannot run on the build host to generate tccdefs_.h. Makefile:231-232 builds c2str.exe with $(CC) and Makefile:228-229 runs it; the reporter's patch (2025-04/001) is not merged.
-
-#### -nostdlib programs using va_arg fail to link: undefined __va_arg
-
-Linux · runtime · [2025-11/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00000.html), [2022-04/023](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00023.html)
-
-A program built with -nostdlib that uses va_arg fails with 'undefined symbol __va_arg' even with -ltcc1. Herman answered that it was fixed; the mail's fix (move lib/va_list.c into include/tccdefs.h) is not in the tree, and __va_arg is still only declared in tccdefs.h. Checked by running it: fails on x86_64 Linux.
-
-```
-#include <stdarg.h>
-int f(int n, ...) { va_list a; va_start(a, n); int x = va_arg(a, int); va_end(a); return x; }
-int main(void) { return f(1, 2); }
-/* tcc -nostdlib this.c: unresolved reference to __va_arg */
-```
-
-#### stdio.h makes ptrdiff_t, wchar_t and offsetof visible; tcc's stddef.h ignores __need_ guards
-
-Linux · headers · [2025-11/005](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00005.html)
-
-Keith Thompson saw ptrdiff_t, wchar_t and offsetof accepted after <stdio.h>, which gcc and clang reject. glibc's stdio.h includes stddef.h with __need_size_t and __need_NULL; tcc's include/stddef.h defines ptrdiff_t, wchar_t, intptr_t, uintptr_t and offsetof unconditionally. Earlier (2025-09-18, 2025-09-19) the same file broke musl builds through uintptr_t/intptr_t. A native ./tcc -c with '#define __need_size_t' and '#include <stddef.h>' accepts ptrdiff_t and wchar_t (exit 0); include/stddef.h has no __need_ guards.
-
-```
-#define __need_size_t
-#include <stddef.h>
-ptrdiff_t p; /* gcc: error, tcc: accepted */
-```
-
-#### arm64 assembler rejects valid extended-register add (add x0, x1, w2, uxtw)
-
-macOS · asm · [2026-04/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00001.html)
-
-The valid form 'add x0, x1, w2, uxtw' fails with 'mismatched register widths'; this is one reason musl's memcpy.S does not assemble. Reproduced with ./tcc -c on arm64 macOS.
-
-```
-add x0, x1, w2, uxtw
-```
-
-#### Windows -g.pdb: cv2pdb run through system() with a fixed 300-byte buffer
-
-Windows · debug · [2026-05/019](https://lists.nongnu.org/archive/html/tinycc-devel/2026-05/msg00019.html)
-
-The PDB step builds its command in a 300-byte buffer and runs it through system(); long or unusual output paths break. The _spawnvp fix was removed again. Commit 37b72477 (_spawnvp) was reverted by 7f7845cd; tccpe.c:549 still uses snprintf into char buf[300] and system().
-
-#### __sync_add_and_fetch and similar op-then-fetch builtins are missing
-
-all · runtime · [2026-08/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-08/msg00001.html)
-
-Using GCC __sync builtins on arm64 macOS fails at link time with 'unresolved reference to ___sync_add_and_fetch'; the helpers are missing from the Mach-O runtime. Checked by running it: unresolved on macOS and Linux. __sync_fetch_and_add and the compare-and-swap builtins work.
-
-```
-int main(void){ int x = 1; __sync_add_and_fetch(&x, 2); return x; }
-```
-
-#### typeof(*p++) on a pointer to VLA does not increment the pointer
-
-all · parser · [2026-11/009](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00009.html)
-
-C23 requires *p++ to be evaluated inside typeof; for a pointer to a VLA tcc gets the bound but does not increment p. Checked by running it: the pointer is not incremented; clang does it.
-
-```
-int f(int n){ int rows[2][n]; int (*p)[n] = rows; typeof(*p++) row; return p == rows + 1; }
-```
-
-#### Repeated uninitialized __thread definition rejected as redefinition
-
-all · types · [2026-12/067](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00067.html)
-
-Valid file-scope tentative definitions of a thread-local variable ('__thread int q; __thread int q;', or tentative then initialized) give 'redefinition of q', while plain int and static accept them. Checked by running it: rejected by the macOS and Linux compilers, accepted by clang.
-
-```
-__thread int q;
-__thread int q;
-```
-
-### Low (24)
+### Low (7)
 
 #### Assembler: .skip with forward-referenced count not supported
 
@@ -170,23 +46,6 @@ A .skip whose size is a difference involving a forward label (2f-1f) is rejected
 2:
 ```
 
-#### Incomplete array of VLA type accepted without diagnostic
-
-all · parser · [2019-03/051](https://lists.nongnu.org/archive/html/tinycc-devel/2019-03/msg00051.html)
-
-int X=1; int main(void){ int t[][X]; } is accepted silently, while GCC rejects it (array size missing). Reproduced: x86_64-tcc -c exits 0 with no message; gcc reports 'definition of variable with array type needs an explicit size'.
-
-```
-int X=1;
-int main(void){ int t[][X]; }
-```
-
-#### -fms-extensions documented as off, but on by default
-
-all · docs · [2019-05/011](https://lists.nongnu.org/archive/html/tinycc-devel/2019-05/msg00011.html)
-
-The manual describes -fms-extensions without a default, but the code turns it on by default. libtcc.c:873 sets ms_extensions = 1; tcc-doc.texi:276 does not state the default.
-
 #### SDL2 header includes immintrin.h, which tcc does not provide
 
 Linux · headers · [2020-02/013](https://lists.nongnu.org/archive/html/tinycc-devel/2020-02/msg00013.html)
@@ -197,49 +56,11 @@ Including SDL_cpuinfo.h fails with 'include file immintrin.h not found' because 
 #include <immintrin.h>
 ```
 
-#### -Wl,-no_pie rejected on macOS
-
-macOS · linker · [2020-06/013](https://lists.nongnu.org/archive/html/tinycc-devel/2020-06/msg00013.html)
-
-A configure step linking with the ld64 option -Wl,-no_pie fails because tcc does not accept that linker option. Ran ./tcc -o h h.c -Wl,-no_pie on this tree: 'tcc: error: unsupported linker option -no_pie'.
-
-```
-tcc -o h h.c -Wl,-no_pie
-```
-
-#### __TINYC__ value format (MMmmpp) is undocumented
-
-all · docs · [2020-07/070](https://lists.nongnu.org/archive/html/tinycc-devel/2020-07/msg00070.html)
-
-The manual only says __TINYC__ indicates TCC; the value is major*10000+minor*100+patch, which is not documented. tcc-doc.texi:1026 has no description of the value; ./tcc -dM -E gives '#define __TINYC__ 928' on this tree.
-
 #### -b -run: children of fork() share tcc's code memory
 
 Linux · runtime · [2020-09/038](https://lists.nongnu.org/archive/html/tinycc-devel/2020-09/msg00038.html)
 
 With -run, the code mapping uses MAP_SHARED, so fork() children share the generated code with the parent, which breaks bcheck tests. Seen in the source: tccrun.c:120-131 maps the code with MAP_SHARED, but only when configured with --with-selinux.
-
-#### _Static_assert accepts a non-constant expression such as (!!x)*0ll
-
-all · parser · [2021-05/027](https://lists.nongnu.org/archive/html/tinycc-devel/2021-05/msg00027.html)
-
-Petr Skocik's CEXPR_EH macro turns any expression into a constant, so static asserts that must fail are accepted. Reproduced with ./tcc -c: the file is accepted with no error; grischka (2021-05/016, 2021-06) says tcc folds X*0 to 0, so the constant test is wrong for tcc.
-
-```
-#define CEXPR_EH(X) _Generic((1? (void *) ((!!(X))*0ll) : (int *) 0), int*: 1, void*: 0)
-void f(int x) { _Static_assert(!CEXPR_EH(x), ""); }
-```
-
-#### void expression and incomplete struct accepted as function arguments
-
-all · parser · [2021-06/007](https://lists.nongnu.org/archive/html/tinycc-devel/2021-06/msg00007.html)
-
-'f(0, v())' with v() returning void, and passing a struct of incomplete type, are accepted silently. Reproduced with ./tcc -c: no error for f(0, v()) where v returns void; Elijah Stone's patch (2021-06/007) adding the checks is not in the tree.
-
-```
-void v(); void f(int, ...);
-int main() { f(0, v()); return 0; }
-```
 
 #### x87 inline asm constraints 't' and 'u' unsupported on x86_64
 
@@ -251,62 +72,11 @@ Inline asm using the x87 stack operand constraints 't' (top) and 'u' (second) is
 void f(long double x){ __asm__ volatile("fld %%st(0)" :: "t"(x)); }
 ```
 
-#### Forward jecxz to a local label fails: 'invalid displacement'
-
-all · asm · [2022-04/033](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00033.html)
-
-jecxz has only a rel8 form and no inverse, so tcc's single pass cannot rewrite it when the target label is forward; gas resolves this by multiple passes. Matz: low priority. x86_64-tcc -c on the snippet reports 'invalid displacement' at the jecxz line.
-
-```
-printf 'jecxz 1f\nnop\n1: ret\n' > t.s && ./x86_64-tcc -c t.s
-```
-
-#### Assembler rejects the .extern directive
-
-all · asm · [2023-08/008](https://lists.nongnu.org/archive/html/tinycc-devel/2023-08/msg00008.html), [2024-04/025](https://lists.nongnu.org/archive/html/tinycc-devel/2024-04/msg00025.html)
-
-x86 assembly files using .extern (accepted by GNU as) fail with 'unknown opcode'. Reproduced with x86_64-tcc -c on a .s file that contains `.extern foo`: error 'unknown opcode '.extern''.
-
-```
-.text
-.extern foo
-.globl bar
-bar:
-    call foo
-    ret
-```
-
-#### libtcc: fixed-size path buffers (MAX_PATH, 1000, 1024) on Windows
-
-Windows · libtcc · [2024-03/012](https://lists.nongnu.org/archive/html/tinycc-devel/2024-03/msg00012.html)
-
-Long paths overflow fixed buffers in libtcc.c (config_tccdir_w32, tcc_add_systemdir, tcc_add_library_internal). libtcc.c:93-106 still uses MAX_PATH and char buf[1000]; libtcc.c:1206 uses char buf[1024].
-
 #### No option for a statically linked tcc (-static regressed the -run path)
 
 Linux · build · [2024-08/008](https://lists.nongnu.org/archive/html/tinycc-devel/2024-08/msg00008.html)
 
 A fully static tcc binary cannot use -run because tcc_run depends on dlopen; the --enable-static-tcc patch was not merged. grep finds no STATIC_TCC or static-tcc in configure or Makefile; tccrun.c does not set static_link.
-
-#### Spurious 'discards qualifiers' warning when passing _Atomic pointer to free()
-
-all · types · [2024-10/014](https://lists.nongnu.org/archive/html/tinycc-devel/2024-10/msg00014.html)
-
-Passing a pointer to an _Atomic object to a function taking void* gives a false 'assignment discards qualifiers' warning. Native tcc -c still emits the warning for the snippet below.
-
-```
-void free(void*); void *malloc(unsigned long); int main(void){ _Atomic(long)*x = malloc(8); free(x); return 0; }
-```
-
-#### Assignment to a comma expression accepted as lvalue
-
-all · parser · [2024-11/006](https://lists.nongnu.org/archive/html/tinycc-devel/2024-11/msg00006.html)
-
-'(1, arr[0]) = 30' is accepted, but the comma result is an rvalue, so GCC and Clang reject it. Native tcc -c compiles the snippet with rc=0 where an lvalue error is required.
-
-```
-int main(void){ int arr[]={0}; (1, arr[0]) = 30; return arr[0]; }
-```
 
 #### Cross compiling from arm64 macOS: long double constants lose precision
 
@@ -318,57 +88,13 @@ Linux · codegen · [2025-05/043](https://lists.nongnu.org/archive/html/tinycc-d
 long double xx=0xf.000000000000001p0L;
 ```
 
-#### Shebang example hard-codes /usr/local/bin/tcc
-
-all · docs · [2025-09/001](https://lists.nongnu.org/archive/html/tinycc-devel/2025-09/msg00001.html)
-
-README and tcc-doc.texi show '#!/usr/local/bin/tcc -run', which does not work when tcc is installed elsewhere (as with distribution packages). Vincent Lefevre asked for a portable form; noneofyourbusiness suggested '//usr/bin/env tcc -run "$0" "$@" ; exit $?'-style lines. README:23 and README:53 and tcc-doc.texi:138-141 still contain the hard-coded path.
-
 #### Preprocessor leaks memory when a token error occurs on the heap path of token strings
 
 all · preprocessor · [2025-10/011](https://lists.nongnu.org/archive/html/tinycc-devel/2025-10/msg00011.html)
 
 Lioric Z3 found that an error raised while macro arguments are substituted (tok_str_realloc above the TAL limit) longjmps out with the heap block still allocated. Herman pushed a fix (c96f0cad, 'Free all preprocessor memmory in case of error'). c96f0cad was reverted by 5ec0e6f8 ('some reverts & fixes', grischka); tccpp.c:118-120 keeps #define USE_TAL with the comment 'may cause memory leaks after errors'.
 
-#### configure --extra-cflags replaces the default CFLAGS (-Wall -O2)
-
-all · build · [2025-11/023](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00023.html)
-
-Passing --extra-cflags=... drops the default '-Wall -O2' instead of adding to it, so the build loses optimisation and warnings. configure:60 sets CFLAGS="-Wall -O2" only when empty; configure:131 assigns the --extra-cflags value to CFLAGS, overwriting it.
-
-```
-./configure --extra-cflags=-g && grep '^CFLAGS' config.mak   # no -Wall -O2
-```
-
-#### tcc_debug_start: buf used after getcwd() without checking the result
-
-all · debug · [2026-03/006](https://lists.nongnu.org/archive/html/tinycc-devel/2026-03/msg00006.html)
-
-getcwd() return value is ignored and buf[512] is then used for debug directory names, so a failing getcwd leaves garbage in the DWARF data. tccdbg.c:1003 declares char buf[512]; tccdbg.c:1033 calls getcwd(buf, sizeof buf) without checking the result.
-
-#### tcc -run runs a destructor (cleanup5) before the others; compiled binary differs
-
-all · run · [2026-04/025](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00025.html)
-
-Under -run, the __attribute((destructor)) cleanup5 runs right after startup5, before cleanup4..cleanup1, while a compiled program runs it last, as gcc and clang do. Reproduced with ./tcc -Dtest_128_return -run tests/tests2/128_run_atexit.c; the .expect file encodes the -run order. The compiled side could not be checked here (macOS link fails on _on_exit); lib/runmain.c is the place to look.
-
-```
-./tcc -Dtest_128_return -run tests/tests2/128_run_atexit.c
-```
-
-#### Uninitialized ret_align warning in unary()
-
-all · build · [2026-12/074](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00074.html)
-
-Building the ONE_SOURCE cross compilers warns 'may be used uninitialized' for ret_align in unary(). tccgen.c:6304 still declares 'int nb_args, ret_nregs, ret_align, ...' without initializer.
-
-#### Mach-O writer: strncpy truncation warnings in tccmacho.c
-
-macOS · build · [2026-12/075](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00075.html)
-
-Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byte names. tccmacho.c:442, 463-464 still use strncpy(..., 16).
-
-## Missing features (29)
+## Missing features (22)
 
 | Feature | Platform | Mail | Notes |
 |---|---|---|---|
@@ -384,22 +110,15 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | C23 parameter without name in definition: void f(int) {} rejected | all | [2021-06/005](https://lists.nongnu.org/archive/html/tinycc-devel/2021-06/msg00005.html) | Reproduced with ./tcc -c; C23 work is on the separate C23 branch, not mob. |
 | No preprocessor macro to detect a mob build (__TINYC_MOB__ request) | all | [2021-08/008](https://lists.nongnu.org/archive/html/tinycc-devel/2021-08/msg00008.html) | grep finds no __TINYC_MOB__ in tcc.c, tccpp.c, libtcc.c or include/tccdefs.h. |
 | __has_attribute, __has_builtin, __has_feature are stubs | all | [2021-08/015](https://lists.nongnu.org/archive/html/tinycc-devel/2021-08/msg00015.html) | include/tccdefs.h:124 defines __has_attribute(x) as 0; #if __has_attribute(noreturn) evaluates to 0 in a test. |
-| -Xlinker -export-dynamic (from Python embedding) rejected | Linux | [2021-10/000](https://lists.nongnu.org/archive/html/tinycc-devel/2021-10/msg00000.html) | ./tcc -Xlinker -export-dynamic gives "invalid option -- '-Xlinker'". |
 | _Alias transparent function alias (N2901) not supported | all | [2022-03/016](https://lists.nongnu.org/archive/html/tinycc-devel/2022-03/msg00016.html) | No _Alias token in tcctok.h and no handling in tccgen.c on mob. |
 | -G not accepted as alias for -shared (POSIX) | all | [2022-03/018](https://lists.nongnu.org/archive/html/tinycc-devel/2022-03/msg00018.html) | tcc -G rejected with 'invalid option -- '-G''; no "G" entry in tcc_options in libtcc.c. |
 | complex.h unusable: _Complex not supported (LAPACKE, cmathcalls.h, endoh1) | all | [2022-04/017](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00017.html), [2019-01/054](https://lists.nongnu.org/archive/html/tinycc-devel/2019-01/msg00054.html), [2021-04/059](https://lists.nongnu.org/archive/html/tinycc-devel/2021-04/msg00059.html), [2023-01/024](https://lists.nongnu.org/archive/html/tinycc-devel/2023-01/msg00024.html), [2023-09/027](https://lists.nongnu.org/archive/html/tinycc-devel/2023-09/msg00027.html), [2024-11/000](https://lists.nongnu.org/archive/html/tinycc-devel/2024-11/msg00000.html), [2026-02/022](https://lists.nongnu.org/archive/html/tinycc-devel/2026-02/msg00022.html), [2026-08/012](https://lists.nongnu.org/archive/html/tinycc-devel/2026-08/msg00012.html), [2026-12/058](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00058.html) | tcc reports '_Complex is not yet supported' for the complex.h declarations on arm64 macOS; the manual still lists complex numbers as missing. |
 | Struct copies always call memmove; no way to open-code or disable it | all | [2022-04/039](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00039.html) | x86_64-gen.c defines TCC_TARGET_NATIVE_STRUCT_COPY and copies small structs inline (tccgen.c:3532), but arm64 and other paths still call memmove; no option exists. |
 | -rdynamic symbols not bound for tcc -run (dladdr cannot find them) | all | [2022-08/012](https://lists.nongnu.org/archive/html/tinycc-devel/2022-08/msg00012.html) | bind_exe_dynsyms/bind_libs_dynsyms are called only on the output-file path (tccelf.c:3092-3098), not for in-memory -run. |
-| __auto_type (GNU) not supported | all | [2022-08/030](https://lists.nongnu.org/archive/html/tinycc-devel/2022-08/msg00030.html) | '__auto_type' undeclared on mob (tcc -run on arm64 macOS). |
 | Thin archives (!<thin>) are not accepted as input | all | [2023-10/020](https://lists.nongnu.org/archive/html/tinycc-devel/2023-10/msg00020.html) | grep finds no '!<thin>' handling in tccelf.c or tcctools.c; maintainers discussed it (2023-10/024 to 2023-10/028) without a decision. |
-| __ORDER_PDP_ENDIAN__ not predefined | all | [2024-12/015](https://lists.nongnu.org/archive/html/tinycc-devel/2024-12/msg00015.html) | tcc -E -dM lists the other ORDER macros but not __ORDER_PDP_ENDIAN__; the maintainer questioned the need in the thread. |
-| --allow-multiple-definition linker option unsupported | Linux | [2024-12/022](https://lists.nongnu.org/archive/html/tinycc-devel/2024-12/msg00022.html) | Native tcc -Wl,--allow-multiple-definition reports "unsupported linker option" (rc=1). |
-| -Wp,-MMD,-MF,file not split into separate arguments | all | [2025-03/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-03/msg00000.html) | Native tcc -Wp,-MMD,-MF,x.d -c x.c fails with 'could not open'; the split patch from the thread is not in the source. |
 | Feature: output relocated ELF of JIT code to memory for gdb JIT debugging | all | [2025-12/037](https://lists.nongnu.org/archive/html/tinycc-devel/2025-12/msg00037.html) | libtcc.h has no API for writing an object or relocated ELF image (grep for elf_output or output_obj finds nothing). |
-| -MT option missing: no way to set the dependency-rule target | all | [2026-03/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-03/msg00001.html) | ./tcc -MD -MT foo.o -MF x.d -c x.c: 'invalid option -- -MT'; no TCC_OPTION_MT in libtcc.c. |
 | arm64 assembler lacks the NEON dup instruction (musl memset.S) | macOS | [2026-04/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00001.html) | Reproduced with ./tcc -c on arm64 macOS: 'ARM64 instruction dup not implemented'. |
 | no static warning for constant out-of-bounds array index | all | [2026-07/038](https://lists.nongnu.org/archive/html/tinycc-devel/2026-07/msg00038.html) | Reproduced: ./tcc -Wall -c compiles the snippet with no warning. |
-| iso646.h is missing from the non-Windows include directory | Linux | [2026-10/000](https://lists.nongnu.org/archive/html/tinycc-devel/2026-10/msg00000.html) | Checked by running it: not found on x86_64 Linux. |
 | No stdint.h in tcc's own include directory | all | [2026-11/095](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00095.html) | ls include/ shows no stdint.h (only float.h, limits.h, stdarg.h, stddef.h, ...). |
 
 ## Unclear (63)
@@ -470,7 +189,7 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | Statement expression with cleanups on RHS of assignment (save_regs of lvalues) | all | [2026-11/074](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00074.html) | Not reproduced; the only description is in the patch series discussion. |
 | x86_64: inlined function returning long double gives garbage (series) | all | [2026-12/004](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00004.html) | Not reproduced; the fix is in the unmerged series only, so the current behaviour is unknown. |
 
-## Won't fix (46)
+## Won't fix (47)
 
 | Issue | Platform | Mail | Reason |
 |---|---|---|---|
@@ -520,8 +239,9 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | tcc -c does not emit Mach-O objects on arm64 macOS (146_tls_extern skipped) | macOS | [2026-08/043](https://lists.nongnu.org/archive/html/tinycc-devel/2026-08/msg00043.html) | By design: tcc uses ELF object files on every platform. |
 | libtcc/-run: _Thread_local variables cannot be used via tcc_add_symbol or tcc -run | all | [2026-09/000](https://lists.nongnu.org/archive/html/tinycc-devel/2026-09/msg00000.html) | Maintainer grischka: TLS objects have no fixed address to hand to libtcc, and -run does not support TLS. The current tree reports 'thread-local storage not supported with -run' (tcc -run t.c). The libtcc 'defined twice' path was not rerun. |
 | restrict on a non-pointer type is accepted without diagnostic | all | [2026-12/032](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00032.html) | Compiler accepts it silently (tcc -c prints nothing); maintainer grischka declined to restore diagnostics, calling restrict not useful for tcc (2026-12/038). |
+| _Static_assert accepts a non-constant expression such as (!!x)*0ll | all | [2021-05/027](https://lists.nongnu.org/archive/html/tinycc-devel/2021-05/msg00027.html) | Not a bug: in `!CEXPR_EH(x)` with a non-constant x the macro is 0, so the assertion holds. clang accepts it too, and both reject `!CEXPR_EH(1)`. |
 
-## Fixed (375)
+## Fixed (411)
 
 | Issue | Platform | Mail | How it was decided |
 |---|---|---|---|
@@ -886,6 +606,42 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | x86_64: long double stack argument popped twice | all | [2026-12/063](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00063.html) | x86_64-gen.c:1350 sets vtop->r = VT_CONST after fstpt ('fstpt already popped st(0)'). |
 | TLS: section attribute loses SHF_TLS; _Thread_local typedef/auto accepted | Linux | [2026-12/067](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00067.html) | Commit 4e9bb8ff 'tccgen: fix TLS section attributes and declarations' is in history; typedef and auto cases now give errors (checked with x86_64-tcc -c). |
 | ELF output lacks DF_STATIC_TLS for static TLS modules | Linux | [2026-12/069](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00069.html) | Commit f2486b0e 'tccelf: set DF_STATIC_TLS for static TLS modules' is in history; tccelf.c:3116-3155. |
+| Static linking with glibc fails | Linux | [2020-05/038](https://lists.nongnu.org/archive/html/tinycc-devel/2020-05/msg00038.html), [2022-05/016](https://lists.nongnu.org/archive/html/tinycc-devel/2022-05/msg00016.html) | Commits 64c590fd (GOTPCREL relocations ignored their addend) and e50f83d7 (libgcc found by configure, IFUNC symbols, __ehdr_start); test 241 runs printf, threads, TLS and IFUNCs on glibc, also checked on musl. |
+| x86_64 inline asm rejects the 'J' shift-count constraint (Tor) | Linux | [2021-03/015](https://lists.nongnu.org/archive/html/tinycc-devel/2021-03/msg00015.html) | Commit 141768fa; test 221. |
+| macOS: linker option -undefined is rejected | macOS | [2022-01/005](https://lists.nongnu.org/archive/html/tinycc-devel/2022-01/msg00005.html) | Commit 2ce1f376: dynamic_lookup binds at run time, and -force_load and -single_module work too; tests 230 and 231. |
+| Bounds checker string functions read the string before checking it | Linux | [2024-02/023](https://lists.nongnu.org/archive/html/tinycc-devel/2024-02/msg00023.html) | Commit ef16e6be checks each byte before reading it; test 235. |
+| Inline asm clobber list rejects '%eax' and '%st' | all | [2024-10/013](https://lists.nongnu.org/archive/html/tinycc-devel/2024-10/msg00013.html) | Commit 141768fa; test 221. |
+| Cross-building tcc with --cc=x86_64-tcc: c2str.exe cannot run on the build host | all | [2025-04/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-04/msg00000.html), [2024-03/027](https://lists.nongnu.org/archive/html/tinycc-devel/2024-03/msg00027.html) | Commit 7c55002d: `make HOSTCC=cc` selects the compiler for c2str.exe; the default is still $(CC). Not tried with a complete cross build. |
+| -nostdlib programs using va_arg fail to link: undefined __va_arg | Linux | [2025-11/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00000.html), [2022-04/023](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00023.html) | Commit 6bed0cec: the helper no longer needs memcpy, so adding -ltcc1 is enough; test 236. |
+| stdio.h makes ptrdiff_t, wchar_t and offsetof visible; tcc's stddef.h ignores __need_ guards | Linux | [2025-11/005](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00005.html) | Commit 465dd65c; test 239. Outside Windows, stddef.h no longer defines intptr_t and uintptr_t. |
+| arm64 assembler rejects valid extended-register add (add x0, x1, w2, uxtw) | macOS | [2026-04/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00001.html) | Commit b26bfa59: shifted and extended forms of add, sub, cmp and cmn; test 220 has the encodings of clang. |
+| Windows -g.pdb: cv2pdb run through system() with a fixed 300-byte buffer | Windows | [2026-05/019](https://lists.nongnu.org/archive/html/tinycc-devel/2026-05/msg00019.html) | The buffer is allocated from the path length in pe_create_pdb() (tccpe.c); only system() remains. Decided by reading the source. |
+| __sync_add_and_fetch and similar op-then-fetch builtins are missing | all | [2026-08/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-08/msg00001.html) | Commit 9187403c, also for __sync_fetch_and_nand; test 237. |
+| typeof(*p++) on a pointer to VLA does not increment the pointer | all | [2026-11/009](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00009.html) | Commit 78089de9; test 225 agrees with clang. sizeof(*p++) still does not increment the pointer. |
+| Repeated uninitialized __thread definition rejected as redefinition | all | [2026-12/067](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00067.html) | Commit a067ed2c; test 226. |
+| Incomplete array of VLA type accepted without diagnostic | all | [2019-03/051](https://lists.nongnu.org/archive/html/tinycc-devel/2019-03/msg00051.html) | Commit 6bf51238; test 229. |
+| -fms-extensions documented as off, but on by default | all | [2019-05/011](https://lists.nongnu.org/archive/html/tinycc-devel/2019-05/msg00011.html) | Commit cbc33bb8. |
+| -Wl,-no_pie rejected on macOS | macOS | [2020-06/013](https://lists.nongnu.org/archive/html/tinycc-devel/2020-06/msg00013.html) | Commit 2ce1f376 ignores it; test 231. |
+| __TINYC__ value format (MMmmpp) is undocumented | all | [2020-07/070](https://lists.nongnu.org/archive/html/tinycc-devel/2020-07/msg00070.html) | Commit cbc33bb8. |
+| void expression and incomplete struct accepted as function arguments | all | [2021-06/007](https://lists.nongnu.org/archive/html/tinycc-devel/2021-06/msg00007.html) | Commit 6bf51238; test 229. |
+| Forward jecxz to a local label fails: 'invalid displacement' | all | [2022-04/033](https://lists.nongnu.org/archive/html/tinycc-devel/2022-04/msg00033.html) | Commit 67d1c40f, also for loop, loope and loopne; test 222. |
+| Assembler rejects the .extern directive | all | [2023-08/008](https://lists.nongnu.org/archive/html/tinycc-devel/2023-08/msg00008.html), [2024-04/025](https://lists.nongnu.org/archive/html/tinycc-devel/2024-04/msg00025.html) | Commit f1663d1f; test 223. |
+| libtcc: fixed-size path buffers (MAX_PATH, 1000, 1024) on Windows | Windows | [2024-03/012](https://lists.nongnu.org/archive/html/tinycc-devel/2024-03/msg00012.html) | Commit 08d619ec, for config_tccdir_w32() and tcc_add_library_internal(); tcc_add_systemdir() still uses 1000 bytes. Compiled, not run on Windows. |
+| Spurious 'discards qualifiers' warning when passing _Atomic pointer to free() | all | [2024-10/014](https://lists.nongnu.org/archive/html/tinycc-devel/2024-10/msg00014.html) | Commit 6bf51238; test 229. |
+| Assignment to a comma expression accepted as lvalue | all | [2024-11/006](https://lists.nongnu.org/archive/html/tinycc-devel/2024-11/msg00006.html) | Commit c8477450; tests 228 and 229. Assigning to a comma expression of struct type is still accepted. |
+| Shebang example hard-codes /usr/local/bin/tcc | all | [2025-09/001](https://lists.nongnu.org/archive/html/tinycc-devel/2025-09/msg00001.html) | Commit cbc33bb8: '#!/usr/bin/env -S tcc -run'. |
+| configure --extra-cflags replaces the default CFLAGS (-Wall -O2) | all | [2025-11/023](https://lists.nongnu.org/archive/html/tinycc-devel/2025-11/msg00023.html) | Commit b77a5216. |
+| tcc_debug_start: buf used after getcwd() without checking the result | all | [2026-03/006](https://lists.nongnu.org/archive/html/tinycc-devel/2026-03/msg00006.html) | Commit b64b52b9 uses '.' if getcwd() fails; the failure was not tested. |
+| tcc -run runs a destructor (cleanup5) before the others; compiled binary differs | all | [2026-04/025](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00025.html) | Commit c7ee94bb; test 128. |
+| Uninitialized ret_align warning in unary() | all | [2026-12/074](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00074.html) | Commit 6bf51238 initializes it; gcc 14 did not warn before either. |
+| Mach-O writer: strncpy truncation warnings in tccmacho.c | macOS | [2026-12/075](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00075.html) | Commit 2ce1f376. |
+| -Xlinker -export-dynamic (from Python embedding) rejected | Linux | [2021-10/000](https://lists.nongnu.org/archive/html/tinycc-devel/2021-10/msg00000.html) | Commit 3f569913; test 234. |
+| __auto_type (GNU) not supported | all | [2022-08/030](https://lists.nongnu.org/archive/html/tinycc-devel/2022-08/msg00030.html) | Commit e77ca2eb; test 227. |
+| __ORDER_PDP_ENDIAN__ not predefined | all | [2024-12/015](https://lists.nongnu.org/archive/html/tinycc-devel/2024-12/msg00015.html) | Commit e6fd633b; test 238. |
+| --allow-multiple-definition linker option unsupported | Linux | [2024-12/022](https://lists.nongnu.org/archive/html/tinycc-devel/2024-12/msg00022.html) | Commit 3f569913; test 232. |
+| -Wp,-MMD,-MF,file not split into separate arguments | all | [2025-03/000](https://lists.nongnu.org/archive/html/tinycc-devel/2025-03/msg00000.html) | Commit 3f569913; test 233. |
+| -MT option missing: no way to set the dependency-rule target | all | [2026-03/001](https://lists.nongnu.org/archive/html/tinycc-devel/2026-03/msg00001.html) | Commit 3f569913; test 233. |
+| iso646.h is missing from the non-Windows include directory | Linux | [2026-10/000](https://lists.nongnu.org/archive/html/tinycc-devel/2026-10/msg00000.html) | Commit e6fd633b; test 238. |
 
 | sizeof of a struct with a VLA member gives 8 instead of 16 | all | [2022-02/005](https://lists.nongnu.org/archive/html/tinycc-devel/2022-02/msg00005.html) | Commit 982a201d computes the runtime size of VLA-struct members and allocates them correctly; test 204_vla_struct prints 16. |
 | tcc -run crashes with gcc objects that use library data such as stderr | Linux | [2022-12/010](https://lists.nongnu.org/archive/html/tinycc-devel/2022-12/msg00010.html) | Commit 6bc59a82 copies library data for PC32 references in TCC_OUTPUT_MEMORY (using dladdr1 on glibc) like a COPY relocation; test 212 runs a gcc -fPIE object with -run. |
