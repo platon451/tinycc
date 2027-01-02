@@ -31,6 +31,7 @@
      DEF(TOK_SIGNED2, "__signed") /* gcc keyword */
      DEF(TOK_SIGNED3, "__signed__") /* gcc keyword */
      DEF(TOK_AUTO, "auto")
+     DEF(TOK___auto_type, "__auto_type") /* GCC keyword, like auto */
      DEF(TOK_INLINE1, "inline")
      DEF(TOK_INLINE2, "__inline") /* gcc keyword */
      DEF(TOK_INLINE3, "__inline__") /* gcc keyword */

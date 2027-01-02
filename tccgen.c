@@ -4927,6 +4927,10 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
             ad->attr_auto = 1;
             next();
             break;
+        case TOK___auto_type: /* also without C23 */
+            ad->attr_auto = 2;
+            next();
+            break;
         case TOK_REGISTER:
         case TOK_RESTRICT1:
         case TOK_RESTRICT2:
@@ -5041,7 +5045,7 @@ static int parse_btype(CType *type, AttributeDef *ad, int ignore_label)
         type_found = 1;
     }
 the_end:
-    if (typespec_found || !IS_C23)
+    if (typespec_found || (!IS_C23 && ad->attr_auto != 2))
         ad->attr_auto = 0;
     if (ad->attr_thread)
         t |= VT_TLS;
