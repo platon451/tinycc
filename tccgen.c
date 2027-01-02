@@ -8009,6 +8009,9 @@ static int decl_designator(init_params *p, CType *type, unsigned long c,
        existing relocations. */
     if (!(flags & DIF_SIZE_ONLY) && (c - corig < al || (flags & DIF_DIRTY))) {
         decl_design_delrels(p->sec, c, elem_size * nb_elems);
+        if (p->sec && !NODATA_WANTED
+            && ((type->t & VT_BTYPE) == VT_STRUCT || (type->t & VT_ARRAY)))
+            memset(p->sec->data + c, 0, elem_size * nb_elems);
         flags &= ~DIF_CLEAR; /* mark stack dirty too */
     }
 
