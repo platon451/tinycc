@@ -4108,6 +4108,8 @@ static void tcc_predefs(TCCState *s1, CString *cs, int is_asm)
       putdef(cs, "_REENTRANT");
     if (s1->leading_underscore)
       putdef(cs, "__leading_underscore");
+    cstr_printf(cs, "#define __USER_LABEL_PREFIX__ %s\n",
+      s1->leading_underscore ? "_" : "");
     cstr_printf(cs, "#define __SIZEOF_POINTER__ %d\n", PTR_SIZE);
     cstr_printf(cs, "#define __SIZEOF_LONG__ %d\n", LONG_SIZE);
     if (!is_asm) {
