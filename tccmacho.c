@@ -28,9 +28,6 @@
    to setup our own crt code.  We're not using lazy linking, so even function
    calls are resolved at startup.  */
 
-/* XXX: this file uses tcc_error() to the effect of exit(1) */
-#undef _tcc_error
-
 #define DEBUG_MACHO 0
 #define dprintf if (DEBUG_MACHO) printf
 
@@ -473,12 +470,12 @@ static void tcc_macho_add_destructor(TCCState *s1)
     ElfW_Rel *rel;
     uint8_t *ptr;
 
+    s = find_section(s1, ".fini_array");
+    if (s->data_offset == 0)
+        return;
     mh_execute_header = put_elf_sym(s1->symtab, -4096, 0,
 				    ELFW(ST_INFO)(STB_GLOBAL, STT_OBJECT), 0,
 				    text_section->sh_num, "__mh_execute_header");
-    s = find_section(s1, ".fini_array");
-    if (s->data_offset == 0)
-        return; 
     init_sym = put_elf_sym(s1->symtab, text_section->data_offset, 0,
                            ELFW(ST_INFO)(STB_LOCAL, STT_FUNC), 0,
                            text_section->sh_num, "___GLOBAL_init_65535");
@@ -540,7 +537,7 @@ static void bind_rebase_add(struct macho *mo, int bind, int sh_info,
 
 /* Mach-O accesses a thread-local variable through a descriptor
    { thunk, key, offset }.  Make these and point the code to them. */
-static void create_tlv(TCCState *s1, struct macho *mo)
+static int create_tlv(TCCState *s1, struct macho *mo)
 {
     Section *s;
     ElfW_Rel *rel;
@@ -561,9 +558,12 @@ static void create_tlv(TCCState *s1, struct macho *mo)
                 || (type != R_AARCH64_ADR_PREL_PG_HI21
                     && type != R_AARCH64_ADD_ABS_LO12_NC))
                 continue;
-            if (sym->st_shndx == SHN_UNDEF)
-                tcc_error("thread-local symbol '%s' not defined",
+            if (sym->st_shndx == SHN_UNDEF) {
+                tcc_error_noabort("thread-local symbol '%s' not defined",
                     (char *)symtab_section->link->data + sym->st_name);
+                tcc_free(desc);
+                return -1;
+            }
             if (!desc[sym_index]) {
                 if (!mo->tlv) {
                     mo->tlv = new_section(s1, ".tvars", SHT_PROGBITS,
@@ -587,6 +587,7 @@ static void create_tlv(TCCState *s1, struct macho *mo)
     }
     mo->n_tlv = n;
     tcc_free(desc);
+    return 0;
 }
 
 /* set the offsets of the variables in the thread's block, which starts
@@ -607,7 +608,7 @@ static void set_tlv_offsets(TCCState *s1, struct macho *mo)
     }
 }
 
-static void check_relocs(TCCState *s1, struct macho *mo)
+static int check_relocs(TCCState *s1, struct macho *mo)
 {
     Section *s;
     ElfW_Rel *rel, save_rel;
@@ -645,9 +646,12 @@ static void check_relocs(TCCState *s1, struct macho *mo)
                                   R_JMP_SLOT, sym_index);
                     goti = MACHO_GROW(goti, mo->n_got);
                     if (ELFW(ST_BIND)(sym->st_info) == STB_LOCAL) {
-                        if (sym->st_shndx == SHN_UNDEF)
-                          tcc_error("unresolved local reference to '%s'",
-				    (char *) symtab_section->link->data + sym->st_name);
+                        if (sym->st_shndx == SHN_UNDEF) {
+                            tcc_error_noabort("unresolved local reference to '%s'",
+                                (char *) symtab_section->link->data + sym->st_name);
+                            tcc_free(goti);
+                            return -1;
+                        }
 			goti[mo->n_got++] = INDIRECT_SYMBOL_LOCAL;
                     } else {
                         goti[mo->n_got++] = mo->e2msym[sym_index];
@@ -707,6 +711,7 @@ static void check_relocs(TCCState *s1, struct macho *mo)
     pi = section_ptr_add(mo->indirsyms, mo->n_got * sizeof(*pi));
     memcpy(pi, goti, mo->n_got * sizeof(*pi));
     tcc_free(goti);
+    return 0;
 }
 
 static int check_symbols(TCCState *s1, struct macho *mo)
@@ -730,13 +735,17 @@ static int check_symbols(TCCState *s1, struct macho *mo)
         if (bind == STB_LOCAL) {
             if (mo->ilocal == -1)
               mo->ilocal = sym_index - 1;
-            if (mo->iextdef != -1 || mo->iundef != -1)
-              tcc_error("local syms after global ones");
+            if (mo->iextdef != -1 || mo->iundef != -1) {
+              tcc_error_noabort("local syms after global ones");
+              return -1;
+            }
         } else if (sym->st_shndx != SHN_UNDEF) {
             if (mo->iextdef == -1)
               mo->iextdef = sym_index - 1;
-            if (mo->iundef != -1)
-              tcc_error("external defined symbol after undefined");
+            if (mo->iundef != -1) {
+              tcc_error_noabort("external defined symbol after undefined");
+              return -1;
+            }
         } else if (sym->st_shndx == SHN_UNDEF) {
             if (mo->iundef == -1)
               mo->iundef = sym_index - 1;
@@ -758,7 +767,7 @@ static int check_symbols(TCCState *s1, struct macho *mo)
     return ret;
 }
 
-static void convert_symbol(TCCState *s1, struct macho *mo, struct nlist_64 *pn)
+static int convert_symbol(TCCState *s1, struct macho *mo, struct nlist_64 *pn)
 {
     struct nlist_64 n = *pn;
     ElfSym *sym = (ElfW(Sym) *)symtab_section->data + pn->n_value;
@@ -775,21 +784,26 @@ static void convert_symbol(TCCState *s1, struct macho *mo, struct nlist_64 *pn)
         n.n_type = N_ABS;
         break;
     default:
-        tcc_error("unhandled ELF symbol type %d %s",
-                  ELFW(ST_TYPE)(sym->st_info), name);
+        tcc_error_noabort("unhandled ELF symbol type %d %s",
+                          ELFW(ST_TYPE)(sym->st_info), name);
+        return -1;
     }
-    if (sym->st_shndx == SHN_UNDEF)
-      tcc_error("should have been rewritten to SHN_FROMDLL: %s", name);
-    else if (sym->st_shndx == SHN_FROMDLL)
+    if (sym->st_shndx == SHN_UNDEF) {
+      tcc_error_noabort("should have been rewritten to SHN_FROMDLL: %s", name);
+      return -1;
+    } else if (sym->st_shndx == SHN_FROMDLL)
       n.n_type = N_UNDF, n.n_sect = 0;
     else if (sym->st_shndx == SHN_ABS)
       n.n_type = N_ABS, n.n_sect = 0;
-    else if (sym->st_shndx >= SHN_LORESERVE)
-      tcc_error("unhandled ELF symbol section %d %s", sym->st_shndx, name);
-    else if (!mo->elfsectomacho[sym->st_shndx]) {
-      if (strncmp(s1->sections[sym->st_shndx]->name, ".debug_", 7))
-        tcc_error("ELF section %d(%s) not mapped into Mach-O for symbol %s",
-                  sym->st_shndx, s1->sections[sym->st_shndx]->name, name);
+    else if (sym->st_shndx >= SHN_LORESERVE) {
+      tcc_error_noabort("unhandled ELF symbol section %d %s", sym->st_shndx, name);
+      return -1;
+    } else if (!mo->elfsectomacho[sym->st_shndx]) {
+      if (strncmp(s1->sections[sym->st_shndx]->name, ".debug_", 7)) {
+        tcc_error_noabort("ELF section %d(%s) not mapped into Mach-O for symbol %s",
+                          sym->st_shndx, s1->sections[sym->st_shndx]->name, name);
+        return -1;
+      }
     }
     else
       n.n_sect = mo->elfsectomacho[sym->st_shndx];
@@ -800,13 +814,16 @@ static void convert_symbol(TCCState *s1, struct macho *mo, struct nlist_64 *pn)
     n.n_strx = pn->n_strx;
     n.n_value = sym->st_value;
     *pn = n;
+    return 0;
 }
 
-static void convert_symbols(TCCState *s1, struct macho *mo)
+static int convert_symbols(TCCState *s1, struct macho *mo)
 {
     struct nlist_64 *pn;
     for_each_elem(mo->symtab, 0, pn, struct nlist_64)
-        convert_symbol(s1, mo, pn);
+        if (convert_symbol(s1, mo, pn))
+            return -1;
+    return 0;
 }
 
 static int machosymcmp(const void *_a, const void *_b, void *arg)
@@ -1334,7 +1351,6 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 
     if (s1->output_type == TCC_OUTPUT_EXE) {
         mo->ep = add_lc(mo, LC_MAIN, sizeof(*mo->ep));
-        mo->ep->entryoff = 4096;
         mo->ep->stacksize = s1->stack_size;
     }
 
@@ -1360,9 +1376,25 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
 	} while (*end);
     }
 
-    fileofs = 4096;  /* leave space for mach-o headers */
+    /* leave enough space for mach-o header and all load commands */
+    fileofs = sizeof(mo->mh);
+    for (i = 0; i < mo->nlc; i++)
+        fileofs += mo->lc[i]->cmdsize;
+    for (sk = sk_unknown; sk < sk_last; sk++)
+        if (skinfo[sk].seg_initial &&
+            (s1->output_type != TCC_OUTPUT_EXE || mo->segment[sk]) &&
+            mo->sk_to_sect[sk].s && skinfo[sk].name)
+            fileofs += sizeof(struct section_64);
+    fileofs = (fileofs + 4095) & -4096;
+    if (s1->output_type == TCC_OUTPUT_EXE)
+        mo->ep->entryoff = fileofs;
+    if (fileofs != 4096) {
+        int mh_idx = find_elf_sym(s1->symtab, "__mh_execute_header");
+        if (mh_idx)
+            ((ElfW(Sym) *)s1->symtab->data)[mh_idx].st_value = -(addr_t)fileofs;
+    }
     curaddr = get_segment(mo, s1->output_type == TCC_OUTPUT_EXE)->vmaddr;
-    curaddr += 4096;
+    curaddr += fileofs;
     seg = NULL;
     numsec = 0;
     mo->elfsectomacho = tcc_mallocz(sizeof(*mo->elfsectomacho) * s1->nb_sections);
@@ -1410,8 +1442,12 @@ static void collect_sections(TCCState *s1, struct macho *mo, const char *filenam
             if (sec)
               sec->align = al;
             al = 1ULL << al;
-            if (al > 4096)
-              tcc_warning("alignment > 4096"), sec->align = 12, al = 4096;
+            if (al > 4096) {
+              tcc_warning("alignment > 4096");
+              if (sec)
+                sec->align = 12;
+              al = 4096;
+            }
             curaddr = (curaddr + al - 1) & -al;
             fileofs = (fileofs + al - 1) & -al;
             if (sec) {
@@ -1548,7 +1584,7 @@ static int bind_rebase_cmp(const void *_a, const void *_b, void *arg)
     return aa > ab ? 1 : aa < ab ? -1 : 0;
 }
 
-ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
+static int bind_rebase_import(TCCState *s1, struct macho *mo)
 {
     int i, j, k, bind_index, size, page_count, sym_index;
     const char *name;
@@ -1568,10 +1604,11 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 	    sym_index = ELFW(R_SYM)(mo->bind_rebase[i].rel.r_info);
             sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
 	    name = (char *) symtab_section->link->data + sym->st_name;
-	    tcc_error("Overlap %s/%s %s:%s",
+	    tcc_error_noabort("Overlap %s/%s %s:%s",
 		      mo->bind_rebase[i].bind ? "bind" : "rebase",
 		      mo->bind_rebase[i + 1].bind ? "bind" : "rebase",
 		      s1->sections[mo->bind_rebase[i].section]->name, name);
+	    goto fail;
 	}
     header = (struct dyld_chained_fixups_header *) data;
     data += (sizeof(struct dyld_chained_fixups_header) + 7) & -8;
@@ -1617,9 +1654,11 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 		addr_t addr = s->sh_addr + r_offset;
 
 		if ((addr & 3) ||
-		    (addr & (SEG_PAGE_SIZE - 1)) > SEG_PAGE_SIZE - PTR_SIZE)
-		    tcc_error("Illegal rel_offset %s %lld",
+		    (addr & (SEG_PAGE_SIZE - 1)) > SEG_PAGE_SIZE - PTR_SIZE) {
+		    tcc_error_noabort("Illegal rel_offset %s %lld",
 			      s->name, (long long)r_offset);
+		    goto fail;
+		}
 		if (addr >= end)
 		    break;
 		if (addr >= start) {
@@ -1643,8 +1682,10 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 			cur = read64le(ptr);
 			rebase->target = cur & PTR_64_MASK;
 			rebase->high8 = cur >> (64 - 8);
-			if (cur != ((uint64_t)rebase->high8 << (64 - 8)) + rebase->target)
-			    tcc_error("rebase error");
+			if (cur != ((uint64_t)rebase->high8 << (64 - 8)) + rebase->target) {
+			    tcc_error_noabort("rebase error");
+			    goto fail;
+			}
 			rebase->reserved = 0;
 			rebase->next = 0;
 			rebase->bind = 0;
@@ -1677,6 +1718,10 @@ ST_FUNC void bind_rebase_import(TCCState *s1, struct macho *mo)
 	}
     }
     tcc_free(mo->bind_rebase);
+    return 0;
+ fail:
+    tcc_free(mo->bind_rebase);
+    return -1;
 }
 
 ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
@@ -1702,9 +1747,13 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
     tcc_add_runtime(s1);
     tcc_macho_add_destructor(s1);
     resolve_common_syms(s1);
-    create_tlv(s1, &mo);
+    ret = create_tlv(s1, &mo);
+    if (ret)
+        goto do_ret;
     create_symtab(s1, &mo);
-    check_relocs(s1, &mo);
+    ret = check_relocs(s1, &mo);
+    if (ret)
+        goto do_ret;
     ret = check_symbols(s1, &mo);
     if (!ret) {
 	int save_output = s1->output_type;
@@ -1715,14 +1764,20 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
 	if (s1->output_type == TCC_OUTPUT_EXE)
             mo.ep->entryoff = get_sym_addr(s1, "main", 1, 1)
                             -     get_segment(&mo, 1)->vmaddr;
-        if (s1->nb_errors)
+        if (s1->nb_errors) {
+          ret = -1;
           goto do_ret;
+        }
 	// Macho uses bind/rebase instead of dynsym
 	s1->output_type = TCC_OUTPUT_EXE;
         relocate_sections(s1);
 	s1->output_type = save_output;
-	bind_rebase_import(s1, &mo);
-        convert_symbols(s1, &mo);
+	ret = bind_rebase_import(s1, &mo);
+	if (ret)
+	    goto do_ret;
+        ret = convert_symbols(s1, &mo);
+        if (ret)
+            goto do_ret;
         if (s1->verbose)
             printf("<- %s\n", filename);
         macho_write(s1, &mo, fp);
@@ -1740,13 +1795,19 @@ ST_FUNC int macho_output_file(TCCState *s1, const char *filename)
     fclose(fp);
 #ifdef CONFIG_CODESIGN
     if (!ret) {
-	char command[1024];
-	int retval;
+	pid_t pid = fork();
+	int status = 0;
 
-	snprintf(command, sizeof(command), "codesign -f -s - %s", filename);
-	retval = system (command);
-	if (retval == -1 || !(WIFEXITED(retval) && WEXITSTATUS(retval) == 0))
-	    tcc_error ("command failed '%s'", command);
+	if (pid == 0) {
+	    char *argv[] = { "codesign", "-f", "-s", "-", (char *)filename, NULL };
+	    execvp("codesign", argv);
+	    _exit(127);
+	}
+	if (pid < 0 || waitpid(pid, &status, 0) != pid
+	    || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+	    tcc_error_noabort("command failed: codesign -f -s - %s", filename);
+	    ret = -1;
+	}
     }
 #endif
     return ret;
@@ -1786,9 +1847,10 @@ ST_FUNC void tcc_add_macos_sdkpath(TCCState* s)
     char *sdkroot = NULL, *pos = NULL;
     void* xcs = dlopen("libxcselect.dylib", RTLD_GLOBAL | RTLD_LAZY);
     CString path;
-    int (*f)(unsigned int, char**) = dlsym(xcs, "xcselect_host_sdk_path");
+    int (*f)(unsigned int, char**) = xcs ? dlsym(xcs, "xcselect_host_sdk_path") : NULL;
     cstr_new(&path);
     if (f) f(1, &sdkroot);
+    if (xcs) dlclose(xcs);
     if (sdkroot)
         pos = strstr(sdkroot,"SDKs/MacOSX");
     if (pos)
@@ -1877,9 +1939,9 @@ ST_FUNC int macho_load_dll(TCCState * s1, int fd, const char* filename, int lev)
       return -1;
     memcpy(&fh, buf, sizeof(fh));
     if (fh.magic == FAT_MAGIC || fh.magic == FAT_CIGAM) {
-        struct fat_arch *fa = load_data(fd, sizeof(fh),
-                                        fh.nfat_arch * sizeof(*fa));
+        struct fat_arch *fa;
         swap = fh.magic == FAT_CIGAM;
+        fa = load_data(fd, sizeof(fh), SWAP(fh.nfat_arch) * sizeof(*fa));
         for (i = 0; i < SWAP(fh.nfat_arch); i++)
           if (SWAP(fa[i].cputype) == CPU_TYPE_ARM64
               && SWAP(fa[i].cpusubtype) == CPU_SUBTYPE_ARM64_ALL)
