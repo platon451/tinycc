@@ -56,6 +56,7 @@
     #define __STDC_UTF_32__ 1
     #define __ORDER_LITTLE_ENDIAN__ 1234
     #define __ORDER_BIG_ENDIAN__ 4321
+    #define __ORDER_PDP_ENDIAN__ 3412
     #define __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__
 #if defined _WIN32
     #define __WCHAR_TYPE__ unsigned short
