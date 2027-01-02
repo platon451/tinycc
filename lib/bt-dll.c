@@ -81,8 +81,8 @@ void __bt_init_dll(int bcheck)
     do {
         *p = (void*)GetProcAddress(GetModuleHandle(NULL), (char*)s);
         if (NULL == *p) {
-            char buf[100];
-            sprintf(buf,
+            char buf[200];
+            snprintf(buf, sizeof buf,
                 "Error: function '%s()' not found in executable. "
                 "(Need -bt or -b for linking the exe.)", s);
             if (GetStdHandle(STD_ERROR_HANDLE))

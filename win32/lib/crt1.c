@@ -92,10 +92,8 @@ __attribute__((weak)) extern int __run_on_exit();
 int _runtmain(int argc, /* as tcc passed in */ char **argv)
 {
     int ret;
-#if defined UNICODE || defined __aarch64__
     _startupinfo start_info = {0};
     __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info);
-#endif
 #ifdef UNICODE
     /* may be wrong when tcc has received wildcards (*.c) */
     if (argc < __argc) {

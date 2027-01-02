@@ -33,7 +33,7 @@ static int parse(char **argv, const char *opts, const struct option *lo, int *in
         a += 1 + (*p == '-');
         n = strcspn(a, "=");
         for (i = found = m = 0; lo[i].name; i++)
-            if (!strncmp(a, lo[i].name, n)) {
+            if (n && !strncmp(a, lo[i].name, n)) {
                 m = i, ++found;
                 if (!lo[i].name[n]) {
                     found = 1;

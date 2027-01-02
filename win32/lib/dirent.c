@@ -50,7 +50,12 @@ struct dirent *readdir(DIR *d)
 
 int closedir(DIR *d)
 {
-    _findclose(d->dd_handle);
+    int ret;
+    if (!d) {
+        errno = EBADF;
+        return -1;
+    }
+    ret = _findclose(d->dd_handle) == 0 ? 0 : -1;
     free(d);
-    return 0;
+    return ret;
 }

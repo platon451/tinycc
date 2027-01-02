@@ -13,14 +13,14 @@ extern void (*_(_fini_array_end)[]) (void);
 
 static void run_ctors(int argc, _TCHAR **argv, _TCHAR **env)
 {
-    int i = 0;
-    while (&_(_init_array_start)[i] != _(_init_array_end))
-        (*_(_init_array_start)[i++])(argc, argv, env);
+    void (**p)(int, _TCHAR **, _TCHAR **) = _(_init_array_start);
+    while (p != _(_init_array_end))
+        (*p++)(argc, argv, env);
 }
 
 static void run_dtors(void)
 {
-    int i = 0;
-    while (&_(_fini_array_end)[i] != _(_fini_array_start))
-        (*_(_fini_array_end)[--i])();
+    void (**p)(void) = _(_fini_array_end);
+    while (p != _(_fini_array_start))
+        (*--p)();
 }
