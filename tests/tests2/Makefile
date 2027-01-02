@@ -274,8 +274,9 @@ endif
 	$(CC) -O1 -fno-pie -c $1 -o $*.o && $(TCC) -no-pie $*.o -o $*.exe && ./$*.exe && \
 	rm -f $*.exe $*.o )
 212_run_pie_data.test: T1 = ( \
-	$(CC) -fPIE -DHELPER -c $1 -o $*.o && \
-	$(TCC) $*.o -run $1 && rm -f $*.o )
+	$(CC) -fPIC -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \
+	$(CC) -fPIE -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \
+	rm -f $*.o )
 213_mixed_struct_abi.test: T1 = ( \
 	$(CC) -fPIE -DHELPER -c $1 -o $*.host.o && \
 	$(TCC) $*.host.o -run $1 && \

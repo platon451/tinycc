@@ -2,7 +2,7 @@
 #include <stdio.h>
 void print_stderr(void)
 {
-    fprintf(stderr, "pie object ok\n");
+    fprintf(stderr, "pic object ok\n");
 }
 #else
 void print_stderr(void);

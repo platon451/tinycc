@@ -1626,38 +1626,24 @@ static void put_tls_got_entry(TCCState *s1, int sym_index)
 #endif
 
 #if defined TCC_TARGET_X86_64 && defined TCC_IS_NATIVE && defined __GLIBC__ && !defined TCC_TARGET_PE
-/* For -run, a PC-relative reference from a foreign object to a data symbol
-   in a shared library cannot reach it.  Copy the contents to our data
-   section, like an ELF executable does with a COPY relocation, and let
-   the reference point to the copy. */
-static int x86_64_memory_copy_reloc(TCCState *s1, int sym_index)
+/* For -run, a PC-relative reference from a foreign object cannot reach data
+   in a shared library.  (A copy would not see changes made by the library.) */
+static int dll_data_error(TCCState *s1, ElfW(Sym) *sym)
 {
-    ElfW(Sym) *sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
     const char *name = (char *)symtab_section->link->data + sym->st_name;
     void *addr = resolve_sym_addr(s1, name);
     Dl_info info;
     ElfW(Sym) *dsym = NULL;
-    size_t size, offset;
 
     if (!addr || !dladdr1(addr, &info, (void **)&dsym, RTLD_DL_SYMENT)
-        || !dsym || info.dli_saddr != addr)
+        || !dsym || info.dli_saddr != addr
+        || ELFW(ST_TYPE)(dsym->st_info) != STT_OBJECT)
         return 0;
-    if (ELFW(ST_TYPE)(dsym->st_info) != STT_OBJECT)
-        return 0;
-    size = dsym->st_size;
-    if (size == 0)
-        size = PTR_SIZE;
-    offset = section_add(data_section, size, 16);
-    memcpy(data_section->data + offset, addr, size);
-    sym->st_value = offset;
-    sym->st_size = size;
-    sym->st_shndx = data_section->sh_num;
-    sym->st_other = 0;
-    sym->st_info = ELFW(ST_INFO)(ELFW(ST_BIND)(sym->st_info), STT_OBJECT);
+    tcc_error_noabort("library data '%s' needs -fPIC with -run", name);
     return 1;
 }
 #else
-# define x86_64_memory_copy_reloc(s1, sym_index) 0
+# define dll_data_error(s1, sym) 0
 #endif
 
 /* build GOT and PLT entries */
@@ -1701,8 +1687,8 @@ redo:
 #ifdef TCC_TARGET_X86_64
                 if (s1->output_type == TCC_OUTPUT_MEMORY
                     && sym->st_shndx == SHN_UNDEF) {
-                    if (type == R_X86_64_PC32
-                        && x86_64_memory_copy_reloc(s1, sym_index))
+                    if (type == R_X86_64_PC32 && pass == 0
+                        && dll_data_error(s1, sym))
                         continue;
                     if (type == R_X86_64_PC64)
                         continue; /* 64-bit PC-relative can reach anywhere */

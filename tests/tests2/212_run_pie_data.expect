@@ -1,1 +1,2 @@
-pie object ok
+pic object ok
+tcc: error: library data 'stderr' needs -fPIC with -run
