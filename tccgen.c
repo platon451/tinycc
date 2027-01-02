@@ -6007,16 +6007,16 @@ ST_FUNC void unary(void)
         next();
         if (tok == '(')
             tok = TOK_SOTYPE;
+        vtop[1].sym = NULL;
         expr_type(&type, unary);
         if (t == TOK_SIZEOF) {
             vpush_type_size(&type, &align);
             gen_cast_s(VT_SIZE_T);
         } else {
             type_size(&type, &align);
-            s = NULL;
-            if (vtop[1].r & VT_SYM)
-                s = vtop[1].sym; /* hack: accessing previous vtop */
-            if (s && s->a.aligned)
+            s = vtop[1].sym; /* hack: accessing previous vtop */
+            if (s && ((vtop[1].r & (VT_LVAL | VT_SYM)) || (type.t & VT_ARRAY))
+                && s->a.aligned && compare_types(&type, &s->type, 1))
                 align = 1 << (s->a.aligned - 1);
             vpushs(align);
         }
@@ -9291,6 +9291,7 @@ static int decl(int l)
         while (1) { /* iterate thru each declaration */
             type = btype;
 	    ad = adbase;
+            parse_attribute(&ad); /* after ',' */
             type_decl(&type, &ad, &v, l == VT_CMP ? TYPE_DIRECT | TYPE_PARAM : TYPE_DIRECT);
 #ifdef TCC_TARGET_PE
             if (ad.attr_thread) {
