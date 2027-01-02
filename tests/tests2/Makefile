@@ -76,6 +76,9 @@ ifeq ($(CONFIG_OSX),yes)
  SKIP += 147_tls_shared.test # no TLS shared libraries on Mach-O
  SKIP += 148_linker_symbols.test # ELF linker tests
 endif
+ifneq ($(CONFIG_OSX),yes)
+ SKIP += 230_macho_dynamic_lookup.test 231_macho_linker_options.test
+endif
 ifeq ($(CONFIG_pie),yes)
  SKIP += 148_linker_symbols.test # PIE executables do not use copy relocations
 endif
@@ -387,9 +390,6 @@ clean :
     $(TCC) -c -DLIB $1 -o $*_lib.o && $(TCC_LOCAL) -ar rcs $*_lib.a $*_lib.o && \
     $(TCC) -Wl,-no_pie -Wl,-single_module -force_load $*_lib.a $1 -o $*.exe && \
     ./$*.exe && rm -f $*_lib.* $*.exe )
-ifneq ($(CONFIG_OSX),yes)
- SKIP += 230_macho_dynamic_lookup.test 231_macho_linker_options.test
-endif
 
 232_allow_multiple_definition.test: T1 = ( \
     $(TCC) -c $1 -o $*_a.o && $(TCC) -c -DB $1 -o $*_b.o && \
