@@ -84,6 +84,10 @@ ifneq (-$(ARCH)-,-arm64-)
  SKIP += 139_arm64_errors.test
  SKIP += 140_arm64_extasm.test
  SKIP += 219_arm64_asm_regs.test
+ SKIP += 220_arm64_addsub_forms.test
+endif
+ifneq (-$(ARCH)-,-x86_64-)
+ SKIP += 221_x86_asm_constraints.test
 endif
 ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-x86_64-yes-)
  SKIP += 192_win64_intrin.test

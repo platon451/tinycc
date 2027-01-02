@@ -1122,6 +1122,7 @@ static inline int constraint_priority(const char *str)
         case 'N':
         case 'M':
         case 'I':
+        case 'J':
 	case 'e':
         case 'i':
         case 'm':
@@ -1346,6 +1347,7 @@ ST_FUNC void asm_compute_constraints(ASMOperand *operands,
                 goto try_next;
             break;
         case 'I':
+        case 'J':
         case 'N':
         case 'M':
             if (!((op->vt->r & (VT_VALMASK | VT_LVAL | VT_SYM)) == VT_CONST))
@@ -1636,6 +1638,11 @@ ST_FUNC void asm_clobber(uint8_t *clobber_regs, const char *str)
     if (!strcmp(str, "memory") ||
         !strcmp(str, "cc") ||
 	!strcmp(str, "flags"))
+        return;
+    if (*str == '%')
+        str++;
+    /* x87 stack registers are not tracked: nothing is kept live there */
+    if (!strncmp(str, "st", 2) && (!str[2] || str[2] == '('))
         return;
     reg = tok_alloc_const(str);
     if (reg >= TOK_ASM_eax && reg <= TOK_ASM_edi) {
