@@ -54,7 +54,7 @@ extern "C" {
   _CRTIMP char *__cdecl _strdup(const char *_Src);
   _CONST_RETURN char *__cdecl strchr(const char *_Str,int _Val);
   _CRTIMP int __cdecl _stricmp(const char *_Str1,const char *_Str2);
-  _CRTIMP int __cdecl _strcmpi(const char *_Str1,const char *_Str2);
+#define _strcmpi _stricmp
   _CRTIMP int __cdecl _stricmp_l(const char *_Str1,const char *_Str2,_locale_t _Locale);
   int __cdecl strcoll(const char *_Str1,const char *_Str2);
   _CRTIMP int __cdecl _strcoll_l(const char *_Str1,const char *_Str2,_locale_t _Locale);
@@ -90,7 +90,7 @@ extern "C" {
 
 #ifndef	NO_OLDNAMES
   char *__cdecl strdup(const char *_Src);
-  int __cdecl strcmpi(const char *_Str1,const char *_Str2);
+#define strcmpi _stricmp
   int __cdecl stricmp(const char *_Str1,const char *_Str2);
   char *__cdecl strlwr(char *_Str);
   int __cdecl strnicmp(const char *_Str1,const char *_Str,size_t _MaxCount);

@@ -1,4 +1,4 @@
-/* msvcrt.dll has no debug heap: as in the release version of MSVC's
+/* ucrtbase.dll has no debug heap: as in the release version of MSVC's
    header, the report functions do nothing */
 #ifndef _INC_CRTDBG
 #define _INC_CRTDBG

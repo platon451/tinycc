@@ -12,8 +12,6 @@
 
 #include <_mingw.h>
 
-struct exception;
-
 #pragma pack(push,_CRT_PACKING)
 
 #define _DOMAIN 1
@@ -71,17 +69,6 @@ struct exception;
 extern "C" {
 #endif
 
-#ifndef _EXCEPTION_DEFINED
-#define _EXCEPTION_DEFINED
-  struct _exception {
-    int type;
-    char *name;
-    double arg1;
-    double arg2;
-    double retval;
-  };
-#endif
-
 #ifndef _COMPLEX_DEFINED
 #define _COMPLEX_DEFINED
   struct _complex {
@@ -92,15 +79,7 @@ extern "C" {
 #define EDOM 33
 #define ERANGE 34
 
-#ifndef _HUGE
-#ifdef _MSVCRT_
-  extern double *_HUGE;
-#else
-  extern double *_imp___HUGE;
-#define _HUGE	(*_imp___HUGE)
-#endif
-#endif
-
+#define _HUGE (1.0/0.0)
 #define HUGE_VAL _HUGE
 
 #ifndef _CRT_ABS_DEFINED
@@ -146,10 +125,6 @@ extern "C" {
   _CRTIMP double __cdecl _j1(double _X);
   _CRTIMP double __cdecl _jn(int _X,double _Y);
   double __cdecl ldexp(double _X,int _Y);
-#ifndef _CRT_MATHERR_DEFINED
-#define _CRT_MATHERR_DEFINED
-  int __cdecl _matherr(struct _exception *_Except);
-#endif
   double __cdecl modf(double _X,double *_Y);
   _CRTIMP double __cdecl _y0(double _X);
   _CRTIMP double __cdecl _y1(double _X);
@@ -185,15 +160,10 @@ extern "C" {
    float __cdecl _copysignf (float _Number,float _Sign);
    float __cdecl _chgsignf (float _X);
    float __cdecl _logbf(float _X);
-   float __cdecl _nextafterf(float _X,float _Y);
    int __cdecl _finitef(float _X);
-   int __cdecl _isnanf(float _X);
-   int __cdecl _fpclassf(float _X);
 #endif
 
 #ifndef	NO_OLDNAMES
-#define matherr _matherr
-
 #define HUGE	_HUGE
   /*	double __cdecl cabs(struct _complex _X); */
   double __cdecl hypot(double _X,double _Y);
@@ -313,6 +283,18 @@ extern "C" {
   extern float __cdecl hypotf (float, float);
   extern long double __cdecl hypotl (long double, long double);
 
+  extern double __cdecl asinh (double);
+  extern float __cdecl asinhf (float);
+  extern long double __cdecl asinhl (long double);
+  extern double __cdecl acosh (double);
+  extern float __cdecl acoshf (float);
+  extern long double __cdecl acoshl (long double);
+  extern double __cdecl atanh (double);
+  extern float __cdecl atanhf (float);
+  extern long double __cdecl atanhl (long double);
+  extern double __cdecl nexttoward (double, long double);
+  extern float __cdecl nexttowardf (float, long double);
+  extern long double __cdecl nexttowardl (long double, long double);
   extern long double __cdecl powl (long double, long double);
   extern long double __cdecl expl(long double);
   extern long double __cdecl expm1l(long double);
@@ -373,11 +355,6 @@ extern "C" {
   extern long long __cdecl llrint (double);
   extern long long __cdecl llrintf (float);
   extern long long __cdecl llrintl (long double);
-
-  #define FE_TONEAREST	0x0000
-  #define FE_DOWNWARD	0x0400
-  #define FE_UPWARD	0x0800
-  #define FE_TOWARDZERO	0x0c00
 
   /* 7.12.9.6 */
   /* round away from zero, regardless of fpu control word settings */

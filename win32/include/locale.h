@@ -53,6 +53,14 @@ extern "C" {
     char n_sep_by_space;
     char p_sign_posn;
     char n_sign_posn;
+    wchar_t *_W_decimal_point;
+    wchar_t *_W_thousands_sep;
+    wchar_t *_W_int_curr_symbol;
+    wchar_t *_W_currency_symbol;
+    wchar_t *_W_mon_decimal_point;
+    wchar_t *_W_mon_thousands_sep;
+    wchar_t *_W_positive_sign;
+    wchar_t *_W_negative_sign;
   };
 #endif
 
@@ -74,9 +82,6 @@ extern "C" {
   _locale_t __cdecl _get_current_locale(void);
   _locale_t __cdecl _create_locale(int _Category,const char *_Locale);
   void __cdecl _free_locale(_locale_t _Locale);
-  _locale_t __cdecl __get_current_locale(void);
-  _locale_t __cdecl __create_locale(int _Category,const char *_Locale);
-  void __cdecl __free_locale(_locale_t _Locale);
 
 #ifndef _WLOCALE_DEFINED
 #define _WLOCALE_DEFINED

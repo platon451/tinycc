@@ -42,7 +42,8 @@
 #define __fastcall __attribute((fastcall))
 
 #define __MSVCRT__ 1
-#undef _MSVCRT_
+#define _UCRT 1
+#define __MSVCRT_VERSION__ 0xE00
 #define __MINGW_IMPORT extern __declspec(dllimport)
 #define __MINGW_ATTRIB_NORETURN __declspec(noreturn)
 #define __MINGW_ATTRIB_CONST

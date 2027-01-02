@@ -63,7 +63,7 @@ plan uses are in it, except those listed here. Findings:
 Background: `pe_load_def()` in `tccpe.c` ignores `name = other` aliases, so none are possible in the `.def`. The
 import lookup retries a missing name with a leading `_`; that is how `strdup` finds `_strdup`, and it stays.
 
-## Step 2: compiler
+## Step 2: compiler (done)
 
 - `git rm win32/lib/msvcrt.def`. Until here it is still in use.
 - `tccpe.c`, `pe_add_runtime()`: in `libs[]` change `"msvcrt"` to `"ucrtbase"`.
@@ -72,7 +72,7 @@ import lookup retries a missing name with a leading `_`; that is how `strdup` fi
   `DEF(TOK___intrinsic_setjmpex, "__intrinsic_setjmpex")` and test for it under `TCC_TARGET_PE`, in place of the two
   plain names there. The non-PE names stay for the other targets.
 
-## Step 3: startup code in `win32/lib`
+## Step 3: startup code in `win32/lib` (done)
 
 `crtexe.c`:
 - Delete `_MCW_PC`, `_PC_*`, `_controlfp` (x87 precision is meaningless on x86_64 and arm64), `_startupinfo`,
@@ -130,7 +130,9 @@ int atexit(void (*f)(void)) { return _crt_atexit(f); }
 
 `_onexit`/`onexit` are not exported either: remove their declarations from `stdlib.h`.
 
-## Step 4: `printf` and `scanf`
+- Note: `_sleep` is in `ucrtbase.def`; `mingwex.c` no longer needs `<stdio.h>`.
+
+## Step 4: `printf` and `scanf` (done)
 
 Five new files in `win32/lib`. tcc has no section garbage collection and links whole archive members, so this
 split keeps "hello world" small:
@@ -195,7 +197,10 @@ Remove the `_p`, `_l`, `_c` and `_snscanf` printf/scanf declarations, and their 
 Add `atexit`, `printf`, `sprintf`, `scanf`, `wprintf`, `wscanf` to `WIN_O` in `lib/Makefile` **and** to both the
 compile lines and the `-ar` line of `:make_lib` in `win32/build-tcc.bat`. The object names must not clash with others.
 
-## Step 5: headers in `win32/include`
+- Note: `swprintf`/`vswprintf` use option 4 only, so truncation returns -1. `_scwprintf`, `_vscwprintf`, `_snwprintf`, `_vsnwprintf` are real functions too.
+- Note: New `sec_api/wstdio_s.h` holds the wide `*_s` inlines; `scanf_s`, `fscanf_s`, `sscanf_s` are now declared.
+
+## Step 5: headers in `win32/include` (done)
 
 **`_mingw.h`**: add `#define _UCRT 1` and `#define __MSVCRT_VERSION__ 0xE00`. Delete `#undef _MSVCRT_`.
 
@@ -266,6 +271,11 @@ functions. Do not touch the macOS and Linux parts.
 
 To find what was missed, list every function the headers declare, subtract `ucrtbase.def` and the symbols of
 `libtcc1.a`, and delete the remaining declarations (unless the leading-underscore lookup finds them).
+
+- Note: `FE_DFL_ENV`, `feraiseexcept`, `feupdateenv` are inlines. `timezone` is not defined (`struct timezone`).
+- Note: `strcmpi`, `_strcmpi` are macros for `_stricmp`; `wstat` is an inline.
+- Note: Left declared without a symbol, as on `mob`: `excpt.h` SEH functions, `dirent.h` `w*`/seek/tell, `getlogin`, `lseek64`, `fopen64`, `gettimeofday`, `localtime_r`, security cookie.
+- Note: Checked on macOS: `make test`, `cross-test`, links for both CPUs. Not yet run on Windows.
 
 ## Step 6: tests
 

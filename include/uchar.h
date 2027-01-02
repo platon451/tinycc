@@ -6,7 +6,7 @@ typedef unsigned char char8_t; /* missing in glibc before 2.36 */
 #elif !defined _INC_UCHAR
 #define _INC_UCHAR
 
-/* macOS 11 and msvcrt have neither this header nor its functions */
+/* macOS 11 has neither this header nor its functions */
 #if __STDC_VERSION__ >= 201112L
 #include <errno.h>
 #include <wchar.h>
@@ -14,34 +14,10 @@ typedef __CHAR16_TYPE__ char16_t;
 typedef __CHAR32_TYPE__ char32_t;
 
 #ifdef _WIN32
-/* wchar_t is UTF-16, and msvcrt locales have no characters beyond it */
-static inline size_t mbrtoc16(char16_t *pc, const char *s, size_t n, mbstate_t *ps)
-{
-    return mbrtowc((wchar_t *)pc, s, n, ps);
-}
-
-static inline size_t c16rtomb(char *s, char16_t c, mbstate_t *ps)
-{
-    return wcrtomb(s, c, ps);
-}
-
-static inline size_t mbrtoc32(char32_t *pc, const char *s, size_t n, mbstate_t *ps)
-{
-    wchar_t w = 0;
-    size_t r = mbrtowc(&w, s, n, ps);
-    if (pc && s && r < (size_t)-2)
-        *pc = w;
-    return r;
-}
-
-static inline size_t c32rtomb(char *s, char32_t c, mbstate_t *ps)
-{
-    if (s && c > 0xffff) {
-        errno = EILSEQ;
-        return -1;
-    }
-    return wcrtomb(s, c, ps);
-}
+size_t mbrtoc16(char16_t *pc, const char *s, size_t n, mbstate_t *ps);
+size_t c16rtomb(char *s, char16_t c, mbstate_t *ps);
+size_t mbrtoc32(char32_t *pc, const char *s, size_t n, mbstate_t *ps);
+size_t c32rtomb(char *s, char32_t c, mbstate_t *ps);
 #else
 /* wchar_t is UTF-32; a pending surrogate is kept at the end of the state */
 static inline size_t mbrtoc32(char32_t *pc, const char *s, size_t n, mbstate_t *ps)
