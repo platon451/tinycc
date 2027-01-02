@@ -955,6 +955,9 @@ static int operand_is_sp(const Operand *op)
 static int parse_sysreg_name(int t)
 {
     const char *name;
+    unsigned op0, op1, crn, crm, op2;
+    char s, c1, c2;
+    int n = 0;
 
     if (t < TOK_IDENT)
         return -1;
@@ -971,6 +974,13 @@ static int parse_sysreg_name(int t)
         return 4;
     if (!strcmp(name, "cntvct_el0"))
         return 5;
+    if (sscanf(name, "%c%u_%u_%c%u_%c%u_%u%n",
+               &s, &op0, &op1, &c1, &crn, &c2, &crm, &op2, &n) == 8 &&
+        !name[n] && (s == 's' || s == 'S') &&
+        (c1 == 'c' || c1 == 'C') && (c2 == 'c' || c2 == 'C') &&
+        (op0 == 2 || op0 == 3) && op1 < 8 && crn < 16 && crm < 16 && op2 < 8)
+        return 0x10000000 | (op0 << 19) | (op1 << 16) |
+               (crn << 12) | (crm << 8) | (op2 << 5);
     return -1;
 }
 
@@ -978,6 +988,10 @@ static void gen_mrs(int rt, int sysreg)
 {
     uint32_t instr;
 
+    if (sysreg & 0x10000000) {
+        emit_instr32(0xd5200000 | (sysreg & ~0x10000000) | ARM64_RD(rt));
+        return;
+    }
     switch (sysreg) {
         case 0: /* FPCR */
             instr = ARM64_MRS_FPCR;
@@ -1008,6 +1022,10 @@ static void gen_msr(int rt, int sysreg)
 {
     uint32_t instr;
 
+    if (sysreg & 0x10000000) {
+        emit_instr32(0xd5000000 | (sysreg & ~0x10000000) | ARM64_RD(rt));
+        return;
+    }
     switch (sysreg) {
         case 0: /* FPCR */
             instr = ARM64_MSR_FPCR;
