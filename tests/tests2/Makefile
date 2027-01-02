@@ -51,6 +51,7 @@ ifneq (-$(TARGETOS)-,-Linux-)
  SKIP += 159_eh_frame_dwarf.test
  SKIP += 160_r_eh_frame.test
  SKIP += 170_pie.test
+ SKIP += 217_shared_hidden.test
 endif
 ifneq (-$(TARGETOS)-$(ARCH)-,-Linux-x86_64-)
  SKIP += 212_run_pie_data.test
@@ -274,6 +275,9 @@ endif
 	$(CC) -O1 -fPIE -c $1 -o $*.o && $(TCC) -pie $*.o -o $*.exe && ./$*.exe && \
 	$(CC) -O1 -fno-pie -c $1 -o $*.o && $(TCC) -no-pie $*.o -o $*.exe && ./$*.exe && \
 	rm -f $*.exe $*.o )
+217_shared_hidden.test: T1 = ( \
+	$(TCC) -DDLL -shared $1 -o $*.so && \
+	$(TCC) -Wl,-rpath=. $1 $*.so -o $*.exe && ./$*.exe; rm -f $*.exe $*.so )
 212_run_pie_data.test: T1 = ( \
 	$(CC) -fPIC -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \
 	$(CC) -fPIE -DHELPER -c $1 -o $*.o && $(TCC) $*.o -run $1; \

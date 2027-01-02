@@ -2429,6 +2429,18 @@ static void export_global_syms(TCCState *s1)
     }
 }
 
+/* Hidden symbols are not visible to other modules: make them local */
+static void localize_hidden_syms(TCCState *s1)
+{
+    ElfW(Sym) *sym;
+    for_each_elem(symtab_section, 1, sym, ElfW(Sym)) {
+        int vis = ELFW(ST_VISIBILITY)(sym->st_other);
+        if (sym->st_shndx != SHN_UNDEF
+            && (vis == STV_HIDDEN || vis == STV_INTERNAL))
+            sym->st_info = ELFW(ST_INFO)(STB_LOCAL, ELFW(ST_TYPE)(sym->st_info));
+    }
+}
+
 /* decide if an unallocated section should be output. */
 static int set_sec_sizes(TCCState *s1)
 {
@@ -3126,6 +3138,11 @@ static int elf_output_file(TCCState *s1, const char *filename)
                                   SHF_ALLOC | SHF_WRITE);
             dynamic->link = dynstr;
             dynamic->sh_entsize = sizeof(ElfW(Dyn));
+            if (find_elf_sym(symtab_section, "_DYNAMIC"))
+                set_elf_sym(symtab_section, 0, 0,
+                    ELFW(ST_INFO)(STB_GLOBAL, STT_OBJECT), STV_HIDDEN,
+                    dynamic->sh_num, "_DYNAMIC");
+            localize_hidden_syms(s1);
 
             got_sym = build_got(s1);
             if (file_type & TCC_OUTPUT_EXE) {
