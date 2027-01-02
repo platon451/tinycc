@@ -19,6 +19,7 @@
     - swprintf() and vswprintf() take the buffer size as second argument, as in
       the C standard.  The form without it is _swprintf().
     - Invalid printf formats, such as "%Lx" for "%llx", end the program.
+    - There is no timezone and no onexit(): use _timezone and atexit().
 
 
     Building from source:

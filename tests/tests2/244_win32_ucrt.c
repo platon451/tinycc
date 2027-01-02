@@ -45,6 +45,20 @@ int main(int argc, char **argv)
         fesetenv(dfl);
         printf("%d %d\n", fegetround() == FE_TONEAREST, fetestexcept(FE_ALL_EXCEPT));
     }
+    {
+        fenv_t env;
+        feraiseexcept(FE_OVERFLOW);
+        printf("%d ", fetestexcept(FE_ALL_EXCEPT) == FE_OVERFLOW);
+        fesetround(FE_DOWNWARD);
+        feholdexcept(&env);
+        printf("%d ", fetestexcept(FE_ALL_EXCEPT));
+        feraiseexcept(FE_DIVBYZERO);
+        fesetround(FE_UPWARD);
+        feupdateenv(&env);
+        printf("%d %d\n", fegetround() == FE_DOWNWARD,
+            fetestexcept(FE_ALL_EXCEPT) == (FE_OVERFLOW | FE_DIVBYZERO));
+        fesetenv(FE_DFL_ENV);
+    }
 
     _putenv("TZ=XYZ1");
     _tzset();
