@@ -21,10 +21,8 @@ This file is the working document: note findings and finished steps here.
    systems before Windows 10.
 4. Shortest code that works. Delete rather than adapt. Reuse the existing headers; do not import mingw-w64 ones.
 5. Follow `AGENTS.md`: C90 style, match surrounding code, no reformatting.
-6. Names and option values marked **[V]** are from knowledge of the UCRT, not checked in this repo. Check each
-   against the export lists of step 1 (names) or the Windows SDK headers on a CI runner
-   (`C:\Program Files (x86)\Windows Kits\10\Include\*\ucrt`) before relying on it. Read the SDK headers for facts
-   only, do not copy their text.
+6. Names, option values and structures in this plan were checked on 2027-01-02 against `ucrtbase.dll` and the SDK
+   headers (10.0.26100) of the GitHub runners. What a program does at run time is still to be tested.
 
 ## Design decisions
 
@@ -50,35 +48,24 @@ cp <this file> win32/UCRT-PLAN.md
 
 Commit with `[skip ci]`.
 
-## Step 1: `win32/lib/ucrtbase.def`
+## Step 1: `win32/lib/ucrtbase.def` (done)
 
-There is no Windows here, so CI makes the lists. Pushes to any branch but `mob` run `.github/workflows/windows.yml`.
+It holds the 1391 names that `tcc -impdef ucrtbase.dll` found on both x86_64 (Windows Server 2025) and arm64
+(Windows 11), without C++ names, `_o_*`, exception handling internals and debug heap names. All names that this
+plan uses are in it, except those listed here. Findings:
 
-1. Add temporary lines to that workflow after the build: `win32\tcc -impdef ucrtbase.dll -o ucrtbase-<arch>.def`,
-   and upload the file as an artifact. Run it for both architectures (pushing needs the user's consent), then
-   remove these lines.
-2. Keep only names present in **both** lists. Then delete:
-   - C++ names (contain `?`), and names starting with `_o_`, `__std_`, `__Cxx`, `_Cxx`, `__RT`, `__ExceptionPtr`
-   - debug heap names (`_CrtDbg*`, `_CrtMem*`, `*_dbg`)
-3. Write them sorted in the format of `msvcrt.def`: `LIBRARY ucrtbase.dll`, blank line, `EXPORTS`, one name a line.
-4. Check that all of these are present. If one is missing on one CPU, note it in this file and solve it in the
-   step that uses it: **[V]**
-   - `__acrt_iob_func`, `__stdio_common_vfprintf`, `__stdio_common_vsprintf`, `__stdio_common_vsprintf_s`,
-     `__stdio_common_vsnprintf_s`, `__stdio_common_vfscanf`, `__stdio_common_vsscanf`, the same with `w`
-     (`vfwprintf`, `vswprintf`, `vfwscanf`, `vswscanf`, ...), and `__conio_common_vcprintf`, `__conio_common_vcscanf`
-   - `_configure_narrow_argv`, `_configure_wide_argv`, `_initialize_narrow_environment`,
-     `_initialize_wide_environment`, `_set_app_type`, `_seh_filter_exe`, `_crt_atexit`, `_set_fmode`
-   - `__p___argc`, `__p___argv`, `__p___wargv`, `__p__environ`, `__p__wenviron`, `__p__fmode`, `__p__pgmptr`, `__p__wpgmptr`
-   - `__intrinsic_setjmpex`, `longjmp`, `__C_specific_handler`, `memcpy`, `memmove`, `memset`, `strchr`, `strstr`
-   - `__daylight`, `__dstbias`, `__timezone`, `__tzname`, `__sys_errlist`, `__sys_nerr`
-   - `___mb_cur_max_func`, `__pctype_func`, `__pwctype_func`, `mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`
-5. `git rm win32/lib/msvcrt.def`.
+- Not exported at all: `atexit`, `_onexit`, `time` and the like (only `_time64`), `feraiseexcept`, `feupdateenv`,
+  `snwprintf`, `hypotf`, `_HUGE`, `_osplatform`, `_get_winmajor` and the like
+- Exported on x86_64 only, so not in the file: `_fpclassf`, `_isnanf`, `_nextafterf`, `_scalbf`, `setjmp`,
+  `__intrinsic_setjmp`. On arm64 only: `fabsf`. `__intrinsic_setjmpex` is on both
+- The reference gcc of the runners is a UCRT build on both CPUs
 
 Background: `pe_load_def()` in `tccpe.c` ignores `name = other` aliases, so none are possible in the `.def`. The
 import lookup retries a missing name with a leading `_`; that is how `strdup` finds `_strdup`, and it stays.
 
 ## Step 2: compiler
 
+- `git rm win32/lib/msvcrt.def`. Until here it is still in use.
 - `tccpe.c`, `pe_add_runtime()`: in `libs[]` change `"msvcrt"` to `"ucrtbase"`.
 - `libtcc.c` (`-lm` case, near line 1295): change the comment to name `ucrtbase.dll`.
 - `tcctok.h` near line 303 and `tccgen.c` near line 1666: the bounds checker recognises `setjmp` by name. Add
@@ -90,7 +77,7 @@ import lookup retries a missing name with a leading `_`; that is how `strdup` fi
 `crtexe.c`:
 - Delete `_MCW_PC`, `_PC_*`, `_controlfp` (x87 precision is meaningless on x86_64 and arm64), `_startupinfo`,
   `__tgetmainargs`, `__set_app_type`, `_UNKNOWN_APP`.
-- Declare the new functions and add one helper: **[V]**
+- Declare the new functions and add one helper:
 
 ```c
 #ifdef _UNICODE
@@ -156,7 +143,7 @@ split keeps "hello world" small:
 | `wprintf.c` | the wide versions of the first two rows, `_swprintf`, `_vswprintf` |
 | `wscanf.c` | the wide versions of `scanf.c` |
 
-Prototypes, to be put into `stdio.h`: **[V]**
+Prototypes, to be put into `stdio.h`:
 
 ```c
 int __stdio_common_vfprintf(unsigned long long opt, FILE *, const char *fmt, _locale_t, va_list);
@@ -165,7 +152,7 @@ int __stdio_common_vfscanf(unsigned long long opt, FILE *, const char *fmt, _loc
 int __stdio_common_vsscanf(unsigned long long opt, const char *, size_t, const char *fmt, _locale_t, va_list);
 ```
 
-Option values: **[V]**
+Option values:
 
 | Functions | `opt` | count |
 |---|---|---|
@@ -239,7 +226,7 @@ compile lines and the `-ar` line of `:make_lib` in `win32/build-tcc.bat`. The ob
 **`ctype.h`, `wctype.h`, `wchar.h`**
 - `const unsigned short *__pctype_func(void);` and `__pwctype_func` are real functions; `_pctype`, `_pwctype` are
   macros calling them. Delete `_wctype` (the table) and the "CRT stuff" internals (`__newclmap`, `__ptlocinfo`, ...)
-- `mbstate_t` changes from `int` to 8 bytes, or UCRT writes past it: **[V]**
+- `mbstate_t` changes from `int` to 8 bytes, or UCRT writes past it:
   `typedef struct { unsigned long _Wchar; unsigned short _Byte, _State; } mbstate_t;`
 - Turn inlines into plain prototypes where `ucrtbase.def` has the name
 
@@ -248,7 +235,7 @@ The names without underscore map to these. Beware: `struct timezone` and local v
 so define `timezone` without parameters only if `tests2` stays green, else leave it out. The `time()` etc. inlines
 stay: UCRT exports only `_time64` etc.
 
-**`locale.h`**: `struct lconv` gets the eight `wchar_t *_W_*` members at its end. **[V]**
+**`locale.h`**: `struct lconv` gets the eight `wchar_t *_W_*` members at its end.
 
 **`setjmp.h`**: on both CPUs `int __intrinsic_setjmpex(jmp_buf, void *);`. The `setjmp` macro keeps today's frame
 argument: `__builtin_frame_address(0)`, and `+ 224` on arm64. Delete the ia64 and i386 parts. `jmp_buf` is the same.
@@ -259,14 +246,15 @@ argument: `__builtin_frame_address(0)`, and `+ 224` on arm64. Delete the ia64 an
 - Delete every function body in `tcc_libm.h` whose name is in `ucrtbase.def` (`round`, `erf`, `tgamma`, `fma`,
   `cbrt`, ..., also their `f` and `l` forms). This is about 900 lines and the largest saving of the change
 - What remains are one-line inlines for names UCRT does not export, mostly C89 functions with `l`
-  (`sinl`, `fabsl`, `sqrtl`, ...), since `long double` is `double`, and a few `f` ones (`fabsf`, `frexpf`, `ldexpf`, `hypotf`)
+  (`sinl`, `fabsl`, `sqrtl`, ...), since `long double` is `double`, and a few `f` ones (`fabsf`, `frexpf`, `ldexpf`, `hypotf` as `_hypotf`)
+- `_fpclassf`, `_isnanf`, `_nextafterf`, `_logbf`: remove the declarations of those that are not in `ucrtbase.def`
 
-**`fenv.h`**: the values differ, take them from UCRT: **[V]**
+**`fenv.h`**: the values differ, take them from UCRT:
 - `fenv_t` is `struct { unsigned long _Fe_ctl, _Fe_stat; }`, `fexcept_t` is `unsigned long`
 - `FE_INEXACT` 1, `FE_UNDERFLOW` 2, `FE_OVERFLOW` 4, `FE_DIVBYZERO` 8, `FE_INVALID` 16, `FE_ALL_EXCEPT` 31
 - `FE_TONEAREST` 0, `FE_DOWNWARD` 0x100, `FE_UPWARD` 0x200, `FE_TOWARDZERO` 0x300. `math.h` repeats these: delete them there
 - Delete `FE_PC64_ENV`, `FE_PC53_ENV`, `__MXCSR_*`. `FE_DFL_ENV` must point to a real object
-- `feraiseexcept` and `feupdateenv` are probably not exported: write short inlines with `fegetenv`/`fesetenv`, or drop them
+- `feraiseexcept` and `feupdateenv` are not exported: write short inlines with `fegetenv`/`fesetenv`, or drop them
 
 **`io.h`, `sys/stat.h`**: delete the inline `_findfirst64i32`, `_findnext64i32`, `_fstat64i32`, `_stat64i32`,
 `_wstat64i32`; UCRT exports them. Keep the macros `_stat` etc. as they are.
@@ -283,9 +271,7 @@ To find what was missed, list every function the headers declare, subtract `ucrt
 
 - `git rm tests/msvcrt_start.c`. In `tests/test-win32.bat` delete `CRTLIB`, `LGCC`, `REF_LINK`, `MACH` and the lines
   using them, including `-impdef msvcrt.dll`. The reference program is then linked normally by gcc or clang.
-- The reference compiler must itself use UCRT. In CI check
-  `echo #include ^<stdio.h^> | gcc -E -dM - | findstr _UCRT`. If gcc on `windows-2025` is an msvcrt build, use
-  `-c clang` for x86_64 too, in `build.yml`, `windows.yml` and the matrix of `release.yml` (ask first: user's change).
+- The reference compiler must itself use UCRT. The gcc of the runners does.
 - `tests/tcctest.c` line 31: recheck the `long double` comment and its condition.
 - `194_win32_build.c`, `165_math_c99.c`, `184_win32_setjmp.c`: adapt comments and names.
 - New test `NNN_win32_ucrt.c` with the next free number, in the same `SKIP` list as `166_win32_time` in
