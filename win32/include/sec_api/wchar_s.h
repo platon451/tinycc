@@ -120,6 +120,9 @@ __CRT_INLINE errno_t __cdecl _wctime_s(wchar_t *_Buffer,size_t _SizeInWords,cons
   _CRTIMP errno_t __cdecl wcrtomb_s(size_t *_Retval,char *_Dst,size_t _SizeInBytes,wchar_t _Ch,mbstate_t *_State);
   _CRTIMP errno_t __cdecl wcsrtombs_s(size_t *_Retval,char *_Dst,size_t _SizeInBytes,const wchar_t **_Src,size_t _Size,mbstate_t *_State);
 
+  /* not in msvcrt.dll */
+  __CRT_INLINE size_t __cdecl wcsnlen_s(const wchar_t *_Src,size_t _MaxCount) { return _Src ? wcsnlen(_Src,_MaxCount) : 0; }
+
 #ifdef __cplusplus
 }
 #endif

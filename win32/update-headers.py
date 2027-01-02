@@ -15,7 +15,8 @@ ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
     ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip
     wincrypt winsvc mmsystem winhttp dbghelp subauth schannel sddl
-    iptypes iphlpapi winperf aclapi shlobj winldap winber winternl'''.split()
+    iptypes iphlpapi winperf aclapi shlobj winldap winber winternl pathcch
+    ws2bth hvsocket versionhelpers processsnapshot'''.split()
 
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
     userenv version ws2_32 crypt32 dbghelp winhttp winmm iphlpapi psapi ntdll

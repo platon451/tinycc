@@ -894,6 +894,16 @@ Process32FirstW
 Process32Next
 Process32NextW
 ProcessIdToSessionId
+PssCaptureSnapshot
+PssDuplicateSnapshot
+PssFreeSnapshot
+PssQuerySnapshot
+PssWalkMarkerCreate
+PssWalkMarkerFree
+PssWalkMarkerGetPosition
+PssWalkMarkerSeekToBeginning
+PssWalkMarkerSetPosition
+PssWalkSnapshot
 PulseEvent
 PurgeComm
 QueryActCtxSettingsW
