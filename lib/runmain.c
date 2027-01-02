@@ -64,8 +64,8 @@ __attribute__((noreturn)) void __rt_exit(rt_frame *, int);
 void exit(int code)
 {
     rt_frame f;
-    run_dtors();
     __run_on_exit(code);
+    run_dtors();
     f.fp = 0;
     f.ip = exit;
     __rt_exit(&f, code);
@@ -79,8 +79,8 @@ int _runmain(int argc, char **argv, char **envp)
     int ret;
     run_ctors(argc, argv, envp);
     ret = main(argc, argv, envp);
-    run_dtors();
     __run_on_exit(ret);
+    run_dtors();
     return ret;
 }
 #endif
