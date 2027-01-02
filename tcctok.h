@@ -326,6 +326,7 @@
  DEF_ASMDIR(global)
  DEF_ASMDIR(weak)
  DEF_ASMDIR(hidden)
+ DEF_ASMDIR(extern)
  DEF_ASMDIR(ident)
  DEF_ASMDIR(size)
  DEF_ASMDIR(type)

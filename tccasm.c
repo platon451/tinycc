@@ -701,6 +701,7 @@ static void asm_parse_directive(TCCState *s1, int global)
     case TOK_ASMDIR_global:
     case TOK_ASMDIR_weak:
     case TOK_ASMDIR_hidden:
+    case TOK_ASMDIR_extern:
 	tok1 = tok;
 	do { 
             Sym *sym;
@@ -708,7 +709,7 @@ static void asm_parse_directive(TCCState *s1, int global)
 	    if (tok < TOK_IDENT)
 		expect("identifier");
             sym = get_asm_sym(tok, NULL);
-	    if (tok1 != TOK_ASMDIR_hidden)
+	    if (tok1 != TOK_ASMDIR_hidden && tok1 != TOK_ASMDIR_extern)
                 sym->type.t &= ~VT_STATIC;
             if (tok1 == TOK_ASMDIR_weak)
                 sym->a.weak = 1;
