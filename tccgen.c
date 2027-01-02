@@ -1018,6 +1018,8 @@ static void vset_VT_JMP(void)
         int inv = op & (op < 2); /* small optimization */
         vseti(VT_JMP+inv, gvtst(inv, 0));
         vtop->type.t |= origt & (VT_UNSIGNED | VT_DEFSIGN);
+        if ((origt & VT_BTYPE) == VT_BOOL)
+            vtop->type.t = origt;
     } else {
         /* otherwise convert flags (rsp. 0/1) to register */
         vtop->c.i = op;
