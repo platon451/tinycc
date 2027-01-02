@@ -308,12 +308,17 @@ static void gen_modrm_impl(int opcode, int ll, int op_reg_0, int r, Sym *sym, in
 #ifdef TCC_TARGET_PE
         Sym *s2 = external_global_sym(TOK___tls_index, &int_type);
         r = get_reg(RC_INT);
-        gen_modrm_impl(0x8B, 0,  r, VT_SYM|VT_CONST, s2, 0);
-        o(0x03e0c148 | r << 16); /* shl 2,r */
-        o(0x4865), oad(0x250403 | r << 11, 11*PTR_SIZE); /* add gs:0x58,r */
-        gen_modrm_impl(0x8B, 1, r, r | VT_LVAL, 0, 0); /* mov (r),r */
-        orex(ll, r, op_reg_0, opcode), oad(0x80 | op_reg | r, 0);
-        greloca(cur_text_section, sym, ind - 4, R_X86_64_TPOFF32, c);
+        gen_modrm_impl(0x8B, 0, r, VT_SYM|VT_CONST, s2, 0);
+        orex(1, r, 0, 0xc1), o(0xe0 | REG_VALUE(r)), g(3); /* shl $3, r */
+        o(0x65), orex(1, 0, r, 0x03), o(0x04 | (REG_VALUE(r) << 3));
+        oad(0x25, 11*PTR_SIZE); /* add gs:0x58, r */
+        gen_modrm_impl(0x8B, 1, r, r | VT_LVAL, 0, 0); /* mov (r), r */
+        orex(ll, r, op_reg_0, opcode);
+        o(0x80 | op_reg | REG_VALUE(r));
+        if (REG_VALUE(r) == 4)
+            o(0x24);
+        greloca(cur_text_section, sym, ind, R_X86_64_TPOFF32, c);
+        gen_le32(0);
 #else
         r = get_reg(RC_INT);
 
@@ -484,7 +489,7 @@ void load(int r, SValue *sv)
         if (v == VT_CONST) {
             if (fr & VT_SYM) {
 #ifdef TCC_TARGET_PE
-                if (sv->sym->a.weak) {
+                if (sv->sym->a.weak && !(sv->sym->type.t & VT_TLS)) {
                     /* might be NULL, which is not reachable from %rip */
                     orex(1,r,0, 0xb8 + REG_VALUE(r)); /* movabs $xx, r */
                     greloca(cur_text_section, sv->sym, ind, R_X86_64_64, fc);
@@ -852,10 +857,6 @@ void gfunc_call(int nb_args)
             vpushv(sv);
             vstore();
             --vtop;
-        } else if (bt == VT_LDOUBLE) {
-            gv(RC_ST0);
-            gen_offs_sp(0xdb, 0x107, struct_size);
-            struct_size += 16;
         }
     }
 
