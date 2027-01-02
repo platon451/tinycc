@@ -564,7 +564,7 @@ typedef struct DLLReference {
 #define TYPE_NEST      8 /* nested call to post_type */
 #define TYPE_REF      16 /* postfix declarator constructs a pointer's referenced type */
 
-#define IO_BUF_SIZE 8192
+#define IO_BUF_SIZE 65536
 
 typedef struct BufferedFile {
     uint8_t *buf_ptr;
