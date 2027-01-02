@@ -128,7 +128,7 @@ for opt do
   ;;
   --ar=*) assign_opt "$opt" ; ar_set="yes"
   ;;
-  --extra-cflags=*) assign_opt "$opt" CFLAGS
+  --extra-cflags=*) CFLAGS="$CFLAGS ${opt#*=}"
   ;;
   --extra-ldflags=*) assign_opt "$opt" LDFLAGS
   ;;
