@@ -1531,6 +1531,8 @@ static int parse_include(TCCState *s1, int do_next, int test)
             return 1;
         }
         e = search_cached_include(s1, buf, 0);
+        if (e && e->once == 2)
+            continue;
         if (e && (define_find(e->ifndef_macro) || e->once)) {
             /* no need to parse the include because the 'ifndef macro'
                is defined (or had #pragma once) */
@@ -1544,6 +1546,7 @@ static int parse_include(TCCState *s1, int do_next, int test)
         }
         if (tcc_open(s1, buf) >= 0)
             break;
+        search_cached_include(s1, buf, 1)->once = 2;
     }
 
     if (test) {
@@ -1931,7 +1934,7 @@ static CachedInclude *search_cached_include(TCCState *s1, const char *filename, 
         e = s1->cached_includes[i - 1];
         if (0 == PATHCMP(filename, e->filename))
             return e;
-        if (e->once
+        if (e->once == 1
             && 0 == PATHCMP(basename, tcc_basename(e->filename))
             && 0 == normalized_PATHCMP(filename, e->filename)
             )
