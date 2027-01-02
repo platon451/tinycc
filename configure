@@ -434,6 +434,9 @@ if test -z "$build_cross"; then
           fi
         esac
       fi
+      case "$($cc -dumpmachine 2>/dev/null)" in
+        *-musl*) default_conf musl; suggest="no" ;;
+      esac
       if test "$suggest" = "yes"; then
         if test -f "/lib/ld-uClibc.so.0" ; then
           echo "Perhaps you want ./configure --config-uClibc"

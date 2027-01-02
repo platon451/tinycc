@@ -14,7 +14,7 @@ static int *ptr = &var;
 int global = 8;
 int *global_ptr = &global;
 int (*func_ptr)(const char *) = puts;
-FILE **stream_ptr = &stdout;
+FILE *const *stream_ptr = &stdout; /* const in musl */
 const char *const strings[] = { "one", "two" };
 
 static int cmp(const void *a, const void *b)

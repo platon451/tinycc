@@ -59,6 +59,8 @@ ifneq (-$(TARGETOS)-$(ARCH)-,-Linux-x86_64-)
 endif
 ifeq ($(CONFIG_musl),yes)
  SKIP += 212_run_pie_data.test
+ SKIP += 165_math_c99.test # remquol() in musl is wrong
+ SKIP += 183_getopt_libgen.test # getopt() in musl behaves differently
 endif
 ifeq ($(shell command -v readelf),)
  SKIP += 159_eh_frame_dwarf.test
