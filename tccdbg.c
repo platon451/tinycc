@@ -1028,7 +1028,8 @@ ST_FUNC void tcc_debug_start(TCCState *s1)
         n_debug_forw_hash_global = 0;
         n_debug_forw_hash_local = 0;
 
-        getcwd(buf, sizeof(buf));
+        if (!getcwd(buf, sizeof(buf)))
+            strcpy(buf, ".");
 #ifdef _WIN32
         normalize_slashes(buf);
 #endif
