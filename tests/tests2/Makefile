@@ -82,6 +82,7 @@ ifneq (-$(ARCH)-,-arm64-)
  SKIP += 138_arm64_encoding.test
  SKIP += 139_arm64_errors.test
  SKIP += 140_arm64_extasm.test
+ SKIP += 217_arm64_asm_regs.test
 endif
 ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-x86_64-yes-)
  SKIP += 192_win64_intrin.test

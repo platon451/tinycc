@@ -86,7 +86,7 @@ enum {
 #define TREG_X30 30
 #define TREG_SP  31
 
-#define ARM64_FREG_BASE 20
+#define ARM64_FREG_BASE 32
 #define ARM64_FREG_LAST (ARM64_FREG_BASE + 7)
 
 typedef struct Operand {
@@ -891,7 +891,8 @@ static int arm64_int_reg_is_allocatable(int reg)
 #ifdef TCC_TARGET_PE
     return reg >= TREG_X0 && reg <= TREG_X17;
 #else
-    return reg >= TREG_X0 && reg <= TREG_X30;
+    /* x18 is reserved, x29 and x30 are used by load() and store() */
+    return reg >= TREG_X0 && reg <= 28 && reg != 18;
 #endif
 }
 
@@ -930,6 +931,14 @@ static int arm64_prepare_memory_operand(ASMOperand *op, uint8_t *regs_allocated)
     return 0;
 }
 
+/* convert to a register for load() and store() */
+static int arm64_asm_treg(int reg)
+{
+    if (reg >= ARM64_FREG_BASE)
+        return TREG_F(reg - ARM64_FREG_BASE);
+    return reg < 19 ? reg : -reg;
+}
+
 static void arm64_load_memory_operand_base(int reg, SValue *sv)
 {
     SValue base;
@@ -945,7 +954,7 @@ static void arm64_load_memory_operand_base(int reg, SValue *sv)
     } else {
         tcc_internal_error("unsupported ARM64 memory operand base");
     }
-    load(reg, &base);
+    load(arm64_asm_treg(reg), &base);
 }
 
 static int operand_is_sp(const Operand *op)
@@ -2331,20 +2340,21 @@ ST_FUNC void asm_gen_code(ASMOperand *operands, int nb_operands,
             }
         }
 
-        for (i = 0; i < nb_operands; i++) {
-            op = &operands[i];
-            if (op->reg >= 0) {
+        /* load() and store() use x30, so load it last and store it first */
+        for (i = 0; i < nb_operands * 2; i++) {
+            op = &operands[i % nb_operands];
+            if (op->reg >= 0 && (op->reg == 30) == (i >= nb_operands)) {
                 if (op->is_memory) {
                     arm64_load_memory_operand_base(op->reg, op->vt);
-                } else if (i >= nb_outputs || op->is_rw) {
-                    load(op->reg, op->vt);
+                } else if (op - operands >= nb_outputs || op->is_rw) {
+                    load(arm64_asm_treg(op->reg), op->vt);
                 }
             }
         }
     } else {
-        for (i = 0; i < nb_outputs; i++) {
-            op = &operands[i];
-            if (op->reg >= 0) {
+        for (i = 0; i < nb_outputs * 2; i++) {
+            op = &operands[i % nb_outputs];
+            if (op->reg >= 0 && (op->reg == 30) == (i < nb_outputs)) {
                 if (op->is_memory)
                     continue;
                 if ((op->vt->r & VT_VALMASK) == VT_LLOCAL) {
@@ -2357,10 +2367,10 @@ ST_FUNC void asm_gen_code(ASMOperand *operands, int nb_operands,
 
                         sv = *op->vt;
                         sv.r = (sv.r & ~VT_VALMASK) | out_reg;
-                        store(op->reg, &sv);
+                        store(arm64_asm_treg(op->reg), &sv);
                     }
                 } else {
-                    store(op->reg, op->vt);
+                    store(arm64_asm_treg(op->reg), op->vt);
                 }
             }
         }
@@ -2465,6 +2475,9 @@ ST_FUNC void asm_compute_constraints(ASMOperand *operands,
             if (is_reg_allocated(op->reg))
                 tcc_error("asm regvar requests register that's taken already");
             reg = op->reg;
+            op->is_rw = *str == '+';
+            if (op->is_rw || strchr(str, '&'))
+                reg_mask = REG_IN_MASK | REG_OUT_MASK;
             goto reg_found;
         }
     try_next:

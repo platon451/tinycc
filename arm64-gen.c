@@ -95,6 +95,8 @@ ST_DATA int func_bound_add_epilog;
 
 static uint32_t intr(int r)
 {
+    if (r < 0) /* from arm64_asm_treg() */
+        return -r;
     assert(TREG_R(0) <= r && r <= TREG_R30);
     return r < TREG_R30 ? r : 30;
 }
