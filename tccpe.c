@@ -38,7 +38,6 @@
 # define REL_TYPE_DIRECT R_X86_64_64
 # define R_XXX_THUNKFIX R_X86_64_PC32
 # define R_XXX_RELATIVE R_X86_64_RELATIVE
-# define R_XXX_FUNCCALL R_X86_64_PLT32
 # define IMAGE_FILE_MACHINE 0x8664
 # define RSRC_RELTYPE 3 /* IMAGE_REL_AMD64_ADDR32NB */
 #endif
@@ -508,7 +507,8 @@ static void pe_add_coffsym(struct pe_info *pe)
                 Section *s = s1->sections[shnum];
                 shnum = s->sh_info;
                 value = value - s->sh_addr;
-            }
+            } else if (shnum == SHN_ABS)
+                shnum = -1; /* IMAGE_SYM_ABSOLUTE */
             se = section_ptr_add(pe->coffsym, sizeof *se);
             se->n_value = value;
             se->n_scnum = shnum;
@@ -1410,12 +1410,12 @@ static int pe_check_symbols(struct pe_info *pe)
                     unsigned char *p;
 
                     /* add a helper symbol, will be patched later in
-                       pe_build_imports */
+                       pe_build_imports, as the symbols already chained */
                     size_t len = strlen(name) + 5;
                     buffer = tcc_malloc(len);
                     snprintf(buffer, len, "IAT.%s", name);
                     is->iat_index = put_elf_sym(
-                        symtab_section, 0, sizeof(DWORD),
+                        symtab_section, is->iat_index, sizeof(DWORD),
                         ELFW(ST_INFO)(STB_LOCAL, STT_OBJECT),
                         0, SHN_UNDEF, buffer);
                     tcc_free(buffer);
@@ -1426,9 +1426,9 @@ static int pe_check_symbols(struct pe_info *pe)
                     /* add the 'jmp IAT[x]' instruction */
 #ifdef TCC_TARGET_ARM64
                     p = section_ptr_add(text_section, 12);
-                    write32le(p, 0x90000010); // adrp x16,IAT[x]
-                    write32le(p + 4, 0xf9400210); // ldr x16,[x16,#:lo12:IAT[x]]
-                    write32le(p + 8, 0xd61f0200); // br x16
+                    write32le(p, ARM64_ADRP | ARM64_RD(16)); // adrp x16,IAT[x]
+                    write32le(p + 4, ARM64_LDR_X | ARM64_RT(16) | ARM64_RN(16)); // ldr x16,[x16,#:lo12:IAT[x]]
+                    write32le(p + 8, ARM64_BR | ARM64_RN(16)); // br x16
                     put_elf_reloc(symtab_section, text_section, offset,
                         R_AARCH64_ADR_PREL_PG_HI21, is->iat_index);
                     put_elf_reloc(symtab_section, text_section, offset + 4,
