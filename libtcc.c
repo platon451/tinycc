@@ -90,14 +90,14 @@ BOOL WINAPI DllMain (HINSTANCE hDll, DWORD dwReason, LPVOID lpReserved)
 static inline char *config_tccdir_w32(char *path)
 {
     char *p;
-    GetModuleFileNameA(tcc_module, path, MAX_PATH);
+    GetModuleFileNameA(tcc_module, path, 32768);
     p = tcc_basename(normalize_slashes(strlwr(path)));
     if (p > path)
         --p;
     *p = 0;
     return path;
 }
-#define CONFIG_TCCDIR config_tccdir_w32(alloca(MAX_PATH))
+#define CONFIG_TCCDIR config_tccdir_w32(alloca(32768))
 #endif
 
 #ifdef TCC_IS_NATIVE
@@ -1205,12 +1205,15 @@ LIBTCCAPI int tcc_add_file(TCCState *s, const char *filename)
 static int tcc_add_library_internal(TCCState *s1, const char *fmt,
     const char *filename, int flags, char **paths, int nb_paths)
 {
-    char buf[1024];
+    char *buf;
     int i, ret;
 
     for(i = 0; i < nb_paths; i++) {
-        snprintf(buf, sizeof(buf), fmt, paths[i], filename);
+        /* fmt holds two %s, so its length bounds the result */
+        buf = tcc_malloc(strlen(fmt) + strlen(paths[i]) + strlen(filename));
+        sprintf(buf, fmt, paths[i], filename);
         ret = tcc_add_file_internal(s1, buf, flags & ~AFF_PRINT_ERROR);
+        tcc_free(buf);
         if (ret != FILE_NOT_FOUND)
             return ret;
     }
