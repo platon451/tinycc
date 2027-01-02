@@ -151,6 +151,15 @@ static void test_sysregs(void)
         __asm__ volatile ("mrs %0, fpcr" : "=r"(check));
         printf("%s\n", check == fpcr ? "ok" : "fail");
     }
+
+    /* Read CNTFRQ_EL0 and CNTVCT_EL0 */
+    {
+        unsigned long long freq, t1, t2;
+        __asm__ volatile ("mrs %0, cntfrq_el0" : "=r"(freq));
+        __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(t1));
+        __asm__ volatile ("mrs %0, cntvct_el0" : "=r"(t2));
+        printf("%s\n", (freq > 0 && t2 >= t1) ? "ok" : "fail");
+    }
 }
 
 /* ---- NOP encoding (should not crash) ---- */

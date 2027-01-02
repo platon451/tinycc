@@ -34,6 +34,7 @@ sysregs:
 0
 0
 ok
+ok
 nop:
 ok
 barriers:

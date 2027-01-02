@@ -963,6 +963,10 @@ static int parse_sysreg_name(int t)
         return 2;
     if (!strcmp(name, "tpidrro_el0"))
         return 3;
+    if (!strcmp(name, "cntfrq_el0"))
+        return 4;
+    if (!strcmp(name, "cntvct_el0"))
+        return 5;
     return -1;
 }
 
@@ -982,6 +986,12 @@ static void gen_mrs(int rt, int sysreg)
             break;
         case 3:
             instr = 0xd53bd060; /* TPIDRRO_EL0 */
+            break;
+        case 4:
+            instr = 0xd53be000; /* CNTFRQ_EL0 */
+            break;
+        case 5:
+            instr = 0xd53be040; /* CNTVCT_EL0 */
             break;
         default:
             tcc_error("unsupported system register");
