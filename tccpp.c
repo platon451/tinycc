@@ -1447,7 +1447,7 @@ static char embed_path[1024];
 /* test == 1: return if the file exists, test == 2: same, and set embed_path */
 static int parse_include(TCCState *s1, int do_next, int test)
 {
-    int c, i;
+    int c, i, saved_parse_flags = parse_flags;
     char name[1024], buf[1024], *p;
     CachedInclude *e;
 
@@ -1476,6 +1476,7 @@ static int parse_include(TCCState *s1, int do_next, int test)
                 tcc_error("'#include' expects \"FILENAME\" or <FILENAME>");
             pstrcat(name, sizeof name, get_tok_str(tok, &tokc));
 	}
+        parse_flags = saved_parse_flags;
         c = p[0];
         /* remove '<>|""' */
         memmove(p, p + 1, i - 1), p[i - 1] = 0;

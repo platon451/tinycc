@@ -20,6 +20,10 @@ int main()
 #if __has_include("not_found_18_include.h")
    printf("has_include not found\n");
 #endif
+#define HAS(x) __has_include(x)
+#if HAS("18_include.h") && 1 && !HAS("not_found_18_include.h")
+   printf("has_include in macro\n");
+#endif
 #endif
 #endif
 

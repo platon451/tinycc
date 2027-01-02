@@ -3,6 +3,7 @@ included
 done
 has_include
 has_include
+has_include in macro
 has_include_next
 has_include_next
 counter 0
