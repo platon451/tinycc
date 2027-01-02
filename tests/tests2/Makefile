@@ -90,6 +90,10 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 186_win32_dirent.test
  SKIP += 188_run_dll.test
  SKIP += 189_crt_fmode.test
+ SKIP += 202_win32_backtrace.test
+endif
+ifeq ($(CONFIG_backtrace),no)
+ SKIP += 202_win32_backtrace.test
 endif
 187_link_group.test: T1 = ( \
     $(TCC) -c -DA $1 -o $*_a.o && $(TCC_LOCAL) -ar rcs $*_a.a $*_a.o && \
@@ -189,6 +193,9 @@ endif
 125_atomic_misc.test: FLAGS += -dt
 124_atomic_counter.test: FLAGS += -pthread
 126_bound_global.test: FLAGS += -b
+202_win32_backtrace.test: T1 = ( $(TCC) -bt -run $1; \
+    $(TCC) -bt $1 -o $*.exe && ./$*.exe; rm -f $*.exe )
+202_win32_backtrace.test: FILTER += -e '/???/d' # system DLLs
 126_bound_global.test: NORUN = true
 128_run_atexit.test: FLAGS += -dt
 132_bound_test.test: FLAGS += -b

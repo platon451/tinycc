@@ -1,0 +1,8 @@
+sort
+202_win32_backtrace.c:8: at compare: RUNTIME ERROR: invalid memory access
+202_win32_backtrace.c:14: by sort
+202_win32_backtrace.c:21: by main
+sort
+202_win32_backtrace.c:8: at compare: RUNTIME ERROR: invalid memory access
+202_win32_backtrace.c:14: by sort
+202_win32_backtrace.c:21: by main

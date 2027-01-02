@@ -56,6 +56,9 @@ typedef struct rt_context
 /* linked list of rt_contexts */
 static rt_context *g_rc;
 static int signal_set;
+#if defined _WIN32 && !defined CONFIG_TCC_BACKTRACE_ONLY
+static void *exception_handler;
+#endif
 static void set_exception_handler(void);
 #endif /* def CONFIG_TCC_BACKTRACE */
 
@@ -577,6 +580,10 @@ static void st_unlink(TCCState *s1)
     rt_wait_sem();
 #ifdef CONFIG_TCC_BACKTRACE
     ptr_unlink(&g_rc, s1->rc, offsetof(rt_context, next));
+#ifdef _WIN32
+    if (signal_set && !g_rc)
+        RemoveVectoredExceptionHandler(exception_handler), signal_set = 0;
+#endif
 #endif
     ptr_unlink(&g_s1, s1, offsetof(TCCState, next));
     rt_post_sem();
@@ -1311,14 +1318,57 @@ static void set_exception_handler(void)
 
 #else /* WIN32 */
 
+/* Get the callers with the unwind data, since system DLLs do not keep frame
+   pointers, and link them as frames for rt_get_caller_pc() */
+static void rt_unwind(CONTEXT *uc, rt_frame *f)
+{
+    static CONTEXT c; /* static to save stack after an overflow */
+    static addr_t frames[64][2];
+    RUNTIME_FUNCTION *func;
+    ULONG_PTR base, sp;
+    void *data;
+    rt_frame g;
+    addr_t *link = &f->fp;
+    int i;
+
+    c = *uc;
+    rt_getcontext(&c, f);
+    g = *f;
+    for (i = 0; i < 64; ++i) {
+        func = RtlLookupFunctionEntry(g.ip, &base, NULL);
+        if (func)
+            RtlVirtualUnwind(0, base, g.ip, func, &c, &data, &sp, NULL);
+        else if (i)
+            break; /* continue with the frame pointer */
+        else /* leaf function, or call of a bad pointer */
+#ifdef __aarch64__
+            c.Pc = c.Lr;
+#else
+            c.Rip = *(addr_t*)c.Rsp, c.Rsp += 8;
+#endif
+        rt_getcontext(&c, &g);
+        if (!g.ip) {
+            *link = 0;
+            break;
+        }
+        *link = (addr_t)frames[i];
+        link = frames[i];
+        link[0] = g.fp, link[1] = g.ip;
+    }
+}
+
 /* signal handler for fatal errors */
 static long __stdcall cpu_exception_handler(EXCEPTION_POINTERS *ex_info)
 {
     rt_frame f;
-    unsigned code;
-    rt_getcontext(ex_info->ContextRecord, &f);
+    unsigned code = ex_info->ExceptionRecord->ExceptionCode;
 
-    switch (code = ex_info->ExceptionRecord->ExceptionCode) {
+    /* ignore software exceptions, such as from C++ or OutputDebugString() */
+    if (code >> 28 != 0xC && code >> 28 != 8)
+        return EXCEPTION_CONTINUE_SEARCH;
+    rt_unwind(ex_info->ContextRecord, &f);
+
+    switch (code) {
     case EXCEPTION_ACCESS_VIOLATION:
 	rt_error(&f, "invalid memory access");
         break;
@@ -1330,7 +1380,6 @@ static long __stdcall cpu_exception_handler(EXCEPTION_POINTERS *ex_info)
         break;
     case EXCEPTION_BREAKPOINT:
     case EXCEPTION_SINGLE_STEP:
-        f.ip = *(addr_t*)f.sp;
         rt_error(&f, "breakpoint/single-step exception:");
         return EXCEPTION_CONTINUE_SEARCH;
     default:
@@ -1344,11 +1393,10 @@ static long __stdcall cpu_exception_handler(EXCEPTION_POINTERS *ex_info)
 /* Generate a stack backtrace when a CPU exception occurs. */
 static void set_exception_handler(void)
 {
-#ifdef _WIN64
-    AddVectoredExceptionHandler(1, cpu_exception_handler);
-#else
-    SetUnhandledExceptionFilter(cpu_exception_handler);
+#ifndef CONFIG_TCC_BACKTRACE_ONLY
+    exception_handler =
 #endif
+    AddVectoredExceptionHandler(1, cpu_exception_handler);
 }
 
 #endif
