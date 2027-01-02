@@ -1622,9 +1622,9 @@ ST_FUNC int pe_putimport(TCCState *s1, int dllindex, const char *name, addr_t va
         );
 }
 
-static int read_mem(int fd, off_t offset, void *buffer, unsigned len)
+static int read_mem(int fd, long offset, void *buffer, unsigned len)
 {
-    if (lseek(fd, offset, SEEK_SET) != offset)
+    if (offset < 0 || lseek(fd, offset, SEEK_SET) != offset)
         return 0;
     return (ssize_t)len == read(fd, buffer, len);
 }
@@ -1644,7 +1644,7 @@ static int get_dllexports(int fd, char **pp)
     DWORD sig, ref, addr;
     DWORD *namep = NULL, p0 = 0, p1;
 
-    off_t pef_hdroffset, opt_hdroffset, sec_hdroffset;
+    long pef_hdroffset, opt_hdroffset, sec_hdroffset;
 
     n = n0 = 0;
     p = NULL;
@@ -1737,7 +1737,7 @@ static int pe_load_res(TCCState *s1, int fd)
     Section *rsrc_section;
     int i, n, sym_index;
     unsigned offs, base[2];
-    off_t fsize;
+    long fsize;
 
     if (!read_mem(fd, 0, &hdr, sizeof hdr))
         return -1;
