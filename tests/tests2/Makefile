@@ -52,6 +52,12 @@ ifneq (-$(TARGETOS)-,-Linux-)
  SKIP += 160_r_eh_frame.test
  SKIP += 170_pie.test
 endif
+ifneq (-$(TARGETOS)-$(ARCH)-,-Linux-x86_64-)
+ SKIP += 212_run_pie_data.test
+endif
+ifeq ($(CONFIG_musl),yes)
+ SKIP += 212_run_pie_data.test
+endif
 ifeq ($(shell command -v readelf),)
  SKIP += 159_eh_frame_dwarf.test
 endif
@@ -266,6 +272,9 @@ endif
 	$(CC) -O1 -fPIE -c $1 -o $*.o && $(TCC) -pie $*.o -o $*.exe && ./$*.exe && \
 	$(CC) -O1 -fno-pie -c $1 -o $*.o && $(TCC) -no-pie $*.o -o $*.exe && ./$*.exe && \
 	rm -f $*.exe $*.o )
+212_run_pie_data.test: T1 = ( \
+	$(CC) -fPIE -DHELPER -c $1 -o $*.o && \
+	$(TCC) $*.o -run $1 && rm -f $*.o )
 159_eh_frame_dwarf.test: T1 = \
 	$(TCC) -gdwarf -c $1 -o $*.o && \
 	$(CC) -no-pie $*.o -o $*.exe && \
