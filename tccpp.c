@@ -1678,6 +1678,7 @@ static int is_has_token(int t)
 {
     return t == TOK___HAS_INCLUDE
         || t == TOK___HAS_INCLUDE_NEXT
+        || t == TOK___HAS_BUILTIN
         || ((t == TOK___HAS_C_ATTRIBUTE || t == TOK___HAS_EMBED) && IS_C23);
 }
 
@@ -1760,6 +1761,18 @@ static int expr_preprocess(TCCState *s1)
             goto c_number;
         } else if (tok == TOK___HAS_C_ATTRIBUTE && IS_C23) {
             c = parse_has_c_attribute();
+            goto c_number;
+        } else if (tok == TOK___HAS_BUILTIN) {
+            next_nomacro();
+            if (tok != '(')
+                expect("'('");
+            next_nomacro();
+            c = tok == TOK_builtin_add_overflow
+             || tok == TOK_builtin_sub_overflow
+             || tok == TOK_builtin_mul_overflow;
+            next_nomacro();
+            if (tok != ')')
+                expect("')'");
             goto c_number;
         } else {
             /* if undefined macro, replace with zero */

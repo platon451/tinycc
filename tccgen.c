@@ -6014,6 +6014,134 @@ ST_FUNC void unary(void)
 	vtop--;
 	vpushi(n);
         break;
+    case TOK_builtin_add_overflow:
+    case TOK_builtin_sub_overflow:
+    case TOK_builtin_mul_overflow:
+        {
+            static const char ops[] = "+-*";
+            CType rt, pt;
+            int op = ops[tok - TOK_builtin_add_overflow];
+            int rsize, align, ta, tb, tr, tp, tov, wt, is_u, l1, l2, l3;
+
+            parse_builtin_params(0, "eee");
+            if ((vtop[0].type.t & VT_BTYPE) != VT_PTR)
+                tcc_error("expected pointer as third argument");
+            pt = vtop[0].type;
+            rt = *pointed_type(&pt);
+            if (!is_integer_btype(rt.t & VT_BTYPE))
+                tcc_error("expected pointer to integer type");
+            rsize = type_size(&rt, &align);
+            is_u = (rt.t & VT_UNSIGNED) && (vtop[-2].type.t & VT_UNSIGNED)
+                && (vtop[-1].type.t & VT_UNSIGNED);
+            wt = is_u ? (VT_LLONG | VT_UNSIGNED) : VT_LLONG;
+
+            loc = (loc - PTR_SIZE) & -PTR_SIZE; tp = loc;
+            loc = (loc - 8) & -8; tb = loc;
+            loc = (loc - 8) & -8; ta = loc;
+            loc = (loc - 8) & -8; tr = loc;
+            loc = (loc - 4) & -4; tov = loc;
+
+            vset(&pt, VT_LOCAL | VT_LVAL, tp);
+            vswap(); vstore(); vpop();
+            gen_cast_s(wt);
+            vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+            vswap(); vstore(); vpop();
+            gen_cast_s(wt);
+            vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+            vswap(); vstore(); vpop();
+
+            vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+            vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+            gen_op(op);
+            vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+            vswap(); vstore(); vpop();
+
+            vset(&pt, VT_LOCAL | VT_LVAL, tp);
+            indir();
+            vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+            gen_cast(&rt);
+            vstore(); vpop();
+
+            if (op == '+') {
+                if (is_u) {
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    gen_op(TOK_LT);
+                } else {
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    gen_op('^');
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    gen_op('^');
+                    gen_op('&');
+                    vpushll(0);
+                    gen_op(TOK_LT);
+                }
+            } else if (op == '-') {
+                if (is_u) {
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    gen_op(TOK_LT);
+                } else {
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    gen_op('^');
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    gen_op('^');
+                    gen_op('&');
+                    vpushll(0);
+                    gen_op(TOK_LT);
+                }
+            } else {
+                vseti(VT_LOCAL | VT_LVAL, tov);
+                vpushi(0); vstore(); vpop();
+                vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                vpushll(0); gen_op(TOK_EQ);
+                l1 = gvtst(0, 0);
+                if (!is_u) {
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    vpushll(-1); gen_op(TOK_EQ);
+                    l2 = gvtst(1, 0);
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    vpushll((long long)0x8000000000000000ULL);
+                    gen_op(TOK_EQ);
+                    vseti(VT_LOCAL | VT_LVAL, tov);
+                    vswap(); vstore(); vpop();
+                    l3 = gjmp(0);
+                    gsym(l2);
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    gen_op('/');
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    gen_op(TOK_NE);
+                    vseti(VT_LOCAL | VT_LVAL, tov);
+                    vswap(); vstore(); vpop();
+                    gsym(l3);
+                } else {
+                    vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                    vseti(VT_LOCAL | VT_LVAL, ta); vtop->type.t = wt;
+                    gen_op(TOK_UDIV);
+                    vseti(VT_LOCAL | VT_LVAL, tb); vtop->type.t = wt;
+                    gen_op(TOK_NE);
+                    vseti(VT_LOCAL | VT_LVAL, tov);
+                    vswap(); vstore(); vpop();
+                }
+                gsym(l1);
+                vseti(VT_LOCAL | VT_LVAL, tov);
+            }
+            if (rsize < 8) {
+                vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                gen_cast(&rt);
+                gen_cast_s(wt);
+                vseti(VT_LOCAL | VT_LVAL, tr); vtop->type.t = wt;
+                gen_op(TOK_NE);
+                gen_op('|');
+            }
+            gen_cast_s(VT_BOOL);
+        }
+        break;
     case TOK_builtin_unreachable:
 	parse_builtin_params(0, ""); /* just skip '()' */
         type.t = VT_VOID;
