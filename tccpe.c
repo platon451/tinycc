@@ -52,10 +52,6 @@
    write them, probably because of the missing load config directory */
 # define SUBSYS_VER 0x0602
 
-# define ADDR3264 ULONGLONG
-# define PE_MAGIC 0x020B
-# define PE_IMAGE_REL IMAGE_REL_BASED_DIR64
-
 #ifndef IMAGE_NT_SIGNATURE
 /* cross compiler: windows.h was not included */
 /* ----------------------------------------------------------- */
@@ -121,7 +117,7 @@ typedef struct _IMAGE_OPTIONAL_HEADER {
     DWORD   AddressOfEntryPoint;
     DWORD   BaseOfCode;
     /* NT additional fields. */
-    ADDR3264 ImageBase;
+    ULONGLONG ImageBase;
     DWORD   SectionAlignment;
     DWORD   FileAlignment;
     WORD    MajorOperatingSystemVersion;
@@ -136,14 +132,14 @@ typedef struct _IMAGE_OPTIONAL_HEADER {
     DWORD   CheckSum;
     WORD    Subsystem;
     WORD    DllCharacteristics;
-    ADDR3264 SizeOfStackReserve;
-    ADDR3264 SizeOfStackCommit;
-    ADDR3264 SizeOfHeapReserve;
-    ADDR3264 SizeOfHeapCommit;
+    ULONGLONG SizeOfStackReserve;
+    ULONGLONG SizeOfStackCommit;
+    ULONGLONG SizeOfHeapReserve;
+    ULONGLONG SizeOfHeapCommit;
     DWORD   LoaderFlags;
     DWORD   NumberOfRvaAndSizes;
     IMAGE_DATA_DIRECTORY DataDirectory[16];
-} IMAGE_OPTIONAL_HEADER32, IMAGE_OPTIONAL_HEADER64, IMAGE_OPTIONAL_HEADER;
+} IMAGE_OPTIONAL_HEADER64, IMAGE_OPTIONAL_HEADER;
 
 #define IMAGE_DIRECTORY_ENTRY_EXPORT          0   /* Export Directory */
 #define IMAGE_DIRECTORY_ENTRY_IMPORT          1   /* Import Directory */
@@ -198,10 +194,10 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
 } IMAGE_EXPORT_DIRECTORY,*PIMAGE_EXPORT_DIRECTORY;
 
 typedef struct _IMAGE_TLS_DIRECTORY {
-    ADDR3264 StartAddressOfRawData;
-    ADDR3264 EndAddressOfRawData;
-    ADDR3264 AddressOfIndex;
-    ADDR3264 AddressOfCallBacks;
+    ULONGLONG StartAddressOfRawData;
+    ULONGLONG EndAddressOfRawData;
+    ULONGLONG AddressOfIndex;
+    ULONGLONG AddressOfCallBacks;
     DWORD SizeOfZeroFill;
     DWORD Characteristics;
 } IMAGE_TLS_DIRECTORY;
@@ -309,24 +305,10 @@ enum {
     sec_last
 };
 
-#if 0
-static const DWORD pe_sec_flags[] = {
-    0x60000020, /* ".text"     , */
-    0xC0000040, /* ".data"     , */
-    0xC0000080, /* ".bss"      , */
-    0x40000040, /* ".idata"    , */
-    0x40000040, /* ".pdata"    , */
-    0xE0000060, /* < other >   , */
-    0x40000040, /* ".rsrc"     , */
-    0x42000802, /* ".stab"     , */
-    0x42000040, /* ".reloc"    , */
-};
-#endif
-
 struct section_info {
     int cls;
     char name[32];
-    ADDR3264 sh_addr;
+    ULONGLONG sh_addr;
     DWORD sh_size;
     DWORD pe_flags;
     Section *sec;
@@ -355,7 +337,7 @@ struct pe_info {
     const char *filename;
     int type;
     DWORD sizeofheaders;
-    ADDR3264 imagebase;
+    ULONGLONG imagebase;
     const char *start_symbol;
     DWORD start_addr;
     DWORD imp_offs;
@@ -421,9 +403,9 @@ static DWORD pe_file_align(struct pe_info *pe, DWORD n)
     return (n + (pe->file_align - 1)) & ~(pe->file_align - 1);
 }
 
-static ADDR3264 pe_virtual_align(struct pe_info *pe, ADDR3264 n)
+static ULONGLONG pe_virtual_align(struct pe_info *pe, ULONGLONG n)
 {
-    return (n + (pe->section_align - 1)) & ~(ADDR3264)(pe->section_align - 1);
+    return (n + (pe->section_align - 1)) & ~(ULONGLONG)(pe->section_align - 1);
 }
 
 static void pe_align_section(Section *s, int a)
@@ -503,17 +485,6 @@ static void pe_add_coffsym(struct pe_info *pe)
         return;
     }
 
-#if 0
-    se = section_ptr_add(pe->coffsym, sizeof *se);
-    strcpy(se->n_name, ".file");
-    se->n_scnum = -2;
-    se->n_sclass = 0x67;
-    se->n_numaux = 1;
-    se = section_ptr_add(pe->coffsym, sizeof *se);
-    strcpy((char*)se, "no-file");
-#endif
-
-#if 1
     esym = (ElfSym*)s1->symtab->data;
     for (n = s1->symtab->data_offset / sizeof *esym; ++esym, --n;) {
         int sym_bind = ELFW(ST_BIND)(esym->st_info);
@@ -537,7 +508,6 @@ static void pe_add_coffsym(struct pe_info *pe)
                 se->n_offset = put_elf_str(pe->coffstr, name);
         }
     }
-#endif
     write32le(pe->coffstr->data, pe->coffstr->data_offset); /* coff string table size */
 }
 
@@ -599,12 +569,12 @@ static int pe_write(struct pe_info *pe)
     0x00000000, /*DWORD   TimeDateStamp; */
     0x00000000, /*DWORD   PointerToSymbolTable; */
     0x00000000, /*DWORD   NumberOfSymbols; */
-    0x00E0 + (PTR_SIZE-4)*4, /*WORD    SizeOfOptionalHeader; */
+    sizeof(IMAGE_OPTIONAL_HEADER64), /*WORD    SizeOfOptionalHeader; */
     CHARACTERISTICS_EXE, /*WORD    Characteristics; */
     },{
     /* IMAGE_OPTIONAL_HEADER opthdr */
     /* Standard fields. */
-    PE_MAGIC, /*WORD    Magic; */
+    0x020B, /*WORD    Magic; (PE32+) */
     0x06, /*BYTE    MajorLinkerVersion; */
     0x00, /*BYTE    MinorLinkerVersion; */
     0x00000000, /*DWORD   SizeOfCode; */
@@ -613,7 +583,7 @@ static int pe_write(struct pe_info *pe)
     0x00000000, /*DWORD   AddressOfEntryPoint; */
     0x00000000, /*DWORD   BaseOfCode; */
     /* NT additional fields. */
-    0x00000000,	/*ADDR3264   ImageBase; */
+    0x00000000, /*ULONGLONG ImageBase; */
     0x00001000, /*DWORD   SectionAlignment; */
     0x00000200, /*DWORD   FileAlignment; */
     OS_VER >> 8, /*WORD    MajorOperatingSystemVersion; */
@@ -628,10 +598,10 @@ static int pe_write(struct pe_info *pe)
     0x00000000, /*DWORD   CheckSum; */
     0x0002, /*WORD    Subsystem; */
     0, /*WORD    DllCharacteristics; */
-    0x00200000, /*ADDR3264 SizeOfStackReserve; */
-    0x00001000, /*ADDR3264 SizeOfStackCommit; */
-    0x00100000, /*ADDR3264 SizeOfHeapReserve; */
-    0x00001000, /*ADDR3264 SizeOfHeapCommit; */
+    0x00200000, /*ULONGLONG SizeOfStackReserve; */
+    0x00001000, /*ULONGLONG SizeOfStackCommit; */
+    0x00100000, /*ULONGLONG SizeOfHeapReserve; */
+    0x00001000, /*ULONGLONG SizeOfHeapCommit; */
     0x00000000, /*DWORD   LoaderFlags; */
     0x00000010, /*DWORD   NumberOfRvaAndSizes; */
 
@@ -704,21 +674,6 @@ static int pe_write(struct pe_info *pe)
                 break;
         }
 
-        if (pe->imp_size) {
-            pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_IMPORT,
-                pe->imp_offs, pe->imp_size);
-            pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_IAT,
-                pe->iat_offs, pe->iat_size);
-        }
-        if (pe->exp_size) {
-            pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_EXPORT,
-                pe->exp_offs, pe->exp_size);
-        }
-        if (pe->tls_size) {
-            pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_TLS,
-                pe->tls_dir + (pe->thunk->sh_addr - pe->imagebase), pe->tls_size);
-        }
-
         memcpy(psh->Name, sh_name, umin(strlen(sh_name), sizeof psh->Name));
         if (pe->coffstr && strlen(sh_name) > 8) {
             /* long section name, for example ".debug_info" */
@@ -740,6 +695,21 @@ static int pe_write(struct pe_info *pe)
             else
                 pe_header.opthdr.SizeOfInitializedData += psh->SizeOfRawData;
         }
+    }
+
+    if (pe->imp_size) {
+        pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_IMPORT,
+            pe->imp_offs, pe->imp_size);
+        pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_IAT,
+            pe->iat_offs, pe->iat_size);
+    }
+    if (pe->exp_size) {
+        pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_EXPORT,
+            pe->exp_offs, pe->exp_size);
+    }
+    if (pe->tls_size) {
+        pe_set_datadir(&pe_header, IMAGE_DIRECTORY_ENTRY_TLS,
+            pe->tls_dir + (pe->thunk->sh_addr - pe->imagebase), pe->tls_size);
     }
 
     //pe_header.filehdr.TimeDateStamp = time(NULL);
@@ -887,7 +857,7 @@ static void pe_build_imports(struct pe_info *pe)
     pe_align_section(pe->thunk, 16);
     pe->imp_size = (ndlls + 1) * sizeof(IMAGE_IMPORT_DESCRIPTOR);
     pe->imp_size = (pe->imp_size + 15) & -16; /* the IAT must be aligned */
-    pe->iat_size = (sym_cnt + ndlls) * sizeof(ADDR3264);
+    pe->iat_size = (sym_cnt + ndlls) * sizeof(ULONGLONG);
     dll_ptr = pe->thunk->data_offset;
     thk_ptr = dll_ptr + pe->imp_size;
     ent_ptr = thk_ptr + pe->iat_size;
@@ -898,7 +868,7 @@ static void pe_build_imports(struct pe_info *pe)
     for (i = 0; i < pe->imp_count; ++i) {
         IMAGE_IMPORT_DESCRIPTOR *hdr;
         int k, n, dllindex;
-        ADDR3264 v;
+        ULONGLONG v;
         struct pe_import_info *p = pe->imp_info[i];
         const char *name;
         DLLReference *dllref;
@@ -942,14 +912,14 @@ static void pe_build_imports(struct pe_info *pe)
                     if (dllref) {
                         if ( !dllref->handle )
                             dllref->handle = pe_run_load_dll(s1, dllref->name);
-                        v = (ADDR3264)GetProcAddress(dllref->handle, ordinal?(char*)0+ordinal:name);
+                        v = (ULONGLONG)GetProcAddress(dllref->handle, ordinal?(char*)0+ordinal:name);
                     }
                     if (!v)
                         tcc_error_noabort("could not resolve symbol '%s'", name);
                 } else
 #endif
                 if (ordinal) {
-                    v = ordinal | (ADDR3264)1 << (sizeof(ADDR3264)*8 - 1);
+                    v = ordinal | (ULONGLONG)1 << (sizeof(ULONGLONG)*8 - 1);
                 } else {
                     pe_align_section(pe->thunk, 2);
                     v = pe->thunk->data_offset + rva_base;
@@ -961,10 +931,10 @@ static void pe_build_imports(struct pe_info *pe)
                 v = 0; /* last entry is zero */
             }
 
-            *(ADDR3264*)(pe->thunk->data+thk_ptr) =
-            *(ADDR3264*)(pe->thunk->data+ent_ptr) = v;
-            thk_ptr += sizeof (ADDR3264);
-            ent_ptr += sizeof (ADDR3264);
+            *(ULONGLONG*)(pe->thunk->data+thk_ptr) =
+            *(ULONGLONG*)(pe->thunk->data+ent_ptr) = v;
+            thk_ptr += sizeof (ULONGLONG);
+            ent_ptr += sizeof (ULONGLONG);
         }
         dll_ptr += sizeof(IMAGE_IMPORT_DESCRIPTOR);
     }
@@ -1013,10 +983,6 @@ static void pe_build_exports(struct pe_info *pe)
             p->name = name;
             dynarray_add(&sorted, &sym_count, p);
         }
-#if 0
-        if (sym->st_other & ST_PE_EXPORT)
-            printf("export: %s\n", name);
-#endif
     }
 
     if (0 == sym_count)
@@ -1044,7 +1010,6 @@ static void pe_build_exports(struct pe_info *pe)
     hdr->Name                   = str_o + rva_base;
     put_elf_str(pe->thunk, dllname);
 
-#if 1
     /* automatically write exports to <output-filename>.def */
     pstrcpy(buf, sizeof buf, pe->filename);
     strcpy(tcc_fileextension(buf), ".def");
@@ -1056,7 +1021,6 @@ static void pe_build_exports(struct pe_info *pe)
         if (s1->verbose)
             printf("<- %s (%d symbol%s)\n", buf, sym_count, &"s"[sym_count < 2]);
     }
-#endif
 
     for (ord = 0; ord < sym_count; ++ord)
     {
@@ -1118,7 +1082,7 @@ static void pe_build_reloc (struct pe_info *pe)
             }
             if ((addr -= offset)  < (1<<12)) { /* one block spans 4k addresses */
                 WORD *wp = section_ptr_add(pe->reloc, sizeof (WORD));
-                *wp = addr | PE_IMAGE_REL<<12;
+                *wp = addr | IMAGE_REL_BASED_DIR64<<12;
                 ++count;
                 continue;
             }
@@ -1231,7 +1195,7 @@ static int pe_section_class(Section *s)
 static int pe_assign_addresses (struct pe_info *pe)
 {
     int i, k, n, c, nbs;
-    ADDR3264 addr;
+    ULONGLONG addr;
     int *sec_order, *sec_cls;
     struct section_info *si;
     Section *s;
@@ -1326,31 +1290,6 @@ add_section:
 
         //printf("%08x %05x %08x %s\n", si->sh_addr, si->sh_size, si->pe_flags, s->name);
     }
-#if 0
-    for (i = 1; i < nbs; ++i) {
-        Section *s = s1->sections[sec_order[i]];
-        int type = s->sh_type;
-        int flags = s->sh_flags;
-        printf("section %-16s %-10s %p %04x %2d %s,%s,%s\n",
-            s->name,
-            type == SHT_PROGBITS ? "progbits" :
-            type == SHT_INIT_ARRAY ? "initarr" :
-            type == SHT_FINI_ARRAY ? "finiarr" :
-            type == SHT_NOBITS ? "nobits" :
-            type == SHT_SYMTAB ? "symtab" :
-            type == SHT_STRTAB ? "strtab" :
-            type == SHT_RELX ? "rel" : "???",
-            s->sh_addr,
-            (unsigned)s->data_offset,
-            s->sh_addralign,
-            flags & SHF_ALLOC ? "alloc" : "",
-            flags & SHF_WRITE ? "write" : "",
-            flags & SHF_EXECINSTR ? "exec" : ""
-            );
-        fflush(stdout);
-    }
-    s1->verbose = 2;
-#endif
     tcc_free(sec_order);
     return 0;
 }
@@ -1437,7 +1376,8 @@ static int pe_check_symbols(struct pe_info *pe)
                     p = section_ptr_add(text_section, 8);
                     write16le(p, 0x25FF);
                     write32le(p + 2, (DWORD)-4);
-                    put_elf_reloc(symtab_section, text_section, 
+                    write16le(p + 6, 0xCCCC); /* int3 padding */
+                    put_elf_reloc(symtab_section, text_section,
                         offset + 2, R_XXX_THUNKFIX, is->iat_index);
 #endif
                 }
@@ -1654,15 +1594,7 @@ static int get_dllexports(int fd, char **pp)
     if (!read_mem(fd, pef_hdroffset, &ih, sizeof ih))
         goto the_end;
     opt_hdroffset = pef_hdroffset + sizeof ih;
-    if (ih.Machine == 0x014C || ih.Machine == 0x01C0) {
-        IMAGE_OPTIONAL_HEADER32 oh;
-        sec_hdroffset = opt_hdroffset + sizeof oh;
-        if (!read_mem(fd, opt_hdroffset, &oh, sizeof oh))
-            goto the_end;
-        if (IMAGE_DIRECTORY_ENTRY_EXPORT >= oh.NumberOfRvaAndSizes)
-            goto the_end_0;
-        addr = oh.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress;
-    } else if (ih.Machine == 0x8664 || ih.Machine == 0xAA64) {
+    if (ih.Machine == 0x8664 || ih.Machine == 0xAA64) {
         IMAGE_OPTIONAL_HEADER64 oh;
         sec_hdroffset = opt_hdroffset + sizeof oh;
         if (!read_mem(fd, opt_hdroffset, &oh, sizeof oh))
@@ -1776,15 +1708,6 @@ static char *trimfront(char *p)
 	++p;
     return p;
 }
-
-/*
-static char *trimback(char *a, char *e)
-{
-    while (e > a && (unsigned char)e[-1] <= ' ')
-	--e;
-    *e = 0;;
-    return a;
-}*/
 
 static char *get_token(char **s, char *f)
 {
@@ -1989,7 +1912,6 @@ ST_FUNC void pe_add_unwind_data(unsigned start, unsigned end, unsigned stack)
 #endif
 
 /* ------------------------------------------------------------- */
-#define PE_STDSYM(n,s) n
 
 static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
 {
@@ -1998,14 +1920,14 @@ static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
 
     if (TCC_OUTPUT_DLL == s1->output_type) {
         pe_type = PE_DLL;
-        start_symbol = PE_STDSYM("__dllstart","@12");
+        start_symbol = "__dllstart";
     } else {
         const char *run_symbol;
-        if (find_elf_sym(symtab_section, PE_STDSYM("WinMain","@16"))) {
+        if (find_elf_sym(symtab_section, "WinMain")) {
             start_symbol = "__winstart";
             run_symbol = "__runwinmain";
             pe_type = PE_GUI;
-        } else if (find_elf_sym(symtab_section, PE_STDSYM("wWinMain","@16"))) {
+        } else if (find_elf_sym(symtab_section, "wWinMain")) {
             start_symbol = "__wwinstart";
             run_symbol = "__runwwinmain";
             pe_type = PE_GUI;
@@ -2028,7 +1950,7 @@ static void pe_add_runtime(TCCState *s1, struct pe_info *pe)
         pe->start_symbol = start_symbol = s1->elf_entryname;
     } else {
         pe->start_symbol = start_symbol + 1;
-        if (!s1->leading_underscore || strchr(start_symbol, '@'))
+        if (!s1->leading_underscore)
             ++start_symbol;
     }
 
