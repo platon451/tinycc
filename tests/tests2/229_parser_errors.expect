@@ -1,0 +1,22 @@
+[test_vla_incomplete_array]
+229_parser_errors.c:5: error: array size missing in VLA declaration
+
+[test_vla_param_ok]
+[returns 1]
+
+[test_void_argument]
+229_parser_errors.c:15: error: void value passed as argument
+
+[test_incomplete_struct_argument]
+229_parser_errors.c:21: error: incomplete type passed as argument
+
+[test_comma_assign]
+229_parser_errors.c:24: error: lvalue expected
+
+[test_comma_address]
+229_parser_errors.c:27: error: lvalue expected
+
+[test_comma_increment]
+229_parser_errors.c:30: error: lvalue expected
+
+[test_atomic_to_void_pointer]

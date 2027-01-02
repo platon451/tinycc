@@ -156,6 +156,7 @@ endif
 96_nodata_wanted.test : FLAGS += -dt
 139_arm64_errors.test : FLAGS += -dt
 158_const_member_assignment.test : FLAGS += -dt
+229_parser_errors.test : FLAGS += -dt
 156_typeof_unqual.test : FLAGS += -Wall -Werror
 156_typeof_unqual.test : GEN = $(GEN-TCC)
 

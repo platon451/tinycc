@@ -3509,7 +3509,10 @@ static void verify_assign_cast(CType *dt)
         if (is_compatible_types(type1, type2))
             break;
         for (qualwarn = lvl = 0;; ++lvl) {
-            if ((type2->t & ~type1->t) & VT_QUAL)
+            /* _Atomic to void * is accepted without warning (like gcc) */
+            int ign = (lvl == 0 && (type1->t & VT_BTYPE) == VT_VOID
+                       && (type2->t & VT_ATOMIC)) ? VT_ATOMIC | VT_VOLATILE : 0;
+            if ((type2->t & ~type1->t) & VT_QUAL & ~ign)
                 qualwarn = 1;
             dbt = type1->t & (VT_BTYPE|VT_LONG);
             sbt = type2->t & (VT_BTYPE|VT_LONG);
@@ -5293,6 +5296,8 @@ check:
             if (n < 0) {
 		if  (td & TYPE_NEST)
                     tcc_error("need explicit inner array size in VLAs");
+                if (!(td & TYPE_PARAM))
+                    tcc_error("array size missing in VLA declaration");
 	    }
 	    else {
                 loc -= type_size(&int_type, &align);
@@ -5442,6 +5447,10 @@ static void gfunc_param_typed(Sym *func, Sym *arg)
     CType type;
 
     no_vla_struct(&vtop->type);
+    if ((vtop->type.t & VT_BTYPE) == VT_VOID)
+        tcc_error("void value passed as argument");
+    if ((vtop->type.t & VT_BTYPE) == VT_STRUCT && vtop->type.ref->c < 0)
+        tcc_error("incomplete type passed as argument");
     func_type = func->f.func_type;
     if (func_type == FUNC_OLD ||
         (func_type == FUNC_ELLIPSIS && arg == NULL)) {
@@ -6442,7 +6451,7 @@ special_math_val:
         } else if (tok == '(') {
             SValue ret;
             Sym *sa;
-            int nb_args, ret_nregs, ret_align, regsize, variadic;
+            int nb_args, ret_nregs, ret_align = 0, regsize, variadic;
             TokenString *p, *p2;
 
             /* function call  */
