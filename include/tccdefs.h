@@ -125,7 +125,7 @@
     /* not implemented */
     #define  __PRETTY_FUNCTION__ __FUNCTION__
     #define __has_feature(x) 0
-    #define __has_attribute(x) 0
+    #define __has_attribute(x) 0 /* see macro_subst_tok() */
     /* C23 Keywords */
     #define _Nonnull
     #define _Nullable

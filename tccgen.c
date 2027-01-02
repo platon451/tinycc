@@ -4049,7 +4049,8 @@ redo:
         case TOK_PURE2:
 	    /* ignored */
             break;
-        case TOK_NOINLINE:
+        case TOK_NOINLINE1:
+        case TOK_NOINLINE2:
 	    /* ignored */
 	    break;
         case TOK_FORMAT1:

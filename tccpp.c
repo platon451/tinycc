@@ -1686,6 +1686,17 @@ static int is_has_token(int t)
         || ((t == TOK___HAS_C_ATTRIBUTE || t == TOK___HAS_EMBED) && IS_C23);
 }
 
+/* attributes which are known to parse_attribute() */
+static int is_attribute(int t)
+{
+    return (t >= TOK_SECTION1 && t <= TOK_MODE)
+        || (t >= TOK_NORETURN1 && t <= TOK_VISIBILITY2)
+#ifdef TCC_TARGET_PE
+        || t == TOK_DLLEXPORT || t == TOK_DLLIMPORT
+#endif
+        || t == TOK_CONST1 || t == TOK_CONST3;
+}
+
 /* like next(), without macro substitution */
 static void next_nosubst(void)
 {
@@ -3815,6 +3826,9 @@ static int macro_subst_tok(
 
             /* now subst each arg */
             mstr = macro_arg_subst(nested_list, mstr, args);
+            if (v == TOK___HAS_ATTRIBUTE && mstr[0] == TOK_PPNUM
+                && is_attribute(args->d[0]))
+                *(char *)(mstr + 2) = '1'; /* was defined as 0 */
             /* free memory */
             sa = args;
             while (sa) {

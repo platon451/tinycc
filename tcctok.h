@@ -132,6 +132,7 @@
 
 /* attribute identifiers */
 /* XXX: handle all tokens generically since speed is not critical */
+     /* see is_attribute() in tccpp.c */
      DEF(TOK_SECTION1, "section")
      DEF(TOK_SECTION2, "__section__")
      DEF(TOK_ALIGNED1, "aligned")
@@ -164,7 +165,8 @@
      DEF(TOK_DESTRUCTOR2, "__destructor__")
      DEF(TOK_ALWAYS_INLINE1, "always_inline")
      DEF(TOK_ALWAYS_INLINE2, "__always_inline__")
-     DEF(TOK_NOINLINE, "__noinline__")
+     DEF(TOK_NOINLINE1, "noinline")
+     DEF(TOK_NOINLINE2, "__noinline__")
      DEF(TOK_PURE1, "pure")
      DEF(TOK_PURE2, "__pure__")
 
@@ -197,6 +199,7 @@
      DEF(TOK_builtin_sub_overflow, "__builtin_sub_overflow")
      DEF(TOK_builtin_mul_overflow, "__builtin_mul_overflow")
      DEF(TOK___HAS_BUILTIN, "__has_builtin")
+     DEF(TOK___HAS_ATTRIBUTE, "__has_attribute")
      /*DEF(TOK_builtin_va_list, "__builtin_va_list")*/
 #if defined TCC_TARGET_PE && defined TCC_TARGET_X86_64
      DEF(TOK_builtin_va_start, "__builtin_va_start")
