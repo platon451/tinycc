@@ -6,6 +6,6 @@
 239_stddef_need.c:10: warning: type defaults to int
 239_stddef_need.c:10: error: ';' expected (got 'w')
 
-[test_offsetof_from_stdio]
-239_stddef_need.c:13: warning: implicit declaration of function 'offsetof'
-239_stddef_need.c:13: error: expression expected before 'struct'
+[test_offsetof_with_NULL]
+239_stddef_need.c:14: warning: implicit declaration of function 'offsetof'
+239_stddef_need.c:14: error: expression expected before 'struct'

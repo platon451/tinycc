@@ -33,6 +33,7 @@ void cleanup4(int ret, void *arg)
 void __attribute((destructor)) cleanup5(void)
 {
     printf ("cleanup5\n");
+    fflush(stdout);
 }
 
 void test(void)

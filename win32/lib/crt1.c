@@ -66,8 +66,8 @@ int _runtmain(int argc, /* as tcc passed in */ char **argv)
     ret = _tmain(__argc, __targv, _tenviron);
     fflush(stdout);
     fflush(stderr);
-    run_dtors();
     __run_on_exit(ret);
+    run_dtors();
     return ret;
 }
 

@@ -8,8 +8,9 @@ ptrdiff_t p;
 #define __need_size_t
 #include <stddef.h>
 wchar_t w;
-#elif defined test_offsetof_from_stdio
-#include <stdio.h>
+#elif defined test_offsetof_with_NULL
+#define __need_NULL
+#include <stddef.h>
 int o = offsetof(struct { int a, b; }, b);
 #else
 #define __need_size_t
