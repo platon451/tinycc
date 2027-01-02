@@ -1488,6 +1488,7 @@ ST_FUNC Sym *gfunc_set_param(Sym *s, int c, int byref);
 #define TCC_OUTPUT_DYN           TCC_OUTPUT_DLL
 
 #define ARMAG  "!<arch>\n"    /* For COFF and a.out archives */
+#define ARMAG_THIN "!<thin>\n" /* GNU: members are in separate files */
 
 typedef struct {
     unsigned int n_strx;         /* index into string table of name */

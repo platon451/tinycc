@@ -3445,7 +3445,7 @@ ST_FUNC int tcc_object_type(int fd, ElfW(Ehdr) *h)
         if (h->e_type == ET_DYN)
             return AFF_BINTYPE_DYN;
     } else if (size >= 8) {
-        if (0 == memcmp(h, ARMAG, 8))
+        if (0 == memcmp(h, ARMAG, 8) || 0 == memcmp(h, ARMAG_THIN, 8))
             return AFF_BINTYPE_AR;
     }
     return 0;
@@ -3774,7 +3774,41 @@ static int read_ar_header(int fd, int offset, ArchiveHeader *hdr)
 }
 
 /* load only the objects which resolve undefined symbols */
-static int tcc_load_alacarte(TCCState *s1, int fd, int size, int entrysize)
+/* load a member of a thin archive, whose name is an offset into the member
+   "//" and relative to the directory of the archive */
+static int tcc_load_thin_member(TCCState *s1, int fd, const char *name)
+{
+    const char *ar = s1->current_filename;
+    char buf[1024], *path;
+    ArchiveHeader hdr;
+    unsigned long offset = sizeof ARMAG - 1;
+    int len, ret;
+
+    while ((len = read_ar_header(fd, offset, &hdr)) > 0) {
+        offset += len;
+        if (!strcmp(hdr.ar_name, "//"))
+            break;
+        offset = (offset + strtol(hdr.ar_size, NULL, 0) + 1) & ~1;
+    }
+    if (len <= 0 || name[0] != '/')
+        return tcc_error_noabort("invalid archive");
+    lseek(fd, offset + strtol(name + 1, NULL, 10), SEEK_SET);
+    len = full_read(fd, buf, sizeof buf - 1);
+    buf[len > 0 ? len : 0] = 0;
+    buf[strcspn(buf, "\n")] = 0;
+    len = strlen(buf);
+    if (len && buf[len - 1] == '/')
+        buf[len - 1] = 0;
+    len = IS_ABSPATH(buf) ? 0 : tcc_basename(ar) - ar;
+    path = tcc_malloc(len + sizeof buf);
+    memcpy(path, ar, len);
+    strcpy(path + len, buf);
+    ret = tcc_add_file_internal(s1, path, AFF_TYPE_BIN | AFF_PRINT_ERROR);
+    tcc_free(path);
+    return ret;
+}
+
+static int tcc_load_alacarte(TCCState *s1, int fd, int size, int entrysize, int thin)
 {
     int i, bound, nsyms, sym_index, len, ret = -1;
     unsigned long long off;
@@ -3811,7 +3845,8 @@ static int tcc_load_alacarte(TCCState *s1, int fd, int size, int entrysize)
             off += len;
             if (s1->verbose == 2)
                 printf("   -> %s\n", hdr.ar_name);
-            if (tcc_load_object_file(s1, fd, off) < 0)
+            if ((thin ? tcc_load_thin_member(s1, fd, hdr.ar_name)
+                      : tcc_load_object_file(s1, fd, off)) < 0)
                 goto the_end;
             ++bound;
         }
@@ -3826,13 +3861,14 @@ static int tcc_load_alacarte(TCCState *s1, int fd, int size, int entrysize)
 ST_FUNC int tcc_load_archive(TCCState *s1, int fd, int alacarte)
 {
     ArchiveHeader hdr;
-    /* char magic[8]; */
-    int size, len;
+    char magic[8];
+    int size, len, thin;
     unsigned long file_offset;
     ElfW(Ehdr) ehdr;
 
-    /* skip magic which was already checked */
-    /* full_read(fd, magic, sizeof(magic)); */
+    /* magic was already checked */
+    full_read(fd, magic, sizeof(magic));
+    thin = magic[2] == 't';
     file_offset = sizeof ARMAG - 1;
 
     for(;;) {
@@ -3846,9 +3882,15 @@ ST_FUNC int tcc_load_archive(TCCState *s1, int fd, int alacarte)
         if (alacarte) {
             /* coff symbol table : we handle it */
             if (!strcmp(hdr.ar_name, "/"))
-                return tcc_load_alacarte(s1, fd, size, 4);
+                return tcc_load_alacarte(s1, fd, size, 4, thin);
             if (!strcmp(hdr.ar_name, "/SYM64/"))
-                return tcc_load_alacarte(s1, fd, size, 8);
+                return tcc_load_alacarte(s1, fd, size, 8, thin);
+        } else if (thin) {
+            if (hdr.ar_name[0] == '/' && isnum(hdr.ar_name[1])) {
+                if (tcc_load_thin_member(s1, fd, hdr.ar_name) < 0)
+                    return -1;
+                size = 0;
+            }
         } else if (tcc_object_type(fd, &ehdr) == AFF_BINTYPE_REL) {
             if (s1->verbose == 2)
                 printf("   -> %s\n", hdr.ar_name);

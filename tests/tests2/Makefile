@@ -257,8 +257,17 @@ endif
 240_gotpcrel_addend.test: T1 = \
 	$(CC) -fPIC -DDEFS -c $1 -o $*-defs.o && $(TCC) $1 $*-defs.o -o $*.exe && ./$*.exe
 ifneq (-$(ARCH)-$(TARGETOS)-,-x86_64-Linux-)
- SKIP += 240_gotpcrel_addend.test 241_static_exe.test
+ SKIP += 240_gotpcrel_addend.test 241_static_exe.test 243_thin_archive.test
 endif
+
+# One member is outside the directory of the archive
+243_thin_archive.test: T1 = ( \
+	rm -rf $*.dir && mkdir $*.dir && \
+	$(TCC) -DA -c $1 -o $*-a.o && $(TCC) -DB -c $1 -o $*.dir/b.o && \
+	$(AR) rcsT $*.dir/lib.a $*-a.o $*.dir/b.o && \
+	$(TCC) $1 $*.dir/lib.a -o $*.exe && ./$*.exe && \
+	$(TCC) $1 -Wl,-whole-archive $*.dir/lib.a -o $*.exe && ./$*.exe; \
+	rm -rf $*.dir )
 
 241_static_exe.test: FLAGS += -static -pthread
 241_static_exe.test: NORUN = true
