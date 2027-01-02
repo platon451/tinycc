@@ -3271,6 +3271,12 @@ static Sym *vla_struct_member(CType *type)
     return f && (f->type.t & VT_VLA) ? f : NULL;
 }
 
+static void no_vla_struct(CType *type)
+{
+    if (vla_struct_member(type))
+        tcc_error("unsupported use of a struct with a variable length array");
+}
+
 /* return type size as known at compile time. Put alignment at 'a' */
 ST_FUNC int type_size(CType *type, int *a)
 {
@@ -3541,6 +3547,7 @@ ST_FUNC void vstore(void)
     if (sbt == VT_STRUCT) {
         /* if structure, only generate pointer */
         /* structure assignment : generate memcpy */
+        no_vla_struct(&vtop->type);
         size = type_size(&vtop->type, &align);
         /* destination, keep on stack() as result */
         vpushv(vtop - 1);
@@ -4152,11 +4159,14 @@ static void struct_layout(CType *type, AttributeDef *ad)
             bit_size = -1;
         if (f->type.t & VT_VLA) {
             CType *ft = &f->type;
+            if (f->next || IS_UNION(type->t))
+                tcc_error("variable length array must be the last member of a struct");
             size = PTR_SIZE;
             while (ft->t & VT_VLA)
                 ft = &ft->ref->type;
             type_size(ft, &align);
         } else {
+            no_vla_struct(&f->type);
             size = type_size(&f->type, &align);
         }
         a = f->a.aligned ? 1 << (f->a.aligned - 1) : 0;
@@ -5229,6 +5239,7 @@ check:
         if ((type->t & VT_BTYPE) == VT_VOID
             || type_size(type, &align) < 0)
             tcc_error("declaration of an array of incomplete type elements");
+        no_vla_struct(type);
 
         t1 |= type->t & VT_VLA;
 
@@ -5384,6 +5395,7 @@ static void gfunc_param_typed(Sym *func, Sym *arg)
     int func_type;
     CType type;
 
+    no_vla_struct(&vtop->type);
     func_type = func->f.func_type;
     if (func_type == FUNC_OLD ||
         (func_type == FUNC_ELLIPSIS && arg == NULL)) {

@@ -742,4 +742,23 @@ int main(void) { asm(".reloc 1, 1"); return 0; }
 #elif defined test_asm_size_enum
 enum { a = 5 };
 int main(void) { asm(".size a, 1"); return 0; }
+
+#elif defined test_vla_struct_copy
+void f(int n) { struct { int x; char b[n]; } s, u; u = s; }
+
+#elif defined test_vla_struct_argument
+int printf(const char *, ...);
+void f(int n) { struct { int x; char b[n]; } s; printf("", s); }
+
+#elif defined test_vla_struct_array
+void f(int n) { struct { int x; char b[n]; } a[3]; }
+
+#elif defined test_vla_struct_nested
+void f(int n) { struct { struct { char b[n]; } s; int x; } a; }
+
+#elif defined test_vla_struct_middle
+void f(int n) { struct { char b[n]; int x; } s; }
+
+#elif defined test_vla_union
+void f(int n) { union { int x; char b[n]; } u; }
 #endif

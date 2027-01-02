@@ -331,3 +331,21 @@ bar 15 12 34
 
 [test_asm_size_enum]
 60_errors_and_warnings.c:744: error: label not found: a
+
+[test_vla_struct_copy]
+60_errors_and_warnings.c:747: error: unsupported use of a struct with a variable length array
+
+[test_vla_struct_argument]
+60_errors_and_warnings.c:751: error: unsupported use of a struct with a variable length array
+
+[test_vla_struct_array]
+60_errors_and_warnings.c:754: error: unsupported use of a struct with a variable length array
+
+[test_vla_struct_nested]
+60_errors_and_warnings.c:757: error: unsupported use of a struct with a variable length array
+
+[test_vla_struct_middle]
+60_errors_and_warnings.c:760: error: variable length array must be the last member of a struct
+
+[test_vla_union]
+60_errors_and_warnings.c:763: error: variable length array must be the last member of a struct
