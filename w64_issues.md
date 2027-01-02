@@ -45,15 +45,9 @@ greloca(cur_text_section, sym, ind - 4, R_X86_64_TPOFF32, c);
 - **Weak TLS ordering bug (`x86_64-gen.c:487-493`)**: `if (sv->sym->a.weak)` is checked *before* `VT_TLS`, emitting `movabs $sym, r` (`R_X86_64_64`) instead of TLS access.
 - **Broken in `-run` mode**: `pe_build_tls()` is never called for `TCC_OUTPUT_MEMORY` (`tccpe.c:2174-2180`), so `__tls_index` is undefined when running `_Thread_local` code with `tcc -run` (affects both x86_64 and ARM64).
 
-### 1.3 PE TLS directory bug for zero-initialized `.tbss` (`tccpe.c:1179-1185`)
-```c
-d->StartAddressOfRawData = s1->tls_start - data_section->sh_addr;
-d->EndAddressOfRawData = s->sh_addr + s->data_offset - data_section->sh_addr;
-...
-d->SizeOfZeroFill = 0;
-```
-- `pe_assign_addresses()` (`1265-1266`) merges `sec_tbss` into `sec_tdata`, and line `1314` skips `SHT_NOBITS` sections from `si->sec` / `si->data_size`.
-- Yet `pe_build_tls()` puts `.tbss` into `EndAddressOfRawData` and leaves `SizeOfZeroFill = 0`, so the raw TLS template range can run past the section's initialized file data instead of using `SizeOfZeroFill`.
+### 1.3 `.tbss` in the PE TLS directory (not a bug, keep as is)
+- `pe_build_tls()` includes `.tbss` in `EndAddressOfRawData` and leaves `SizeOfZeroFill = 0` on purpose. Windows did not zero the `SizeOfZeroFill` bytes when this was tried: `144_tls`, `164_declspec_thread` and `196_tls_exe` read garbage (reverted in 1d6c781a).
+- The template may run past the section's file data, since the loader zero-fills the section up to its `VirtualSize`.
 
 ### 1.4 `pe_build_reloc()` assumes sorted relocations and has UB (`tccpe.c:1100-1152`)
 - Line `1117`: `offset = addr & 0xFFFFFFFF<<12;` — left-shifting a 32-bit `0xFFFFFFFF` by 12 overflows/is UB in C. Use `addr & ~(DWORD)0xFFF`.
@@ -85,13 +79,12 @@ d->SizeOfZeroFill = 0;
 ## 2. Win64 ABI, Unwinding, SEH & Runtime Issues
 
 ### 2.1 Incomplete PE unwind tables (`.pdata`)
-- **x86_64 (`tccpe.c:1930-1988`)**: emits a single shared `UNWIND_INFO` with `SizeOfProlog = 4` (`push rbp; mov rbp, rsp`) and `UWOP_SET_FPREG` + `UWOP_PUSH_NONVOL rbp`. It does **not** cover the `sub rsp, imm32` (7 bytes) or the `__chkstk` call sequence (11 bytes) in `x86_64-gen.c:1046-1056`. Unwinding inside prologs or large frames (`>= 4096`) is inaccurate.
-- **ARM64 (`tccpe.c:1906-1928`)**: emits packed unwind data (`Flag = 2, CR = 3, FrameSize = 14` for 224 bytes). This only describes the initial `stp x29, x30, [sp, #-224]! ; mov x29, sp` frame, not subsequent dynamic `sub sp, sp, #diff` / `alloca` adjustments, and `tccpe.c:1919` would loop infinitely if `end - start` were ever not a multiple of 4.
-- **`tccrun.c:509-513` (`win64_add_function_table`)**: ignores the `BOOLEAN` return value of `RtlAddFunctionTable()`.
+- **x86_64 (`pe_add_unwind_info()`)**: emits a single shared `UNWIND_INFO` with `SizeOfProlog = 4` (`push rbp; mov rbp, rsp`) and `UWOP_SET_FPREG` + `UWOP_PUSH_NONVOL rbp`. All frames start this way since 3d5400b6, also those `>= 4096`. The `sub rsp` is not described, but `rbp` is the frame register. `__chkstk` itself has no unwind data although it pushes `r10` and `r11`, so unwinding from a fault inside it (stack overflow) is inaccurate.
+- **ARM64 (`tccpe.c:1906-1928`)**: emits packed unwind data (`Flag = 2, CR = 3, FrameSize = 14` for 224 bytes). This only describes the initial `stp x29, x30, [sp, #-224]! ; mov x29, sp` frame, not subsequent dynamic `sub sp, sp, #diff` / `alloca` adjustments.
 
-### 2.2 MSVC-incompatible x86_64 `__chkstk` (`win32/lib/chkstk.S:27-48`)
-- TCC's x86_64 `__chkstk` sets up `rbp`, alters `rsp`, clobbers `rax`, and returns via `jmp *8(%rax)`.
-- MSVC/clang/mingw `__chkstk` preserves `rax` and `rsp` and only probes pages. Any foreign object file linked against TCC's `libtcc1.a` that calls `__chkstk` will crash.
+### 2.2 x86_64 `__chkstk` (fixed in 3d5400b6)
+- It now only probes the stack pages and preserves `rax` and `rsp`, as with MSVC/clang/mingw.
+- x86_64 objects with frames `>= 4096` from an older tcc must be recompiled: they expect `__chkstk` to set up the frame and crash with the new `libtcc1.a`.
 
 ### 2.3 First-chance exception handler hijacking (`tccrun.c:1347-1348`)
 - `AddVectoredExceptionHandler(1, cpu_exception_handler);` registers a **priority-1 first-chance** handler for the entire process when `-bt`/`-b` is active, intercepting exceptions before C++/SEH `__try/__except` handlers and never uninstalling it in `tcc_run_free()`.
@@ -168,9 +161,9 @@ d->SizeOfZeroFill = 0;
 
 1. **Fix stack buffer overflows**: `lib/bt-dll.c:85`, `tccpe.c:1294,1323,1377,1388,1417,1049-1050,548-551`.
 2. **Fix x86_64 Win64 TLS encoding & weak/TLS ordering**: `x86_64-gen.c:308-316, 487-493`.
-3. **Fix `pe_build_tls()` `.tbss` / `SizeOfZeroFill` handling** and `tcc -run` TLS support.
+3. **Fix `tcc -run` TLS support**.
 4. **Fix `pe_build_reloc()` UB and unsorted-reloc assumption**: `tccpe.c:1100-1152`.
 5. **Fix `get_dllexports()` (`SizeOfOptionalHeader`, overflow check) and `pe_write()` I/O error checks & checksum alignment**.
 6. **Fix `wincrt1.c` / `crt1.c` `_runt*main` (`_tenviron`, `fflush`, `__run_on_exit`) and `arg1` substring bug**.
 7. **Remove dead code**: `lib/lib-arm64.c`, `x86_64-gen.c:855-859`, `#if 0` blocks, and 32-bit PE leftovers in `tccpe.c`.
-8. **Improve Win64 interop**: MSVC-compatible `__chkstk`, accurate `.pdata`/unwind info, non-intrusive exception handling, and `RtlVirtualUnwind`-based backtraces.
+8. **Improve Win64 interop**: accurate `.pdata`/unwind info, non-intrusive exception handling, and `RtlVirtualUnwind`-based backtraces.
