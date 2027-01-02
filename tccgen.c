@@ -1886,6 +1886,8 @@ ST_FUNC int gv(int rc)
                 int load_type = (bt == VT_QFLOAT) ? VT_DOUBLE : VT_PTRDIFF_T;
                 int original_type = vtop->type.t;
 
+                /* the two words are handled as two scalar values */
+                vtop->type.t = load_type;
                 /* two register type load :
                    expand to two words temporarily */
                 if ((vtop->r & (VT_VALMASK | VT_LVAL)) == VT_CONST) {
@@ -1900,7 +1902,6 @@ ST_FUNC int gv(int rc)
                        So we save any other instances down the stack */
                     save_reg_upstack(vtop->r, 1);
                     /* load from memory */
-                    vtop->type.t = load_type;
                     load(r, vtop);
                     vdup();
                     vtop[-1].r = r; /* save register value */
@@ -1920,6 +1921,14 @@ ST_FUNC int gv(int rc)
                    get_reg() tries first to free r2 of an SValue. */
                 r2 = get_reg(rc2);
                 load(r2, vtop);
+                vtop->r = r2;
+                vtop->r2 = VT_CONST;
+                if (vtop[-1].r != r) {
+                    /* the first word was spilled by get_reg() */
+                    vswap();
+                    r = gv(rc);
+                    vswap();
+                }
                 vpop();
                 /* write second register */
                 vtop->r2 = r2;
