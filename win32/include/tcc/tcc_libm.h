@@ -873,13 +873,15 @@ __CRT_INLINE long double __cdecl nexttowardl(long double x, long double to) {
 /* Override msvcrt fabs(): 6.3x speedup! */
 
 __CRT_INLINE double __cdecl fabs(double x) {
-  return x < 0 ? -x : x;
+  union {double f; unsigned long long i;} u = {x};
+  u.i &= ~0ULL >> 1; /* also clears the sign of -0.0 and NaN */
+  return u.f;
 }
 __CRT_INLINE float __cdecl fabsf(float x) {
-  return x < 0 ? -x : x;
+  return fabs(x);
 }
 __CRT_INLINE long double __cdecl fabsl(long double x) {
-  return x < 0 ? -x : x;
+  return fabs(x);
 }
 
 
@@ -939,11 +941,10 @@ __CRT_INLINE long double __cdecl tanl(long double x) { return tan(x); }
 
 __CRT_INLINE double __cdecl log1p(double x) {
   double u = 1.0 + x;
-  return u == 1.0 ? x : log(u)*(x / (u - 1.0));
+  return u == 1.0 || x == HUGE_VAL ? x : log(u)*(x / (u - 1.0));
 }
 __CRT_INLINE float __cdecl log1pf(float x) {
-  float u = 1.0f + x;
-  return u == 1.0f ? x : logf(u)*(x / (u - 1.0f));
+  return log1p(x);
 }
 __CRT_INLINE long double __cdecl log1pl(long double x) {
   return log1p(x);
@@ -951,12 +952,12 @@ __CRT_INLINE long double __cdecl log1pl(long double x) {
 
 
 __CRT_INLINE double __cdecl expm1(double x) {
-  if (x > 0.0024 || x < -0.0024) return exp(x) - 1.0;
-  return x*(1.0 + 0.5*x*(1.0 + (1/3.0)*x*(1.0 + 0.25*x*(1.0 + 0.2*x))));
+  double u = exp(x);
+  if (u == 1.0 || u == HUGE_VAL) return u == 1.0 ? x : u;
+  return u - 1.0 == -1.0 ? -1.0 : (u - 1.0) * (x / log(u));
 }
 __CRT_INLINE float __cdecl expm1f(float x) {
-  if (x > 0.085f || x < -0.085f) return expf(x) - 1.0f;
-  return x*(1.0f + 0.5f*x*(1.0f + (1/3.0f)*x*(1.0f + 0.25f*x)));
+  return expm1(x);
 }
 __CRT_INLINE long double __cdecl expm1l(long double x) {
   return expm1(x);
@@ -964,10 +965,10 @@ __CRT_INLINE long double __cdecl expm1l(long double x) {
 
 
 __CRT_INLINE double __cdecl cbrt(double x) {
-  return x < 0.0 ? -pow(-x, 1/3.0) : pow(x, 1/3.0);
+  return copysign(pow(fabs(x), 1/3.0), x);
 }
 __CRT_INLINE float __cdecl cbrtf(float x) {
-  return x < 0.0f ? -pow(-x, 1/3.0) : pow(x, 1/3.0);
+  return cbrt(x);
 }
 __CRT_INLINE long double __cdecl cbrtl(long double x) {
   return cbrt(x);
@@ -975,24 +976,27 @@ __CRT_INLINE long double __cdecl cbrtl(long double x) {
 
 
 __CRT_INLINE double __cdecl log2(double x) {
-  return log(x) * 1.442695040888963407;
+  int e;
+  double m = frexp(x, &e);
+  if (m < 0.70710678118654752) m *= 2, --e; /* exact for powers of 2 */
+  return log(m) * 1.442695040888963407 + e;
 }
 __CRT_INLINE float __cdecl log2f(float x) {
-  return log(x) * 1.442695040888963407;
+  return log2(x);
 }
 __CRT_INLINE long double __cdecl log2l(long double x) {
-  return log(x) * 1.442695040888963407;
+  return log2(x);
 }
 
 
 __CRT_INLINE double __cdecl exp2(double x) {
-  return exp(x * 0.693147180559945309);
+  return pow(2.0, x);
 }
 __CRT_INLINE float __cdecl exp2f(float x) {
-  return exp(x * 0.693147180559945309);
+  return pow(2.0, x);
 }
 __CRT_INLINE long double __cdecl exp2l(long double x) {
-  return exp(x * 0.693147180559945309);
+  return pow(2.0, x);
 }
 
 

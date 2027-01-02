@@ -130,6 +130,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
 22_floating_point.test: FLAGS += -lm
 24_math_library.test: FLAGS += -lm
 165_math_c99.test: FLAGS += -lm
+199_math_special.test: FLAGS += -lm
 endif
 
 # These tests run several snippets from the same file one by one
