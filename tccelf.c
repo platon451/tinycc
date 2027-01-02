@@ -2070,6 +2070,17 @@ ST_FUNC void tcc_add_runtime(TCCState *s1)
         if (lpthread)
             tcc_add_library(s1, "pthread");
         tcc_add_library(s1, "c");
+#ifdef TCC_LIBGCC_DIR
+        if (s1->static_link) {
+            /* glibc's libc.a and libgcc need each other; ignore if missing */
+            int i;
+            for (i = 0; i < 2; i++) {
+                tcc_add_file_internal(s1, TCC_LIBGCC_DIR "/libgcc_eh.a", AFF_TYPE_BIN);
+                tcc_add_file_internal(s1, TCC_LIBGCC_DIR "/libgcc.a", AFF_TYPE_BIN);
+                tcc_add_library(s1, "c");
+            }
+        }
+#endif
 #ifdef TCC_LIBGCC
         if (!s1->static_link) {
             if (TCC_LIBGCC[0] == '/')
@@ -2121,6 +2132,54 @@ static void set_linker_sym(TCCState *s1, const char *name, Section *sec, int f)
 #endif
 }
 
+#if defined TCC_TARGET_X86_64 && !defined TCC_TARGET_PE
+/* Static executables: call STT_GNU_IFUNC symbols (glibc's strlen, ...)
+   through stubs "jmp *slot(%rip)". The startup code fills the slots from
+   the IRELATIVE relocations in __rela_iplt_start ... __rela_iplt_end. */
+static void tcc_add_iplt(TCCState *s1)
+{
+    Section *iplt = new_section(s1, ".iplt", SHT_PROGBITS, SHF_ALLOC | SHF_EXECINSTR);
+    Section *got = new_section(s1, ".got.iplt", SHT_PROGBITS, SHF_ALLOC | SHF_WRITE);
+    /* not SHT_RELA, as these are not for relocate_sections() */
+    Section *rela = new_section(s1, ".rela.iplt", SHT_PROGBITS, SHF_ALLOC);
+    int i, n = symtab_section->data_offset / sizeof(ElfW(Sym));
+    int got_sym = put_elf_sym(symtab_section, 0, 0, 0, 0, got->sh_num, NULL);
+
+    for (i = 1; i < n; i++) {
+        ElfW(Sym) *sym = (ElfW(Sym) *)symtab_section->data + i;
+        int func, slot = got->data_offset, ofs = rela->data_offset;
+        uint8_t *p;
+
+        if (ELFW(ST_TYPE)(sym->st_info) != STT_GNU_IFUNC
+            || sym->st_shndx == SHN_UNDEF)
+            continue;
+        func = put_elf_sym(symtab_section, sym->st_value, 0, 0, 0,
+                           sym->st_shndx, NULL);
+        sym = (ElfW(Sym) *)symtab_section->data + i;
+        sym->st_shndx = iplt->sh_num;
+        sym->st_value = iplt->data_offset;
+        sym->st_info = ELFW(ST_INFO)(ELFW(ST_BIND)(sym->st_info), STT_FUNC);
+
+        section_ptr_add(got, PTR_SIZE);
+        p = section_ptr_add(iplt, 8);
+        p[0] = 0xff, p[1] = 0x25; /* jmp *slot(%rip) */
+        put_elf_reloca(symtab_section, iplt, sym->st_value + 2,
+                       R_X86_64_PC32, got_sym, slot - 4);
+        ((ElfW_Rel *)section_ptr_add(rela, sizeof(ElfW_Rel)))->r_info
+            = ELFW(R_INFO)(0, R_X86_64_IRELATIVE);
+        put_elf_reloca(symtab_section, rela, ofs + offsetof(ElfW_Rel, r_offset),
+                       R_X86_64_64, got_sym, slot);
+        put_elf_reloca(symtab_section, rela, ofs + offsetof(ElfW_Rel, r_addend),
+                       R_X86_64_64, func, 0);
+    }
+    set_global_sym(s1, "__rela_iplt_start", rela, 0);
+    set_global_sym(s1, "__rela_iplt_end", rela, -1);
+    /* the ELF header is at the start of the first segment */
+    set_global_sym(s1, "__ehdr_start", NULL,
+                   s1->has_text_addr ? s1->text_addr : ELF_START_ADDR);
+}
+#endif
+
 /* add various standard linker symbols (must be done after the
    sections are filled (for example after allocating common
    symbols)) */
@@ -2133,6 +2192,10 @@ static void tcc_add_linker_symbols(TCCState *s1)
     set_linker_sym(s1, "_etext", text_section, 0);
     set_linker_sym(s1, "_edata", data_section, 0);
     set_linker_sym(s1, "_end", bss_section, 0);
+#if defined TCC_TARGET_X86_64 && !defined TCC_TARGET_PE
+    if (s1->static_link && s1->output_type == TCC_OUTPUT_EXE)
+        tcc_add_iplt(s1);
+#endif
 
     /* horrible new standard ldscript defines */
     add_init_array_defines(s1, ".preinit_array");

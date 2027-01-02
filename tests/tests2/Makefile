@@ -255,8 +255,11 @@ endif
 240_gotpcrel_addend.test: T1 = \
 	$(CC) -fPIC -DDEFS -c $1 -o $*-defs.o && $(TCC) $1 $*-defs.o -o $*.exe && ./$*.exe
 ifneq (-$(ARCH)-$(TARGETOS)-,-x86_64-Linux-)
- SKIP += 240_gotpcrel_addend.test
+ SKIP += 240_gotpcrel_addend.test 241_static_exe.test
 endif
+
+241_static_exe.test: FLAGS += -static -pthread
+241_static_exe.test: NORUN = true
 
 # Check TLS access from a TCC linked executable to a shared library.
 147_tls_shared.test: T1 = \

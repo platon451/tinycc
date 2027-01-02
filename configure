@@ -620,6 +620,9 @@ print_str CONFIG_TCC_ELFINTERP "$tcc_elfinterp"
 print_str CONFIG_TCC_SWITCHES "$tcc_switches"
 print_str CONFIG_TRIPLET "$triplet"
 print_str CONFIG_OS_RELEASE "$os_release"
+# for -static
+test "$targetos" = "Linux" && libgcc=$($cc -print-libgcc-file-name 2>/dev/null) \
+    && print_str TCC_LIBGCC_DIR "${libgcc%/*}"
 echo "#endif" >> $TMPH && echo >> $TMPH
 
 print_str CONFIG_SYSROOT "$sysroot" x
