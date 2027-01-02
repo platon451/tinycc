@@ -1,3 +1,40 @@
+version 0.10.0:
+
+User interface:
+- -framework, <Framework/Header.h> includes, -bundle, -stack_size,
+  -search_paths_first and -headerpad_max_install_names (macOS)
+- -lfoo.lib, -FIfile, -lm and hexadecimal -Wl,-stack= (Windows)
+- -trigraphs
+
+Platforms:
+- macOS: thread-local variables in linked programs
+- Windows: 2 MB stack by default, named PE sections are kept,
+  ABI compatible __chkstk, backtraces use unwind data after exceptions
+- Windows: more winapi headers and import libraries; COM and OLE headers
+  removed, winapi headers made smaller
+- remaining 32-bit support removed
+
+Features:
+- atomic operators, loads and stores on _Atomic objects
+- __atomic_* and __sync_* builtins, __builtin_bswap16/32/64,
+  __builtin_trap, __builtin_prefetch, __builtin_assume_aligned
+- digraphs, over-aligned locals, uchar.h, more of float.h
+- __VERSION__, __has_extension, __MACH__, __USER_LABEL_PREFIX__
+- arm64 asm: bic, prfm, yield, more mrs registers
+- __TINYC__ is now major * 10000 + minor * 100 + patch (1000)
+- builds libuv, libevent, curl and CPython
+
+Fixes:
+- stack slots of ended scopes are reused
+- parenthesized string initializers, designated initializers in anonymous
+  structs, static const values in constant initializers
+- over-aligned struct arguments (x86_64), variadic structs (arm64 Windows),
+  addresses relative to undefined weak symbols (arm64)
+- .bss of large programs (macOS), static libraries found before shared ones
+  of later -L directories
+- more fixes in tccmacho.c, tccpe.c and the Windows runtime, see
+  git log v0.9.28..v0.10.0
+
 version 0.9.28:
 
 User interface:
