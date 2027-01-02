@@ -107,9 +107,12 @@ static struct temp_local_variable {
 	short align;
 } arr_temp_local_vars[MAX_TEMP_LOCAL_VARIABLE_NUMBER];
 static int nb_temp_local_vars;
+static int loc_min; /* deepest loc of the function so far */
+static int loc_pin; /* slots down to here are never reused */
 
 static struct scope {
     struct scope *prev;
+    int locsave; /* loc on entry: slots below it are free on exit */
     struct { int loc, locorig, num; } vla;
     struct { Sym *s; int n; } cl;
     int *bsym, *csym;
@@ -5204,7 +5207,7 @@ check:
 	    else {
                 loc -= type_size(&int_type, &align);
                 loc &= -align;
-                n = loc;
+                n = loc_pin = loc; /* the type may outlive its scope */
 
                 vpush_type_size(type, &align);
                 gen_op('*');
@@ -7239,11 +7242,24 @@ static void new_scope(struct scope *o)
     o->prev = cur_scope;
     cur_scope = o;
     cur_scope->vla.num = 0;
+    o->locsave = loc;
 
     /* record local declaration stack position */
     o->lstk = local_stack;
     o->llstk = local_label_stack;
     ++local_scope;
+}
+
+/* does the value stack refer to a stack slot below 'l'? */
+static int vstack_local_below(int l)
+{
+    SValue *p;
+    for (p = vstack; p <= vtop; p++) {
+        int r = p->r & VT_VALMASK;
+        if ((r == VT_LOCAL || r == VT_LLOCAL) && p->c.i < l)
+            return 1;
+    }
+    return 0;
 }
 
 static void prev_scope(struct scope *o, int is_expr)
@@ -7273,6 +7289,16 @@ static void prev_scope(struct scope *o, int is_expr)
     sym_pop(&local_stack, o->lstk, is_expr);
     cur_scope = o->prev;
     --local_scope;
+
+    /* let the next sibling scope reuse the stack slots of this one */
+    if (!tcc_state->do_bounds_check && !vstack_local_below(o->locsave)) {
+        if (loc < loc_min)
+            loc_min = loc;
+        loc = o->locsave < loc_pin ? o->locsave : loc_pin;
+        while (nb_temp_local_vars
+               && arr_temp_local_vars[nb_temp_local_vars - 1].location < loc)
+            nb_temp_local_vars--;
+    }
 }
 
 /* leave a scope via break/continue(/goto) */
@@ -8874,6 +8900,7 @@ static void gen_function(Sym *sym)
     local_scope = 0;
     rsym = 0;
     nb_temp_local_vars = 0;
+    loc_min = loc_pin = 0;
 
     gfunc_prolog(sym);
     tcc_debug_prolog_epilog(tcc_state, 0);
@@ -8883,6 +8910,9 @@ static void gen_function(Sym *sym)
     nocode_wanted = 0;
     tcc_debug_end_scope(NULL, !func_var);
     tcc_debug_prolog_epilog(tcc_state, 1);
+    /* the frame must cover the deepest point, not the final loc */
+    if (loc_min < loc)
+        loc = loc_min;
     gfunc_epilog();
 
     /* end of function */
