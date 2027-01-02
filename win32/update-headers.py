@@ -7,7 +7,8 @@ usage: git clone --depth 1 -b v14.0.0 https://github.com/mingw-w64/mingw-w64
 
 Takes the headers in ROOTS and all they include, without comments, C++ and
 code for other processors.  The import lists (LIBS) get the functions declared
-in these headers.  Needs 'unifdef' and 'cc'.
+in these headers.  COM is left out: shlobj.h and objbase.h are short versions in
+win32/include.  Needs 'unifdef' and 'cc'.
 """
 import os, re, shutil, subprocess, sys, tempfile
 
@@ -15,7 +16,7 @@ ROOTS = '''winsock2 windows basetyps bcrypt mswsock psapi pshpack1 poppack
     pshpack2 poppack pshpack4 poppack pshpack8 poppack qos restartmanager
     ntsecapi security shellapi tlhelp32 userenv winioctl winsafer ws2tcpip
     wincrypt winsvc mmsystem winhttp dbghelp subauth schannel sddl
-    iptypes iphlpapi winperf aclapi shlobj winldap winber winternl pathcch
+    iptypes iphlpapi winperf aclapi shlobj commctrl winnetwk winldap winber winternl pathcch
     ws2bth hvsocket versionhelpers processsnapshot'''.split()
 
 LIBS = '''advapi32 bcrypt gdi32 kernel32 mswsock rstrtmgr secur32 shell32 user32
@@ -33,7 +34,7 @@ ADVAPI = {'CryptGetDefaultProviderA', 'CryptGetDefaultProviderW'}
 UNIFDEF = '''-D_WIN32 -D_WIN64 -D_IMAGEHLP64 -U__cplusplus
     -U__i386__ -U_X86_ -U__arm__ -U_ARM_ -U__arm64__
     -U__arm64ec__ -U_ARM64EC_ -U__ia64__ -U_IA64_ -U_MSC_VER -U__CYGWIN__
-    -U__WIDL__ -URC_INVOKED -UWIDL_C_INLINE_WRAPPERS
+    -U__WIDL__ -URC_INVOKED -UINC_OLE2 -UWIDL_C_INLINE_WRAPPERS
     -U__LP64__ -U_WIN32_WCE -U_MAC -UMIDL_PASS'''.split()
 
 # version checks are resolved for Windows 10, as in _mingw.h
@@ -59,8 +60,11 @@ PATCHES = [
     # the same for arm64
     ('winbase.h', '#elif defined (__x86_64__) && !defined (RC_INVOKED)',
         '#elif !defined (RC_INVOKED)'),
-    # windows.h does not include it
-    ('shlobj.h', '#include <ole2.h>\n', '#include <ole2.h>\n#include <winnetwk.h>\n'),
+    # no COM
+    ('accctrl.h', '#include <wtypes.h>\n', ''),
+    ('naptypes.h', '#include <ole2.h>\n', ''),
+    ('naptypes.h', '#include <oaidl.h>\n', ''),
+    ('naptypes.h', '#include <ocidl.h>\n', ''),
     # avoid large headers
     ('windows.h', '#include <winnetwk.h>\n', ''),
     ('windows.h', '#include <virtdisk.h>\n', ''),

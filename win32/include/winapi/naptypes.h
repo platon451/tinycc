@@ -6,12 +6,9 @@
 #include <rpcndr.h>
 #ifndef COM_NO_WINDOWS_H
 #include <windows.h>
-#include <ole2.h>
 #endif
 #ifndef __naptypes_h__
 #define __naptypes_h__
-#include <oaidl.h>
-#include <ocidl.h>
 #include <winapifamily.h>
 #ifndef __INapTypes_INTERFACE_DEFINED__
 #define __INapTypes_INTERFACE_DEFINED__

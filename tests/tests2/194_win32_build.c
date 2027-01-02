@@ -17,6 +17,8 @@
 #include <hvsocket.h>
 #include <processsnapshot.h>
 #pragma comment(lib, "ws2_32.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "ole32.lib")
 
 #if __MINGW64_VERSION_MAJOR < 3
 #error "mingw-w64 version"
@@ -38,6 +40,16 @@ int main()
             _wstat64i32(L"c:/windows", &st));
         printf("%d %d\n", SIGABRT, signal(SIGABRT, SIG_IGN) != SIG_ERR);
         printf("%d\n", (void *)PssCaptureSnapshot != NULL);
+    }
+    {
+        /* short versions of shlobj.h and objbase.h */
+        GUID windows = { 0xf38bf404, 0x1d43, 0x42f2,
+            { 0x93, 0x05, 0x67, 0xde, 0x0b, 0x28, 0xfc, 0x23 } };
+        PWSTR path = NULL;
+        char s[MAX_PATH];
+        printf("%d\n", SHGetSpecialFolderPathA(NULL, s, CSIDL_SYSTEM, 0) != 0);
+        printf("%d\n", SHGetKnownFolderPath(&windows, 0, NULL, &path) == S_OK);
+        CoTaskMemFree(path);
     }
     return 0;
 }

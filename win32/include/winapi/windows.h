@@ -43,9 +43,6 @@
 #endif
 #endif
 #include <stralign.h>
-#ifdef INC_OLE2
-#include <ole2.h>
-#endif
 #ifndef NOSERVICE
 #include <winsvc.h>
 #endif

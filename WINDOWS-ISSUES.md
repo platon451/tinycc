@@ -91,8 +91,9 @@ Only the titles were read; some may already be fixed.
 
 ## Decided against
 
-- `commctrl.h`, `commdlg.h`, `shlobj.h`, `objbase.h` and `ole2.h`: with the COM and
-  shell headers the Windows headers grow from 2 to 6 MB.
+- `ole2.h` and the other COM and OLE headers: with them the Windows headers grow
+  from 3 to 5 MB. `shlobj.h` and `objbase.h` are short versions with the folder
+  functions and `CoTaskMemFree` etc., as libuv and libevent need.
 - `#include <winnt.h>` without `windows.h` fails: not a tcc bug. In mingw-w64 too,
   `winnt.h` uses `CONST`, which only `minwindef.h` defines.
   [#65287](https://savannah.nongnu.org/bugs/?65287)

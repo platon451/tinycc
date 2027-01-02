@@ -5,7 +5,6 @@
 #ifndef __ACCESS_CONTROL__
 #define __ACCESS_CONTROL__
 #include <_mingw_unicode.h>
-#include <wtypes.h>
 #include <winapifamily.h>
 #define AccFree LocalFree
 typedef enum _SE_OBJECT_TYPE {
