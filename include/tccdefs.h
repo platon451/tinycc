@@ -96,6 +96,7 @@
     #define _FORTIFY_SOURCE 0
     //#define __has_builtin(x) 0
     #define _Float16 short unsigned int /* fake type just for size & alignment (macOS Sequoia) */
+    #define __private_extern__ __attribute__((visibility("hidden")))
 
 #elif defined __ANDROID__
     #define  BIONIC_IOCTL_NO_SIGNEDNESS_OVERLOAD
