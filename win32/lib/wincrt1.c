@@ -1,37 +1,15 @@
 //+---------------------------------------------------------------------------
 
-// _UNICODE for tchar.h, UNICODE for API
-#include <tchar.h>
-
-#include <windows.h>
-#include <stdio.h>
-#include <stdlib.h>
-
-#define __UNKNOWN_APP    0
-#define __CONSOLE_APP    1
-#define __GUI_APP        2
-void __set_app_type(int);
-#ifdef __x86_64__
-void _controlfp(unsigned a, unsigned b);
-#else
-#define _controlfp(a, b)
-#endif
+#include "crtexe.c"
 
 #ifdef _UNICODE
-#define __tgetmainargs __wgetmainargs
 #define _twinstart _wwinstart
 #define _runtwinmain _runwwinmain
 int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int);
 #else
-#define __tgetmainargs __getmainargs
 #define _twinstart _winstart
 #define _runtwinmain _runwinmain
 #endif
-
-typedef struct { int newmode; } _startupinfo;
-int __cdecl __tgetmainargs(int *pargc, _TCHAR ***pargv, _TCHAR ***penv, int globb, _startupinfo*);
-
-#include "crtinit.c"
 
 static TCHAR *skip_cmdline_exe(void)
 {
@@ -65,42 +43,27 @@ static int go_winmain(_TCHAR *szCmd)
     else
         fShow = SW_SHOWDEFAULT;
 
-    _controlfp(0x10000, 0x30000);
+    _controlfp(_PC_53, _MCW_PC);
     run_ctors(__argc, __targv, _tenviron);
     retval = _tWinMain(GetModuleHandle(NULL), NULL, szCmd, fShow);
     run_dtors();
     return retval;
 }
 
-static LONG WINAPI catch_sig(EXCEPTION_POINTERS *ex)
-{
-  return _XcptFilter(ex->ExceptionRecord->ExceptionCode, ex);
-}
-
 int _twinstart(void)
 {
     _startupinfo start_info_con = {0};
     SetUnhandledExceptionFilter(catch_sig);
-    __set_app_type(__GUI_APP);
+    __set_app_type(_GUI_APP);
     __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info_con);
     exit(go_winmain(skip_cmdline_exe()));
 }
-
-__attribute__((weak)) extern int __run_on_exit();
 
 int _runtwinmain(int argc, /* as tcc passed in */ char **argv)
 {
     int ret;
     _TCHAR *szCmd = NULL, *p = skip_cmdline_exe();
-    _startupinfo start_info = {0};
-    __tgetmainargs(&__argc, &__targv, &_tenviron, 0, &start_info);
-#ifdef UNICODE
-    /* may be wrong when tcc has received wildcards (*.c) */
-    if (argc < __argc)
-        __targv += __argc - argc, __argc = argc;
-#else
-    __argc = argc, __targv = argv;
-#endif
+    run_args(argc, argv);
     /* skip the arguments for tcc */
     if (__argc > 1)
         szCmd = _tcsstr(p, __targv[1]);

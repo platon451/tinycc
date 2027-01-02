@@ -26,9 +26,10 @@ P1: ldr     xzr, [x17]
 #else
 .globl _(__chkstk)
 _(__chkstk):
-    push    %r10
-    push    %r11
-    lea     24(%rsp),%r11   /* original rsp before call */
+/* rax: size. Touches the new stack pages, the caller changes rsp.
+   May modify r10 and r11 only. As a leaf function which does not change rsp
+   it needs no unwind data */
+    lea     8(%rsp),%r11    /* original rsp before call */
     mov     %r11,%r10
     sub     %rax,%r10
     jae     1f
@@ -40,9 +41,7 @@ _(__chkstk):
     sub     $4096,%r11
     test    %r11,(%r11)
     jmp     2b
-3:  pop     %r11
-    pop     %r10
-    ret
+3:  ret
 #endif
 
 /* ---------------------------------------------- */
