@@ -1055,8 +1055,8 @@ void gfunc_epilog(void)
         o(0xe5894855);  /* push %rbp, mov %rsp, %rbp */
         o(0xec8148);  /* sub rsp, stacksize */
         gen_le32(v);
-        o(0x9090); /* fill for FUNC_PROLOG_SIZE = 17 bytes */
-        o(0x90909090);
+        o(0x441f0f66); /* 6-byte nop, fill for FUNC_PROLOG_SIZE = 17 bytes */
+        gen_le16(0);
     }
     ind = cur_text_section->data_offset;
 
