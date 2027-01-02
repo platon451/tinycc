@@ -2188,7 +2188,8 @@ void bitfield_test(void)
 /* declare strto* functions as they are C99 */
 double strtod(const char *nptr, char **endptr);
 
-#if defined(_WIN32)
+/* mingw's strtold() returns an 80 bit long double */
+#if defined(_WIN32) && !defined(_MSC_VER)
 float strtof(const char *nptr, char **endptr) {return (float)strtod(nptr, endptr);}
 LONG_DOUBLE strtold(const char *nptr, char **endptr) {return (LONG_DOUBLE)strtod(nptr, endptr);}
 #else
