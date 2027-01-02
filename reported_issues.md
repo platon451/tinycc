@@ -4,168 +4,21 @@ Collected from all 3,925 mails (967 threads) in the [tinycc-devel archive](https
 
 | Status | Issues | Meaning |
 |---|---|---|
-| open | 81 | still present here |
+| open | 67 | still present here |
 | unclear | 63 | could not be decided, mostly because the environment or input is missing |
 | wontfix | 46 | intended, rejected by the maintainers or not a tcc bug |
-| fixed | 361 | works now, or the fix is in the source |
+| fixed | 375 | works now, or the fix is in the source |
 | target-removed | 121 | only affects targets this fork has dropped |
 
 How far to trust this:
 
-- All high-severity open bugs were reproduced, except where the entry says otherwise. Tests ran on arm64 macOS and in an x86_64 Linux container (Debian 13; Alpine 3.21 for musl). Windows behaviour was not run for this list.
+- All high-severity bugs in the original scan were reproduced, except where the entry says otherwise; their fixes are now listed under Fixed. Tests ran on arm64 macOS and in an x86_64 Linux container (Debian 13; Alpine 3.21 for musl). Windows behaviour was not run for this list.
 - Many "fixed" entries were decided by reading the source, the git history or the mails; the last column says which.
 - The mails were read by AI agents, so an issue may be missing or summarised imprecisely. The linked mail is authoritative.
 - Reports of the same open issue are merged. Entries under "fixed" may repeat.
 - Savannah bugs for Windows are in `WINDOWS-ISSUES.md`.
 
 ## Open bugs
-
-### High: wrong code, crashes (14)
-
-#### sizeof of a struct with a VLA member gives 8 instead of 16
-
-all · types · [2022-02/005](https://lists.nongnu.org/archive/html/tinycc-devel/2022-02/msg00005.html)
-
-GCC allows a VLA array member in a struct, and sizeof(struct { char b[k]; }) with const k = 16 should be 16. tcc returns 8, which is too small for the object. Checked by running it: prints 8, clang prints 16.
-
-```
-#include <stdio.h>
-int main(void){ const int k = 16; printf("%zu\n", sizeof(struct { char b[k]; })); return 0; }
-```
-
-#### tcc -run crashes with gcc objects that use library data such as stderr
-
-Linux · linker · [2022-12/010](https://lists.nongnu.org/archive/html/tinycc-devel/2022-12/msg00010.html)
-
-With -run or TCC_OUTPUT_MEMORY, gcc-built objects referencing undefined data (e.g. stderr) via R_X86_64_PC32 get a PLT slot, so the program crashes. Checked by running it: an object built with gcc -fPIE crashes, -fno-pic gives a relocation error, -fPIC works.
-
-```
-/* gcc -fPIE -c e.c; tcc e.o -run main.c */
-#include <stdio.h>
-void e(void) { fprintf(stderr, "ok\n"); }
-```
-
-#### Linux: glibc headers disable __attribute__, so packed and cleanup are ignored
-
-Linux · headers · [2025-10/006](https://lists.nongnu.org/archive/html/tinycc-devel/2025-10/msg00006.html)
-
-With glibc headers, __attribute__((cleanup(f))) is dropped from the compiled code and -E output, and __attribute__((packed)) has no effect (sizeof is 4, not 3, in a reported case). glibc's sys/cdefs.h defines __attribute__ as empty when __GNUC__ is not defined, and tcc defines __GNUC__ only in its macOS branch of include/tccdefs.h. Herman's workaround is #undef __attribute__ after the includes. Same root cause as 2025-11-20 (packed). Checked by running it: `sizeof(struct epoll_event)` is 16 instead of 12 with glibc 2.41, so epoll code uses the wrong layout; packed structs and cleanup are ignored too.
-
-```
-#include <stdio.h>
-struct __attribute__((__packed__)) S { char a; short b; };
-/* gcc: sizeof 3; tcc with glibc on Linux: 4 */
-```
-
-#### x86_64 Linux: structs mixing integer and double members are passed in the wrong registers
-
-Linux · codegen · [2026-04/014](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00014.html)
-
-A struct whose eightbytes are INTEGER then SSE is classified as one integer class, so its double is passed in %rsi instead of %xmm0; calls to gcc/clang code break. Checked by running it: calls between tcc and gcc objects give wrong values in both directions, also with the double first.
-
-```
-struct S {long x; double y;}; double f(struct S b){return b.y;} double g(void){struct S b={1,2.0}; return f(b);}
-```
-
-#### arm64 macOS: stack arguments smaller than 8 bytes are not packed as Apple requires
-
-macOS · codegen · [2026-05/023](https://lists.nongnu.org/archive/html/tinycc-devel/2026-05/msg00023.html), [2026-10/005](https://lists.nongnu.org/archive/html/tinycc-devel/2026-10/msg00005.html)
-
-Named stack arguments past x0-x7/v0-v7 get 8-byte slots instead of Apple's natural size, so a clang caller and a tcc callee disagree on int8/16/32 and float arguments. Checked by running it: a clang function with 12 arguments gets `9 0 0 10` instead of `9 10 11 12` from a tcc caller; floats fail too. Breaks calls into system libraries with such arguments.
-
-#### -bt: OutputDebugString's DBG_PRINTEXCEPTION_C treated as a fatal fault
-
-Windows · runtime · [2026-07/049](https://lists.nongnu.org/archive/html/tinycc-devel/2026-07/msg00049.html)
-
-Under -bt the vectored exception handler sends unknown codes such as DBG_PRINTEXCEPTION_C (0x40010006) to its default branch, which exits, so programs calling OutputDebugString (directly or via Boehm GC) die. tccrun.c:1315-1340 has no case for DBG_PRINTEXCEPTION_C and ends in rt_exit(255); the reporter's patch 2/2 is not in the tree.
-
-#### tccasm: asm(".section 1a") crashes in get_tok_str with a number token
-
-all · asm · [2026-11/002](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00002.html)
-
-Directives such as .section, .type, .pushsection, .reloc call get_tok_str(tok, NULL); a number or char token dereferences a NULL cvalue and crashes. Checked by running it: the compiler crashes.
-
-```
-int f(void) { asm(".section 1a"); return 0; }
-```
-
-#### tccasm: .size on an enum constant writes to the symbol table at the enum value
-
-all · asm · [2026-11/002](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00002.html)
-
-.size a, 1 where a is an enum constant writes st_size into symtab[5] (the enum value used as symbol index), a heap overflow under ASan. Checked by running it: the x86_64 compiler crashes with a large enum value; the arm64 one reports an error.
-
-```
-enum { a = 100000000 };
-asm(".size a, 1");
-```
-
-#### Parser crash when the input ends right after '.' or '->' in a member access
-
-all · parser · [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html)
-
-EOF after 'v.' makes find_field() check an EOF token with !(v & SYM_FIELD), which is false for -1, and dereferences a NULL field. Checked by running it: the compiler crashes on arm64 macOS and as x86_64 cross compiler.
-
-```
-struct s { int x; } v; int f(void) { return v.
-```
-
-#### Statement expression in a file-scope function prototype crashes
-
-all · parser · [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html)
-
-int f(int a[({ 1; })]); at file scope calls new_scope() with a NULL cur_scope and crashes. Checked by running it: the compiler crashes on arm64 macOS and as x86_64 cross compiler.
-
-```
-int f(int a[({ 1; })]);
-```
-
-#### cleanup(1) attribute with a number crashes in global_identifier_push
-
-all · parser · [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html)
-
-__attribute__((cleanup(1))) indexes the identifier table with the number token. Checked by running it: the compiler crashes on arm64 macOS and as x86_64 cross compiler.
-
-```
-int x __attribute__((cleanup(1)));
-```
-
-#### -funsigned-char: '\201' is -127 instead of 129
-
-all · parser · [2026-12/004](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00004.html)
-
-With -funsigned-char a character constant above 127 gets a negative value; this broke ash variable expansion in a Linux userspace. Checked by running it: prints -127.
-
-```
-#include <stdio.h>
-int main(void){ printf("%d\n", '\201'); return 0; }
-```
-
-#### x86_64: struct passed by value can lose its first word
-
-Linux · codegen · [2026-12/076](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00076.html)
-
-In gv() the second word of a two-register value is loaded after get_reg(), which may spill the first word, and vtop->r is then set to the stale register, so the struct argument carries the second word twice. Checked by running it: prints `1:10 20:20` instead of `1:10 2:20` on x86_64 Linux. The mail contains a fix for gv().
-
-```
-typedef struct { long long tag, val; } V;
-typedef struct { long long n; V at[2]; } F;
-int printf(const char *, ...);
-void one(void) { }
-void see(V a, V b) { printf("%lld:%lld %lld:%lld\n", a.tag, a.val, b.tag, b.val); }
-void f(F *s) { ({ one(); for (int i = 0; i < 1; i++) see(s->at[0], s->at[1]); }); }
-int main(void) { F s = { 2, { { 1, 10 }, { 2, 20 } } }; f(&s); return 0; }
-```
-
-#### Static struct initializer override keeps an omitted member's old value
-
-all · codegen · [2026-12/077](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00077.html)
-
-Re-initializing a whole element of a static array of structs keeps the old value of an omitted member (b stays 10 instead of 0); init_putz() assumes globals are already zero. Checked by running it: prints 10 for the static variable; a local variable is right.
-
-```
-struct S{unsigned a,b;}; static struct S x[1]={[0]={.a=1u,.b=10u},[0]={.a=2u}};
-```
 
 ### Medium (14)
 
@@ -668,7 +521,7 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | libtcc/-run: _Thread_local variables cannot be used via tcc_add_symbol or tcc -run | all | [2026-09/000](https://lists.nongnu.org/archive/html/tinycc-devel/2026-09/msg00000.html) | Maintainer grischka: TLS objects have no fixed address to hand to libtcc, and -run does not support TLS. The current tree reports 'thread-local storage not supported with -run' (tcc -run t.c). The libtcc 'defined twice' path was not rerun. |
 | restrict on a non-pointer type is accepted without diagnostic | all | [2026-12/032](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00032.html) | Compiler accepts it silently (tcc -c prints nothing); maintainer grischka declined to restore diagnostics, calling restrict not useful for tcc (2026-12/038). |
 
-## Fixed (361)
+## Fixed (375)
 
 | Issue | Platform | Mail | How it was decided |
 |---|---|---|---|
@@ -1033,6 +886,21 @@ Cross build of the Mach-O writer warns about strncpy truncation for fixed 16-byt
 | x86_64: long double stack argument popped twice | all | [2026-12/063](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00063.html) | x86_64-gen.c:1350 sets vtop->r = VT_CONST after fstpt ('fstpt already popped st(0)'). |
 | TLS: section attribute loses SHF_TLS; _Thread_local typedef/auto accepted | Linux | [2026-12/067](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00067.html) | Commit 4e9bb8ff 'tccgen: fix TLS section attributes and declarations' is in history; typedef and auto cases now give errors (checked with x86_64-tcc -c). |
 | ELF output lacks DF_STATIC_TLS for static TLS modules | Linux | [2026-12/069](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00069.html) | Commit f2486b0e 'tccelf: set DF_STATIC_TLS for static TLS modules' is in history; tccelf.c:3116-3155. |
+
+| sizeof of a struct with a VLA member gives 8 instead of 16 | all | [2022-02/005](https://lists.nongnu.org/archive/html/tinycc-devel/2022-02/msg00005.html) | Commit 982a201d computes the runtime size of VLA-struct members and allocates them correctly; test 204_vla_struct prints 16. |
+| tcc -run crashes with gcc objects that use library data such as stderr | Linux | [2022-12/010](https://lists.nongnu.org/archive/html/tinycc-devel/2022-12/msg00010.html) | Commit 6bc59a82 copies library data for PC32 references in TCC_OUTPUT_MEMORY (using dladdr1 on glibc) like a COPY relocation; test 212 runs a gcc -fPIE object with -run. |
+| Linux: glibc headers disable __attribute__, so packed and cleanup are ignored | Linux | [2025-10/006](https://lists.nongnu.org/archive/html/tinycc-devel/2025-10/msg00006.html) | Commit c942783a adds an include/sys/cdefs.h wrapper that undefines the macro after the glibc header; test 211 checks packed and cleanup and sizeof(epoll_event) is 12. |
+| x86_64 Linux: structs mixing integer and double members are passed in the wrong registers | Linux | [2026-04/014](https://lists.nongnu.org/archive/html/tinycc-devel/2026-04/msg00014.html) | Commit 091f7420 classifies eightbytes independently per the SysV ABI, including mixed returns, arguments and va_arg; test 213 compares both call directions with gcc. |
+| arm64 macOS: stack arguments smaller than 8 bytes are not packed as Apple requires | macOS | [2026-05/023](https://lists.nongnu.org/archive/html/tinycc-devel/2026-05/msg00023.html), [2026-10/005](https://lists.nongnu.org/archive/html/tinycc-devel/2026-10/msg00005.html) | Commit e48cd6752 matches the Darwin stack-packing ABI; verified with a clang dylib called from tcc using int/char/short/float arguments. |
+| -bt: OutputDebugString's DBG_PRINTEXCEPTION_C treated as a fatal fault | Windows | [2026-07/049](https://lists.nongnu.org/archive/html/tinycc-devel/2026-07/msg00049.html) | Commit 5d0fc278 makes cpu_exception_handler pass software exception codes such as 0x40010006 through with EXCEPTION_CONTINUE_SEARCH. |
+| tccasm: asm(".section 1a") crashes in get_tok_str with a number token | all | [2026-11/002](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00002.html) | Commit 843a1592 passes &tokc to get_tok_str() for value tokens in assembler directives; the .section/.type/.reloc cases are in test 60_errors_and_warnings. |
+| tccasm: .size on an enum constant writes to the symbol table at the enum value | all | [2026-11/002](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00002.html) | Commit 843a1592 skips enum constants in asm_label_find() so .size reports 'label not found' instead of using the value as a symbol index; test case added to 60_errors_and_warnings. |
+| Parser crash when the input ends right after '.' or '->' in a member access | all | [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html) | Commit 843a1592 checks for EOF in find_field(); test 205_eof_member_access expects the clean 'field name expected' error. |
+| Statement expression in a file-scope function prototype crashes | all | [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html) | Commit 843a1592 rejects statement expressions when local_stack is NULL; test case in 60_errors_and_warnings. |
+| cleanup(1) attribute with a number crashes in global_identifier_push | all | [2026-11/003](https://lists.nongnu.org/archive/html/tinycc-devel/2026-11/msg00003.html) | Commit 843a1592 requires an identifier as the cleanup function; test case in 60_errors_and_warnings. |
+| -funsigned-char: '\201' is -127 instead of 129 | all | [2026-12/004](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00004.html) | Commit c13830c0 parses narrow character bytes as unsigned and sign-extends only when char is signed; test 207 prints 129 255 65535 128. |
+| x86_64: struct passed by value can lose its first word | Linux | [2026-12/076](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00076.html) | Commit b75d3698 reloads the first word if get_reg() spilled it while allocating the second register; test 210 prints 1:10 2:20. |
+| Static struct initializer override keeps an omitted member's old value | all | [2026-12/077](https://lists.nongnu.org/archive/html/tinycc-devel/2026-12/msg00077.html) | Commit ca5daacc zeroes static aggregate data overridden by a designator before reinitializing it; test 206 expects the omitted member to be zero. |
 
 ## Removed targets (121)
 
