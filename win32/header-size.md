@@ -1,7 +1,7 @@
 # Reducing the size of win32/include/winapi
 
 Measured on 2027-01-02 with the mingw-w64 14.0 headers.
-`winapi` has 2,882 KB. 1 KB = 1000 bytes.
+`winapi` has 2,836 KB. 1 KB = 1000 bytes.
 
 ## Done
 
@@ -11,6 +11,7 @@ Measured on 2027-01-02 with the mingw-w64 14.0 headers.
 | COM inline wrappers (`WIDL_C_INLINE_WRAPPERS`), not used by default | 1,068 KB |
 | `ntddndis.h` and what only it needs; `netioapi.h` gets its two enums | 322 KB |
 | `winerror.h`: directory service, cluster, IPsec, SxS, log and transaction codes | 39 KB |
+| `winldap.h`, `winber.h` and `wldap32.def` | 45 KB |
 | Version checks for Windows 10, `WINAPI_FAMILY_PARTITION`, `__LP64__`, `_WIN32_WCE`, `_MAC`, `MIDL_PASS` | 92 KB |
 
 - COM: `shlobj.h` and `objbase.h` in `win32/include` are short versions, written by
@@ -33,7 +34,6 @@ For headers, this includes the headers that only they need.
 | `mmsystem.h` | 86 KB |
 | `security.h` | 70 KB |
 | `dbghelp.h` | 58 KB |
-| `winldap.h` | 45 KB |
 | `winhttp.h` | 38 KB |
 | `winerror.h`: DNS codes, used by `DnsQuery` callers | 11 KB |
 
