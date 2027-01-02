@@ -26,7 +26,12 @@ typedef struct {
 } __builtin_va_list[1];
 */
 
-extern void *memcpy(void *dest, const void *src, unsigned long n);
+static void copy8(char *dest, const char *src)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+        dest[i] = src[i];
+}
 
 void *__va_arg(__builtin_va_list ap,
                int arg_type,
@@ -49,8 +54,8 @@ void *__va_arg(__builtin_va_list ap,
             if (size == 8)
                 return ap->reg_save_area + ap->fp_offset - 16;
             if (ap->fp_offset < 128 + 48) {
-                memcpy(ap->reg_save_area + ap->fp_offset - 8,
-                       ap->reg_save_area + ap->fp_offset, 8);
+                copy8(ap->reg_save_area + ap->fp_offset - 8,
+                       ap->reg_save_area + ap->fp_offset);
                 ap->fp_offset += 16;
                 return ap->reg_save_area + ap->fp_offset - 32;
             }
@@ -62,11 +67,11 @@ void *__va_arg(__builtin_va_list ap,
         if (ap->gp_offset + 8 <= 48 && ap->fp_offset + 16 <= 128 + 48) {
             char *dst = (char *)mixed_buf;
             if (arg_type == __va_gen_sse) {
-                memcpy(dst, ap->reg_save_area + ap->gp_offset, 8);
-                memcpy(dst + 8, ap->reg_save_area + ap->fp_offset, 8);
+                copy8(dst, ap->reg_save_area + ap->gp_offset);
+                copy8(dst + 8, ap->reg_save_area + ap->fp_offset);
             } else {
-                memcpy(dst, ap->reg_save_area + ap->fp_offset, 8);
-                memcpy(dst + 8, ap->reg_save_area + ap->gp_offset, 8);
+                copy8(dst, ap->reg_save_area + ap->fp_offset);
+                copy8(dst + 8, ap->reg_save_area + ap->gp_offset);
             }
             ap->gp_offset += 8;
             ap->fp_offset += 16;
