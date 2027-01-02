@@ -1,6 +1,6 @@
 # `win-arm64` Branch Review (`ab8057ce..71a81de3`)
 
-Notes from reviewing `win-arm64` against `ab8057ce` (23 commits). `win-arm64` is already an ancestor of `mob`, so items already fixed on `mob` are noted.
+Notes from reviewing `win-arm64` against `ab8057ce` (23 commits). `71a81de3` is an ancestor of `mob`, so the state on `mob` is noted for each item.
 
 ## Medium
 
@@ -17,7 +17,11 @@ Notes from reviewing `win-arm64` against `ab8057ce` (23 commits). `win-arm64` is
 ```
 This compares `ap` against the current function's `x29 + 216` (the `x7` save slot in the variadic prolog) to skip `x7` and jump to `x29 + 224` when reading a 9–16 byte struct.
 - **Pure TCC failure:** If a variadic function passes its `va_list` to a helper function (`void vhelper(va_list ap)`), `x29` in `vhelper` is the helper's frame pointer, not the variadic caller's. When a 9–16 byte struct was the 8th register-sized argument (so TCC placed it on the stack at `caller_x29 + 224` while `ap` points to `caller_x29 + 216`), the check does not trigger and `va_arg` reads 8 bytes of garbage from `x7` plus the first half of the struct.
-- **MSVC/Clang interop failure:** Under the Microsoft ARM64 ABI, variadic calls lay out all arguments (named and unnamed) on an imaginary contiguous stack whose first 64 bytes go into `x0`–`x7`. A 9–16 byte struct starting at `x7` is split across `x7` and `[sp]`, and `va_arg` reads it contiguously without skipping `x7`. Because `arm64_pcs_aux` places it whole on the stack instead of splitting it, calls between TCC and MSVC/Clang with a 9–16 byte struct landing at `x7` are ABI-incompatible.
+- **MSVC interop failure:** Under the Microsoft ARM64 ABI, variadic calls lay out all arguments (named and unnamed) on an imaginary contiguous stack whose first 64 bytes go into `x0`–`x7`. A 9–16 byte struct starting at `x7` is split across `x7` and `[sp]`, and `va_arg` reads it contiguously without skipping `x7`. `arm64_pcs_aux` places it whole on the stack instead, so such calls between TCC and MSVC are ABI-incompatible.
+- **Clang** is not a reference here: its `va_arg` expects the split, but its callers pass the struct whole on the stack (seen with Apple clang 21; LLVM issue #231215, fix in PR #234836).
+
+Fix: split the struct in `arm64_pcs_aux()` and `gfunc_call()`, and remove the special case from `gen_va_arg()`.
+*(Fixed on `mob` in `5bc11077`, test `203_va_arg_struct`.)*
 
 ### 2. Infinite loop in `pe_add_unwind_data()` if `end - start` is not a multiple of 4 (`tccpe.c:1923-1931`)
 ```c
@@ -28,9 +32,8 @@ If `end - start` has 1–3 trailing bytes (e.g., from inline assembly emitting u
 *(Already fixed on `mob` in `03735b81`.)*
 
 ### 3. Missing bounds and overflow checks in `pe_load_res()` (`tccpe.c:1739-1767`)
-- `sh[i].SizeOfRawData` and `sh[i].PointerToRawData` are not validated against the file size before calling `section_add()` / `read_mem()`, so a malformed `.res` COFF file can trigger an arbitrarily large allocation. *(File-size validation was added on `mob` in `cb1738ca`.)*
-- Line 1765: `rel.offset + 4 > sh->SizeOfRawData` wraps around 32-bit `DWORD` when `rel.offset >= 0xFFFFFFFD`, bypassing the check and causing an out-of-bounds write in `add32le(rsrc_section->data + rel.offset, ...)`. Check `rel.offset > sh->SizeOfRawData || sh->SizeOfRawData - rel.offset < 4` instead.
-- Line 1739: `read_mem(fd, 0, &hdr, sizeof hdr)` reads 100 bytes (file header + 2 section headers) unconditionally, which would reject a valid 1-section `.rsrc` COFF object smaller than 100 bytes.
+- `sh[i].SizeOfRawData` and `sh[i].PointerToRawData` are not validated against the file size before calling `section_add()` / `read_mem()`, so a malformed `.res` COFF file can trigger an allocation of up to 4 GB per section. *(File-size validation was added on `mob` in `cb1738ca`.)*
+- Line 1765: `rel.offset + 4 > sh->SizeOfRawData` wraps around 32-bit `DWORD` when `rel.offset >= 0xFFFFFFFC`, bypassing the check and causing an out-of-bounds write in `add32le(rsrc_section->data + rel.offset, ...)`. Check `rel.offset > sh->SizeOfRawData || sh->SizeOfRawData - rel.offset < 4` instead. *(Fixed on `mob` in `a4a4db04`.)*
 
 ## Low
 
@@ -40,10 +43,11 @@ When an argument is `--=foo` (or `-=foo` under the newly added `getopt_long_only
 
 ### 5. `R_AARCH64_ADR_PREL_PG_HI21` uses `val < 4096` to detect undefined weak symbols (`arm64-link.c:250-253`)
 - For an undefined weak symbol with an addend `>= 4096` (e.g., `&weak_arr[2000]`), `val >= 4096` bypasses the check and fails with `R_AARCH64_ADR_PREL_PG_HI21 relocation failed` (since `val` is > 4 GB from `addr` on Win64).
-- For a PE image with `imagebase == 0` (e.g., `-Wl,-subsystem=efiapp` or `-Wl,-Ttext=0`), a defined symbol at `< 4096` would have its PC-relative `adrp` rewritten to an absolute `mov x(r), #0`, breaking relocation if loaded at a non-zero base.
+- For a PE image with `imagebase == 0` and a section alignment below 4096 (e.g., `-Wl,-subsystem=efiapp -Wl,-section-alignment=200`), a defined symbol at `< 4096` has its PC-relative `adrp` rewritten to an absolute `mov x(r), #0`, breaking relocation if loaded at a non-zero base. With the default alignment sections start at `0x1000`, so this does not happen.
 
-Checking `((ElfW(Sym) *)symtab_section->data)[sym_index].st_shndx == SHN_UNDEF` (as in `x86_64-link.c`) avoids both cases.
+Checking for a symbol value of 0 (`val == rel->r_addend`) avoids both cases. The `mov` must then also load the page bits of the addend (`val & 0xf000`), since the following `add` only has the low 12 bits. Addends `>= 65536` still give the error.
+*(Fixed on `mob` in `e6dd187c`, test `169_win32_image`.)*
 
 ### 6. Inconsistent `_tenviron` initialization in `_runtmain()` (`win32/lib/crt1.c:95-98`)
-Changing `#if defined UNICODE` to `#if defined UNICODE || defined __aarch64__` initializes `_tenviron` for `arm64-win32` `-run` but leaves non-UNICODE `x86_64-win32` `-run` with `_tenviron == NULL`.
+Changing `#if defined UNICODE` to `#if defined UNICODE || defined __aarch64__` initializes `_tenviron` for `arm64-win32` `-run` but leaves non-UNICODE `x86_64-win32` `-run` without this call, so `_tenviron` may be `NULL`. Not checked on Windows: `tcc.exe` in the same process may already have set it in `msvcrt.dll`.
 *(Already fixed on `mob` in `ef64abfb`.)*
