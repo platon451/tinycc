@@ -87,7 +87,7 @@ ifneq (-$(ARCH)-,-arm64-)
  SKIP += 220_arm64_addsub_forms.test
 endif
 ifneq (-$(ARCH)-,-x86_64-)
- SKIP += 221_x86_asm_constraints.test
+ SKIP += 221_x86_asm_constraints.test 222_x86_asm_loop_fwd.test
 endif
 ifneq (-$(ARCH)-$(CONFIG_WIN32)-,-x86_64-yes-)
  SKIP += 192_win64_intrin.test

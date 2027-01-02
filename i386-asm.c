@@ -1010,7 +1010,16 @@ again:
 	        v = 0xe9;
 	    else if (v == 0x70) /* jcc */
 	        v += 0x0f10;
-	    else
+	    else if (v == 0x67e3 || (v & 0xfc) == 0xe0) { /* jecxz, loop*: no rel32 form */
+	        /* emit "jecxz +2; jmp +5" and then the long jmp below */
+	        if (v > 0xff)
+	            g(v >> 8);
+	        g(v & 0xff);
+	        g(2);
+	        g(0xeb);
+	        g(5);
+	        v = 0xe9;
+	    } else
 	        tcc_error("invalid displacement");
         }
     }
