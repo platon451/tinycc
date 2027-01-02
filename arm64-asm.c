@@ -175,6 +175,8 @@ static int arm64_parse_asm_reg(int t)
     if (t >= TOK_ASM_b0 && t <= TOK_ASM_b31)
         return (t - TOK_ASM_b0) + 32;
     /* Special registers */
+    if (t == TOK_ASM_lr)
+        return 30;
     if (t == TOK_ASM_sp || t == TOK_ASM_xzr || t == TOK_ASM_wzr)
         return 31;  /* SP/ZR encoded as 31 */
     return -1;
@@ -197,8 +199,8 @@ static uint8_t get_reg_type(int t)
         return REG_H;
     if (t >= TOK_ASM_b0 && t <= TOK_ASM_b31)
         return REG_B;
-    /* Special registers - sp is 64-bit, xzr is 64-bit, wzr is 32-bit */
-    if (t == TOK_ASM_sp || t == TOK_ASM_xzr)
+    /* Special registers - sp/lr is 64-bit, xzr is 64-bit, wzr is 32-bit */
+    if (t == TOK_ASM_sp || t == TOK_ASM_lr || t == TOK_ASM_xzr)
         return REG_X;
     if (t == TOK_ASM_wzr)
         return REG_W;
@@ -270,6 +272,8 @@ static int arm64_parse_regvar(int t)
 {
     if (t >= TOK_ASM_x0 && t <= TOK_ASM_x30)
         return t - TOK_ASM_x0;
+    if (t == TOK_ASM_lr)
+        return 30;
     if (t >= TOK_ASM_v0 && t <= TOK_ASM_v7)
         return ARM64_FREG_BASE + (t - TOK_ASM_v0);
     if (t >= TOK_ASM_d0 && t <= TOK_ASM_d7)
@@ -1956,6 +1960,47 @@ static void asm_wait_timeout(TCCState *s1, int token) {
     emit_instr32(instr);
 }
 
+/* Handle ADR */
+static void asm_adr(TCCState *s1)
+{
+    Operand op1, op2;
+    int64_t off;
+
+    parse_operand(s1, &op1);
+    if (tok == ',')
+        next();
+    parse_expr_operand(s1, &op2);
+    if (!(op1.type & OP_REG) || !(op1.reg_type & REG_X))
+        tcc_error("adr requires X register");
+    if (op2.e.sym) {
+        emit_instr32(0x10000000 | ARM64_RD(op1.reg));
+        greloca(cur_text_section, op2.e.sym, ind - 4,
+                R_AARCH64_ADR_PREL_LO21, op2.e.v);
+    } else {
+        off = op2.e.v - ind;
+        if ((off + ((int64_t)1 << 20)) >> 21)
+            tcc_error("adr offset out of range");
+        emit_instr32(0x10000000 | ((off & 3) << 29) |
+                     ((off & 0x1ffffc) << 3) | ARM64_RD(op1.reg));
+    }
+}
+
+/* Handle SVC/UDF */
+static void asm_exc_imm(TCCState *s1, int token)
+{
+    Operand op;
+    uint32_t imm;
+
+    parse_operand(s1, &op);
+    if (!(op.type & OP_IM) || op.e.sym || (uint64_t)op.e.v > 0xFFFF)
+        tcc_error("expected 16-bit immediate");
+    imm = op.e.v;
+    if (token == TOK_ASM_svc)
+        emit_instr32(0xd4000001 | (imm << 5));
+    else
+        emit_instr32(imm);
+}
+
 /* Main assembler opcode dispatcher */
 ST_FUNC void asm_opcode(TCCState *s1, int opcode)
 {
@@ -2076,6 +2121,15 @@ ST_FUNC void asm_opcode(TCCState *s1, int opcode)
 
         case TOK_ASM_nop:
             gen_nop();
+            break;
+
+        case TOK_ASM_adr:
+            asm_adr(s1);
+            break;
+
+        case TOK_ASM_svc:
+        case TOK_ASM_udf:
+            asm_exc_imm(s1, opcode);
             break;
 
         default:

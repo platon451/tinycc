@@ -34,6 +34,7 @@ ST_FUNC int code_reloc (int reloc_type)
         case R_AARCH64_MOVW_UABS_G1_NC:
         case R_AARCH64_MOVW_UABS_G2_NC:
         case R_AARCH64_MOVW_UABS_G3:
+        case R_AARCH64_ADR_PREL_LO21:
         case R_AARCH64_ADR_PREL_PG_HI21:
         case R_AARCH64_ADD_ABS_LO12_NC:
         case R_AARCH64_ADR_GOT_PAGE:
@@ -70,6 +71,7 @@ ST_FUNC int gotplt_entry_type (int reloc_type)
         case R_AARCH64_MOVW_UABS_G1_NC:
         case R_AARCH64_MOVW_UABS_G2_NC:
         case R_AARCH64_MOVW_UABS_G3:
+        case R_AARCH64_ADR_PREL_LO21:
         case R_AARCH64_ADR_PREL_PG_HI21:
         case R_AARCH64_ADD_ABS_LO12_NC:
         case R_AARCH64_LDST128_ABS_LO12_NC:
@@ -245,6 +247,14 @@ ST_FUNC void relocate(TCCState *s1, ElfW_Rel *rel, int type, unsigned char *ptr,
             write32le(ptr, ((read32le(ptr) & 0xffe0001f) |
                             (val >> 48 & 0xffff) << 5));
             return;
+        case R_AARCH64_ADR_PREL_LO21: {
+            uint64_t off = val - addr;
+            if ((off + ((uint64_t)1 << 20)) >> 21)
+                tcc_error_noabort("R_AARCH64_ADR_PREL_LO21 relocation failed");
+            write32le(ptr, ((read32le(ptr) & 0x9f00001f) |
+                            (off & 0x1ffffc) << 3 | (off & 3) << 29));
+            return;
+        }
         case R_AARCH64_ADR_PREL_PG_HI21: {
             uint64_t off = (val >> 12) - (addr >> 12);
             if (val == rel->r_addend && val < 0x10000) { /* undefined weak symbol */

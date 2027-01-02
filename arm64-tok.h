@@ -69,6 +69,7 @@
 
 /* Special registers */
  DEF_ASM(sp)
+ DEF_ASM(lr)
  DEF_ASM(xzr)
  DEF_ASM(wzr)
 
@@ -493,6 +494,7 @@
  DEF_ASM(dcps1)
  DEF_ASM(dcps2)
  DEF_ASM(dcps3)
+ DEF_ASM(udf)
 
 /* Conditional branches */
  DEF_ASM(b_eq)
