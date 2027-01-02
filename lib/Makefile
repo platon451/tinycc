@@ -35,8 +35,9 @@ XFLAGS += -I$(TOP)
 X86_64_O = libtcc1.o $(COMMON_O)
 ARM64_O = $(COMMON_O)
 COMMON_O = stdatomic.o atomic.o builtin.o alloca.o alloca-bt.o
-WIN_O = crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o \
-	atexit.o fenv.o printf.o sprintf.o scanf.o wprintf.o wscanf.o
+# atexit.o must come before dllcrt1.o, which has the atexit() for DLLs
+WIN_O = crt1.o crt1w.o wincrt1.o wincrt1w.o atexit.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o \
+	fenv.o printf.o sprintf.o scanf.o wprintf.o wscanf.o
 LIN_O = dsohandle.o
 OSX_O =
 

@@ -206,7 +206,7 @@ exit /B %ERRORLEVEL%
 .\%1tcc -B. -c ../lib/stdatomic.c
 .\%1tcc -B. -c ../lib/atomic.S
 .\%1tcc -B. -c ../lib/builtin.c
-.\%1tcc -ar lib/%1libtcc1.a libtcc1.o crt1.o crt1w.o wincrt1.o wincrt1w.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o atexit.o fenv.o printf.o sprintf.o scanf.o wprintf.o wscanf.o chkstk.o alloca.o alloca-bt.o stdatomic.o atomic.o builtin.o
+.\%1tcc -ar lib/%1libtcc1.a libtcc1.o crt1.o crt1w.o wincrt1.o wincrt1w.o atexit.o dllcrt1.o dllmain.o winex.o getopt.o libgen.o dirent.o mingwex.o fenv.o printf.o sprintf.o scanf.o wprintf.o wscanf.o chkstk.o alloca.o alloca-bt.o stdatomic.o atomic.o builtin.o
 .\%1tcc -B. -c ../lib/bcheck.c -o lib/%1bcheck.o -bt -I..
 .\%1tcc -B. -c ../lib/bt-exe.c -o lib/%1bt-exe.o
 .\%1tcc -B. -c ../lib/bt-log.c -o lib/%1bt-log.o

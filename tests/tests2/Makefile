@@ -140,7 +140,7 @@ endif
 
 245_win32_dll_atexit.test: T1 = ( \
     mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
-    $(TCC) -run $1 && rm -rf $*.d )
+    $(TCC) $1 -o $*.d/$*.exe && ./$*.d/$*.exe && rm -rf $*.d )
 
 # Some tests might need arguments
 ARGS =
