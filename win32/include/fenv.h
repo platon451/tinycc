@@ -65,17 +65,7 @@ __CRT_INLINE int __cdecl feupdateenv(const fenv_t *envp)
 }
 
 /* the startup environment: round to nearest and no flags */
-__CRT_INLINE const fenv_t *__cdecl __fe_dfl_env(void)
-{
-  static fenv_t dfl;
-  fenv_t cur;
-  fegetenv(&cur);
-  fesetround(FE_TONEAREST);
-  feclearexcept(FE_ALL_EXCEPT);
-  fegetenv(&dfl);
-  fesetenv(&cur);
-  return &dfl;
-}
+extern const fenv_t *__cdecl __fe_dfl_env(void);
 #define FE_DFL_ENV (__fe_dfl_env())
 
 #ifdef __cplusplus

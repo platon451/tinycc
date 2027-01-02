@@ -1,0 +1,3 @@
+dll atexit 2
+dll atexit 1
+after FreeLibrary

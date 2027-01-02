@@ -1,3 +1,3 @@
-/* ucrtbase.dll has atexit() only under this name */
+/* ucrtbase.dll has atexit() only under this name; dllcrt1.c overrides it */
 int _crt_atexit(void (*)(void));
-int atexit(void (*f)(void)) { return _crt_atexit(f); }
+__attribute__((weak)) int atexit(void (*f)(void)) { return _crt_atexit(f); }

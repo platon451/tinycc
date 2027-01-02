@@ -38,6 +38,13 @@ int main(int argc, char **argv)
     printf("%g ", rint(x));
     fesetround(FE_TONEAREST);
     printf("%g\n", rint(x));
+    fesetround(FE_UPWARD);
+    {
+        const fenv_t *dfl = FE_DFL_ENV;
+        printf("%d %d ", dfl == FE_DFL_ENV, fegetround() == FE_UPWARD);
+        fesetenv(dfl);
+        printf("%d %d\n", fegetround() == FE_TONEAREST, fetestexcept(FE_ALL_EXCEPT));
+    }
 
     _putenv("TZ=XYZ1");
     _tzset();

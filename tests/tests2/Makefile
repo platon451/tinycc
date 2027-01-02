@@ -101,6 +101,7 @@ ifneq (-$(CONFIG_WIN32)-,-yes-)
  SKIP += 164_declspec_thread.test # PE only
  SKIP += 166_win32_time.test
  SKIP += 244_win32_ucrt.test
+ SKIP += 245_win32_dll_atexit.test
  SKIP += 169_win32_image.test
  SKIP += 172_win32_random.test
  SKIP += 174_win32_api.test
@@ -136,6 +137,10 @@ endif
 188_run_dll.test: T1 = ( \
     mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
     $(TCC) -L$*.d -l$* -run $1 && rm -rf $*.d )
+
+245_win32_dll_atexit.test: T1 = ( \
+    mkdir -p $*.d && $(TCC) -shared -DDLL $1 -o $*.d/$*.dll && \
+    $(TCC) -run $1 && rm -rf $*.d )
 
 # Some tests might need arguments
 ARGS =
